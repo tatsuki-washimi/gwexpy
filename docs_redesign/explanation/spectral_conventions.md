@@ -119,18 +119,18 @@ It is not the same thing as the frequency resolution (the ability to separate tw
 All formulas below are for a real input of unit $U$ and a **one-sided** spectrum ($0\le f\le f_s/2$).
 Let $w_n$ be a window of $L$ samples ($w_n=1$ for the rectangular window) and $\mathrm{rfft}$ the DFT of the windowed, optionally zero-padded block.
 Write $S_1=\sum_n w_n$ and $S_2=\sum_n w_n^2$.
-Define the interior bins as $0<k<N/2$.
+Define the interior bins as $0<k<N/2$, and let $m_k=1$ at DC ($k=0$) and at the even-length Nyquist bin ($k=N/2$), and $m_k=2$ at all other (interior) bins.
 
 | Quantity | Definition (bin $k$) | Unit | Notes |
 | --- | --- | --- | --- |
 | Raw DFT coefficient | $X_k=\sum_n w_n x_n e^{-2\pi i kn/N}$ | $U$ | NumPy `fft`/`rfft`; no scaling at all |
-| Complex amplitude spectrum | $C_k = 2X_k/S_1$ (interior), $C_0 = X_0/S_1$, $C_{N/2}=X_{N/2}/S_1$ | $U$ | $\lvert C_k\rvert$ is the amplitude of a sinusoid in that bin; keeps the phase |
+| Complex amplitude spectrum | $C_k = m_k X_k / S_1$ | $U$ | $\lvert C_k\rvert$ is the amplitude of a sinusoid in that bin; keeps the phase |
 | Peak amplitude spectrum | $\lvert C_k\rvert$ | $U$ (peak) | for a sinusoid $A\sin(2\pi f_k t)$, $\lvert C_k\rvert = A$ |
-| RMS amplitude spectrum | $\lvert C_k\rvert/\sqrt{2}$ (interior) | $U_{\mathrm{rms}}$ | coherent-gain-normalized; for a sinusoid, $A/\sqrt{2}$; DC and Nyquist are not divided |
-| Power spectrum (bin power) | $P_k=\tfrac12\lvert C_k\rvert^2 = 2\lvert X_k\rvert^2/S_1^{2}$ | $U^2$ | SciPy `scaling="spectrum"`; sum over bins is **not** the total power for non-rectangular windows |
-| Power spectral density | $S_k = 2\,\Delta t\,\lvert X_k\rvert^2 / S_2$ (interior); DC and Nyquist without the factor 2 | $U^2/\mathrm{Hz}$ | SciPy `scaling="density"`, GWpy/GWexpy `psd` |
+| Coherent-gain-normalized RMS amplitude spectrum | $\sqrt{P_k}$ ($\lvert C_k\rvert/\sqrt{2}$ interior; $\lvert C_k\rvert$ at DC/Nyquist) | $U_{\mathrm{rms}}$ | equals $\mathrm{ASD}_k\sqrt{\mathrm{ENBW}}$; distinct from bin RMS ($\mathrm{ASD}_k\sqrt{\Delta f}$) except for an unpadded rectangular window |
+| Coherent-gain-normalized power spectrum | $P_k = m_k\lvert X_k\rvert^2 / S_1^{2}$ ($\tfrac12\lvert C_k\rvert^2$ interior; $\lvert C_k\rvert^2$ at DC/Nyquist) | $U^2$ | SciPy `scaling="spectrum"`; sum over bins is **not** the total power for non-rectangular windows |
+| Power spectral density | $S_k = m_k\,\Delta t\,\lvert X_k\rvert^2 / S_2$ | $U^2/\mathrm{Hz}$ | SciPy `scaling="density"`, GWpy/GWexpy `psd` |
 | Amplitude spectral density | $\sqrt{S_k}$ | $U/\sqrt{\mathrm{Hz}}$ | GWpy/GWexpy `asd` |
-| Bin-integrated power | $S_k\,\Delta f$ | $U^2$ | PSD integrated over one bin of width $\Delta f$; its square root $\sqrt{S_k\,\Delta f}=\mathrm{ASD}_k\sqrt{\Delta f}$ is the bin RMS amplitude |
+| Bin-integrated power | $S_k\,\Delta f$ | $U^2$ | PSD integrated over one bin of width $\Delta f$; its square root $\sqrt{S_k\,\Delta f}=\mathrm{ASD}_k\sqrt{\Delta f}$ is the **bin RMS** |
 
 **[Math]** for the definitions; the tool names in the notes are verified in {ref}`spectral-conventions-en-tools`.
 
@@ -147,7 +147,7 @@ For an unpadded record, $\mathrm{ENBW}=\Delta f\cdot N S_2/S_1^2$, which is $\De
 The ratio of the power spectrum to the PSD is then exactly this bandwidth:
 
 $$
-\frac{P_k}{S_k} = \frac{2|X_k|^2/S_1^{2}}{2\Delta t\,|X_k|^2/S_2}
+\frac{P_k}{S_k} = \frac{m_k|X_k|^2/S_1^{2}}{m_k\Delta t\,|X_k|^2/S_2}
 = \frac{S_2}{\Delta t\,S_1^{2}} = \mathrm{ENBW}\quad[\mathrm{Hz}] ,
 $$
 
@@ -459,7 +459,8 @@ This page documents the behavior and does not change it.
 | Tool | GUI/API name | Mathematical quantity | Unit | Normalization and settings that matter |
 | --- | --- | --- | --- | --- |
 | NumPy 2.5 | `numpy.fft.fft`, `rfft` | raw DFT $X_k$ **[Doc]** | $U$ | default `norm="backward"`: forward unscaled, inverse $1/N$; no window, no one-sided doubling |
-| SciPy 1.18 | `signal.periodogram`, `welch`, `csd` | PSD (`scaling="density"`, default) or power spectrum (`scaling="spectrum"`) **[Doc]** | $U^2/\mathrm{Hz}$ or $U^2$ | one-sided for real data; `welch` default window Hann, `detrend="constant"`, `average="mean"` (`"median"` available), default overlap half a segment; `periodogram` default window rectangular |
+| SciPy 1.18 | `signal.periodogram`, `welch` | PSD (`scaling="density"`, default) or coherent-gain-normalized power spectrum (`scaling="spectrum"`) **[Doc]** | $U^2/\mathrm{Hz}$ (PSD) or $U^2$ (power spectrum) | one-sided for real data; `welch` default window Hann, `detrend="constant"`, `average="mean"` (`"median"` available), default overlap half a segment; `periodogram` default window rectangular |
+| SciPy 1.18 | `signal.csd` | CSD (`scaling="density"`, default) or cross spectrum (`scaling="spectrum"`) **[Doc]** | $U_xU_y/\mathrm{Hz}$ (CSD) or $U_xU_y$ (cross spectrum) | same window, detrend and averaging conventions as `welch`; computes $\langle X^* Y\rangle$ **[Doc]** |
 | SciPy 1.18 | `signal.stft` | complex STFT | $U$ (`scaling="spectrum"`, default) | divided by $\sum w$; `scaling="psd"` gives a density scaling **[Doc]** |
 | GWpy 4.0.1 | `TimeSeries.fft()` | complex peak amplitude spectrum | $U$ | `rfft(x, n=nfft)/nfft`, every bin but DC doubled (the Nyquist bin too); no window **[Source]** |
 | GWpy 4.0.1 | `psd()` | PSD | $U^2/\mathrm{Hz}$ | `welch`/`median` through SciPy; default method `median`, default window Hann, `fftlength=None` uses the whole series **[Source]** |
@@ -502,7 +503,8 @@ This page documents the behavior and does not change it.
 | Virgo dataDisplay | "FFTTIME" | "module of the Fourier Transform" versus UTC time **[Doc]** | $U/\sqrt{\mathrm{Hz}}$ label always, even with the `1/Hz` option | "Time resolution" sets how many FFTs are averaged per time bin; Hanning window and `median`, `decay` options |
 | LIGO DTT | none found | | | |
 
-For GWpy `fftgram` in 4.0.1 **[Run]**: the squared magnitude equals half the PSD of the same window and length (ratio 0.5 for 2 s and 4 s segments), so the values are in $U/\sqrt{\mathrm{Hz}}$ while the `Spectrogram` unit label is $U$.
+For GWpy `fftgram` in 4.0.1 **[Run]**: under the same window, segment length, detrending and density normalization, the squared magnitude satisfies $|\mathrm{STFT}_k|^2 = S_k / 2$ for **interior frequency bins**, and $|\mathrm{STFT}_k|^2 = S_k$ at **DC and the even-length Nyquist bin** (confirmed at 1.0, 0.5 and 1.0 respectively).
+Thus the values are in $U/\sqrt{\mathrm{Hz}}$ while the `Spectrogram` unit label is $U$.
 Do not read `fftgram` values as peak amplitudes in $U$.
 
 ### 6.3 Practical consequences
@@ -521,11 +523,11 @@ For algorithms and API usage see the [Time Series API](../reference/api/timeseri
 SciPy states that $P_{xy}$ is computed with "the conjugate FFT of $X$ multiplied by the FFT of $Y$" **[Doc]**:
 
 $$
-S_{xy}(f) = \big\langle X^*(f)\,Y(f)\big\rangle\cdot\frac{2\Delta t}{S_2}
+S_{xy}(f_k) = \frac{m_k\,\Delta t}{S_2}\left\langle X_k^*\,Y_k\right\rangle
 \quad[U_xU_y/\mathrm{Hz}],
 $$
 
-and GWpy's `csd` follows the same order, with the first series conjugated.
+where $m_k$ is as defined in Section 2 ($m_k=1$ at DC and even-length Nyquist, $m_k=2$ at interior bins), and GWpy's `csd` follows the same order, with the first series conjugated.
 Swapping the arguments conjugates the result ($S_{yx}=S_{xy}^*$), flipping the sign of the phase.
 The CSD of a series with itself is its PSD.
 **[Run]**: for white noise $x$ and $y=0.5\,x(t-8\Delta t)$ (circular delay of 8 samples at 1024 Hz), at 100 Hz the phase of `x.csd(y)` is $+1.3744$ rad, that of `y.csd(x)` is $-1.3744$ rad, and the expected $\arg e^{-2\pi i f\tau_d}$ is $1.3745$ rad (the value $-4.909$ wrapped by $2\pi$).

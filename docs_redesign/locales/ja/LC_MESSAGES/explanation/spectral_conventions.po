@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 16:03+0900\n"
+"POT-Creation-Date: 2026-11-29 17:29+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -383,8 +383,8 @@ msgstr "2. スペクトルの種類と物理単位"
 #: ../../explanation/spectral_conventions.md:119
 #: 173d210097ac400381717ba1e737a560
 #, python-brace-format
-msgid "All formulas below are for a real input of unit $U$ and a **one-sided** spectrum ($0\\le f\\le f_s/2$). Let $w_n$ be a window of $L$ samples ($w_n=1$ for the rectangular window) and $\\mathrm{rfft}$ the DFT of the windowed, optionally zero-padded block. Write $S_1=\\sum_n w_n$ and $S_2=\\sum_n w_n^2$. Define the interior bins as $0<k<N/2$."
-msgstr "以下の式はすべて、単位 $U$ の実数入力に対する**片側**スペクトル（$0\\le f\\le f_s/2$）についてのものです。$w_n$ を $L$ 点の窓関数（矩形窓では $w_n=1$）、$\\mathrm{rfft}$ を窓掛けおよび（必要に応じた）ゼロパディング後の DFT とします。$S_1=\\sum_n w_n$、$S_2=\\sum_n w_n^2$ と置き、内部ビンを $0<k<N/2$ と定義します。"
+msgid "All formulas below are for a real input of unit $U$ and a **one-sided** spectrum ($0\\le f\\le f_s/2$). Let $w_n$ be a window of $L$ samples ($w_n=1$ for the rectangular window) and $\\mathrm{rfft}$ the DFT of the windowed, optionally zero-padded block. Write $S_1=\\sum_n w_n$ and $S_2=\\sum_n w_n^2$. Define the interior bins as $0<k<N/2$, and let $m_k=1$ at DC ($k=0$) and at the even-length Nyquist bin ($k=N/2$), and $m_k=2$ at all other (interior) bins."
+msgstr "以下の式はすべて、単位 $U$ の実数入力に対する**片側**スペクトル（$0\\le f\\le f_s/2$）についてのものです。$w_n$ を $L$ 点の窓関数（矩形窓では $w_n=1$）、$\\mathrm{rfft}$ を窓掛けおよび（必要に応じた）ゼロパディング後の DFT とします。$S_1=\\sum_n w_n$、$S_2=\\sum_n w_n^2$ と置き、内部ビンを $0<k<N/2$、片側スペクトルの係数を DC（$k=0$）および偶数長 FFT の Nyquist ビン（$k=N/2$）で $m_k=1$、それ以外の内部ビンで $m_k=2$ と定義します。"
 
 #: ../../explanation/spectral_conventions.md:14
 #: e12a5a4e28d7447fa5ec798d90e106bd
@@ -423,10 +423,9 @@ msgid "Complex amplitude spectrum"
 msgstr "複素振幅スペクトル"
 
 #: ../../explanation/spectral_conventions.md:14
-#: fef2962bea48400e89a8a27dc48f38fd
-#, python-brace-format
-msgid "$C_k = 2X_k/S_1$ (interior), $C_0 = X_0/S_1$, $C_{N/2}=X_{N/2}/S_1$"
-msgstr "$C_k = 2X_k/S_1$（内部ビン）、$C_0 = X_0/S_1$、$C_{N/2}=X_{N/2}/S_1$"
+#: e4e41820b5774e54a0b1281c2755647e
+msgid "$C_k = m_k X_k / S_1$"
+msgstr "$C_k = m_k X_k / S_1$"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 0111247aa64447aa961dbca0a1937166
@@ -454,15 +453,15 @@ msgid "for a sinusoid $A\\sin(2\\pi f_k t)$, $\\lvert C_k\\rvert = A$"
 msgstr "正弦波 $A\\sin(2\\pi f_k t)$ に対して $\\lvert C_k\\rvert = A$"
 
 #: ../../explanation/spectral_conventions.md:14
-#: 4d2d2862c65540129ddcf8d28c28b289
-msgid "RMS amplitude spectrum"
-msgstr "RMS 振幅スペクトル"
+#: dcd02119725b430cb4805d0d6d372674
+msgid "Coherent-gain-normalized RMS amplitude spectrum"
+msgstr "コヒーレントゲイン正規化 RMS 振幅スペクトル"
 
 #: ../../explanation/spectral_conventions.md:14
-#: 8e82ccff62e34ff0b625a21c6c98e12c
+#: 3ca11ad4b9ce4851b437e83b7826d2a2
 #, python-brace-format
-msgid "$\\lvert C_k\\rvert/\\sqrt{2}$ (interior)"
-msgstr "$\\lvert C_k\\rvert/\\sqrt{2}$（内部ビン）"
+msgid "$\\sqrt{P_k}$ ($\\lvert C_k\\rvert/\\sqrt{2}$ interior; $\\lvert C_k\\rvert$ at DC/Nyquist)"
+msgstr "$\\sqrt{P_k}$（内部ビンで $\\lvert C_k\\rvert/\\sqrt{2}$、DC/Nyquist で $\\lvert C_k\\rvert$）"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 5e5767083e224d72b829df078c26c181
@@ -470,21 +469,20 @@ msgid "$U_{\\mathrm{rms}}$"
 msgstr "$U_{\\mathrm{rms}}$"
 
 #: ../../explanation/spectral_conventions.md:14
-#: 505cbc5ce9b34241a730d622195bf3b5
-#, python-brace-format
-msgid "coherent-gain-normalized; for a sinusoid, $A/\\sqrt{2}$; DC and Nyquist are not divided"
-msgstr "コヒーレントゲイン正規化済み。正弦波に対して $A/\\sqrt{2}$。DC と Nyquist は $\\sqrt{2}$ で割らない"
+#: 396c76225fa541df8571adfa02e37e34
+msgid "equals $\\mathrm{ASD}_k\\sqrt{\\mathrm{ENBW}}$; distinct from bin RMS ($\\mathrm{ASD}_k\\sqrt{\\Delta f}$) except for an unpadded rectangular window"
+msgstr "$\\mathrm{ASD}_k\\sqrt{\\mathrm{ENBW}}$ に等しく、ゼロパディングなしの矩形窓を除きビン RMS（$\\mathrm{ASD}_k\\sqrt{\\Delta f}$）とは異なる"
 
 #: ../../explanation/spectral_conventions.md:14
-#: 60493b682d524125bc436d4034629836
-msgid "Power spectrum (bin power)"
-msgstr "パワースペクトル（ビンパワー）"
+#: 8580dd3b859d44508c32d4ef3d4cd72c
+msgid "Coherent-gain-normalized power spectrum"
+msgstr "コヒーレントゲイン正規化パワースペクトル"
 
 #: ../../explanation/spectral_conventions.md:14
-#: d34917366aac403bb4ef829e6379b489
+#: de65828e8c3a4c61b71b56d5e1b6c3c5
 #, python-brace-format
-msgid "$P_k=\\tfrac12\\lvert C_k\\rvert^2 = 2\\lvert X_k\\rvert^2/S_1^{2}$"
-msgstr "$P_k=\\tfrac12\\lvert C_k\\rvert^2 = 2\\lvert X_k\\rvert^2/S_1^{2}$"
+msgid "$P_k = m_k\\lvert X_k\\rvert^2 / S_1^{2}$ ($\\tfrac12\\lvert C_k\\rvert^2$ interior; $\\lvert C_k\\rvert^2$ at DC/Nyquist)"
+msgstr "$P_k = m_k\\lvert X_k\\rvert^2 / S_1^{2}$（内部ビンで $\\tfrac12\\lvert C_k\\rvert^2$、DC/Nyquist で $\\lvert C_k\\rvert^2$）"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 916c3a8e7b6f487b91038de93a509fc8 ae1170dcbc3b49e6b86304d9465949ba
@@ -502,9 +500,9 @@ msgid "Power spectral density"
 msgstr "パワースペクトル密度（PSD）"
 
 #: ../../explanation/spectral_conventions.md:14
-#: 0484268319a9405baa857e80669e38b8
-msgid "$S_k = 2\\,\\Delta t\\,\\lvert X_k\\rvert^2 / S_2$ (interior); DC and Nyquist without the factor 2"
-msgstr "$S_k = 2\\,\\Delta t\\,\\lvert X_k\\rvert^2 / S_2$（内部ビン）。DC と Nyquist には係数 2 が付かない"
+#: d34917366aac403bb4ef829e6379b489
+msgid "$S_k = m_k\\,\\Delta t\\,\\lvert X_k\\rvert^2 / S_2$"
+msgstr "$S_k = m_k\\,\\Delta t\\,\\lvert X_k\\rvert^2 / S_2$"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 33ee0f563d624239ba112151b0012816 965c9e20eb824115b132352f9ece446d
@@ -551,8 +549,8 @@ msgstr "$S_k\\,\\Delta f$"
 #: ../../explanation/spectral_conventions.md:14
 #: 0c93068896124964a7d9f36a9b9b531e
 #, python-brace-format
-msgid "PSD integrated over one bin of width $\\Delta f$; its square root $\\sqrt{S_k\\,\\Delta f}=\\mathrm{ASD}_k\\sqrt{\\Delta f}$ is the bin RMS amplitude"
-msgstr "幅 $\\Delta f$ の 1 ビンにわたって PSD を積分した量。その平方根 $\\sqrt{S_k\\,\\Delta f}=\\mathrm{ASD}_k\\sqrt{\\Delta f}$ がビン RMS 振幅"
+msgid "PSD integrated over one bin of width $\\Delta f$; its square root $\\sqrt{S_k\\,\\Delta f}=\\mathrm{ASD}_k\\sqrt{\\Delta f}$ is the **bin RMS**"
+msgstr "幅 $\\Delta f$ の 1 ビンにわたって PSD を積分した量。その平方根 $\\sqrt{S_k\\,\\Delta f}=\\mathrm{ASD}_k\\sqrt{\\Delta f}$ が**ビン RMS**"
 
 #: ../../explanation/spectral_conventions.md:135
 #: e8fb0d0025e140a5ba62141d6129b3f4
@@ -592,11 +590,11 @@ msgstr "パディングがない場合、$\\mathrm{ENBW}=\\Delta f\\cdot N S_2/S
 #: 3e221cccd48742e38124c13f7f6c6007
 msgid ""
 "\n"
-"\\frac{P_k}{S_k} = \\frac{2|X_k|^2/S_1^{2}}{2\\Delta t\\,|X_k|^2/S_2}\n"
+"\\frac{P_k}{S_k} = \\frac{m_k|X_k|^2/S_1^{2}}{m_k\\Delta t\\,|X_k|^2/S_2}\n"
 "= \\frac{S_2}{\\Delta t\\,S_1^{2}} = \\mathrm{ENBW}\\quad[\\mathrm{Hz}] ,\n"
 msgstr ""
 "\n"
-"\\frac{P_k}{S_k} = \\frac{2|X_k|^2/S_1^{2}}{2\\Delta t\\,|X_k|^2/S_2}\n"
+"\\frac{P_k}{S_k} = \\frac{m_k|X_k|^2/S_1^{2}}{m_k\\Delta t\\,|X_k|^2/S_2}\n"
 "= \\frac{S_2}{\\Delta t\\,S_1^{2}} = \\mathrm{ENBW}\\quad[\\mathrm{Hz}] ,\n"
 
 #: ../../explanation/spectral_conventions.md:154
@@ -823,7 +821,7 @@ msgid "Coherent gain $\\mathrm{CG}=S_1/N$"
 msgstr "コヒーレントゲイン $\\mathrm{CG}=S_1/N$"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9d60adbe99a24f6dab5019444ab1c5ba
 #, python-brace-format
 msgid "$\\mathrm{ENBW}/\\Delta f$"
@@ -840,13 +838,13 @@ msgid "Rectangular (`boxcar`)"
 msgstr "矩形窓（`boxcar`）"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 58ed0d8a9f1f4063b564cbe20afb5dea ab6b06c7856c487fa520aeb1bdb2d0de
 msgid "1"
 msgstr "1"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: e10a7d4d448942459598425c49d3bec0
 msgid "Hann"
 msgstr "Hann"
@@ -857,13 +855,13 @@ msgid "0.5"
 msgstr "0.5"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: fae2386ddaba4111bcbdda70fd84ce86
 msgid "1.5"
 msgstr "1.5"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 3a56a20a13634df98133f4a04bb34cd8
 msgid "1.2247"
 msgstr "1.2247"
@@ -879,7 +877,7 @@ msgid "0.2156"
 msgstr "0.2156"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 8241dd4a443b4b4fbc83aa17027d6ee4
 msgid "3.770"
 msgstr "3.770"
@@ -1248,7 +1246,7 @@ msgid "Stationary signal (line or noise)"
 msgstr "定常信号（輝線または雑音）"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 01937be548574c7b89db40c398916e79
 msgid "Finite transient"
 msgstr "有限時間の過渡信号"
@@ -1355,7 +1353,7 @@ msgid "Transform length $T$"
 msgstr "変換時間長 $T$"
 
 #: ../../explanation/spectral_conventions.md:14
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 2121f39f1acd41d6980b714655fa4182
 msgid "$\\Delta f$"
 msgstr "$\\Delta f$"
@@ -1590,30 +1588,51 @@ msgid "default `norm=\"backward\"`: forward unscaled, inverse $1/N$; no window, 
 msgstr "既定 `norm=\"backward\"`: 順変換はスケーリングなし、逆変換に $1/N$。窓関数なし、片側 2 倍なし"
 
 #: ../../explanation/spectral_conventions.md:14
-#: 8884ca31ad6d4273b04a1cb3920d36c7
+#: 8884ca31ad6d4273b04a1cb3920d36c7 a31dd3f361f14f5d8cb400c157d7e6d4
 msgid "SciPy 1.18"
 msgstr "SciPy 1.18"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 1f001d48c97c4a47ba8eb72e5b2b2262
-msgid "`signal.periodogram`, `welch`, `csd`"
-msgstr "`signal.periodogram`, `welch`, `csd`"
+msgid "`signal.periodogram`, `welch`"
+msgstr "`signal.periodogram`, `welch`"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 285a5e7473e249408003d943f7352d79
-msgid "PSD (`scaling=\"density\"`, default) or power spectrum (`scaling=\"spectrum\"`) **[Doc]**"
-msgstr "PSD（`scaling=\"density\"`、既定）またはパワースペクトル（`scaling=\"spectrum\"`）**[Doc]**"
+msgid "PSD (`scaling=\"density\"`, default) or coherent-gain-normalized power spectrum (`scaling=\"spectrum\"`) **[Doc]**"
+msgstr "PSD（`scaling=\"density\"`、既定）またはコヒーレントゲイン正規化パワースペクトル（`scaling=\"spectrum\"`）**[Doc]**"
 
 #: ../../explanation/spectral_conventions.md:14
-#: bbf336ed116b44f781cdcc26a81204e8
+#: d4b0e8a75b83494e889df9e264e42508
 #, python-brace-format
-msgid "$U^2/\\mathrm{Hz}$ or $U^2$"
-msgstr "$U^2/\\mathrm{Hz}$ または $U^2$"
+msgid "$U^2/\\mathrm{Hz}$ (PSD) or $U^2$ (power spectrum)"
+msgstr "$U^2/\\mathrm{Hz}$（PSD）または $U^2$（パワースペクトル）"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 273923613d194efb819fe4693f314248
 msgid "one-sided for real data; `welch` default window Hann, `detrend=\"constant\"`, `average=\"mean\"` (`\"median\"` available), default overlap half a segment; `periodogram` default window rectangular"
 msgstr "実データでは片側。`welch` の既定は Hann 窓、`detrend=\"constant\"`、`average=\"mean\"`（`\"median\"` も可）、オーバーラップ 50 %。`periodogram` の既定は矩形窓"
+
+#: ../../explanation/spectral_conventions.md:14
+#: 2048fe4fe2124beda4d4219b65503968
+msgid "`signal.csd`"
+msgstr "`signal.csd`"
+
+#: ../../explanation/spectral_conventions.md:14
+#: 285a5e7473e249408003d943f7352d79
+msgid "CSD (`scaling=\"density\"`, default) or cross spectrum (`scaling=\"spectrum\"`) **[Doc]**"
+msgstr "CSD（`scaling=\"density\"`、既定）またはクロススペクトル（`scaling=\"spectrum\"`）**[Doc]**"
+
+#: ../../explanation/spectral_conventions.md:14
+#: d4b0e8a75b83494e889df9e264e42508
+#, python-brace-format
+msgid "$U_xU_y/\\mathrm{Hz}$ (CSD) or $U_xU_y$ (cross spectrum)"
+msgstr "$U_xU_y/\\mathrm{Hz}$（CSD）または $U_xU_y$（クロススペクトル）"
+
+#: ../../explanation/spectral_conventions.md:14
+#: ebddafda0158420996ec56aaf7c91bc7
+msgid "same window, detrend and averaging conventions as `welch`; computes $\\langle X^* Y\\rangle$ **[Doc]**"
+msgstr "窓関数・detrend・平均化規約は `welch` と同一。$\\langle X^* Y\\rangle$ を計算 **[Doc]**"
 
 #: ../../explanation/spectral_conventions.md:14
 #: 2048fe4fe2124beda4d4219b65503968
@@ -1781,60 +1800,60 @@ msgstr "既定では $U/\\sqrt{\\mathrm{Hz}}$、`1/Hz` オプション時は $U/
 msgid "Hanning window; average of FFT **modules**; see Section 8"
 msgstr "Hanning 窓、FFT **絶対値（modules）** の平均（9 節参照）"
 
-#: ../../explanation/spectral_conventions.md:473
+#: ../../explanation/spectral_conventions.md:474
 #: 66ee6c29cc61465e9ba22176b8175eef
 msgid "**LIGO DiagGui/DTT** (source: `cds/software/dtt` commit `6d35e62a` and `cds/software/gds-sigp` commit `6c85f215`, both public; the LIGO DCC manual is behind a login and was not read) **[Source]**:"
 msgstr "**LIGO DiagGui/DTT**（ソース: 公開リポジトリ `cds/software/dtt` コミット `6d35e62a` および `cds/software/gds-sigp` コミット `6c85f215`。LIGO DCC マニュアルはログイン必須のため未読）**[Source]**:"
 
-#: ../../explanation/spectral_conventions.md:475
+#: ../../explanation/spectral_conventions.md:476
 #: 614f8c7559f844b0b4e1ee3938429272
 msgid "The plot type internally named `kPTPowerSpectrum` is saved with the calibration kind `kCalDensityAmpPerRtHz`, an amplitude density per $\\sqrt{\\mathrm{Hz}}$."
 msgstr "内部的に `kPTPowerSpectrum` と呼ばれるプロット種別は、`kCalDensityAmpPerRtHz`（$\\sqrt{\\mathrm{Hz}}$ あたりの振幅密度）の校正種別で保存されます。"
 
-#: ../../explanation/spectral_conventions.md:476
+#: ../../explanation/spectral_conventions.md:477
 #: 0068760b8eac4761a187d9b6c0cdd8bd
 #, python-brace-format
 msgid "The window is normalized to unit mean square, $\\tilde w=w/\\sqrt{S_2/N}$. The transform is scaled by $\\sqrt{\\Delta t/N}$, so $\\tilde X_k=\\sqrt{\\Delta t/N}\\,\\mathrm{DFT}(\\tilde w x)_k$. The spectrum is $\\sqrt2|\\tilde X_k|$ for bins above DC and $|\\tilde X_0|$ for DC, which is $\\sqrt{S_k}$ of Section 2 (the one-sided ASD)."
 msgstr "窓関数は二乗平均が 1 になるよう $\\tilde w=w/\\sqrt{S_2/N}$ と正規化され、変換には $\\sqrt{\\Delta t/N}$ が掛かり $\\tilde X_k=\\sqrt{\\Delta t/N}\\,\\mathrm{DFT}(\\tilde w x)_k$ となります。スペクトルは DC より上のビンで $\\sqrt2|\\tilde X_k|$、DC で $|\\tilde X_0|$ となり、これは 2 節の $\\sqrt{S_k}$（片側 ASD）と一致します。"
 
-#: ../../explanation/spectral_conventions.md:479
+#: ../../explanation/spectral_conventions.md:480
 #: 7050509e25b5431d96854bb3aa03fb16
 msgid "Averaging is a root-mean-square over spectra (`AVG_LINEAR_SQUARE`) or its exponential variant, that is a power average followed by a square root; this is the same estimator family as Welch, not a magnitude average."
 msgstr "平均化はスペクトルの二乗平均平方根（`AVG_LINEAR_SQUARE` またはその指数平均版）、すなわちパワー平均の平方根であり、絶対値平均ではなく Welch 法と同じ推定量族に属します。"
 
-#: ../../explanation/spectral_conventions.md:480
+#: ../../explanation/spectral_conventions.md:481
 #: 8a9447b798f24d32bb2b700afb214749
 #, python-brace-format
 msgid "The \"bandwidth\" stored in the result header is $\\Delta f/\\overline{\\tilde w}^{\\,2}$, which equals the ENBW because $\\tilde w$ has unit mean square. This is derived from reading the code; it was not run."
 msgstr "結果ヘッダに保存される「帯域幅」は $\\Delta f/\\overline{\\tilde w}^{\\,2}$ であり、$\\tilde w$ の二乗平均が 1 であるため ENBW に一致します（ソース読解による確認であり実行はしていません）。"
 
-#: ../../explanation/spectral_conventions.md:482
+#: ../../explanation/spectral_conventions.md:483
 #: 2e63a9da6ece4ad5b8d0698d28003513
 #, python-brace-format
 msgid "Cross spectra are computed by a routine returning $2X_A\\overline{X_B}$ for the argument order passed (A, B) and the transfer function is formed from the cross spectrum divided by the square of the A-channel \"Power Spectrum\" trace. I did not trace the display-level sign of the phase, so the sign of DTT's transfer-function phase should be checked against a known delay before comparing it with the GWpy convention in Section 7."
 msgstr "クロススペクトルは引数順 (A, B) に対して $2X_A\\overline{X_B}$ を返すルーチンで計算され、伝達関数はクロススペクトルを A チャンネルの \"Power Spectrum\" の二乗で割って作られます。表示層での位相符号までは追跡していないため、7 節の GWpy 規約と比較する際は既知の遅延信号で符号を確認してください。"
 
-#: ../../explanation/spectral_conventions.md:484
+#: ../../explanation/spectral_conventions.md:485
 #: 21e239b71a5d4333a359e973f3111e61
 msgid "No spectrogram plot type was found in the source examined; DTT's results are the time series, power spectrum, cross spectrum (\"cross-correlation\" in the code), coherence and transfer function."
 msgstr "調査したソースコード中にスペクトログラムのプロット種別は見当たりませんでした。DTT の出力は時系列、パワースペクトル、クロススペクトル（コード上の名称は \"cross-correlation\"）、コヒーレンス、伝達関数です。"
 
-#: ../../explanation/spectral_conventions.md:486
+#: ../../explanation/spectral_conventions.md:487
 #: ae2b6e9c6ed34a9bafd51384769987af
 msgid "**Virgo dataDisplay** (manual VIR-0047C-21, 3 June 2022; the maintainers' local copy was read, and the document is hosted on the Virgo TDS and may require access) **[Doc]**:"
 msgstr "**Virgo dataDisplay**（マニュアル VIR-0047C-21、2022年6月3日版。メンテナ保管のローカル写しを参照。原本は Virgo TDS 上にありアクセス権が必要な場合があります）**[Doc]**:"
 
-#: ../../explanation/spectral_conventions.md:488
+#: ../../explanation/spectral_conventions.md:489
 #: 1a85b51829374b4ebedcded5e2deb6da
 msgid "FFT: \"the module of the Fourier Transform of the channel (amplitude spectral density of the noise in this channel)\"; each data stretch is multiplied by a Hanning window; \"Number of FFTs to average\" is described as the number of **modules** of the FFT averaged; the `median` option computes a median FFT module; `1/Hz` shows \"the FFT module in 1/Hz units instead of 1/sqrt(Hz) units\"; `noDC` subtracts the mean of the last FFT."
 msgstr "FFT: 「チャンネルのフーリエ変換の絶対値（雑音の振幅スペクトル密度）」と記載され、各区間に Hanning 窓を掛け、\"Number of FFTs to average\" は平均する FFT の**絶対値（modules）**の個数と説明されています。`median` オプションは FFT 絶対値の中央値、`1/Hz` は 1/sqrt(Hz) ではなく 1/Hz 単位の FFT 絶対値表示、`noDC` は最後の FFT 区間の平均値減算を行います。"
 
-#: ../../explanation/spectral_conventions.md:489
+#: ../../explanation/spectral_conventions.md:490
 #: 9a34ea5750a347a8ac811c4dcd03b270
 msgid "The manual does not give a formula for the scale factor, and the Frv source that performs the computation was not available. The amplitude-versus-power averaging is therefore stated as documented wording, and the bias of averaging magnitudes in Section 4.5 is a mathematical consequence **if** modules are averaged without correction, not a statement about the implementation **[Hypothesis]**."
 msgstr "マニュアルにはスケーリング係数の数式が記載されておらず、実際の計算を担う Frv のソースコードも入手できていません。したがって振幅平均かパワー平均かの記述はマニュアルの文言に基づくものであり、4.5 節のバイアスは仮に補正なしで絶対値平均を行っている**場合**の数学的帰結であって、実装仕様を断定するものではありません **[Hypothesis]**。"
 
-#: ../../explanation/spectral_conventions.md:492
+#: ../../explanation/spectral_conventions.md:493
 #: e6d6a4a291724bb78a48cae7c880ed40
 msgid "6.2 Time-frequency outputs"
 msgstr "6.2 時間周波数表現の出力"
@@ -1980,61 +1999,61 @@ msgstr "LIGO DTT"
 msgid "none found"
 msgstr "該当なし（未確認）"
 
-#: ../../explanation/spectral_conventions.md:505
-#: 095640458eae4596a09c50fa63394158
-msgid "For GWpy `fftgram` in 4.0.1 **[Run]**: the squared magnitude equals half the PSD of the same window and length (ratio 0.5 for 2 s and 4 s segments), so the values are in $U/\\sqrt{\\mathrm{Hz}}$ while the `Spectrogram` unit label is $U$. Do not read `fftgram` values as peak amplitudes in $U$."
-msgstr "GWpy 4.0.1 の `fftgram` では **[Run]**、同じ窓・同じ長さの PSD に対して絶対値二乗がちょうど半分（2 秒・4 秒セグメントとも比 0.5）になるため、数値は $U/\\sqrt{\\mathrm{Hz}}$ スケールであるにもかかわらず `Spectrogram` の単位表記は $U$ になります。`fftgram` の値を単位 $U$ のピーク振幅と解釈しないでください。"
+#: ../../explanation/spectral_conventions.md:506
+#: a9cad5be471c482e8cf87460fe8464a2
+msgid "For GWpy `fftgram` in 4.0.1 **[Run]**: under the same window, segment length, detrending and density normalization, the squared magnitude satisfies $|\\mathrm{STFT}_k|^2 = S_k / 2$ for **interior frequency bins**, and $|\\mathrm{STFT}_k|^2 = S_k$ at **DC and the even-length Nyquist bin** (confirmed at 1.0, 0.5 and 1.0 respectively). Thus the values are in $U/\\sqrt{\\mathrm{Hz}}$ while the `Spectrogram` unit label is $U$. Do not read `fftgram` values as peak amplitudes in $U$."
+msgstr "GWpy 4.0.1 の `fftgram` では **[Run]**、同じ窓関数・セグメント長・detrend・密度正規化の条件のもとで、絶対値二乗と片側 PSD の関係は**内部周波数ビン**で $|\\mathrm{STFT}_k|^2 = S_k / 2$、**DC および偶数長 FFT の Nyquist ビン**で $|\\mathrm{STFT}_k|^2 = S_k$ になります（実測比はそれぞれ 1.0、0.5、1.0）。したがって数値は $U/\\sqrt{\\mathrm{Hz}}$ スケールであるにもかかわらず `Spectrogram` の単位表記は $U$ になります。`fftgram` の値を単位 $U$ のピーク振幅と解釈しないでください。"
 
-#: ../../explanation/spectral_conventions.md:508
+#: ../../explanation/spectral_conventions.md:510
 #: d0806398da594789b2a8782fd7589b2d
 msgid "6.3 Practical consequences"
 msgstr "6.3 実務上の注意点"
 
-#: ../../explanation/spectral_conventions.md:510
+#: ../../explanation/spectral_conventions.md:512
 #: 08a8506f10ad4c61b33c0a62b255f2b4
 msgid "The same label and unit can hide different numbers, because the window, the averaging estimator, the one-sided convention and the detrending differ. For example, a quantity in $U/\\sqrt{\\mathrm{Hz}}$ computed with a magnitude average is lower than the Welch ASD by 0.886 for Gaussian noise ({ref}`spectral-conventions-en-averaging`); a Hann spectrum divided by $\\sqrt{\\Delta f}$ instead of $\\sqrt{\\mathrm{ENBW}}$ is wrong by 1.2247. Compare two spectra only after matching the estimator, the window, the averaging and the unit."
 msgstr "同じ名称や単位であっても、窓関数、平均化手法、片側表現の係数、detrend の有無によって数値は異なります。たとえば $U/\\sqrt{\\mathrm{Hz}}$ 表記であっても絶対値平均による値はガウス雑音で Welch ASD の 0.886 倍になり（{ref}`spectral-conventions-en-averaging`）、Hann 窓のスペクトルを $\\sqrt{\\mathrm{ENBW}}$ ではなく $\\sqrt{\\Delta f}$ で割ると 1.2247 倍ずれます。異なるツールのスペクトルは、推定量・窓関数・平均化・単位を揃えた上で比較してください。"
 
-#: ../../explanation/spectral_conventions.md:515
+#: ../../explanation/spectral_conventions.md:517
 #: 7d58ee98298b4929bfde740e45c51c9a
 msgid "7. Related spectral quantities"
 msgstr "7. 関連するスペクトル量"
 
-#: ../../explanation/spectral_conventions.md:517
+#: ../../explanation/spectral_conventions.md:519
 #: e5db5e71dce4415dbf47085706f18a14
 msgid "Short definitions in the one-sided density convention of SciPy, GWpy and GWexpy. For algorithms and API usage see the [Time Series API](../reference/api/timeseries), [Frequency Series API](../reference/api/frequencyseries) and [Validated Algorithms](validated_algorithms.md)."
 msgstr "SciPy・GWpy・GWexpy の片側密度規約に基づく簡潔な定義を示します。詳細なアルゴリズムと API 使用法は [Time Series API](../reference/api/timeseries)、[Frequency Series API](../reference/api/frequencyseries)、[検証済みアルゴリズム](validated_algorithms.md) を参照してください。"
 
-#: ../../explanation/spectral_conventions.md:520
+#: ../../explanation/spectral_conventions.md:522
 #: 45c3e5eaa76f453ebc4345d5dbffc6a2
 #, python-brace-format
 msgid "**Cross spectral density (CSD) and cross spectrum.** SciPy states that $P_{xy}$ is computed with \"the conjugate FFT of $X$ multiplied by the FFT of $Y$\" **[Doc]**:"
 msgstr "**クロススペクトル密度（CSD）とクロススペクトル.** SciPy は $P_{xy}$ を「$X$ の複素共役 FFT と $Y$ の FFT の積」で計算すると明記しています **[Doc]**。"
 
-#: ../../explanation/spectral_conventions.md:523
+#: ../../explanation/spectral_conventions.md:525
 #: f90334c1d6c64a43a881287bfe35c3c3
 #, python-brace-format
 msgid ""
 "\n"
-"S_{xy}(f) = \\big\\langle X^*(f)\\,Y(f)\\big\\rangle\\cdot\\frac{2\\Delta t}{S_2}\n"
+"S_{xy}(f_k) = \\frac{m_k\\,\\Delta t}{S_2}\\left\\langle X_k^*\\,Y_k\\right\\rangle\n"
 "\\quad[U_xU_y/\\mathrm{Hz}],\n"
 msgstr ""
 "\n"
-"S_{xy}(f) = \\big\\langle X^*(f)\\,Y(f)\\big\\rangle\\cdot\\frac{2\\Delta t}{S_2}\n"
+"S_{xy}(f_k) = \\frac{m_k\\,\\Delta t}{S_2}\\left\\langle X_k^*\\,Y_k\\right\\rangle\n"
 "\\quad[U_xU_y/\\mathrm{Hz}],\n"
 
-#: ../../explanation/spectral_conventions.md:528
+#: ../../explanation/spectral_conventions.md:530
 #: 7dd241bd30e348e4bfac4793279c8dcf
 #, python-brace-format
-msgid "and GWpy's `csd` follows the same order, with the first series conjugated. Swapping the arguments conjugates the result ($S_{yx}=S_{xy}^*$), flipping the sign of the phase. The CSD of a series with itself is its PSD. **[Run]**: for white noise $x$ and $y=0.5\\,x(t-8\\Delta t)$ (circular delay of 8 samples at 1024 Hz), at 100 Hz the phase of `x.csd(y)` is $+1.3744$ rad, that of `y.csd(x)` is $-1.3744$ rad, and the expected $\\arg e^{-2\\pi i f\\tau_d}$ is $1.3745$ rad (the value $-4.909$ wrapped by $2\\pi$). The \"cross spectrum\" (`scaling=\"spectrum\"`) has the window-dependent factor of Section 2.1 instead of the density."
-msgstr "GWpy の `csd` も同じ順序に従い、第 1 引数側を複素共役とします。引数を入れ替えると結果が複素共役（$S_{yx}=S_{xy}^*$）になり位相の符号が反転します。同一系列同士の CSD は PSD になります。**[Run]**: 1024 Hz の白色雑音 $x$ と $y=0.5\\,x(t-8\\Delta t)$（8 サンプルの巡回遅延）に対し、100 Hz での `x.csd(y)` の位相は $+1.3744$ rad、`y.csd(x)` は $-1.3744$ rad となり、$\\arg e^{-2\\pi i f\\tau_d}=1.3745$ rad（$-4.909$ を $2\\pi$ で折り返した値）と一致します。「クロススペクトル」（`scaling=\"spectrum\"`）には密度ではなく 2.1 節の窓依存係数が掛かります。"
+msgid "where $m_k$ is as defined in Section 2 ($m_k=1$ at DC and even-length Nyquist, $m_k=2$ at interior bins), and GWpy's `csd` follows the same order, with the first series conjugated. Swapping the arguments conjugates the result ($S_{yx}=S_{xy}^*$), flipping the sign of the phase. The CSD of a series with itself is its PSD. **[Run]**: for white noise $x$ and $y=0.5\\,x(t-8\\Delta t)$ (circular delay of 8 samples at 1024 Hz), at 100 Hz the phase of `x.csd(y)` is $+1.3744$ rad, that of `y.csd(x)` is $-1.3744$ rad, and the expected $\\arg e^{-2\\pi i f\\tau_d}$ is $1.3745$ rad (the value $-4.909$ wrapped by $2\\pi$). The \"cross spectrum\" (`scaling=\"spectrum\"`) has the window-dependent factor of Section 2.1 instead of the density."
+msgstr "ここで $m_k$ は 2 節の定義（DC および偶数長 Nyquist で $m_k=1$、内部ビンで $m_k=2$）と同じであり、GWpy の `csd` も同じ順序に従い第 1 引数側を複素共役とします。引数を入れ替えると結果が複素共役（$S_{yx}=S_{xy}^*$）になり位相の符号が反転します。同一系列同士の CSD は PSD になります。**[Run]**: 1024 Hz の白色雑音 $x$ と $y=0.5\\,x(t-8\\Delta t)$（8 サンプルの巡回遅延）に対し、100 Hz での `x.csd(y)` の位相は $+1.3744$ rad、`y.csd(x)` は $-1.3744$ rad となり、$\\arg e^{-2\\pi i f\\tau_d}=1.3745$ rad（$-4.909$ を $2\\pi$ で折り返した値）と一致します。「クロススペクトル」（`scaling=\"spectrum\"`）には密度ではなく 2.1 節の窓依存係数が掛かります。"
 
-#: ../../explanation/spectral_conventions.md:534
+#: ../../explanation/spectral_conventions.md:536
 #: 943b447a60914787a3a077f578d95865
 msgid "**Magnitude-squared coherence.**"
 msgstr "**二乗コヒーレンス（Magnitude-squared coherence）.**"
 
-#: ../../explanation/spectral_conventions.md:536
+#: ../../explanation/spectral_conventions.md:538
 #: f51fd3fc6b8e420c972e7912b6a0ed91
 msgid ""
 "\n"
@@ -2043,741 +2062,741 @@ msgstr ""
 "\n"
 "\\gamma^2_{xy}(f)=\\frac{|S_{xy}(f)|^2}{S_{xx}(f)\\,S_{yy}(f)}\\in[0,1] ,\n"
 
-#: ../../explanation/spectral_conventions.md:540
+#: ../../explanation/spectral_conventions.md:542
 #: eadcf506f291441fab9fd9958a0b95db
 msgid "dimensionless; the density normalization cancels. It requires averaging over several segments: a single segment gives exactly 1."
 msgstr "無次元量であり、密度正規化の係数は分子・分母で相殺します。複数セグメントの平均が必要であり、1 セグメントのみでは恒等的に 1 になります。"
 
-#: ../../explanation/spectral_conventions.md:543
+#: ../../explanation/spectral_conventions.md:545
 #: 5e389e948e4f4f1f818c255217cac60f
 #, python-brace-format
 msgid "**Transfer function.** With $x$ the input (reference, denominator) and $y$ the output (numerator), the estimator used by GWpy is $H_{xy}(f)=S_{xy}(f)/S_{xx}(f)=\\langle X^*Y\\rangle/\\langle|X|^2\\rangle$, which tends to $Y/X$ for a linear system without noise **[Source]**. **[Run]**: for the same pair, `x.transfer_function(y)` has magnitude 0.5006 and phase $+1.3744$ rad at 100 Hz, that is $y/x$ with $x$ as input; the delay appears as $-2\\pi f\\tau_d$ wrapped into $(-\\pi,\\pi]$. The first series (`self`) is the input and the series passed as `other` is the output. The unit is $U_y/U_x$, and a delay of the output relative to the input gives a negative phase $-2\\pi f\\tau_d$. GWexpy's steady mode is the same estimator; its `mode=\"transient\"` is the single-shot ratio $\\mathrm{FFT}_B/\\mathrm{FFT}_A$ of two transient FFTs, whose normalization cancels **[Source]**."
 msgstr "**伝達関数（Transfer function）.** $x$ を入力（参照・分母）、$y$ を出力（分子）とすると、GWpy が用いる推定量は $H_{xy}(f)=S_{xy}(f)/S_{xx}(f)=\\langle X^*Y\\rangle/\\langle|X|^2\\rangle$ であり、無雑音の線形系では $Y/X$ に収束します **[Source]**。**[Run]**: 上記と同じ組に対して `x.transfer_function(y)` は 100 Hz で振幅 0.5006、位相 $+1.3744$ rad（$x$ を入力とする $y/x$ で、遅延は $(-\\pi,\\pi]$ に折り返された $-2\\pi f\\tau_d$）を与えます。第 1 系列（`self`）が入力、`other` が出力であり、単位は $U_y/U_x$、出力の遅延は負の位相 $-2\\pi f\\tau_d$ として現れます。GWexpy の steady モードはこれと同じ推定量を用い、`mode=\"transient\"` は平均を行わない単発の比 $\\mathrm{FFT}_B/\\mathrm{FFT}_A$（正規化係数は相殺）です **[Source]**。"
 
-#: ../../explanation/spectral_conventions.md:551
+#: ../../explanation/spectral_conventions.md:553
 #: 6927622301ed4d0ba8f79e591b84312f
 msgid "**Short-time Fourier transform (STFT) and spectrogram.** The STFT is the sequence of windowed DFTs of overlapping segments, complex-valued and phase-preserving. A spectrogram is usually the squared magnitude of the STFT, scaled as a PSD per segment, or an average of PSDs per stride. Time and frequency resolution trade off: the bin spacing is $1/T_{\\mathrm{seg}}$."
 msgstr "**短時間フーリエ変換（STFT）とスペクトログラム.** STFT はオーバーラップする各セグメントに窓を掛けて DFT した複素数の系列であり、位相を保持します。スペクトログラムは通常 STFT の絶対値二乗をセグメントごとの PSD としてスケーリングしたもの、または各 stride 内の PSD 平均です。時間分解能と周波数分解能はトレードオフの関係にあり、ビン幅は $1/T_{\\mathrm{seg}}$ となります。"
 
-#: ../../explanation/spectral_conventions.md:556
+#: ../../explanation/spectral_conventions.md:558
 #: 256f4a1bceef48dd941d84d00220d31e
 msgid "**BRMS.** The band-limited RMS of Section 3.3, computed per time interval from the integrated PSD."
 msgstr "**BRMS.** 3.3 節の帯域制限 RMS を時間区間ごとに PSD の積分から求めたものです。"
 
-#: ../../explanation/spectral_conventions.md:560
+#: ../../explanation/spectral_conventions.md:562
 #: 2c430cf1450b4d029d549aba6c36538e
 msgid "8. Reproducible numerical examples"
 msgstr "8. 再現可能な数値例"
 
-#: ../../explanation/spectral_conventions.md:562
+#: ../../explanation/spectral_conventions.md:564
 #: 5be381e9acb74e5a9639f1c9e51abf8b
 #, python-brace-format
 msgid "Every number and figure on this page comes from one script, {download}`spectral_conventions_examples.py <../_static/downloads/spectral_conventions_examples.py>`. Run it in a working folder where GWexpy is installed:"
 msgstr "本ページに掲載したすべての数値と図は、単一のスクリプト {download}`spectral_conventions_examples.py <../_static/downloads/spectral_conventions_examples.py>` から生成しています。GWexpy がインストールされた作業ディレクトリで次のように実行できます。"
 
-#: ../../explanation/spectral_conventions.md:569
+#: ../../explanation/spectral_conventions.md:571
 #: 01f62f826ee6434ea389a33793d7a8df
 msgid "Fixed inputs: sampling frequency 1024 Hz; sinusoid $A=2$ V at 100 Hz (an exact bin for all record lengths used); white noise from `numpy.random.default_rng(953)` with $\\sigma=1$ V; damped oscillation $A=1$ V, $f_0=50$ Hz, $\\tau=0.1$ s for $t\\ge0$. APIs: `TimeSeries.fft` in both modes, `TimeSeries.asd`, `scipy.signal.welch` and `numpy.fft.rfft`. The test `tests/docs/test_spectral_conventions_examples.py` fails if the numbers quoted here change. Software versions of the committed figures: NumPy 2.5.5, SciPy 1.18.1, GWpy 4.0.1, Matplotlib 3.11.2."
 msgstr "固定入力条件: サンプリング周波数 1024 Hz、正弦波 $A=2$ V・100 Hz（使用した全記録長で厳密にビン中心）、白色雑音 `numpy.random.default_rng(953)`（$\\sigma=1$ V）、減衰振動 $A=1$ V・$f_0=50$ Hz・$\\tau=0.1$ s（$t\\ge0$）。使用 API: 両モードの `TimeSeries.fft`、`TimeSeries.asd`、`scipy.signal.welch`、`numpy.fft.rfft`。記載数値が変化すると `tests/docs/test_spectral_conventions_examples.py` が失敗する構成になっています。図を生成した環境: NumPy 2.5.5, SciPy 1.18.1, GWpy 4.0.1, Matplotlib 3.11.2。"
 
-#: ../../explanation/spectral_conventions.md:574
+#: ../../explanation/spectral_conventions.md:576
 #: f6500686e3b2424cbf9bfb328245ac89
 msgid "8.1 Sinusoid"
 msgstr "8.1 定常正弦波"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 634e02c1b2cc4cbd925660bee716c06a
 msgid "Peak amplitude spectrum and ASD of a 100 Hz, 2 V sinusoid for 2 s and 8 s records."
 msgstr "2 秒間および 8 秒間の 100 Hz・2 V 正弦波に対するピーク振幅スペクトルと ASD。"
 
-#: ../../explanation/spectral_conventions.md:580
+#: ../../explanation/spectral_conventions.md:582
 #: 634e02c1b2cc4cbd925660bee716c06a
 #, python-brace-format
 msgid "Figure 1. Left: peak amplitude spectrum in V of a 2 V, 100 Hz sinusoid for $T=2$ s and 8 s (rectangular window, $C_k=2X_k/S_1$); both peak at 2 V. Right: ASD in V/√Hz of the same records; the peak is $A\\sqrt{T/2}$. Computed by the script."
 msgstr "図 1. 左: $T=2$ s と 8 s における 2 V・100 Hz 正弦波のピーク振幅スペクトル [V]（矩形窓、$C_k=2X_k/S_1$）。どちらもピークは 2 V。右: 同じ信号の ASD [V/√Hz]。ピークは $A\\sqrt{T/2}$ として増加します（スクリプトによる計算）。"
 
-#: ../../explanation/spectral_conventions.md:576
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:578
+#: ../../explanation/spectral_conventions.md:594
 #: ae63955f3fd6426db65968b2b69eb6c7
 msgid "$T$"
 msgstr "$T$"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 5132885d8b06443196258298cf4df360
 msgid "peak amplitude, `TimeSeries.fft()`"
 msgstr "ピーク振幅（`TimeSeries.fft()`）"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: debafeb9e0d44285a8e812a90ec32c78
 msgid "ASD peak (rectangular)"
 msgstr "ASD ピーク（矩形窓）"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: b3dd544292224365a47225b09382a592
 #, python-brace-format
 msgid "$A\\sqrt{T/2}$"
 msgstr "$A\\sqrt{T/2}$"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 9f332e39bc18418da2742a1958fb1d9d
 msgid "ASD peak (Hann)"
 msgstr "ASD ピーク（Hann 窓）"
 
-#: ../../explanation/spectral_conventions.md:576
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:578
+#: ../../explanation/spectral_conventions.md:594
 #: 0204dc4f9021479e8c31aa9189e95687
 msgid "2 s"
 msgstr "2 s"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: b80d82dfff444322bc90767cf0d6b7c8
 msgid "0.5 Hz"
 msgstr "0.5 Hz"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 5172957e69f44fb6bc9e6675d468a1e6
 msgid "2.000 V"
 msgstr "2.000 V"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 026d657f72584eef9cfa4b8c0691e55b
 msgid "2.000 V/√Hz"
 msgstr "2.000 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: ff6c91f8f8e34c319eb5f31664c5ab05
 msgid "2.000"
 msgstr "2.000"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 3c197d17fd754f4e99122317dc9be764
 msgid "1.633 V/√Hz"
 msgstr "1.633 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:576
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:578
+#: ../../explanation/spectral_conventions.md:594
 #: 574b0087221f49e5a24536a5e6c9ebe7
 msgid "8 s"
 msgstr "8 s"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 05727b70f6bd4a019834b4bfa4cd9a88
 msgid "0.125 Hz"
 msgstr "0.125 Hz"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: ca08aa280e4547c9bcd4e21b62f75f56
 msgid "4.000 V/√Hz"
 msgstr "4.000 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: dd94717f54644c50918a65232ba9e832
 msgid "4.000"
 msgstr "4.000"
 
-#: ../../explanation/spectral_conventions.md:576
+#: ../../explanation/spectral_conventions.md:578
 #: 58fa175a4646493aa25e968aea85f005
 msgid "3.266 V/√Hz"
 msgstr "3.266 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:588
+#: ../../explanation/spectral_conventions.md:590
 #: 847cb64522ce4b9c98b91aa6b87173bb
 msgid "The Hann ASD peak is $A/\\sqrt{2\\,\\mathrm{ENBW}}$ with $\\mathrm{ENBW}=1.5\\Delta f$; the Hann peak amplitude with $S_1$ correction is 2.000 V, and 1.000 V without it (the coherent gain 0.5)."
 msgstr "Hann 窓での ASD ピークは $\\mathrm{ENBW}=1.5\\Delta f$ を用いた $A/\\sqrt{2\\,\\mathrm{ENBW}}$ です。Hann 窓のピーク振幅は $S_1$ 補正ありで 2.000 V、補正なしで 1.000 V（コヒーレントゲイン 0.5 倍）になります。"
 
-#: ../../explanation/spectral_conventions.md:590
+#: ../../explanation/spectral_conventions.md:592
 #: 71ed7f64435f4077a26c9caf93354153
 msgid "8.2 White noise"
 msgstr "8.2 白色雑音"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: f9c78a58159840a3a42f443dbc33a34a
 msgid "Peak amplitude spectrum and ASD of seeded white noise for 2 s, 8 s and 32 s records."
 msgstr "2 秒、8 秒、32 秒の白色雑音（固定 seed）に対するピーク振幅スペクトルと ASD。"
 
-#: ../../explanation/spectral_conventions.md:596
+#: ../../explanation/spectral_conventions.md:598
 #: f9c78a58159840a3a42f443dbc33a34a
 #, python-brace-format
 msgid "Figure 2. Left: peak amplitude spectrum in V of seeded white noise ($\\sigma=1$ V) for three record lengths; the level falls as $1/\\sqrt{T}$. Right: ASD in V/√Hz; the level is independent of $T$ and tends to $\\sqrt{2\\sigma^2/f_s}=0.04419$ V/√Hz (dashed). Computed by the script."
 msgstr "図 2. 左: 3 通りの記録長に対する白色雑音（$\\sigma=1$ V）のピーク振幅スペクトル [V]。レベルは $1/\\sqrt{T}$ で低下します。右: ASD [V/√Hz]。レベルは $T$ に依存せず $\\sqrt{2\\sigma^2/f_s}=0.04419$ V/√Hz（破線）に近づきます（スクリプトによる計算）。"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 8f20d1c0e9034201bdd6d1c06b6079ae
 msgid "sample std"
 msgstr "標本標準偏差"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: dcd02119725b430cb4805d0d6d372674
 msgid "RMS over bins of the peak amplitude spectrum"
 msgstr "ピーク振幅スペクトルの全ビン RMS"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: c49ac75144654bbf9237ad4968e8741c
 #, python-brace-format
 msgid "$2\\sigma/\\sqrt{N}$"
 msgstr "$2\\sigma/\\sqrt{N}$"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 05aca56c313546e18525612089f598f1
 msgid "RMS over bins of the ASD"
 msgstr "ASD の全ビン RMS"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: c01c93679c5c464fac4871763184154d
 #, python-brace-format
 msgid "$\\sqrt{2\\sigma^2/f_s}$"
 msgstr "$\\sqrt{2\\sigma^2/f_s}$"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 5a629877c6d54730a131ace99b584605
 #, python-brace-format
 msgid "ASD$\\times\\sqrt{\\Delta f}$"
 msgstr "ASD$\\times\\sqrt{\\Delta f}$"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: c24a9cf248e7424facbd130268d3ca00
 msgid "1.019"
 msgstr "1.019"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 6a06231e2db44879ab272e7d0d057ef7
 msgid "0.04503 V"
 msgstr "0.04503 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 63c4a4c5041940e0bf58b1cd460c011f
 msgid "0.04419 V"
 msgstr "0.04419 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 89008bfc34004749a8137b72b0292270
 msgid "0.04503 V/√Hz"
 msgstr "0.04503 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: beb74471550642e3a8865524666413b5
 msgid "0.04419"
 msgstr "0.04419"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 08a9ca5390574cd2822486ba950b4929
 msgid "0.03184 V"
 msgstr "0.03184 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 5fa99d06ccae4cdcac2cb858f9e0cc2b
 msgid "1.013"
 msgstr "1.013"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 7477a3186d3e40019efccb3e08266e9d
 msgid "0.02239 V"
 msgstr "0.02239 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 1297adb3038d43d6b92545e7603f16b0
 msgid "0.02210 V"
 msgstr "0.02210 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: e5a8726ce5b84f2397054eac05b99193
 msgid "0.04478 V/√Hz"
 msgstr "0.04478 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 85a5469f3e754d92892da05ec7eebe68
 msgid "0.01583 V"
 msgstr "0.01583 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: dd05c83055a44bfd805170a6b03ee121
 msgid "32 s"
 msgstr "32 s"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 43baf96619d946469197afbc53372bdc
 msgid "1.001"
 msgstr "1.001"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 111e6039eefe4380b8e8e32424f2790b
 msgid "0.01106 V"
 msgstr "0.01106 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 8bae89d820574d748460629c92f7d336
 msgid "0.01105 V"
 msgstr "0.01105 V"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 07cd05dd6e774f1ebfcf590c6e383ad8
 msgid "0.04426 V/√Hz"
 msgstr "0.04426 V/√Hz"
 
-#: ../../explanation/spectral_conventions.md:592
+#: ../../explanation/spectral_conventions.md:594
 #: 08f4645639bb4db599a932b1abe2fe9a
 msgid "0.007824 V"
 msgstr "0.007824 V"
 
-#: ../../explanation/spectral_conventions.md:605
+#: ../../explanation/spectral_conventions.md:607
 #: c413f581c2314ec7aece64d4750764be
 #, python-brace-format
 msgid "The ASD level is stable, and the deviations from $0.04419$ reflect the sample standard deviation of a finite record. The bin RMS amplitude, ASD$\\times\\sqrt{\\Delta f}$, falls as $1/\\sqrt{T}$."
 msgstr "ASD レベルは安定しており、$0.04419$ からのわずかな差は有限長標本の標準偏差によるものです。一方、ビン RMS 振幅（ASD$\\times\\sqrt{\\Delta f}$）は $1/\\sqrt{T}$ に従って減少します。"
 
-#: ../../explanation/spectral_conventions.md:608
+#: ../../explanation/spectral_conventions.md:610
 #: 5c3a78c446264f2c948b82a19fdaa9bb
 msgid "8.3 Transient: zero padding versus a longer signal"
 msgstr "8.3 過渡信号: ゼロパディングと信号長延長の比較"
 
-#: ../../explanation/spectral_conventions.md:610
+#: ../../explanation/spectral_conventions.md:612
 #: 20d571b4dcc8424d991a2a50aa574408
 msgid "Damped oscillation and the transient-mode FFT for zero padding to 1 s, 4 s and 16 s."
 msgstr "減衰振動と 1 s・4 s・16 s へゼロパディングした Transient mode FFT。"
 
-#: ../../explanation/spectral_conventions.md:614
+#: ../../explanation/spectral_conventions.md:616
 #: 20d571b4dcc8424d991a2a50aa574408
 msgid "Figure 3. Left: damped oscillation ($A=1$ V, $f_0=50$ Hz, $\\tau=0.1$ s) in a 1 s record. Center: $|c_k|$ in V from `TimeSeries.fft(mode=\"transient\", pad_right=...)` for transform lengths 1, 4 and 16 s; the peak falls as $1/T$. Right: $(T/2)|c_k|$ in V/Hz; the three curves coincide. Computed by the script."
 msgstr "図 3. 左: 1 秒記録内の減衰振動（$A=1$ V, $f_0=50$ Hz, $\\tau=0.1$ s）。中央: 変換長 1, 4, 16 s に対する `TimeSeries.fft(mode=\"transient\", pad_right=...)` の $|c_k|$ [V]（ピークは $1/T$ で減少）。右: $(T/2)|c_k|$ [V/Hz]（3 曲線が重なります、スクリプトによる計算）。"
 
-#: ../../explanation/spectral_conventions.md:617
+#: ../../explanation/spectral_conventions.md:619
 #: 2d0eaafdb1e64637822b24665b3d7826
 msgid "The numbers for Figure 3 are in the table of Section 5.5. Zero padding changes $|c_k|$ and the bin spacing but not $(T/2)|c_k|$; lengthening the signal (larger $\\tau$) increases $|c_k|$."
 msgstr "図 3 の数値は 5.5 節の表に示しています。ゼロパディングは $|c_k|$ とビン幅を変えますが $(T/2)|c_k|$ は変えず、信号自体を長くすると（$\\tau$ を大きくすると）$|c_k|$ が増加します。"
 
-#: ../../explanation/spectral_conventions.md:620
+#: ../../explanation/spectral_conventions.md:622
 #: 64ff4f4568164431af173a227e12028b
 msgid "8.4 Bin spacing and ENBW"
 msgstr "8.4 ビン幅と ENBW による正規化の違い"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: cd0d330c6ab2470dbb9d6a3db4b94e5a
 msgid "Ratio of the SciPy power-spectrum amplitude to the ASD in units of the square root of the bin spacing, and recovery of a line's RMS from the ASD with the bin spacing and with the ENBW."
 msgstr "SciPy のパワースペクトル振幅と ASD の比（$\\sqrt{\\Delta f}$ 単位）、および ASD からビン幅または ENBW を用いて復元した輝線の RMS 振幅。"
 
-#: ../../explanation/spectral_conventions.md:626
+#: ../../explanation/spectral_conventions.md:628
 #: cd0d330c6ab2470dbb9d6a3db4b94e5a
 #, python-format
 msgid "Figure 4. Left: $\\sqrt{P_k/S_k}$ (square root of SciPy's `spectrum` over `density` scaling), in units of $\\sqrt{\\Delta f}$, for white noise (dots) compared with $1$ and $\\sqrt{\\mathrm{ENBW}/\\Delta f}$. Right: RMS of a 2 V line recovered from the ASD peak by multiplying with $\\sqrt{\\Delta f}$ (blue) or $\\sqrt{\\mathrm{ENBW}}$ (orange); the dashed line is the true $A/\\sqrt2$. Computed by the script (4 s segments, 50 % overlap, 256 s of data)."
 msgstr "図 4. 左: 白色雑音における $\\sqrt{P_k/S_k}$（SciPy の `spectrum` と `density` の比の平方根）の $\\sqrt{\\Delta f}$ 単位での値（黒点）と、$1$ および $\\sqrt{\\mathrm{ENBW}/\\Delta f}$ の比較。右: ASD ピークに $\\sqrt{\\Delta f}$（青）または $\\sqrt{\\mathrm{ENBW}}$（橙）を掛けて復元した 2 V 輝線の RMS 振幅（破線は真値 $A/\\sqrt2$）。スクリプトによる計算（4 s セグメント、50 % オーバーラップ、256 s データ）。"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9c067b90c6fb4490845f02175e2a0bf9
 msgid "Window"
 msgstr "窓関数"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: f589abdd4617463ca588315f0dd68da7
 #, python-brace-format
 msgid "measured $\\sqrt{P/S}/\\sqrt{\\Delta f}$ (noise)"
 msgstr "実測 $\\sqrt{P/S}/\\sqrt{\\Delta f}$（雑音）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 92786a7258b242a69ab7aef23db5e7ba
 msgid "line: ASD$\\times\\sqrt{\\mathrm{ENBW}}$"
 msgstr "輝線: ASD$\\times\\sqrt{\\mathrm{ENBW}}$"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 272fada7292343edb13e1cf2469f15a2
 #, python-brace-format
 msgid "line: ASD$\\times\\sqrt{\\Delta f}$"
 msgstr "輝線: ASD$\\times\\sqrt{\\Delta f}$"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 26345689b91e4dc2bbbc6e77455a308f
 msgid "$\\sum P_k$ over the line vs $\\sum S_k\\Delta f$"
 msgstr "輝線付近の $\\sum P_k$ と $\\sum S_k\\Delta f$"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 16e5778515764bf492e8fa280831f905
 msgid "Rectangular"
 msgstr "Rectangular"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: f79b7309c7834cfa8f00a0001d503d64
 msgid "1.0000"
 msgstr "1.0000"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: e87770277ba94e6eba2cb2f2340f88bf
 msgid "1.4142 V"
 msgstr "1.4142 V"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 0e97b1a5ef2b4275b626011ca9ca85e5
 msgid "2.000 and 2.000 V²"
 msgstr "2.000 と 2.000 V²"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 7dbd5edbd5fa491e8ccde48abe9ef5e1
 msgid "1.1547 V"
 msgstr "1.1547 V"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: a8e2e48560ec4196bad0e8dddb5ca045
 msgid "3.000 and 2.000 V²"
 msgstr "3.000 と 2.000 V²"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: b07f2332a01c4d3bb089bd0640e3a6c4
 msgid "Flat top"
 msgstr "Flat top"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: ce85a045cd464b12a9c23a5bb9730b71
 msgid "1.9417"
 msgstr "1.9417"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: cd5999685a1a4c82a41a18f5584654b6
 msgid "0.7283 V"
 msgstr "0.7283 V"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 8a404aec386a4b9c93163aa53f60cdbc
 msgid "7.540 and 2.000 V²"
 msgstr "7.540 と 2.000 V²"
 
-#: ../../explanation/spectral_conventions.md:635
+#: ../../explanation/spectral_conventions.md:637
 #: 7f0712ae0ff0438cbbfd08048288a444
 #, python-brace-format
 msgid "The true power of the line is $A^2/2=2\\,\\mathrm{V^2}$. Only the PSD integral recovers it for every window; the sum of `spectrum`-scaled bins overcounts by $\\mathrm{ENBW}/\\Delta f$."
 msgstr "輝線の真のパワーは $A^2/2=2\\,\\mathrm{V^2}$ です。どの窓関数でも正しい総パワーを再現するのは PSD の積分だけであり、`spectrum` スケーリングの総和は $\\mathrm{ENBW}/\\Delta f$ 倍だけ過大評価します。"
 
-#: ../../explanation/spectral_conventions.md:638
+#: ../../explanation/spectral_conventions.md:640
 #: 93d59329b7ab4b1fa05a3b4c90df90b7
 msgid "8.5 What changes and what is preserved"
 msgstr "8.5 操作によって変化する量と保持される量"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 6140c12aa58c4028b3b31986b2f4dfbe
 msgid "Operation"
 msgstr "操作"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: e647af4fab2d4e26805af2f4996a4537
 msgid "Sinusoid"
 msgstr "定常正弦波"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9569139ea8794ff4bf9661c42d6dc4f1
 msgid "White noise"
 msgstr "白色雑音"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: b1eb44438acb4ed9a2ed932adf88cf61
 msgid "Longer record $T$ (more data)"
 msgstr "記録長 $T$ の延長（データ増加）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9672556d80c34b8aa27fbd038a565e19
 #, python-brace-format
 msgid "peak amplitude preserved; ASD peak $\\propto\\sqrt{T}$; line width $\\propto 1/T$"
 msgstr "ピーク振幅は保持、ASD ピーク $\\propto\\sqrt{T}$、線幅 $\\propto 1/T$"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: f2b9933b42444971ae244219a7cf727c
 #, python-brace-format
 msgid "peak-amplitude level $\\propto 1/\\sqrt{T}$; ASD preserved"
 msgstr "ピーク振幅レベル $\\propto 1/\\sqrt{T}$、ASD は保持"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 0e79e756afa64214b7c39d0bf98ab7c5
 msgid "not applicable: the record already contains the whole signal"
 msgstr "非該当（記録内に全信号が含まれているため）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9b329b015c0b48ea96ad7a4777565e95
 msgid "Window (Hann instead of rectangular)"
 msgstr "窓関数（矩形窓から Hann 窓へ変更）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: c96e7c3746634c9a80c401083a2b1309
 #, python-brace-format
 msgid "peak amplitude preserved after $/\\mathrm{CG}$ (uncorrected: $\\times0.5$); ASD peak scaled by $1/\\sqrt{1.5}$"
 msgstr "$/\\mathrm{CG}$ 補正後はピーク振幅保持（未補正では $\\times0.5$）、ASD ピークは $1/\\sqrt{1.5}$ 倍"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: aabc62a19a454439b5a18ff04474a1ad
 msgid "ASD level and bin RMS ($\\mathrm{ASD}\\sqrt{\\Delta f}$) preserved; coherent-gain-normalized RMS amplitude ($\\mathrm{ASD}\\sqrt{\\mathrm{ENBW}}$) scaled by $\\sqrt{1.5}$"
 msgstr "ASD レベルとビン RMS（$\\mathrm{ASD}\\sqrt{\\Delta f}$）は保持、コヒーレントゲイン正規化 RMS 振幅（$\\mathrm{ASD}\\sqrt{\\mathrm{ENBW}}$）は $\\sqrt{1.5}$ 倍"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: caca343f34424024b58104f57f8ee734
 msgid "the rectangular transient mode has no window; a pre-applied window changes the amplitude"
 msgstr "矩形窓の transient mode には窓指定なし。事前の窓掛けは振幅を変える"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 1329fa591ff74d70be5e11327cadcc5f
 msgid "Zero padding $L\\to N$"
 msgstr "ゼロパディング $L\\to N$"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 57a06ba6973e495cba7344dfb5545fef
 msgid "with $S_1$ normalization: peak amplitude and ASD preserved, finer grid; with $1/N$: amplitude $\\times L/N$"
 msgstr "$S_1$ 正規化ではピーク振幅と ASD は保持されグリッドが細かくなる。$1/N$ では振幅が $L/N$ 倍"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 394cc36994d74e70b2878eeacc61bdd0
 msgid "ASD level preserved"
 msgstr "ASD レベルは保持"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: ba36fbd45f6d4df8b8a6b273d9a4c46d
 msgid "$\\lvert c_k\\rvert\\propto1/T$; $(T/m_k)c_k$ (at fixed $f$ and time origin) and the energy preserved"
 msgstr "$\\lvert c_k\\rvert\\propto1/T$。$(T/m_k)c_k$（同一の $f$・時間原点）とエネルギーは保持"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 356a7493f3f54c7e88bf239e6727f16a
 msgid "Physically longer signal"
 msgstr "物理的に長い信号"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: ad35776e9a6c49cb9fd16833ef6d75d9
 msgid "not applicable"
 msgstr "非該当"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 2a48b577e42d44c49771cf2c4f71d677
 msgid "$\\lvert c_k\\rvert$ grows; $\\tilde x$ grows"
 msgstr "$\\lvert c_k\\rvert$ も $\\tilde x$ も増加"
 
-#: ../../explanation/spectral_conventions.md:648
+#: ../../explanation/spectral_conventions.md:650
 #: dd4d3fa5523a44e59e1baa066822a175
 msgid "9. Case study: Virgo dataDisplay (PR #952)"
 msgstr "9. 事例研究: Virgo dataDisplay（PR #952）"
 
-#: ../../explanation/spectral_conventions.md:650
+#: ../../explanation/spectral_conventions.md:652
 #: 8c1b34f17ca94bd0b105f11e93674786
 msgid "The `root.datadisplay` reader added in [PR #952](https://github.com/tatsuki-washimi/gwexpy/pull/952) is an example of the gap between a tool's label and the physical quantity. The details of the reader are in the [I/O capabilities reference](../reference/io_capabilities.md); this section records what was documented, what was observed and what remains open. No Virgo source code or sample data is part of this repository."
 msgstr "[PR #952](https://github.com/tatsuki-washimi/gwexpy/pull/952) で追加された `root.datadisplay` リーダーは、ツール上の表記と実際の物理量との間に乖離が生じ得る実例です。リーダーの仕様詳細は [I/O 対応一覧](../reference/io_capabilities.md) に記載しており、本節では公式資料の記載内容、実サンプルで確認された結果、および未解決の点を整理します。なお、Virgo の非公開ソースコードや実サンプルデータは本リポジトリに含まれていません。"
 
-#: ../../explanation/spectral_conventions.md:654
+#: ../../explanation/spectral_conventions.md:656
 #: eed6069d5e0643568111b10de5445321
 msgid "**What the official documentation says [Doc].** The dataDisplay manual VIR-0047C-21 describes FFT as the module of the Fourier transform, that is the amplitude spectral density in $U/\\sqrt{\\mathrm{Hz}}$, with a Hanning window and an option `1/Hz` that shows the module in $1/\\mathrm{Hz}$ units instead. It describes FFTTIME as the same module versus UTC time, with the same `1/Hz` option and \"Time resolution\" bins that average several FFTs. The manual gives no normalization formula for the `1/Hz` option."
 msgstr "**公式資料の記載 [Doc].** dataDisplay マニュアル VIR-0047C-21 は、FFT を「フーリエ変換の絶対値、すなわち $U/\\sqrt{\\mathrm{Hz}}$ 単位の振幅スペクトル密度」と説明し、Hanning 窓を用い、`1/Hz` オプションによって $1/\\mathrm{Hz}$ 単位で表示できるとしています。FFTTIME については UTC 時刻に対する同じ絶対値表示であり、同じ `1/Hz` オプションと複数の FFT を平均する \"Time resolution\" ビンを持つと記載しています。ただし `1/Hz` オプションの正規化式は記載されていません。"
 
-#: ../../explanation/spectral_conventions.md:659
+#: ../../explanation/spectral_conventions.md:661
 #: 3733d8965c274100be758e766ced0d56
 msgid "**What the ROOT 6 sample showed [Run on private data, PR #952].** For a `Pa/sqrt(Hz)` sample, FFTTIME columns recomputed from the TIME plot of the same file (Hann window, two averaged segments) matched the stored values with a median ratio of 1.01 to 1.04 and a log-spectrum correlation of 0.99; FFT and FFTTIME agreed within about 1 % at different resolutions. The TIME and FFTTIME intervals only **partly overlap**, so this is not a comparison over an identical interval."
 msgstr "**ROOT 6 サンプルの結果 [非公開データでの検証, PR #952].** `Pa/sqrt(Hz)` 表記の MIC サンプルでは、同一ファイル内の TIME プロットから再計算した ASD（Hann 窓、2 セグメント平均）と保存されていた FFTTIME 列が中央値比 1.01–1.04、対数スペクトル相関 0.99 で整合し、異なる分解能の FFT と FFTTIME も約 1 % 以内で一致しました。なお TIME と FFTTIME の時間区間は**部分的にしか重なっていない**ため、完全に同一区間での比較ではありません。"
 
-#: ../../explanation/spectral_conventions.md:663
+#: ../../explanation/spectral_conventions.md:665
 #: 0381e202b94e42229fa9cf2f0a955799
 msgid "**What the ROOT 5 MAG sample showed [Run on private data, PR #952].** The sample's FFT was labelled `nT/Hz`. Compared with the ASD recomputed from the TIME plot at the same resolution ($\\Delta f=1/64$ Hz), the stored values were smaller by a factor of 0.123 to 0.128 on the 50 Hz and 100 Hz lines, against $\\sqrt{\\Delta f}=0.125$. They are therefore consistent with ASD$\\times\\sqrt{\\Delta f}$, the RMS amplitude per frequency bin, and not with $U/\\sqrt{\\mathrm{Hz}}$ (so the label is not a simple typo) or a PSD. By definition, the bin RMS is $\\mathrm{ASD}\\times\\sqrt{\\Delta f}$ regardless of the window, whereas the coherent-gain-normalized RMS amplitude is $\\mathrm{ASD}\\times\\sqrt{\\mathrm{ENBW}}$ ({ref}`spectral-conventions-en-quantities`), which coincides with $\\mathrm{ASD}\\times\\sqrt{\\Delta f}$ only for an unpadded rectangular window. Because the dataDisplay/Frv `1/Hz` normalization formula could not be checked in source, whether the `nT/Hz` output is bin RMS ($\\mathrm{ASD}\\times\\sqrt{\\Delta f}$), a rectangular-window amplitude, or something else remains unconfirmed; this is why the interpretation is a hypothesis."
 msgstr "**ROOT 5 MAG サンプルの結果 [非公開データでの検証, PR #952].** このサンプルの FFT は `nT/Hz` と表記されていました。同一分解能（$\\Delta f=1/64$ Hz）で TIME プロットから再計算した ASD と比較すると、50 Hz および 100 Hz の輝線で保存値は 0.123–0.128 倍（$\\sqrt{\\Delta f}=0.125$）小さくなっていました。したがって、単なる単位の誤記（$U/\\sqrt{\\mathrm{Hz}}$）や PSD ではなく、ASD$\\times\\sqrt{\\Delta f}$ すなわち周波数ビンあたりの RMS 振幅と整合します。定義上、ビン RMS は窓関数によらず $\\mathrm{ASD}\\times\\sqrt{\\Delta f}$ であるのに対し、コヒーレントゲイン正規化 RMS 振幅は $\\mathrm{ASD}\\times\\sqrt{\\mathrm{ENBW}}$（{ref}`spectral-conventions-en-quantities`）であり、両者が一致するのはゼロパディングなしの矩形窓のときのみです。dataDisplay や Frv の `1/Hz` 正規化式をソースコードから確認できていないため、`nT/Hz` 出力がビン RMS（$\\mathrm{ASD}\\times\\sqrt{\\Delta f}$）なのか、矩形窓の振幅なのか、あるいは別の正規化なのかは未確定であり、これが仮説にとどまる理由となっています。"
 
-#: ../../explanation/spectral_conventions.md:670
+#: ../../explanation/spectral_conventions.md:672
 #: 47d61c5f52094e0db97c94dcc7357ba0
 msgid "**Status of that interpretation [Hypothesis].** The reading rests on **one sample** and is not confirmed by the dataDisplay or Frv source, which could not be obtained. It is not a verified rule for every `nT/Hz` or `<unit>/Hz` plot."
 msgstr "**この解釈の位置づけ [Hypothesis].** この解釈は**1 サンプル**の数値一致に基づく仮定であり、入手できていない dataDisplay や Frv の実装から確定した仕様ではありません。すべての `nT/Hz` や `<unit>/Hz` プロットに対する普遍的規則として扱うことはできません。"
 
-#: ../../explanation/spectral_conventions.md:674
+#: ../../explanation/spectral_conventions.md:676
 #: b5ed7de9cb9e47bd8bfc032d6a5672fa
 msgid "**How GWexpy handles it.** By default the reader refuses spectra labelled `<unit>/Hz`. `allow_unverified_normalization=True` keeps the stored values and label with a warning. `assume_bin_rms_amplitude=True` is the explicit, mutually exclusive alternative: it divides the values by $\\sqrt{\\Delta f}$ and labels the result in $U/\\sqrt{\\mathrm{Hz}}$, and records the original label, the assumption and the factor in the provenance. It applies to FFT plots only and applies no other correction (window, one-sided factor, averaging)."
 msgstr "**GWexpy での扱い.** 既定では `<unit>/Hz` 表記のスペクトル読み込みを拒否します。`allow_unverified_normalization=True` は警告を出して保存値と表記をそのまま保持します。排他的なオプション `assume_bin_rms_amplitude=True` を明示的に指定すると、保存値を $\\sqrt{\\Delta f}$ で割って $U/\\sqrt{\\mathrm{Hz}}$ の ASD として返し、元の表記・仮定・変換係数を provenance に記録します。これは FFT プロットのみに適用され、窓関数・片側係数・平均化などの他の補正は行いません。"
 
-#: ../../explanation/spectral_conventions.md:680
+#: ../../explanation/spectral_conventions.md:682
 #: 96e76e2dc6204770b2c38e51d096d075
 msgid "**FFTTIME.** dataDisplay writes `<unit>/sqrt(Hz)` on FFTTIME values whatever the `1/Hz` (`hertz`) option was, and the file does not record that option. Every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged."
 msgstr "**FFTTIME.** dataDisplay は `1/Hz`（`hertz`）オプションの有無にかかわらず FFTTIME の単位を常に `<unit>/sqrt(Hz)` と書き込み、このオプションの有効/無効をファイルに保存しません。そのため FFTTIME の読み込みでは毎回、正規化が未検証である旨の警告を出し、保存値を変更せずに返します。"
 
-#: ../../explanation/spectral_conventions.md:684
+#: ../../explanation/spectral_conventions.md:686
 #: 1e845252428d4b769f1e4ba9617e7f85
 msgid "**Unresolved: MAG FFTTIME.** For the ROOT 5 sample the FFTTIME columns that overlap the TIME interval (partially, 48.1 s of 80 s for column 43 and 15.9 s of 80 s for column 44) do not match an ASD recomputed from the overlapping data by one factor: the median ratio is about 0.36 at 1–10 Hz, 1.17 at 10–45 Hz and 0.44 at 55–120 Hz. The 50 Hz line, steady across the TIME window, is about 450 times lower in the stored column, and the last column is an exact copy of the previous one. The cause is unresolved and is outside the scope of this page; the values are returned as stored."
 msgstr "**未解決事項: MAG FFTTIME.** ROOT 5 サンプルにおいて TIME 区間と部分的に重なる FFTTIME 列（列 43 は 80 s 中 48.1 s、列 44 は 80 s 中 15.9 s が重複）は、重複区間から再計算した ASD と単一の定数比で一致しません。中央値比は 1–10 Hz で約 0.36、10–45 Hz で 1.17、55–120 Hz で 0.44 と周波数依存の差異を示し、TIME 区間で定常に存在していた 50 Hz 輝線は保存列では約 450 分の 1 に低下し、最終列は直前列の完全なコピーになっていました。原因は未解明であり本ページの作業範囲外であるため、保存値をそのまま返しています。"
 
-#: ../../explanation/spectral_conventions.md:690
+#: ../../explanation/spectral_conventions.md:692
 #: 964ba7c02d284dc5976f63aae80bf30b
 msgid "10. References and verification status"
 msgstr "10. 参照資料と確認状況"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 46628246765f451eb97d15b5bea3f9aa
 msgid "Source"
 msgstr "資料・ソース"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 117b7cf6ced243bcac98c4b92b6caf2c
 msgid "What was checked"
 msgstr "確認した内容"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 36f231c1b7314551b20e5183b3f0ae44
 msgid "Status"
 msgstr "確認状況"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 847d6230a66742438296251ae909b05e
 msgid "NumPy 2.5.5 `numpy.fft.fft` docstring (installed version)"
 msgstr "NumPy 2.5.5 `numpy.fft.fft` docstring（導入済み環境）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: c5837893b522411ba4325c735d97f69a
 msgid "DFT definition and `norm` options"
 msgstr "DFT 定義と `norm` オプション"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: d9f8f690864444b1a7ed3fee1abefef0
 msgid "read in the installed version"
 msgstr "導入済み環境で閲覧"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 3a94560586a541c983e11b713481dd5c
 msgid "SciPy `signal.welch`, `csd`, `periodogram`, `spectrogram`, `stft` documentation and docstrings (SciPy 1.18.1)"
 msgstr "SciPy `signal.welch`, `csd`, `periodogram`, `spectrogram`, `stft` の公式仕様と docstring（SciPy 1.18.1）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 93218a90f7554e3d9a65b74ab7f8db39
 msgid "defaults; `spectrum` versus `density` ratio; conjugation order of `csd`"
 msgstr "既定引数、`spectrum` と `density` の比、`csd` の複素共役順序"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: c272135ed9fc469fb7ce24f5da17c258
 msgid "GWpy 4.0.1 source: `gwpy/timeseries/timeseries.py`, `gwpy/signal/spectral/_scipy.py`"
 msgstr "GWpy 4.0.1 ソース: `gwpy/timeseries/timeseries.py`, `gwpy/signal/spectral/_scipy.py`"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: de63648529544e0cac3c0e76a99fe063
 msgid "`fft`, `psd`, `asd`, `csd`, `transfer_function`, `fftgram`, `spectrogram2`, defaults"
 msgstr "`fft`, `psd`, `asd`, `csd`, `transfer_function`, `fftgram`, `spectrogram2` の定義と既定値"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: ce8e78aca3de4ac9ad02a1a16bb4a79f
 msgid "GWexpy source and tests at `origin/main` (commit `710598740`): `gwexpy/timeseries/_spectral_fourier.py`, `gwexpy/frequencyseries/frequencyseries.py`, `gwexpy/timeseries/_signal.py`, `tests/timeseries/test_fft.py`"
 msgstr "`origin/main`（コミット `710598740`）の GWexpy ソースとテスト: `gwexpy/timeseries/_spectral_fourier.py`, `gwexpy/frequencyseries/frequencyseries.py`, `gwexpy/timeseries/_signal.py`, `tests/timeseries/test_fft.py`"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 11d7215c671c4032a5a5ded90314bde7
 msgid "transient FFT, inverse, transfer function"
 msgstr "Transient FFT、逆変換、伝達関数"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: a2296803981940a89ad569967b4810e4
 msgid "read and run"
 msgstr "読解および実行確認"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 5253b4e88ff14df1967a8e773366642c
 msgid "LIGO DTT, <https://git.ligo.org/cds/software/dtt> (commit `6d35e62a`), `src/dtt/diag/ffttools.cc`, `src/dtt/gui/dttgui/TLGSave.cc`, `src/dtt/gui/diagplot.cc`"
 msgstr "LIGO DTT, <https://git.ligo.org/cds/software/dtt>（コミット `6d35e62a`）, `src/dtt/diag/ffttools.cc`, `src/dtt/gui/dttgui/TLGSave.cc`, `src/dtt/gui/diagplot.cc`"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: ae7312a96e29436189a605b9a90a1e68
 msgid "spectrum accumulation, averaging type, units, transfer function"
 msgstr "スペクトル積算、平均方式、単位、伝達関数"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 72628c6f97904def94deb849a0f35668
 msgid "read, not run"
 msgstr "ソース読解のみ（未実行）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 0161c4a7f7bf4ca8bce90da7e7bc34fa
 msgid "LIGO gds-sigp, <https://git.ligo.org/cds/software/gds-sigp> (commit `6c85f215`), `src/SignalProcessing/algo/fftmodule.c`, `window.c`, `avgmodule.c`"
 msgstr "LIGO gds-sigp, <https://git.ligo.org/cds/software/gds-sigp>（コミット `6c85f215`）, `src/SignalProcessing/algo/fftmodule.c`, `window.c`, `avgmodule.c`"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 5e1134f587784c40a0e13da2a568464c
 msgid "transform scaling, window normalization, cross power"
 msgstr "変換スケーリング、窓正規化、クロスパワー"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: f4f9f741a6b148e2ba02796f178451a1
 msgid "LIGO DCC DTT manual"
 msgstr "LIGO DCC DTT マニュアル"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 3cf7837d49784c93a50a49f21c9b3b59
 msgid "not obtained (login required)"
 msgstr "未入手（ログイン必須のため）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: aa3d8e075026461f8ad4322c97aa5dd1
 msgid "**not read**"
 msgstr "**未読**"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 1b6ff943c4b545fb8fd5bd7f5a6070cb
 msgid "Virgo dataDisplay Users Manual VIR-0047C-21, 3 June 2022, <https://tds.ego-gw.it/ql/?c=16295>"
 msgstr "Virgo dataDisplay Users Manual VIR-0047C-21, 2022年6月3日版, <https://tds.ego-gw.it/ql/?c=16295>"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: edd32f6c80ee4947ad20224d49cb41b0
 msgid "FFT/FFTTIME descriptions, options"
 msgstr "FFT/FFTTIME の説明とオプション"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: be01911987b641449e23fd5b3d302b1f
 msgid "read (maintainers' local copy)"
 msgstr "閲覧済み（メンテナ保管のローカル写し）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: c1f31e9834df4deeb4f2f368f163b03e
 msgid "Virgo dataDisplay and Frv source"
 msgstr "Virgo dataDisplay および Frv のソースコード"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 69708297149643abb46c41d482baea7d
 msgid "normalization of the `1/Hz` option, averaging implementation"
 msgstr "`1/Hz` オプションの正規化式、平均化実装"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: da1ab9ae1dd842b080f619d0d0e3c406
 msgid "**not obtained**"
 msgstr "**未入手**"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 5e818876504848278ecd71ab8221db73
 msgid "[PR #952](https://github.com/tatsuki-washimi/gwexpy/pull/952)"
 msgstr "[PR #952](https://github.com/tatsuki-washimi/gwexpy/pull/952)"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 686dee781873439a82cdd712b0222518
 msgid "dataDisplay reader and its sample checks"
 msgstr "dataDisplay リーダーとサンプル検証結果"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 206a7b39f54442928ce173c6340aca2a
 msgid "read; sample data not redistributed"
 msgstr "確認済み（サンプルデータは非再配布）"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 3f7a658321754f1387f79c6f2ab8d0ca
 msgid "Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., 2010, Ch. 8"
 msgstr "Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., 2010, Ch. 8"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: da63f80578684402ba95d94f2371a089
 msgid "DFT, Parseval, windows"
 msgstr "DFT、Parseval の定理、窓関数"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 32ed84e7660d4c97bcb99eb7e14cbabf
 msgid "general reference"
 msgstr "一般参考文献"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 0e3173ce3397445c92c89f9b90a424a4
 msgid "Harris, F. J., \"On the use of windows for harmonic analysis with the discrete Fourier transform,\" Proc. IEEE 66, 51 (1978)"
 msgstr "Harris, F. J., \"On the use of windows for harmonic analysis with the discrete Fourier transform,\" Proc. IEEE 66, 51 (1978)"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9b89cc6300d64a51913b5008d96f3b98
 msgid "coherent gain, ENBW"
 msgstr "コヒーレントゲイン、ENBW"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 1a5b4907cfc2491bb1a6220854c49686
 msgid "Welch, P. D., IEEE Trans. Audio Electroacoust. 15, 70 (1967)"
 msgstr "Welch, P. D., IEEE Trans. Audio Electroacoust. 15, 70 (1967)"
 
-#: ../../explanation/spectral_conventions.md:622
+#: ../../explanation/spectral_conventions.md:624
 #: 9d65cff03d4745b8abcdda8d7a32380f
 msgid "averaged modified periodograms"
 msgstr "平均化変形ピリオドグラム（Welch 法）"
 
-#: ../../explanation/spectral_conventions.md:708
+#: ../../explanation/spectral_conventions.md:710
 #: e232d4cfa5564e0c8dc533041b956d59
 msgid "Related pages: [Validated Algorithms](validated_algorithms.md), [Prerequisites and Conventions](prerequisites_and_conventions.md), [Signal Extraction tutorial](../how-to/case-studies/case_signal_extraction), [File I/O capabilities](../reference/io_capabilities.md) and the [API Reference](../reference/index.md)."
 msgstr "関連ページ: [検証済みアルゴリズム](validated_algorithms.md)、[前提条件と規約](prerequisites_and_conventions.md)、[信号抽出チュートリアル](../how-to/case-studies/case_signal_extraction)、[I/O 対応一覧](../reference/io_capabilities.md)、[API リファレンス](../reference/index.md)。"
@@ -2837,3 +2856,30 @@ msgstr "関連ページ: [検証済みアルゴリズム](validated_algorithms.m
 
 #~ msgid "ASD level preserved; bin RMS scaled by $\\sqrt{1.5}$"
 #~ msgstr "ASD レベルは保持、ビン RMS は $\\sqrt{1.5}$ 倍"
+
+#~ msgid "$C_k = 2X_k/S_1$ (interior), $C_0 = X_0/S_1$, $C_{N/2}=X_{N/2}/S_1$"
+#~ msgstr "$C_k = 2X_k/S_1$（内部ビン）、$C_0 = X_0/S_1$、$C_{N/2}=X_{N/2}/S_1$"
+
+#~ msgid "RMS amplitude spectrum"
+#~ msgstr "RMS 振幅スペクトル"
+
+#~ msgid "coherent-gain-normalized; for a sinusoid, $A/\\sqrt{2}$; DC and Nyquist are not divided"
+#~ msgstr "コヒーレントゲイン正規化済み。正弦波に対して $A/\\sqrt{2}$。DC と Nyquist は $\\sqrt{2}$ で割らない"
+
+#~ msgid "Power spectrum (bin power)"
+#~ msgstr "パワースペクトル（ビンパワー）"
+
+#~ msgid "$P_k=\\tfrac12\\lvert C_k\\rvert^2 = 2\\lvert X_k\\rvert^2/S_1^{2}$"
+#~ msgstr "$P_k=\\tfrac12\\lvert C_k\\rvert^2 = 2\\lvert X_k\\rvert^2/S_1^{2}$"
+
+#~ msgid "$U^2/\\mathrm{Hz}$ or $U^2$"
+#~ msgstr "$U^2/\\mathrm{Hz}$ または $U^2$"
+
+#~ msgid ""
+#~ "\n"
+#~ "S_{xy}(f) = \\big\\langle X^*(f)\\,Y(f)\\big\\rangle\\cdot\\frac{2\\Delta t}{S_2}\n"
+#~ "\\quad[U_xU_y/\\mathrm{Hz}],\n"
+#~ msgstr ""
+#~ "\n"
+#~ "S_{xy}(f) = \\big\\langle X^*(f)\\,Y(f)\\big\\rangle\\cdot\\frac{2\\Delta t}{S_2}\n"
+#~ "\\quad[U_xU_y/\\mathrm{Hz}],\n"
