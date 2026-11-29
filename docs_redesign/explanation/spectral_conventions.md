@@ -126,11 +126,11 @@ Define the interior bins as $0<k<N/2$.
 | Raw DFT coefficient | $X_k=\sum_n w_n x_n e^{-2\pi i kn/N}$ | $U$ | NumPy `fft`/`rfft`; no scaling at all |
 | Complex amplitude spectrum | $C_k = 2X_k/S_1$ (interior), $C_0 = X_0/S_1$, $C_{N/2}=X_{N/2}/S_1$ | $U$ | $\lvert C_k\rvert$ is the amplitude of a sinusoid in that bin; keeps the phase |
 | Peak amplitude spectrum | $\lvert C_k\rvert$ | $U$ (peak) | for a sinusoid $A\sin(2\pi f_k t)$, $\lvert C_k\rvert = A$ |
-| RMS amplitude spectrum | $\lvert C_k\rvert/\sqrt{2}$ (interior) | $U_{\mathrm{rms}}$ | for a sinusoid, $A/\sqrt{2}$; DC and Nyquist are not divided |
+| RMS amplitude spectrum | $\lvert C_k\rvert/\sqrt{2}$ (interior) | $U_{\mathrm{rms}}$ | coherent-gain-normalized; for a sinusoid, $A/\sqrt{2}$; DC and Nyquist are not divided |
 | Power spectrum (bin power) | $P_k=\tfrac12\lvert C_k\rvert^2 = 2\lvert X_k\rvert^2/S_1^{2}$ | $U^2$ | SciPy `scaling="spectrum"`; sum over bins is **not** the total power for non-rectangular windows |
 | Power spectral density | $S_k = 2\,\Delta t\,\lvert X_k\rvert^2 / S_2$ (interior); DC and Nyquist without the factor 2 | $U^2/\mathrm{Hz}$ | SciPy `scaling="density"`, GWpy/GWexpy `psd` |
 | Amplitude spectral density | $\sqrt{S_k}$ | $U/\sqrt{\mathrm{Hz}}$ | GWpy/GWexpy `asd` |
-| Bin-integrated power | $S_k\,\Delta f$ | $U^2$ | the PSD integrated over one bin of width $\Delta f$ |
+| Bin-integrated power | $S_k\,\Delta f$ | $U^2$ | PSD integrated over one bin of width $\Delta f$; its square root $\sqrt{S_k\,\Delta f}=\mathrm{ASD}_k\sqrt{\Delta f}$ is the bin RMS amplitude |
 
 **[Math]** for the definitions; the tool names in the notes are verified in {ref}`spectral-conventions-en-tools`.
 
@@ -155,14 +155,16 @@ and it does not depend on zero padding, because $S_1$ and $S_2$ are sums over th
 This matches the statement in the SciPy documentation that the ratio of the `spectrum` scaling to the `density` scaling is `sum(abs(window)**2)*fs / abs(sum(window))**2` **[Doc]**.
 Consequences, all **[Math]**:
 
-- **RMS amplitude and ASD** are related by $|C_k|/\sqrt2 = \mathrm{ASD}_k\,\sqrt{\mathrm{ENBW}}$, not by $\sqrt{\Delta f}$.
-  The two coincide only for the rectangular window, where $\mathrm{ENBW}=\Delta f$.
-  For a Hann window $\mathrm{ENBW}=1.5\,\Delta f$.
+- **Bin RMS versus coherent-gain-normalized RMS amplitude.**
+  The **bin RMS** is $\sqrt{S_k\,\Delta f} = \mathrm{ASD}_k\,\sqrt{\Delta f}$ by definition: it is the square root of the physical power integrated over one frequency bin of width $\Delta f$.
+  The **coherent-gain-normalized RMS amplitude** is $|C_k|/\sqrt{2} = \mathrm{ASD}_k\,\sqrt{\mathrm{ENBW}}$ (interior bins).
+  These two quantities coincide **only for an unpadded rectangular window**, where $\mathrm{ENBW}=\Delta f$.
+  For a Hann window without padding, $\mathrm{ENBW}=1.5\,\Delta f$, so the coherent-gain-normalized RMS amplitude is $\sqrt{1.5}$ times the bin RMS, while the bin RMS itself remains $\mathrm{ASD}_k\,\sqrt{\Delta f}$.
 - **PSD multiplied by the bin width** ($S_k\Delta f$) is the physically integrated power in the bin.
   **SciPy's `scaling="spectrum"`** ($P_k$) is a different quantity: it is normalized so that a sinusoid centered on a bin reads its correct power, which makes it larger than $S_k\Delta f$ by the factor $\mathrm{ENBW}/\Delta f$ (1.5 for Hann).
   Summing $P_k$ over the bins that a line leaks into overcounts its power by the same factor (Section {ref}`spectral-conventions-en-numerics`, Table 4).
 - **Peak versus RMS** is a factor $\sqrt2$ **only for a sinusoid**.
-  A broadband noise has no peak amplitude, and the "peak amplitude spectrum" of noise is just $\sqrt2$ times its bin RMS with no physical meaning of its own.
+  A broadband noise has no peak amplitude, and the "peak amplitude spectrum" $|C_k|$ of noise is just $\sqrt2$ times its coherent-gain-normalized RMS amplitude with no physical meaning of its own.
 - **Complex spectrum versus its magnitude**: the complex spectrum keeps the phase and can be inverted; the magnitude cannot.
   Averaging complex values, averaging magnitudes and averaging powers give different results for non-coherent data ({ref}`spectral-conventions-en-averaging`).
 - **A line and noise scale differently.**
@@ -207,9 +209,17 @@ $$
 ### 3.2 Mean square, variance and RMS
 
 $\overline{x^2} = \sigma^2 + \bar{x}^2$: the mean square is the variance plus the squared mean.
-The integrated PSD equals the mean square only if the mean is not removed.
-SciPy's `welch` (and GWpy/GWexpy `psd`) use `detrend="constant"` by default, which subtracts each segment's mean, so the integral is the **variance**, and $\sqrt{\int S\,df}$ is the standard deviation, not the RMS including DC.
-**[Run]**: the same record with the default constant detrend gives $\int S\,df = 1.02699\,\mathrm{V^2}$, equal to the sample variance, and a Hann/50 %-overlap Welch estimate gives $1.02205\,\mathrm{V^2}$.
+For a **single segment with a rectangular window**, Parseval's theorem gives an exact algebraic equality: $\sum S_k\,\Delta f = \overline{x^2}$ without detrending, and $\sum S_k\,\Delta f = \sigma^2$ when the segment mean is subtracted (`detrend="constant"`).
+For a **general window** $w_n$ on a single detrended segment, the PSD is normalized by $S_2=\sum w_n^2$, so Parseval's theorem gives the **window-weighted** mean square
+
+$$
+\sum_{k=0}^{\lfloor N/2\rfloor} S_k\,\Delta f = \frac{1}{S_2}\sum_{n=0}^{L-1} w_n^2\,(x_n - \bar{x})^2,
+$$
+
+which differs from the unweighted sample variance $\sigma^2$ of that block.
+**Welch's method** averages these window-weighted periodograms across overlapping segments, and SciPy's `welch` (and GWpy/GWexpy `psd`) use `detrend="constant"` by default.
+Thus $\sum S_k\,\Delta f \approx \sigma^2$ holds in expectation for stationary data (and approximately for long records), rather than as an exact algebraic identity for a finite realization.
+**[Run]**: for the 8 s record above with `detrend="constant"`, a single rectangular segment gives $\sum S_k\Delta f = 1.02699\,\mathrm{V^2}$, matching the sample variance exactly, whereas a Hann/50 %-overlap Welch estimate gives $1.02205\,\mathrm{V^2}$.
 A linear detrend removes a trend as well, and any DC or slow drift in the band below the first bin is lost.
 
 ### 3.3 RMS and BRMS from a PSD or ASD
@@ -294,17 +304,18 @@ The frequency resolution is not improved by averaging: it stays set by the segme
 (spectral-conventions-en-averaging)=
 ### 4.5 Amplitude averaging, power averaging and the median
 
-Let $a_k^{(m)}=|C_k^{(m)}|$ be the magnitude of bin $k$ in segment $m$.
-Three common estimators of a stationary noise ASD differ even in expectation **[Math]**:
+Let $a_k^{(m)}=\sqrt{S_k^{(m)}}$ be the single-segment ASD estimate (in $U/\sqrt{\mathrm{Hz}}$) of bin $k$ in segment $m$.
+For stationary complex Gaussian noise, $S_k^{(m)}$ is exponentially distributed with mean $\mathrm{PSD}_k$, so $a_k^{(m)}$ follows a Rayleigh distribution.
+In the **limit of many independent segments ($K\to\infty$)**, three common estimators of the stationary noise ASD converge to different values **[Math]**:
 
-| Estimator | Definition | Expectation for Gaussian white noise |
+| Estimator | Definition | Large-$K$ limit for Gaussian white noise |
 | --- | --- | --- |
-| Power average (Welch) | $\sqrt{\langle a^2\rangle}$ | the true ASD |
-| Amplitude (magnitude) average | $\langle a\rangle$ | $\tfrac{\sqrt\pi}{2}\,\mathrm{ASD}=0.8862\,\mathrm{ASD}$ |
-| Median of the magnitude, uncorrected | $\mathrm{median}(a)$ | $\sqrt{\ln 2}\,\mathrm{ASD}=0.8326\,\mathrm{ASD}$ |
+| Power average (Welch) | $\sqrt{\langle (a^{(m)})^2\rangle}$ | the true ASD |
+| Amplitude (magnitude) average | $\langle a^{(m)}\rangle$ | $\tfrac{\sqrt\pi}{2}\,\mathrm{ASD}=0.8862\,\mathrm{ASD}$ |
+| Median of the amplitude, uncorrected | $\mathrm{median}(a^{(m)})$ | $\sqrt{\ln 2}\,\mathrm{ASD}=0.8326\,\mathrm{ASD}$ |
 
-The magnitudes of a Gaussian noise bin follow a Rayleigh distribution, so the mean magnitude is below the root-mean-square.
-Averaging magnitudes therefore does **not** converge to $\sqrt{\text{averaged power}}$, however many segments are used, and the median is lower still unless a bias correction is applied.
+Because $a_k^{(m)}$ is Rayleigh-distributed, its expectation is below the root-mean-square.
+Averaging amplitudes therefore does **not** converge to $\sqrt{\text{averaged power}}$ as $K\to\infty$, and the uncorrected median converges to a lower value still unless a bias correction is applied.
 GWpy's `median` average applies a bias correction for Gaussian noise (so that it estimates the same PSD as the mean), and its default PSD method is `median` **[Source]**.
 For data with glitches or lines that are not present in every segment, the median is more robust than the mean; for stationary Gaussian noise they agree after correction.
 
@@ -347,28 +358,31 @@ The transient mode differs only in the Nyquist bin of an even-length transform, 
 
 ### 5.3 What the value means
 
-$c_k$ is twice the **time average over the transform interval** of $x(t)e^{-2\pi i f_k t}$:
+With $m_k$ defined as above ($m_k=1$ at DC and at the even-$N$ Nyquist bin, and $m_k=2$ at all interior bins), $c_k/m_k = X_k/N$ is the **time average over the transform interval** of $x(t)e^{-2\pi i f_k t}$:
 
 $$
-c_k = \frac{2}{T}\int_0^{T} x(t)\,e^{-2\pi i f_k t}\,dt
-\quad(\text{interior bins, rectangular gate over } [0,T)),
+\frac{c_k}{m_k} = \frac{1}{N}\sum_{n=0}^{N-1} x_n\,e^{-2\pi i kn/N}
+\simeq \frac{1}{T}\int_0^{T} x(t)\,e^{-2\pi i f_k t}\,dt
+\quad(\text{rectangular gate over } [0,T)),
 $$
 
-with $T=N\Delta t$ the length of the (padded) transform, because $X_k/N=\tfrac{1}{N}\sum x_n e^{-i\cdot}$ is the discrete form of that time average.
+with $T=N\Delta t$ the length of the (padded) transform.
 Two readings follow **[Math]**.
 
-- **Stationary sinusoid filling the whole block**: $|c_k|=A$ at a bin-centered frequency, the peak amplitude in $U$, independent of $T$.
+- **Stationary sinusoid filling the whole block**: $|c_k|=A$ at a bin-centered interior frequency ($m_k=2$), the peak amplitude in $U$, independent of $T$.
   The phase of $c_k$ is the phase of the cosine at the first sample of the block ({ref}`spectral-conventions-en-fundamentals`, Section 1.5).
   **[Run]**: $1.5\cos(2\pi\cdot 100\,t+0.7)$ gives $|c_{100}|=1.5$ and $\arg c_{100}=0.7$ rad.
-- **Finite transient**: $c_k$ is the transient's continuous Fourier transform divided by half the transform length,
+- **Finite transient**: the discrete approximation to the continuous Fourier transform ({ref}`spectral-conventions-en-fundamentals`, Section 1.3) and the exact discrete relation to $c_k$ are
 
   $$
-  c_k = \frac{2}{T}\,\tilde{x}(f_k)\quad\Longleftrightarrow\quad
-  \tilde{x}(f_k)=\frac{T}{2}\,c_k = \frac{N\Delta t}{2}\,c_k\ \ [U/\mathrm{Hz}] .
+  \tilde{x}(f_k) \simeq \Delta t\,X_k = \frac{T}{m_k}\,c_k \quad [U/\mathrm{Hz}],
   $$
 
-  The quantity $\tilde x(f_k)$ is the transform that is invariant under zero padding, and its squared magnitude integrates to the energy $\int |x|^2dt$ of the transient (Parseval).
-  $|c_k|$ is **not** invariant under zero padding: it scales as $1/T$.
+  where $T=N\Delta t$ and $m_k=1$ at DC and Nyquist (even $N$), $m_k=2$ at interior bins.
+  Here $\tilde{x}(f_k)\simeq \Delta t\,X_k$ is a sampling approximation (up to aliasing), whereas $\Delta t\,X_k = (T/m_k)\,c_k$ is an **exact discrete identity** for the transform output.
+  Because padding with zeros adds $x_n=0$ terms to the DFT sum $X_k$, $\Delta t\,X_k = (T/m_k)\,c_k$ is invariant under zero padding **provided it is evaluated at the same physical frequency $f$** (for example at matching bin frequencies across grids, as samples of the same underlying DTFT) **and with the same time origin** (right-side padding `pad_right` keeps the first sample $t=0$ fixed; left-side padding `pad_left` shifts the time origin by $\mathrm{pad\_left}\,\Delta t$ and multiplies the complex spectrum by $e^{-2\pi i f\,\mathrm{pad\_left}\,\Delta t}$).
+  Its squared magnitude integrates to the energy $\sum x_n^2\Delta t$ of the transient (Parseval).
+  $|c_k|$ itself is **not** invariant under zero padding: it scales as $1/T$.
 
 ### 5.4 Stationary signals versus finite transients
 
@@ -376,11 +390,11 @@ Two readings follow **[Math]**.
 | --- | --- | --- |
 | What grows with more data | the record becomes more informative; the line amplitude and the noise density are unchanged | nothing: all the energy is already in the record |
 | Natural quantity | $\lvert C_k\rvert$ for lines ($U$), ASD for noise ($U/\sqrt{\mathrm{Hz}}$) | $\tilde x(f)$ ($U/\mathrm{Hz}$), or the energy spectral density $\lvert \tilde x\rvert^2$ ($U^2/\mathrm{Hz}^2$) |
-| Effect of zero padding the transform | the bin spacing shrinks; the $1/N$ amplitude is diluted by $L/N$ unless $S_1$ is used | the bin spacing shrinks; $\lvert c_k\rvert\propto 1/T$ while $\tilde x$ is unchanged |
+| Effect of zero padding the transform | the bin spacing shrinks; the $1/N$ amplitude is diluted by $L/N$ unless $S_1$ is used | the bin spacing shrinks; $\lvert c_k\rvert\propto 1/T$ while $(T/m_k)c_k$ is unchanged (at fixed $f$ and time origin) |
 | Averaging | segments are averaged (Welch) | a single block, no averaging |
 
 The transient mode applies a $1/N$ amplitude normalization suited to reading a line's peak amplitude.
-For a transient the physically stable quantity is $\tilde x=\tfrac{T}{2}c_k$.
+For a transient the physically stable quantity is $\tilde x(f_k) \simeq (T/m_k)\,c_k$ ($(T/2)\,c_k$ at interior bins).
 
 ### 5.5 Zero-padding the analysis interval versus lengthening the signal
 
@@ -388,7 +402,7 @@ These are different operations and have different effects.
 
 - **Extending the analysis interval with zeros** (`pad_right`, `pad_left`, or `nfft` larger than the record): the signal is unchanged and $T$ grows.
   $|c_k|\propto 1/T$ because the same transient is averaged over a longer interval.
-  $\tilde x=\tfrac{T}{2}c_k$ and the energy are unchanged.
+  $(T/m_k)\,c_k$ (at fixed physical frequency $f$ and time origin) and the energy are unchanged.
 - **Lengthening the signal itself** (the oscillation really lasts longer, for example a larger decay time $\tau$ at fixed $T$): more of the interval is occupied and $|c_k|$ increases.
 
 For the damped oscillation $x(t)=A\,e^{-t/\tau}\sin(2\pi f_0 t)$ and $f_0\tau\gg1$, the peak of the continuous transform is $|\tilde x(f_0)|\approx A\tau/2$, so $|c_{\mathrm{peak}}|\approx A\tau/T$.
@@ -626,8 +640,8 @@ Only the PSD integral recovers it for every window; the sum of `spectrum`-scaled
 | Operation | Sinusoid | White noise | Finite transient |
 | --- | --- | --- | --- |
 | Longer record $T$ (more data) | peak amplitude preserved; ASD peak $\propto\sqrt{T}$; line width $\propto 1/T$ | peak-amplitude level $\propto 1/\sqrt{T}$; ASD preserved | not applicable: the record already contains the whole signal |
-| Window (Hann instead of rectangular) | peak amplitude preserved after $/\mathrm{CG}$ (uncorrected: $\times0.5$); ASD peak scaled by $1/\sqrt{1.5}$ | ASD level preserved; bin RMS scaled by $\sqrt{1.5}$ | the rectangular transient mode has no window; a pre-applied window changes the amplitude |
-| Zero padding $L\to N$ | with $S_1$ normalization: peak amplitude and ASD preserved, finer grid; with $1/N$: amplitude $\times L/N$ | ASD level preserved | $\lvert c_k\rvert\propto1/T$; $\tilde x=\tfrac T2c_k$ and the energy preserved |
+| Window (Hann instead of rectangular) | peak amplitude preserved after $/\mathrm{CG}$ (uncorrected: $\times0.5$); ASD peak scaled by $1/\sqrt{1.5}$ | ASD level and bin RMS ($\mathrm{ASD}\sqrt{\Delta f}$) preserved; coherent-gain-normalized RMS amplitude ($\mathrm{ASD}\sqrt{\mathrm{ENBW}}$) scaled by $\sqrt{1.5}$ | the rectangular transient mode has no window; a pre-applied window changes the amplitude |
+| Zero padding $L\to N$ | with $S_1$ normalization: peak amplitude and ASD preserved, finer grid; with $1/N$: amplitude $\times L/N$ | ASD level preserved | $\lvert c_k\rvert\propto1/T$; $(T/m_k)c_k$ (at fixed $f$ and time origin) and the energy preserved |
 | Physically longer signal | not applicable | not applicable | $\lvert c_k\rvert$ grows; $\tilde x$ grows |
 
 (spectral-conventions-en-datadisplay)=
@@ -650,7 +664,8 @@ The TIME and FFTTIME intervals only **partly overlap**, so this is not a compari
 The sample's FFT was labelled `nT/Hz`.
 Compared with the ASD recomputed from the TIME plot at the same resolution ($\Delta f=1/64$ Hz), the stored values were smaller by a factor of 0.123 to 0.128 on the 50 Hz and 100 Hz lines, against $\sqrt{\Delta f}=0.125$.
 They are therefore consistent with ASD$\times\sqrt{\Delta f}$, the RMS amplitude per frequency bin, and not with $U/\sqrt{\mathrm{Hz}}$ (so the label is not a simple typo) or a PSD.
-For a Hann window the bin RMS equals ASD$\times\sqrt{\mathrm{ENBW}}$ ({ref}`spectral-conventions-en-quantities`), not ASD$\times\sqrt{\Delta f}$, so a factor of 0.125 from one sample cannot by itself distinguish a rectangular normalization from a Hann one; this is why the interpretation is a hypothesis.
+By definition, the bin RMS is $\mathrm{ASD}\times\sqrt{\Delta f}$ regardless of the window, whereas the coherent-gain-normalized RMS amplitude is $\mathrm{ASD}\times\sqrt{\mathrm{ENBW}}$ ({ref}`spectral-conventions-en-quantities`), which coincides with $\mathrm{ASD}\times\sqrt{\Delta f}$ only for an unpadded rectangular window.
+Because the dataDisplay/Frv `1/Hz` normalization formula could not be checked in source, whether the `nT/Hz` output is bin RMS ($\mathrm{ASD}\times\sqrt{\Delta f}$), a rectangular-window amplitude, or something else remains unconfirmed; this is why the interpretation is a hypothesis.
 
 **Status of that interpretation [Hypothesis].**
 The reading rests on **one sample** and is not confirmed by the dataDisplay or Frv source, which could not be obtained.
