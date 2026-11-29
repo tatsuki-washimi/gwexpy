@@ -562,7 +562,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.2.10</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/ff3eeeb4a2b5271f1a78ab2ff6a50105bd06f2ca">ff3eeeb4</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/7105987406d477849da089f8a47d55aea708c88f">71059874</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -726,17 +726,22 @@ This page only covers the public <code class="docutils literal notranslate"><spa
 <td><p><code class="docutils literal notranslate"><span class="pre">TimeSeriesDict</span></code></p></td>
 <td><p>Requires <code class="docutils literal notranslate"><span class="pre">products</span></code>; legacy alias: <code class="docutils literal notranslate"><span class="pre">dttxml</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>NDS2 / GWOSC</strong></p></td>
+<tr class="row-odd"><td><p><strong>root.datadisplay</strong></p></td>
+<td><p>-</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TimeSeriesDict</span></code>, <code class="docutils literal notranslate"><span class="pre">FrequencySeriesDict</span></code>, <code class="docutils literal notranslate"><span class="pre">SpectrogramDict</span></code></p></td>
+<td><p>Read-only Virgo dataDisplay plots; requires <code class="docutils literal notranslate"><span class="pre">uproot</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>NDS2 / GWOSC</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code></p></td>
 <td><p>-</p></td>
 <td><p>Use <code class="docutils literal notranslate"><span class="pre">fetch()</span></code> / <code class="docutils literal notranslate"><span class="pre">fetch_open_data()</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><strong>ATS.MTH5</strong></p></td>
+<tr class="row-odd"><td><p><strong>ATS.MTH5</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code></p></td>
 <td><p>-</p></td>
 <td><p>Partial single-path support</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>ROOT</strong></p></td>
+<tr class="row-even"><td><p><strong>ROOT</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">EventTable</span></code></p></td>
 <td><p>-</p></td>
 <td><p>Direct I/O is limited to EventTable</p></td>
@@ -803,6 +808,11 @@ on optional packages or optional metadata helpers.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">zarr</span></code></p></td>
 <td><p>Reader/writer raises <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> with the required <code class="docutils literal notranslate"><span class="pre">zarr</span></code> extra in its install guidance.</p></td>
 </tr>
+<tr class="row-even"><td><p><strong>root.datadisplay</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uproot</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">root</span></code></p></td>
+<td><p>Reader raises <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> with the required <code class="docutils literal notranslate"><span class="pre">root</span></code> extra in its install guidance.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -846,13 +856,19 @@ If you are unsure, start with <strong>HDF5</strong>. Use <strong>GWF</strong> wh
 <td><p>DiagGUI / DTT outputs</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">products</span></code> is required; legacy alias: <code class="docutils literal notranslate"><span class="pre">dttxml</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><strong>NDS2</strong></p></td>
+<tr class="row-even"><td><p><strong>root.datadisplay</strong> (<code class="docutils literal notranslate"><span class="pre">.root</span></code>)</p></td>
+<td class="text-center"><p>○ / ×</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.read(...,</span> <span class="pre">format=&quot;root.datadisplay&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">FrequencySeriesDict.read(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">SpectrogramDict().read(...)</span></code></p></td>
+<td><p>Virgo dataDisplay plots (TIME / FFT / FFTTIME)</p></td>
+<td><p>Requires <code class="docutils literal notranslate"><span class="pre">uproot</span></code> (<code class="docutils literal notranslate"><span class="pre">root</span></code> extra); never auto-identified</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>NDS2</strong></p></td>
 <td class="text-center"><p>○ / ×</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries.fetch()</span></code></p></td>
 <td><p>Detector data server access</p></td>
 <td><p>Network path</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>GWOSC</strong></p></td>
+<tr class="row-even"><td><p><strong>GWOSC</strong></p></td>
 <td class="text-center"><p>○ / ×</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries.fetch_open_data()</span></code></p></td>
 <td><p>Open data access</p></td>
@@ -881,6 +897,7 @@ If you are unsure, start with <strong>HDF5</strong>. Use <strong>GWF</strong> wh
 <li><p><strong>GWF</strong> reads accept a list or tuple of <code class="docutils literal notranslate"><span class="pre">.gwf</span></code> files for <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> and <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict</span></code>. Files are merged in time-span order; contiguous spans join normally, gaps raise by default, <code class="docutils literal notranslate"><span class="pre">pad=&lt;value&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">gap=&quot;pad&quot;</span></code> fills gaps, and <code class="docutils literal notranslate"><span class="pre">gap=&quot;ignore&quot;</span></code> concatenates without filling. Overlapping spans are rejected by default or with <code class="docutils literal notranslate"><span class="pre">gap=&quot;raise&quot;</span></code>, while <code class="docutils literal notranslate"><span class="pre">gap=&quot;ignore&quot;</span></code> concatenates files in span order and permits overlap concatenation. If <code class="docutils literal notranslate"><span class="pre">start</span></code> or <code class="docutils literal notranslate"><span class="pre">end</span></code> extends beyond available data, the default <code class="docutils literal notranslate"><span class="pre">gap=&quot;raise&quot;</span></code> behavior rejects the request; use <code class="docutils literal notranslate"><span class="pre">pad=&lt;value&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">gap=&quot;pad&quot;</span></code> to fill the outer interval. <code class="docutils literal notranslate"><span class="pre">gap=&quot;ignore&quot;</span></code> never pads missing samples, including outer <code class="docutils literal notranslate"><span class="pre">start</span></code>/<code class="docutils literal notranslate"><span class="pre">end</span></code> ranges. When channel names are not supplied for multi-file reads, auto-discovery uses the first file and assumes the remaining files expose compatible channels.</p></li>
 <li><p><strong>DTTXML</strong> changes behavior depending on <code class="docutils literal notranslate"><span class="pre">products</span></code>. Keep public direct reads on <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.read(...,</span> <span class="pre">format=&quot;xml.diaggui&quot;,</span> <span class="pre">products=...)</span></code>.</p></li>
 <li><p>Frequency-domain DTTXML direct shims and registry adapters are implementation-only, not part of the public direct-I/O contract. Advanced internal users handling complex transfer functions can prefer <code class="docutils literal notranslate"><span class="pre">native=True</span></code> there.</p></li>
+<li><p><strong>root.datadisplay</strong> reads ROOT files saved by Virgo dataDisplay, both the canvas layout (<code class="docutils literal notranslate"><span class="pre">VDyPlot</span></code> / <code class="docutils literal notranslate"><span class="pre">VDyPlot2</span></code> objects inside <code class="docutils literal notranslate"><span class="pre">gDDCanvas</span></code>) and plain <code class="docutils literal notranslate"><span class="pre">TH1F</span></code> / <code class="docutils literal notranslate"><span class="pre">TH2F</span></code> copies named <code class="docutils literal notranslate"><span class="pre">&lt;plot&gt;_&lt;UTC</span> <span class="pre">second&gt;</span></code>. Plot titles <code class="docutils literal notranslate"><span class="pre">&lt;channel&gt;__TIME</span></code>, <code class="docutils literal notranslate"><span class="pre">__FFT</span></code> and <code class="docutils literal notranslate"><span class="pre">__FFTTIME</span></code> map to <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict</span></code>, <code class="docutils literal notranslate"><span class="pre">FrequencySeriesDict</span></code> and <code class="docutils literal notranslate"><span class="pre">SpectrogramDict</span></code> (instance method <code class="docutils literal notranslate"><span class="pre">SpectrogramDict().read(...)</span></code>). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The <code class="docutils literal notranslate"><span class="pre">FrequencySeries</span></code> epoch is the <strong>end</strong> of the latest data used by dataDisplay. Spectra labelled <code class="docutils literal notranslate"><span class="pre">&lt;unit&gt;/Hz</span></code> (dataDisplay’s <code class="docutils literal notranslate"><span class="pre">hertz</span></code> mode) are refused by default; <code class="docutils literal notranslate"><span class="pre">allow_unverified_normalization=True</span></code> keeps the stored values and label with a warning, and the mutually exclusive <code class="docutils literal notranslate"><span class="pre">assume_bin_rms_amplitude=True</span></code> divides them by <code class="docutils literal notranslate"><span class="pre">sqrt(df)</span></code> to give an ASD in <code class="docutils literal notranslate"><span class="pre">&lt;unit&gt;/sqrt(Hz)</span></code> under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>; pass <code class="docutils literal notranslate"><span class="pre">key=&quot;name&quot;</span></code> to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled <code class="docutils literal notranslate"><span class="pre">&lt;unit&gt;/sqrt(Hz)</span></code> whatever dataDisplay’s <code class="docutils literal notranslate"><span class="pre">hertz</span></code> option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged.</p></li>
 <li><p><strong>NDS2 / GWOSC</strong> are shown inside group A, but explicitly marked as <code class="docutils literal notranslate"><span class="pre">network</span> <span class="pre">path</span></code> rather than file formats.</p></li>
 </ul>
 <span id="io-formats-ja-b"></span><p><a id="io-formats-en-b"></a></p>

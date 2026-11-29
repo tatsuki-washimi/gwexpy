@@ -120,6 +120,7 @@ If you installed from [Quickstart](quickstart.md) and later discover you need GW
 | `io` | `nptdms` | Reading LabVIEW TDMS formats. |
 | `netcdf4` | `netCDF4`, `xarray` | Reading and writing NetCDF4 time-series files via xarray. |
 | `zarr` | `zarr` | Reading and writing Zarr array stores. |
+| `root` | `uproot` | Reading Virgo dataDisplay ROOT outputs (`format="root.datadisplay"`) without PyROOT. |
 | `plotting` | `pygmt` | High-precision geographic mapping (GeoMap). |
 | `audio` | `pydub`, `tinytag` | Audio export, processing, and optional metadata extraction. |
 | `seismic` | `obspy`, `mth5`, `mtpy` | Seismic and magnetotelluric data. |
