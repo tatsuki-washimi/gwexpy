@@ -14,6 +14,7 @@ from . import (
     ats,  # noqa: F401
     audio,  # noqa: F401
     csv_enhanced,  # noqa: F401
+    datadisplay_root,  # noqa: F401
     dttxml,  # noqa: F401
     gbd,  # noqa: F401
     gwdama_hdf5,  # noqa: F401

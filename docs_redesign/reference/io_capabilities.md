@@ -109,6 +109,7 @@ If the main question is whether a format is for a single channel or multiple cha
 | **HDF5** | `TimeSeries`, `FrequencySeries`, and related classes | `TimeSeriesDict` and related collections | Also covers `Spectrogram`, `Histogram`, and `EventTable` |
 | **hdf.ndscope** | - | `TimeSeriesDict` | ndscope-compatible schema; aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
 | **xml.diaggui** | - | `TimeSeriesDict` | Requires `products`; legacy alias: `dttxml` |
+| **root.datadisplay** | - | `TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict` | Read-only Virgo dataDisplay plots; requires `uproot` |
 | **NDS2 / GWOSC** | `TimeSeries` | - | Use `fetch()` / `fetch_open_data()` |
 | **ATS.MTH5** | `TimeSeries` | - | Partial single-path support |
 | **ROOT** | `EventTable` | - | Direct I/O is limited to EventTable |
@@ -132,6 +133,7 @@ on optional packages or optional metadata helpers.
 | **ATS.MTH5** | `mth5` | `seismic` | Reader raises `ImportError` with the required `seismic` extra in its install guidance. |
 | **nc / NetCDF4** | `xarray`, `netCDF4` | `netcdf4` | Reader/writer raises `ImportError` with the required `netcdf4` extra in its install guidance. |
 | **Zarr** | `zarr` | `zarr` | Reader/writer raises `ImportError` with the required `zarr` extra in its install guidance. |
+| **root.datadisplay** | `uproot` | `root` | Reader raises `ImportError` with the required `root` extra in its install guidance. |
 
 :::{raw} html
 <span id="io-formats-ja-a"></span>
@@ -150,6 +152,7 @@ If you are unsure, start with **HDF5**. Use **GWF** when you need external stand
 | **HDF5** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`; other classes use `format="hdf5"` | Long-term storage with metadata | Native time-series HDF5 auto-identifies; prefer explicit format for other families |
 | **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | `TimeSeriesDict` only. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT outputs | `products` is required; legacy alias: `dttxml` |
+| **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay plots (TIME / FFT / FFTTIME) | Requires `uproot` (`root` extra); never auto-identified |
 | **NDS2** | ○ / × | `TimeSeries.fetch()` | Detector data server access | Network path |
 | **GWOSC** | ○ / × | `TimeSeries.fetch_open_data()` | Open data access | Network path |
 
@@ -172,6 +175,7 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 - **GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries` and `TimeSeriesDict`. Files are merged in time-span order; contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap="pad"` fills gaps, and `gap="ignore"` concatenates without filling. Overlapping spans are rejected by default or with `gap="raise"`, while `gap="ignore"` concatenates files in span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap="raise"` behavior rejects the request; use `pad=<value>` or `gap="pad"` to fill the outer interval. `gap="ignore"` never pads missing samples, including outer `start`/`end` ranges. When channel names are not supplied for multi-file reads, auto-discovery uses the first file and assumes the remaining files expose compatible channels.
 - **DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format="xml.diaggui", products=...)`.
 - Frequency-domain DTTXML direct shims and registry adapters are implementation-only, not part of the public direct-I/O contract. Advanced internal users handling complex transfer functions can prefer `native=True` there.
+- **root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode, whose normalization is not verified) are refused unless `allow_unverified_normalization=True`, which keeps the stored values and label with a warning; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key="name"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it.
 - **NDS2 / GWOSC** are shown inside group A, but explicitly marked as `network path` rather than file formats.
 
 :::{raw} html

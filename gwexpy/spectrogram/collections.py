@@ -648,8 +648,24 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
             self[k] = v
 
     def read(self, source, *args, **kwargs):
-        """Read dictionary from HDF5 file keys -> dict keys."""
+        """Read dictionary from HDF5 file keys -> dict keys.
+
+        ``format="root.datadisplay"`` instead reads the dataDisplay
+        ``FFTTIME`` plots of a ROOT file; see
+        :func:`gwexpy.spectrogram.io.datadisplay_root.read_spectrogramdict_datadisplay`.
+        """
         format = kwargs.get("format", "hdf5")
+        if format == "root.datadisplay":
+            from .io.datadisplay_root import read_spectrogramdict_datadisplay
+
+            if args:
+                raise TypeError(
+                    "format='root.datadisplay' takes channels=... as a keyword, "
+                    f"not {len(args)} positional argument(s)"
+                )
+            reader_kwargs = {k: v for k, v in kwargs.items() if k != "format"}
+            self.update(read_spectrogramdict_datadisplay(source, **reader_kwargs))
+            return self
         if format == "hdf5":
             with h5py.File(source, "r") as h5f:
                 manifest_backed = has_hdf5_collection_manifest(h5f)

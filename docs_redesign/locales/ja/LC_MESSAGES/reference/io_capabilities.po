@@ -1989,3 +1989,47 @@ msgstr "CSV は数値時刻と設定済み component 列の cadence を resampli
 #: ../docs_redesign/reference/io_capabilities.md
 msgid "SDB `dateTime` values are integer Unix seconds with regular cadence in database storage order. Duplicate, backward, missing, or overlarge gaps raise `ValueError`. SQLite rowid tables use rowid/B-tree order, not insertion chronology; WITHOUT ROWID tables use declared primary-key order, including direction and collation."
 msgstr "SDB の `dateTime` は database storage order 上で regular cadence を持つ整数 Unix 秒です。重複、逆行、欠落、過大な gap は `ValueError` になります。SQLite rowid table は挿入順ではなく rowid/B-tree order を使い、WITHOUT ROWID table は direction と collation を含む宣言済み primary-key order を使います。"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "**root.datadisplay**"
+msgstr "**root.datadisplay**"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict`"
+msgstr "`TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Read-only Virgo dataDisplay plots; requires `uproot`"
+msgstr "Virgo dataDisplay のプロットを読み込み専用で扱います。`uproot` が必要です"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`uproot`"
+msgstr "`uproot`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`root`"
+msgstr "`root`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Reader raises `ImportError` with the required `root` extra in its install guidance."
+msgstr "reader は必要な `root` extra の案内付きで `ImportError` を送出します。"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "**root.datadisplay** (`.root`)"
+msgstr "**root.datadisplay** (`.root`)"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`TimeSeriesDict.read(..., format=\"root.datadisplay\")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)`"
+msgstr "`TimeSeriesDict.read(..., format=\"root.datadisplay\")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Virgo dataDisplay plots (TIME / FFT / FFTTIME)"
+msgstr "Virgo dataDisplay のプロット（TIME / FFT / FFTTIME）"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Requires `uproot` (`root` extra); never auto-identified"
+msgstr "`uproot`（`root` extra）が必要です。自動判別はしません"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "**root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode, whose normalization is not verified) are refused unless `allow_unverified_normalization=True`, which keeps the stored values and label with a warning; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key=\"name\"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it."
+msgstr "**root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを読み込みます。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。プロットのタイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict`（インスタンスメソッド `SpectrogramDict().read(...)`）に対応します。保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。`FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻です。`<unit>/Hz` 表記のスペクトル（正規化が未検証の dataDisplay の `hertz` モード）は既定で拒否します。`allow_unverified_normalization=True` を指定すると、保存された数値と単位表記を警告付きで保持します。dB 表示と中央値正規化のプロットは拒否します。同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key=\"name\"` を指定してください。素のヒストグラムのコピーでは、時刻原点は整数の UTC 秒しか残っていないため、reader は警告を出します。"

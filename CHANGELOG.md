@@ -43,6 +43,16 @@
 
 ### Added
 
+- **Virgo dataDisplay ROOT reader**: `format="root.datadisplay"` reads the
+  TIME, FFT and FFTTIME plots of ROOT files saved by Virgo dataDisplay into
+  `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (also the
+  single-series classes). Both the canvas layout (`VDyPlot`/`VDyPlot2`,
+  located by structurally validated class tags) and plain `TH1F`/`TH2F` copies
+  are supported through `uproot`, installed with the new `root` extra; PyROOT
+  is not needed. Stored axes and values are kept as written. Spectra labelled
+  `<unit>/Hz` are refused unless `allow_unverified_normalization=True`; dB and
+  median-normalized plots are refused; plots sharing a channel raise instead of
+  overwriting each other. The FFT epoch is the end of the latest data used.
 - **GWDama HDF5 I/O**: `TimeSeriesDict.read()` and `.write()` support
   `format="hdf.gwdama"` using `h5py` alone. Nested groups and unknown HDF5
   attributes round-trip; missing sampling metadata fails explicitly (#607).

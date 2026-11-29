@@ -106,6 +106,7 @@ timezone values are rejected before any epoch-type branch.
 | `xml.diaggui` | absolute | override | epoch localize only |
 | `csv` | absolute default; see routes below | none | component localize |
 | `txt` | absolute | none | not accepted |
+| `root.datadisplay` | absolute | none | not accepted |
 | `sdb` | absolute | none | rejected |
 | `wav` | relative | override | not accepted |
 | `flac` | relative | override | not accepted |
