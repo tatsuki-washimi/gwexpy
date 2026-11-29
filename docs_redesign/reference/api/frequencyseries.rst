@@ -9,6 +9,7 @@ Overview
 .. note::
    Learning path:
    Use this page after the basic ``FrequencySeries`` tutorial or when a fitting/spectral workflow sends you back to the exact API surface.
+   For Fourier transform and spectral normalization conventions (including ``ifft()`` for ``mode="transient"``), see :doc:`../../explanation/spectral_conventions`.
 
 .. autosummary::
    :toctree:

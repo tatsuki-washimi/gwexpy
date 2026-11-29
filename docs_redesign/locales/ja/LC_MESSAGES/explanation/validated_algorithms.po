@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  GWexpy\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-18 17:47+0900\n"
+"POT-Creation-Date: 2026-11-29 15:33+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -19,1000 +19,875 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md
-#: 06b4b642929e4ef9b671629a4fbfcf0f
-msgid ""
-"Review GWexpy validated algorithms, numerical tolerances, assumptions, audit "
-"evidence, and bridges to theory, API, and tutorials."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md
+#: 347365b2a7c74040bf56d654ea0ff369
+msgid "Review GWexpy validated algorithms, numerical tolerances, assumptions, audit evidence, and bridges to theory, API, and tutorials."
 msgstr "GWexpy の検証済みアルゴリズム、数値許容誤差、前提条件、監査根拠と、理論・API・チュートリアルへの橋渡しをまとめます。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:7
-#: d891a3b0a7a6414c808e5ea0853a7221
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:7
+#: ceb74a574b6145c0ade770fe75f25119
 msgid "Validated Algorithms"
 msgstr "検証済みアルゴリズム"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:10
-#: 8781c875892d4c8fb27d8a08467f2942
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:10
+#: d5011c3bbf66435cbebeaeaf67db0817
 msgid "**Who should read this page?**"
 msgstr "**このページを読むべき方**:"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:11
-#: 65a0aa70a6a74b889a4897cb17730666
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:11
+#: 37c834451e4241b9b9be67b309555b59
 msgid "Researchers who want to verify the mathematical and physical validity of the methods."
 msgstr "解析手法の数学的・物理学的な妥当性を確認したい研究者"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:12
-#: 1461abb241794643becb2cad228bf831
-msgid ""
-"Developers who need to know the numerical tolerances between GWexpy and external "
-"libraries (SciPy, LALSuite, etc.)."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:12
+#: 68fe82db03b84b1189cf20485b67ac86
+msgid "Developers who need to know the numerical tolerances between GWexpy and external libraries (SciPy, LALSuite, etc.)."
 msgstr "外部ライブラリ（SciPy, LALSuite 等）と GWexpy の数値的な計算誤差を知りたい開発者"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:13
-#: a3dc837da29d408da3d081b6986d2f77
-msgid ""
-"Users who need to check the data characteristics (stationarity, Gaussianity, etc.) "
-"assumed by each algorithm."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:13
+#: 8c2b313fc9a041f7bd7f31044d28fba7
+msgid "Users who need to check the data characteristics (stationarity, Gaussianity, etc.) assumed by each algorithm."
 msgstr "使用するアルゴリズムが前提としているデータ特性（定常性、ガウス性など）を確認したい方"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:17
-#: e3faedc68bfb40c39a665a1d61493655
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:17
+#: 4e427dbb3334439c9029b592a4e460a1
 msgid "**Advanced validation/theory companion**"
 msgstr "**高度な検証・理論ページです**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:19
-#: cb79b6245e7249c594a3fb2d55330f9b
-msgid ""
-"This page intentionally stays under the user guide so readers can discover it from "
-"feature docs, but it is not an onboarding page. Treat it as the advanced/theory "
-"landing for audit-oriented reading across the API reference, theory notes, and "
-"targeted tutorials. For first-use guidance, start with [Getting "
-"Started](../tutorials/getting_started.md), [Prerequisites and "
-"Conventions](prerequisites_and_conventions.md), or the linked tutorials for each "
-"method."
-msgstr ""
-"このページは、機能ドキュメントから辿れるようあえてユーザーガイド配下に置いていますが、オンボーディング用のページではありません。API "
-"リファレンス・理論ノート・個別チュートリアルを横断して監査目的で読むための、上級者・理論向けの入口として扱ってください。初めて使う際の案内は、[はじめに](../tutorials/getting_started.md)、[前提条件と規約](prerequisites_and_conventions.md)、または各手法のチュートリアルから始めてください。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:19
+#: b8a9e051c6ad4e9e9daf2175c7a2c760
+msgid "This page intentionally stays under the user guide so readers can discover it from feature docs, but it is not an onboarding page. Treat it as the advanced/theory landing for audit-oriented reading across the API reference, theory notes, and targeted tutorials. For first-use guidance, start with [Getting Started](../tutorials/getting_started.md), [Prerequisites and Conventions](prerequisites_and_conventions.md), or the linked tutorials for each method."
+msgstr "このページは、機能ドキュメントから辿れるようあえてユーザーガイド配下に置いていますが、オンボーディング用のページではありません。API リファレンス・理論ノート・個別チュートリアルを横断して監査目的で読むための、上級者・理論向けの入口として扱ってください。初めて使う際の案内は、[はじめに](../tutorials/getting_started.md)、[前提条件と規約](prerequisites_and_conventions.md)、または各手法のチュートリアルから始めてください。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:22
-#: 822939e0dee64547bb2c000345afa90f
-msgid ""
-"The algorithms listed on this page have public implementation tests, theory "
-"references, or audit records. Those evidence types are distinct and their scope is "
-"stated for each algorithm below."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:22
+#: 9c8b564fe06f4a27b9132be1c4a774cd
+msgid "The algorithms listed on this page have public implementation tests, theory references, or audit records. Those evidence types are distinct and their scope is stated for each algorithm below."
 msgstr "このページで扱うアルゴリズムには、公開された実装テスト、理論参照、または監査記録があります。これらの根拠は別種であり、対象範囲は以下の各アルゴリズムで示します。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:25
-#: 4286d7dce6ed42fda997332c5a946507
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:25
+#: 34dff43baf124c53973956ab8d7d3cff
 msgid "Validation Criteria and Numerical Precision"
 msgstr "検証の基準と計算精度 (Validation & Precision)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:27
-#: 6731783ae8784d6f9fb1f8401a01750c
-msgid ""
-"The algorithms listed on this page are assessed against the evidence recorded in "
-"their own sections."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:27
+#: d02d5fa7c6a44c878aa1053aa39c6137
+msgid "The algorithms listed on this page are assessed against the evidence recorded in their own sections."
 msgstr "このページで扱うアルゴリズムは、それぞれの節に記録した根拠に対して評価されます。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:29
-#: 26ca3c0efa1d47c7be219635eed5416a
-msgid ""
-"**Tolerance**: Numerical tolerance is algorithm- and test-specific. The relevant test"
-" or audit entry states the comparison and acceptance condition where one is "
-"available."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:29
+#: 846ef5eba68c4be0ae35680b403ab032
+msgid "**Tolerance**: Numerical tolerance is algorithm- and test-specific. The relevant test or audit entry states the comparison and acceptance condition where one is available."
 msgstr "**許容誤差**：数値許容誤差はアルゴリズムとテストごとに異なります。利用可能な場合、該当するテストまたは監査項目に比較内容と合格条件を示します。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:30
-#: f55b8f979eb34ff99810b8e57fe7934b
-msgid ""
-"**Invariance**: Scale-invariance checks apply only to algorithms whose evidence "
-"explicitly records such a check; they are not a package-wide guarantee."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:30
+#: ee6eb0819bdd432d870485e9f224127f
+msgid "**Invariance**: Scale-invariance checks apply only to algorithms whose evidence explicitly records such a check; they are not a package-wide guarantee."
 msgstr "**不変性**：スケール不変性の確認は、その確認を根拠として明示したアルゴリズムだけに適用されます。パッケージ全体の保証ではありません。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:33
-#: afb13d0732734f5785b05e3541b10772
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:33
+#: 0b5154499fa64f318562c521bc0b9866
 msgid "Objective Evidence"
 msgstr "客観的証拠 (Objective Evidence)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:35
-#: 29ab1dc825194703b9cb86cbcf80bc54
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:35
+#: b67832cf89154c18a2573dddfadf5ed0
 msgid "The summaries on this page are backed by the public evidence trail collected here."
 msgstr "このページの要約は、このページ内に整理した公開向けの検証証跡に基づいています。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:37
-#: a834f2c8820e474083091cff0443081f
-msgid ""
-"The evidence table is intentionally column-dense so the audit trail stays on one "
-"page. On mobile, horizontal scrolling is expected and should align with the shared "
-"table CSS used across the docs."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:37
+#: 10323df8d41d4e12adf2eaa618aabca8
+msgid "The evidence table is intentionally column-dense so the audit trail stays on one page. On mobile, horizontal scrolling is expected and should align with the shared table CSS used across the docs."
 msgstr "この証拠表は監査証跡を 1 ページにまとめるため、列数を多めに保っています。モバイルでは共有 CSS に合わせた横スクロール前提で読むのが自然です。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 864f315062c04114a5b5b1c67ba4f164
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 87279ef3a2b24d6987ad106e1c04bd9b
 msgid "Evidence type"
 msgstr "証拠の種類"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: a14042cf046640d6a01cc81d41677293
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 559d5e7392ba4a54b9c708a224bb75df
 msgid "Public source"
 msgstr "公開資料"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 09616f41f24a4c0396838128be5d069d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 4fb81adbc9724cf58408e231e7e3ef5e
 msgid "What it shows"
 msgstr "何を示すか"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 620879416d58477a85336619f933b34f
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 3b6d0d3f2abe4c168ffb238240ac0c0c
 msgid "Audit scope"
 msgstr "監査スコープ"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: c7f4663d62fd459796f44ad3c2ebc5b6
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 4e9cbaf742fe4bd0b1bc2d3e594ef1e1
 #, python-brace-format
 msgid "{ref}`Validation summary <validated-algorithms-summary-table>`"
 msgstr "{ref}`検証サマリ <validated-algorithms-summary-table-ja>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: faab4f0867704cc9be2ff978dafdde57
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: e05f16fe48a64fcda611cdc64cd2b0f1
 msgid "Which algorithms were reviewed and which numerical questions were checked"
 msgstr "どのアルゴリズムを、どの観点で点検したか"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 108b5d7683d04ead8181d5d87e1ed094
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: a6c1d51d8bad4031b540b6f7fd9b5aec
 msgid "Consolidated findings"
 msgstr "統合結果"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 2fccd7bda3b84b088cc788b443ba0aea
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ecc4fe0e5846448db235b1fac7e31539
 #, python-brace-format
 msgid "{ref}`Per-algorithm sections <validated-algorithms-detail-sections>`"
 msgstr "{ref}`アルゴリズム別セクション <validated-algorithms-detail-sections-ja>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 467ec6b7aace48c6b3e71ef24a3581af
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: da03062828bb4815966fe398db92fd41
 msgid "Cross-reviewed findings, severity, and agreement across independent audits"
 msgstr "独立監査の統合所見、重大度、合意度"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 7dafc316e8744ef6b505991f0e07a300
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 80a417eb843146b1977a5d2ed7b528a1
 msgid "Fix history"
 msgstr "修正履歴"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 866b06b946cd44c9aa45b9afb6f7f838
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 04ef21255405467caf94cc69ecb8114a
 #, python-brace-format
 msgid "{ref}`Audit Trail <validated-algorithms-audit-trail>`"
 msgstr "{ref}`監査証跡 <validated-algorithms-audit-trail-ja>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: f7235651e0ed4700a2d20d68418998da
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: d8a00ff2fa304fb9ab13b2de18d55c9c
 msgid "What changed after the review findings were merged and addressed"
 msgstr "指摘後に何を修正したか"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 86501e899ddb45f39ef708ecf8d44d19
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: a2304d20e1ae4ff4927c4651ab0e121a
 msgid "Field-specific physics review"
 msgstr "Field 系の物理レビュー"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 292d4bd0150f49bf8c8be4a177a6fa25
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: b97a6ec5ed084d57a83052ed5309a82b
 #, python-brace-format
 msgid "{ref}`k-space calculation <validated-en-k-space>`"
 msgstr "{ref}`k-space 計算 <validated-ja-k-space>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 54215373871e43089f4432f864cca495
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: bbda1e69d46e44d3903852cf7d130722
 msgid "Physics and axis-consistency review for `ScalarField` FFT behavior"
 msgstr "`ScalarField` の FFT と軸整合性に関するレビュー"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:47
-#: be18949cf69c4f2d9dca6ed37be91845
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:47
+#: 35e114b1a5d248cb8f1d3414c4669cb8
 msgid "Source References"
 msgstr "参照元一覧 (Source References)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:49
-#: 19cb65b99d06424eb2a93e55283e2017
-msgid ""
-"Use the source keys below in the per-algorithm sections so the bibliography and "
-"source trail stay centralized on this page."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:49
+#: a578e5210f6c4ab0ba695fb7de63b76b
+msgid "Use the source keys below in the per-algorithm sections so the bibliography and source trail stay centralized on this page."
 msgstr "各アルゴリズム節では、文献・内部資料の参照をこの一覧のキーに寄せて、出典管理をこのページで一元化します。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 48fc8451c68a482a8e391f985b4086dc
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ef8003d64eec4895855b9335b1826ceb
 msgid "Key"
 msgstr "キー"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 337aff434f964f5282159536a82e7661
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 7d1c5f9c6c6646ae802aad1d1b58c048
 msgid "Source"
 msgstr "資料"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ede9f6cdf5ce434ea7646c66a38dc3fb
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 50adc6321f3c44cca805fdeecc65c68f
 msgid "Used for"
 msgstr "用途"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 8b881f97bf5b4f078d890af9864b8945
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 3261b0a16bfb43538539033a790b6af3
 msgid "`S1`"
 msgstr "`S1`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: e95f20f7ccd4403781199c3bb8de77f6
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 16ea3e59f8ce4ab7b3063dbcc3454c70
 msgid "Press et al., *Numerical Recipes* (3rd ed., 2007), §12.3.2"
 msgstr "Press et al., *Numerical Recipes* (3rd ed., 2007), §12.3.2"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 6847e96dee204dbf884235ff71d3e729
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: cda8c83bd47e4eb5b1ebd7ab03951ce6
 msgid "k-space calculation and FFT-axis interpretation"
 msgstr "k-space 計算と FFT 軸解釈"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 7bae4e7405c04ef3a011893dd2dfca9c
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 2981c351f965401eb94c182ef3146422
 msgid "`S2`"
 msgstr "`S2`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 8e97fac1a2754b8c8c710da24ea73506
-msgid ""
-"Percival, D.B. & Walden, A.T., *Spectral Analysis for Physical Applications* (1993), "
-"Eq.(56)"
-msgstr ""
-"Percival, D.B. & Walden, A.T., *Spectral Analysis for Physical Applications* (1993), "
-"Eq.(56)"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 9fab4403d44d4e3d88f0f30798302a57
+msgid "Percival, D.B. & Walden, A.T., *Spectral Analysis for Physical Applications* (1993), Eq.(56)"
+msgstr "Percival, D.B. & Walden, A.T., *Spectral Analysis for Physical Applications* (1993), Eq.(56)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: e657b57417734424acc3b4dee9b6704f
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: f26ce1c37acf4c448046ac59cbcab7c6
 msgid "Welch overlap / VIF correction"
 msgstr "Welch オーバーラップ / VIF 補正"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 16a79c6cd24940619fd4c2bd87cd86fe
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: aa22d2da3aaa496ca40d43b131e6e9dc
 msgid "`S3`"
 msgstr "`S3`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:104
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:129
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:156
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:188
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:211
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:236
-#: 0dd71e256a8746798a3e54d0b49fdd61 3be2c74d2c8d45d3815278c3687cd0aa
-#: 41f008cde25a402585c3c060c9432a91 43f21ea1bab04238851d8a8ba27643c7
-#: 75035adc4cab422f93aeb0fdc4ff92a8 9d1e72aafec8465a9c0c71409228159d
-#: a368a001658344e29c0163f91adbce7f
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:104
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:131
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:159
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:191
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:214
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:239
+#: 22bb6b96d57d4dd3b6f3eaf9a65e34b4 7d2b259215b342eaac53d11d7268ba61
+#: 8a3232f0290a4bda849b22b8154dff1c 9fd5e75de9304e3e9c56e73318ad9e37
+#: ab334968302e48e6880d9c4767804fca e3a2df6542cb42a88958def95ac03cd3
+#: e8bab14e05e14e07a219e55877dafb9e
 msgid "[Prerequisites and Conventions](prerequisites_and_conventions.md)"
 msgstr "[前提条件と規約](prerequisites_and_conventions.md)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: f49210b7eab047829648f9ce9b69e443
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 39c3b89cd4d047f68ac2858767a5c0e7
 msgid "Time-system assumptions and FFT-related conventions referenced by validation notes"
 msgstr "時刻系と FFT 規約に関する共通前提"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: dcbcdd75382a448c9e2411fdf54ec51a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 808e63a52e62482895182443bae795bc
 msgid "`S4`"
 msgstr "`S4`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:130
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:212
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:235
-#: 5382240311e34443826e203d225fedbc 8b9aeb66e7de493684912e3782eb031d
-#: ab595168199344e499ea4ca11621917f bc7c87a28a0b42059e96f46f98cae88f
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:132
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:215
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:238
+#: 303b51412c0249d9b3c6f01f5c095246 55e270276ebd4cb49aab8f117631afc7
+#: 9d1f7027e21c4cfe8cea498b0ba0aca7 dae41f899580463f806eddbb7a45fd8d
 msgid "[Numerical Stability](numerical_stability.md)"
 msgstr "[数値安定性](numerical_stability.md)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 7b6797b6c453478b9c5d761fa8e97b08
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 57d134c090e24053bf63c8022c48155c
 msgid "Adaptive stabilization guidance for whitening and related preprocessing paths"
 msgstr "ホワイトニングの安定化指針"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 6b915549d6414240be296bd8ca8fa35d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: cf6afe5b6f1f42d49dfd43413c18efc6
 msgid "`S5`"
 msgstr "`S5`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 1bf22acce9d740d1a7fcdb71b6ae38d8
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 2b9f0096f28c44e08e0243968a73047d
 #, python-brace-format
 msgid "{ref}`Objective Evidence <validated-en-objective-evidence>` and the Audit Trail below"
 msgstr "{ref}`客観的証拠 <validated-ja-objective-evidence>` と後述の Audit Trail"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: a6c5ca5581b14ea1aee659c5301106e6
-msgid ""
-"Repository-backed implementation evidence for transient FFT behavior and complex GLS "
-"/ MCMC handling"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 5054aabf62c045ce94b4d5145d976480
+msgid "Repository-backed implementation evidence for transient FFT behavior and complex GLS / MCMC handling"
 msgstr "transient FFT と複素 GLS / MCMC 挙動の実装根拠"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:60
-#: 88819db225014abfac6aa32f072f9dd5
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:60
+#: 775e46ddf6eb485699ab1a2731d64bc2
 msgid "Validated Algorithms Summary Table"
 msgstr "検証済みアルゴリズム要約表"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: b9aab9c2795f469a8eb00052085a4bae
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: eb998281e8ad432e8e970599597aa69f
 msgid "Algorithm"
 msgstr "アルゴリズム"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: a18c6975b30c473a901965c9f0938455
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 4d03f169418448d88bf797e821dc1ace
 msgid "Primary API"
 msgstr "主対象 API"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 842909fa50e348e4872f22f6c358f83e
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 2b90512289ca4bf4a749fa3f18754d19
 msgid "API page"
 msgstr "API ページ"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 7f994fec51b64d819c793df325b98299
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: c0278c94b138470c845b09c5a0565404
 msgid "Evidence"
 msgstr "証拠"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 94234723179f469b83ff64168f110c68
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 950707e616f949baab1e64ac437a8f1a
 msgid "Related tutorial"
 msgstr "関連チュートリアル"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: b0aa7f1833004ac5ab8d8ea1553c4757
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 6331a33fefb043658e10f5967551cb51
 msgid "**k-space calculation**"
 msgstr "**k-space 計算**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: efd4c8a7a91644aa8120ab7969fca5d7
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 5069d5f4f6374119b530fc5e388a58e6
 msgid "`ScalarField.fft_space()`"
 msgstr "`ScalarField.fft_space()`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 20622ade77d24de4aaec8a767f24f554
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: fdf57400a08b45c491ab0524c1e628b1
 msgid "[Fields API](../reference/api/fields) / [ScalarField](../reference/api/fields)"
 msgstr "[フィールド API](../reference/api/fields) / [ScalarField](../reference/api/fields)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 5b72fe713053414983bda7e76b08287d 788977b5246e4e48880d7a7d9b14aa92
-#: 8fd03da716b243d48f52289f28595665 b19c03f4fba94f768b7215edb874fbd5
-#: cce6fd3c1e31418c922f4ab80b0ef7e3 e99c010d4d9a46ada51956eb0e8110a9
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 245221f3734c4d558c381687a4f89c8a 32161f781e77459e908f916c8140e21c
+#: 4cb3ce2f412d478c973c6818032856ac 5382b2d11f0e4d18be1c3a7db559c248
+#: 94577a1540b64cbb86eb904cd6ba82f6 9ecf4e8219ce4f9cb0c623c1d02f5337
 #, python-brace-format
 msgid "{ref}`Objective Evidence <validated-en-objective-evidence>`"
 msgstr "{ref}`客観的証拠 <validated-ja-objective-evidence>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:97
-#: 3b0e671cc37d458ead12dbeb0190d3b8 9b937ae83bc64e17a080b3226f9b0ba1
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:97
+#: 5a74c2485ea84cf8827234b997275bdd a427320602a3402c87b7553a9ef2031e
 msgid "[Field Intro](../how-to/containers/field_scalar_intro)"
 msgstr "[フィールド入門](../how-to/containers/field_scalar_intro)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ec8b7d670b134a3f9422b0deba0f7e34
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 4d5555f16edf4df6b5cfe810c56891ff
 msgid "**Transient FFT**"
 msgstr "**Transient FFT**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: a4262a974fc449ea899f6bb4947f8015
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: c3c304d54a3140ddb859c7eda9f5b6c3
 msgid "`TimeSeries.fft(mode=\"transient\")` / `TimeSeries._fft_transient`"
 msgstr "`TimeSeries.fft(mode=\"transient\")` / `TimeSeries._fft_transient`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: a580e5c9c9c24aee9030977d7caf52c8 f72d39a0100048f3843a4761489fa0bd
-msgid ""
-"[Time Series API](../reference/api/timeseries) / "
-"[TimeSeries](../reference/api/timeseries)"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 402e00ab10e646efadd16532700e2d94 702f825620f545a6bd1bd235447b1f69
+msgid "[Time Series API](../reference/api/timeseries) / [TimeSeries](../reference/api/timeseries)"
 msgstr "[時系列 API](../reference/api/timeseries) / [TimeSeries](../reference/api/timeseries)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 3b7c3a4b40074282a0a31682b97901cd
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: faaa057a75c446aab5c0f44ceabbea89
 msgid "[Signal Extraction](../how-to/case-studies/case_signal_extraction)"
 msgstr "[信号抽出](../how-to/case-studies/case_signal_extraction)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: c035aa127849498990aaee291a0be632
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ba82307ecd4342c4a51eff6198bf4727
 msgid "**VIF correction**"
 msgstr "**VIF 補正**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 135f35a0ba984e33825bd126bee05760
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 4eca933443a741d690775e070acc7d2d
 msgid "`calculate_correlation_factor()`"
 msgstr "`calculate_correlation_factor()`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: f65934e70b674bbf9980070ff1214e15
-msgid ""
-"[Spectral API](../reference/api/spectral) / [Spectral "
-"Estimation](../reference/api/spectral)"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: add276fb8bea4fb6a0fb7f04673b804b
+msgid "[Spectral API](../reference/api/spectral) / [Spectral Estimation](../reference/api/spectral)"
 msgstr "[スペクトル API](../reference/api/spectral) / [スペクトル推定](../reference/api/spectral)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 0bb7cfc1d1934045a1d526eb4397896d e081da8a5ba7470da069a76f18894b29
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: aeeae07fde4c4dc8b9d9e53a30e99bce f306006aa8bb45ccb646478caef5e070
 msgid "[Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting)"
 msgstr "[ブートストラップガイド](../how-to/case-studies/case_bootstrap_gls_fitting)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: a8a57bad668749f1a2960bc2f50cf3df
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 94ece05100244175b04590b74f02e06d
 msgid "**Forecast timing**"
 msgstr "**予測時刻計算**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 35c50fe8aa72463e83da6fb4acdc13f3
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 970d15627178441b83095f30f1d466ab
 msgid "`ArimaResult.forecast()`"
 msgstr "`ArimaResult.forecast()`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: e2ac68e7a24c4305bb8f9f42db77cc10
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 9b239a2a9013428b845181345bd18220
 msgid "[Advanced ARIMA](../how-to/fitting/advanced_arima)"
 msgstr "[ARIMA 応用](../how-to/fitting/advanced_arima)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 5b7f34517f77481cb014117025036aa0
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 58db01083d02436c87b41406fbe1c115
 msgid "**MCMC / GLS likelihood**"
 msgstr "**MCMC / GLS 尤度**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 3292d24b98b74d1895690403bdf5e479
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 7c4b9354000a4b1085af8a7214224af3
 msgid "`fit_series()` / `GeneralizedLeastSquares`"
 msgstr "`fit_series()` / `GeneralizedLeastSquares`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: fd8deae6faf142fa8077fcd642af2197
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 69e2bf6bb31d4cd588d2e5b335c470ea
 msgid "[Fitting API](../reference/api/fitting) / [gwexpy.fitting](../reference/api/fitting)"
 msgstr "[フィッティング API](../reference/api/fitting) / [gwexpy.fitting](../reference/api/fitting)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 36408cd9113444deadde0be8d4deda70
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 24f53c4f073c42cda5eb6992de55fb42
 msgid "**Adaptive whitening**"
 msgstr "**適応ホワイトニング**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: 07b7a169b77e4e5da81bbc6cade2e1bf
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: 784a42a64d3e48f180a3ab204212480d
 msgid "`whiten()` / `WhiteningModel`"
 msgstr "`whiten()` / `WhiteningModel`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:232
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:259
-#: 3943e3bf61bd4cccb2f9005ded5aa690 71ca9bae26564cd9a8d882abe9ad83ad
-#: a7fe1139f3694cebbf108b32a4667de7
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:235
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:262
+#: 7aeaa5a5700f4dafb40d2869fdad7dab 8720d2c3e4374d4a9adca860ceb304b7
+#: e8dddb860c50415cb8f12258410fd6a4
 msgid "[Preprocessing API](../reference/api/preprocessing)"
 msgstr "[前処理 API](../reference/api/preprocessing)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:16
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:229
-#: b829e3c15151483c92095fec01572210 d36ac8aa122745c0bd3f5e59811e9b41
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:16
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:232
+#: 1facab7f1a16472f8db184e2fb8cd4df a1833ed92d744840a3714a57116c9ca8
 msgid "[ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing)"
 msgstr "[ML 前処理ケーススタディ](../how-to/case-studies/case_ml_preprocessing)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:74
-#: ad43d765e20648318c3c247e6dd750d1
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:74
+#: 462280a44131464a97d1b896578ba560
 msgid "How to Read This Page"
 msgstr "このページの読み方"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:76
-#: cb4d4e19726e436ba4caf0525a567d3a
-msgid ""
-"If you want the shared prerequisites, time-system assumptions, and FFT conventions "
-"first, start with [Prerequisites and Conventions](prerequisites_and_conventions.md)."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:76
+#: 1550a593d1f24ff3bc42a078949de7c4
+msgid "If you want the shared prerequisites, time-system assumptions, and FFT conventions first, start with [Prerequisites and Conventions](prerequisites_and_conventions.md)."
 msgstr "共通の前提条件、時刻系、FFT 規約を先に整理したい場合は [前提条件と規約](prerequisites_and_conventions.md) を入口にしてください。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:77
-#: b34d227f3c164cef89798255e217ebb9
-msgid ""
-"If you want hands-on usage before reading the audit notes, use the exact tutorial "
-"linked in the summary table rather than the general tutorial index."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:77
+#: 41aa0cb6407840f4a6f739ec3b2acbbe
+msgid "If you want hands-on usage before reading the audit notes, use the exact tutorial linked in the summary table rather than the general tutorial index."
 msgstr "監査メモより先に手を動かしたい場合は、要約表にある個別チュートリアルから該当手法だけ読むのが最短です。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:78
-#: bdb595bae83743d88a9b687d226968ff
-msgid ""
-"If you want the implementation-facing APIs first, start with [Fields "
-"API](../reference/api/fields), [Time Series API](../reference/api/timeseries), "
-"[Spectral API](../reference/api/spectral), [Fitting API](../reference/api/fitting), "
-"and [Preprocessing API](../reference/api/preprocessing)."
-msgstr ""
-"実装側の API を先に確認したい場合は [フィールド API](../reference/api/fields), [Time Series "
-"API](../reference/api/timeseries), [Spectral API](../reference/api/spectral), "
-"[Fitting API](../reference/api/fitting), [前処理 API](../reference/api/preprocessing) "
-"を参照してください。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:78
+#: 37adc28a1ee742ffb459c929911e0917
+msgid "If you want the implementation-facing APIs first, start with [Fields API](../reference/api/fields), [Time Series API](../reference/api/timeseries), [Spectral API](../reference/api/spectral), [Fitting API](../reference/api/fitting), and [Preprocessing API](../reference/api/preprocessing)."
+msgstr "実装側の API を先に確認したい場合は [フィールド API](../reference/api/fields), [Time Series API](../reference/api/timeseries), [Spectral API](../reference/api/spectral), [Fitting API](../reference/api/fitting), [前処理 API](../reference/api/preprocessing) を参照してください。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:79
-#: 6247c2cf5a4341748065d4f20be093da
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:79
+#: 25115702b9de4747bb94f68a802d3057
 #, python-brace-format
-msgid ""
-"If you want the repository-backed evidence behind the summaries, continue to the "
-"{ref}`Objective Evidence <validated-en-objective-evidence>`, {ref}`Source References "
-"<validated-en-source-references>`, and Audit Trail sections below."
-msgstr ""
-"検証の背景や監査メモまで追いたい場合は、後述の {ref}`客観的証拠 <validated-ja-objective-evidence>`、{ref}`参照元一覧 "
-"<validated-ja-source-references>`、Audit Trail を参照してください。"
+msgid "If you want the repository-backed evidence behind the summaries, continue to the {ref}`Objective Evidence <validated-en-objective-evidence>`, {ref}`Source References <validated-en-source-references>`, and Audit Trail sections below."
+msgstr "検証の背景や監査メモまで追いたい場合は、後述の {ref}`客観的証拠 <validated-ja-objective-evidence>`、{ref}`参照元一覧 <validated-ja-source-references>`、Audit Trail を参照してください。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:82
-#: 2eed2de7d30141dea9ffb04904163893
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:82
+#: fe61dd62e031462fb4784dc86ec671ed
 msgid "Detailed Algorithm Basis and Assumptions"
 msgstr "各アルゴリズムの詳細と仮定"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:85
-#: d6c4755f99ca4c58af60269387ba6026
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:85
+#: 59a21e076e6b4c90847ac0119d0b902c
 msgid "1. k-space Calculation"
 msgstr "1. k-space 計算"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:86
-#: b7a619434b8541db8b6a062f6cf6dccd
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:86
+#: 36f4afcb417f404bbf69ab0ba84c83b4
 #, python-brace-format
 msgid "**Target**: {meth}`gwexpy.fields.ScalarField.fft_space`"
 msgstr "**対象**: {meth}`gwexpy.fields.ScalarField.fft_space`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:88
-#: f24a7eb82d1b4930b3ee47e6679d605f
-msgid ""
-"Angular wavenumber calculation follows the standard physics definition $k = 2\\pi / "
-"\\lambda$."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:88
+#: 8fae10aac37e43de8e324f32def75d1e
+msgid "Angular wavenumber calculation follows the standard physics definition $k = 2\\pi / \\lambda$."
 msgstr "角波数の計算は、物理学の標準定義 $k = 2\\pi / \\lambda$ に従っています。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:90
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:115
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:142
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:174
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:196
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:222
-#: 4852a698f9264451959bd243ee929a65 531108f2cff349ec87f8db1e3af18ee8
-#: 9be3bb50f17549aa870d1fac4dfa7fd2 ad8b099487624eea9df4c46de57b2c81
-#: cfa5a1979f5d449d9989742b974cc4c0 d21de9d97b1a4500bf5764694fb1c8ba
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:90
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:115
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:145
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:177
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:199
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:225
+#: 10e6eee5738e43deaaf419da6a5293ea 535940ebe1f34fb8a8f63764b5589892
+#: ae9225c44103430eb43bbe070b264549 c2d734b8e0964b759eb9f72a6228c591
+#: eab0b742228243ada780bdbd98c189ba fde6022df090409d8aa922b2762a462a
 msgid "**Assumptions**:"
 msgstr "**前提条件・仮定**:"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:91
-#: e17a468be4a84889a1d0e8c2dd1a3569
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:91
+#: c886057f30044d0387493b60cdd0eddf
 msgid "Spatial coordinates ($x, y$) must be **Uniformly Spaced**."
 msgstr "空間座標 ($x, y$) が**等間隔（Uniform Grid）**であること。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:92
-#: d47ef5bca7dc44518566039549329d04
-msgid ""
-"For non-uniform grids, a correct wavenumber axis cannot be obtained without prior "
-"interpolation."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:92
+#: cc6d7429e6bc422ab5ec79d394ea3e68
+msgid "For non-uniform grids, a correct wavenumber axis cannot be obtained without prior interpolation."
 msgstr "非等間隔グリッドの場合は、事前に補間を行わない限り正しい波数軸は得られません。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:94
-#: 1cbeeb32fa4a4c82a2161f62479a734e
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:94
+#: e224daa1267841fda6a1a90da4ce2440
 #, python-brace-format
 msgid "**Source reference**: {ref}`S1 <validated-en-source-references>`"
 msgstr "**参照元**: {ref}`S1 <validated-ja-source-references>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:96
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:121
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:148
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:180
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:202
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:228
-#: 7da7b32cbd254f2b913f0602640d39af 7de91fb130934e008a986a2e76445683
-#: 8ff344a12f9d490898f1c9561c5681f5 9d6ef6969cce48a89e29888d5a1eacc7
-#: f13c471334bb450eb194ff5c4d8161d3 fff6614f71c640c781daa064ad2f32ff
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:96
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:123
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:151
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:183
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:205
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:231
+#: 1e9a479416024ba1a583222daa81eae2 31dfa347023043b699bb94db8d97f832
+#: 361d614981994925add365430a8809a8 8b4c0cb66faf4400949bf4beed03efb9
+#: a3eec5b04258402a970f2cda70e2f0cd bf3677c25d5f45e09083ed403199c5ce
 msgid "**Related tutorial**"
 msgstr "**関連チュートリアル**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:99
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:124
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:151
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:183
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:205
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:231
-#: 2dbdfe3df4764147995f79c999af32c7 54f51ca691ee4c5091a09ac56d3dc7a0
-#: 6c566aa617a94ab197123ff82751db6a 7acdba7390254f1cba08827652a6328a
-#: b3a94a0478464681ad09d154eba60429 d83dc9529bc749f193bb1f28662d8b09
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:99
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:126
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:154
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:186
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:208
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:234
+#: 151b868e77f7453691f0dbf53d89f040 201e0daa91794f4590f4a2923c6870bb
+#: 20fb6124202d44c99edea050776b728e 7d2fdb5ea20045d297c9f1ac878c1473
+#: b6a683cea84d486db995078fa82ca01a c726ec8e26294ba4b1bf59f920b7f84d
 msgid "**Related API**"
 msgstr "**関連 API**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:100
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:255
-#: 1308c1ebd8244bd8bda54e95a1f86901 f138d9e5c4b8496c82ff328a5e84ac37
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:100
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:258
+#: 22fe1c18f8bb4de2912d2c9f5af01df6 2b090d88ec4b45f4915bf36bed4020db
 msgid "[Fields API](../reference/api/fields)"
 msgstr "[フィールド API](../reference/api/fields)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:101
-#: 07320571d7a44e5491fa0ae13d1554e0
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:101
+#: 8ed4bbbbbd26447381d9450140a5b1ef
 msgid "[ScalarField](../reference/api/fields)"
 msgstr "[ScalarField](../reference/api/fields)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:103
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:128
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:155
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:187
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:210
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:234
-#: 4750e156b12647f39496be446054335c 4e4ac84614be4e439c61fb38231a0b1a
-#: 7819e2e886654c33a21cc64947a7dc53 a9783f11166e4266a36c6effd8952e23
-#: e7a5741af83647ccb25c61241bd57042 ea2bb21cc61a4059965ce8d6f4c5ef08
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:103
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:130
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:158
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:190
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:213
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:237
+#: 34173aac8ebc4c2599c9a1b3f9eccb6c 6d70843c3f4441c3bb9b5995dead316a
+#: 7169c7ef3e104f76bea37e662f99bdaf 7c57c1d058a04cb4bb0cb04eaa596c75
+#: af86963f48b447299be7190b241f98d0 f63244e1ab854a4ba4856fd368b0170a
 msgid "**Related theory**"
 msgstr "**関連理論**"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:105
-#: c2dbcad5aa484420a839e55958d14d4d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:105
+#: 5bde6099970e426495975e4c5460667d
 msgid "[Architecture and Data Flow](architecture.md)"
 msgstr "[アーキテクチャとデータフロー](architecture.md)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:110
-#: e048f45e9b6b491984456463de73919a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:110
+#: c3f47d5911c148598166e24f70468b51
 msgid "2. Transient FFT (Amplitude Spectrum)"
 msgstr "2. 振幅スペクトル（トランジェントFFT）"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:111
-#: 33eae55ba8464ebb856896ee77186f00
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:111
+#: bb8737f2a60843ad843c944a4e8bfe90
 msgid "**Target**: `TimeSeries._fft_transient`"
 msgstr "**対象**: `TimeSeries._fft_transient`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:113
-#: 745dedb27d0c4a2cadfe9d7f3fe0411e
-msgid ""
-"Uses an amplitude-preserving convention rather than density, allowing direct reading "
-"of time-domain peak amplitudes."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:113
+#: 7c3dfbca55e04192b695490f9502e35a
+msgid "Uses an amplitude-preserving convention rather than density, allowing direct reading of time-domain peak amplitudes."
 msgstr "密度スペクトル（PSD）ではなく、時間領域の**ピーク振幅**を直接読み取れる振幅規約を採用しています。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:116
-#: 8b7e230c52774c739574bdcf2dbef527
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:116
+#: 7e81f9d98eb54230b515cab11101c951
 msgid "No window function is applied to the input signal (assumes Rectangular window)."
 msgstr "入力信号に窓関数が適用されていないこと（矩形窓を前提）。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:117
-#: e6e1140008db4823a7924a04212d41c4
-msgid ""
-"For data with windows already applied, separate correction for coherent gain is "
-"required."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:117
+#: eec2b1577826481da8235765b7f18b35
+msgid "For data with windows already applied, separate correction for coherent gain is required."
 msgstr "窓関数適用済みのデータに対しては、別途コヒーレント・ゲインによる補正が必要です。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:119
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:200
-#: 086d3fd238a349db99d0cdb5d79b6b7e 62bd139088e04f49b3c29a31c7436711
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:119
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:203
+#: 05dd37a35feb4fec85095456dd4c61a9 b12e999ee56e4d46900cf5d46d529aaf
 #, python-brace-format
 msgid "**Source reference**: {ref}`S5 <validated-en-source-references>`"
 msgstr "**参照元**: {ref}`S5 <validated-ja-source-references>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:122
-#: 3bb3ebbf71bb4fef88344a19c516651b
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:121
+#: eba91aeccf8348b5b956475c6ee3deb7
+msgid "**Mathematical definition**: the exact normalization formula, units, DC and Nyquist handling, phase convention and inverse are derived in [Fourier Transform and Spectral Conventions](spectral_conventions.md#spectral-conventions-en-transient)."
+msgstr "**数学的定義**: 正確な正規化式、単位、DC・Nyquist 成分の扱い、位相規約、逆変換については、[フーリエ変換とスペクトルの規約](spectral_conventions.md#spectral-conventions-en-transient)で導出しています。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:124
+#: 488c36f2cb064640a682c1257e1fc353
 msgid "[Signal Extraction tutorial](../how-to/case-studies/case_signal_extraction)"
 msgstr "[信号抽出チュートリアル](../how-to/case-studies/case_signal_extraction)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:125
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:184
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:206
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:256
-#: 5988dd12a98b41dbb706958f18282a1b be64a6055c274161b39d7ad739aad940
-#: c750418bd459466fb117b601f3e489ba eb181b3b2b72483bb2612441f3d77d23
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:127
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:187
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:209
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:259
+#: 0da938d1c3e2460d9ca2696c4da2f0cc 1c17d09382574d8e81e79c4fa34f1801
+#: 7ecde8174a814f7d87acf21c8e56fa10 8961fbaa28a048e99ce602054adc61b3
 msgid "[Time Series API](../reference/api/timeseries)"
 msgstr "[時系列 API](../reference/api/timeseries)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:126
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:185
-#: ae56295d78ea462fb06241da8393b197 d7842900d81b44b1ae8856bd667a1765
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:128
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:188
+#: 4621d6e5296b4ee3a8ae89f1c88dbdc0 a03ebc9c3da546f6bfba865d0c5ad00a
 msgid "[TimeSeries](../reference/api/timeseries)"
 msgstr "[TimeSeries](../reference/api/timeseries)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:135
-#: 9c07dfa6eadf4cf6bec06857541f0114
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:133
+#: b5b88884171a49ddb0b18aacf6a784de
+msgid "[Fourier Transform and Spectral Conventions](spectral_conventions.md)"
+msgstr "[フーリエ変換とスペクトルの規約](spectral_conventions.md)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:138
+#: a56d114a1b92469c9c7c8f6ba3dc3d3d
 msgid "3. VIF (Variance Inflation Factor)"
 msgstr "3. VIF (分散膨張係数)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:136
-#: 94f5047dd969454daa8bc36903c24623
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:139
+#: 944fe1aeda2f43a7942ced559de05cbb
 #, python-brace-format
 msgid "**Target**: {func}`gwexpy.spectral.estimation.calculate_correlation_factor`"
 msgstr "**対象**: {func}`gwexpy.spectral.estimation.calculate_correlation_factor`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:138
-#: cf7e57fd343e470daeb559c1d9c1d99e
-msgid ""
-"Corrects for the reduction in effective sample size caused by overlapping segments in"
-" spectral estimation methods like Welch's."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:141
+#: 2b755b93e8ef4193822488129bfbc226
+msgid "Corrects for the reduction in effective sample size caused by overlapping segments in spectral estimation methods like Welch's."
 msgstr "Welch 法等におけるセグメント間のオーバーラップによる有効サンプル数の減少を補正します。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:140
-#: 1ba6e4a5fe314752ae400506cbc0f3ba
-msgid ""
-"Here, VIF is not meant as the regression-style Variance Inflation Factor used in "
-"multicollinearity diagnostics. In the codebase it is exposed as "
-"`calculate_correlation_factor()` because the API is describing the concrete "
-"operation: computing the overlap-induced correlation correction factor."
-msgstr ""
-"ここでの VIF は回帰分析の Variance Inflation Factor をそのまま指すのではなく、**オーバーラップ窓による分散膨張補正をコード上で "
-"`calculate_correlation_factor()` として実装したもの**です。理論名と関数名が異なるのは、API "
-"では「相関補正係数を計算する」役割を明示するためです。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:143
+#: a33b22269de54862bea8cfa7b44efdf2
+msgid "Here, VIF is not meant as the regression-style Variance Inflation Factor used in multicollinearity diagnostics. In the codebase it is exposed as `calculate_correlation_factor()` because the API is describing the concrete operation: computing the overlap-induced correlation correction factor."
+msgstr "ここでの VIF は回帰分析の Variance Inflation Factor をそのまま指すのではなく、**オーバーラップ窓による分散膨張補正をコード上で `calculate_correlation_factor()` として実装したもの**です。理論名と関数名が異なるのは、API では「相関補正係数を計算する」役割を明示するためです。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:143
-#: 2e23fe67fb1e465896793c91a7e2b55b
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:146
+#: d35383aae1fb4518a5b5fae7595f41b6
 msgid "The data must be **Weakly Stationary**."
 msgstr "データが**弱定常 (Weakly Stationary)** であること。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:144
-#: 2d02297bb56c48bca54dcd81ff3a6846
-msgid ""
-"VIF may under- or over-estimate variance if non-stationary glitches or step responses"
-" are present."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:147
+#: fb790483195f458d8ef735cc3254b7a9
+msgid "VIF may under- or over-estimate variance if non-stationary glitches or step responses are present."
 msgstr "非定常なグリッチやステップ応答が含まれる場合、VIF は分散を過小または過大評価する可能性があります。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:146
-#: 060d4e81e78f4f6e8e944b1862def752
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:149
+#: bd6ff4a91e154667ae338433fda2a702
 #, python-brace-format
 msgid "**Source reference**: {ref}`S2 <validated-en-source-references>`"
 msgstr "**参照元**: {ref}`S2 <validated-ja-source-references>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:149
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:203
-#: 2d81c31324154b949ed6b275b14f7f8a bc173806de1145e5b6016fe57ce06be4
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:152
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:206
+#: 1d147f2e344a48f4a0c0c46771ea22ca 221cf029590b4a4abeed434978f60ed5
 msgid "[Bootstrap GLS fitting case study](../how-to/case-studies/case_bootstrap_gls_fitting)"
 msgstr "[ブートストラップ GLS フィッティングのケーススタディ](../how-to/case-studies/case_bootstrap_gls_fitting)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:152
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:257
-#: c2480191ffb6442b92f770ac76e2f2c1 d2c42d42ec5e49bf9f7e0aa0aa33ac6a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:155
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:260
+#: 6a8fdc0204494d4c8df55442d3a4401d 8e6137e01fb647739b553064c4a517ad
 msgid "[Spectral API](../reference/api/spectral)"
 msgstr "[スペクトル API](../reference/api/spectral)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:153
-#: 7d9a799b0a7743208359dc329e90de8e
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:156
+#: ed21c667100e477e904d832353b539cc
 msgid "[Spectral Estimation](../reference/api/spectral)"
 msgstr "[スペクトル推定](../reference/api/spectral)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:161
-#: 812abae549fe470d99e36fa30742482d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:164
+#: fbde1f2f30d1462baeb53cb71876d01d
 msgid "4. Forecast Timestamp (ARIMA)"
 msgstr "4. 予測タイムスタンプ (ARIMA)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:162
-#: 9a4dc1b94e004942ba77c84ddcfd95b5
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:165
+#: 37316ce2f1144cdbb36a2a20edf74775
 #, python-brace-format
 msgid "**Target**: {meth}`gwexpy.timeseries.arima.ArimaResult.forecast`"
 msgstr "**対象**: {meth}`gwexpy.timeseries.arima.ArimaResult.forecast`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:164
-#: d795c64e63f34fbeb6df90125fa37ef2
-msgid ""
-"Maintains GPS continuity according to LIGO conventions for future timestamp "
-"prediction."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:167
+#: 620215846bfa45f88aceff765ad9385f
+msgid "Maintains GPS continuity according to LIGO conventions for future timestamp prediction."
 msgstr "GPS 時刻系における連続性を保証するため、LIGO 規約に従った歩進計算を行います。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:166
-#: 863f3b62e9be49448480b034987c142a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:169
+#: b3568cab9281452b9d6ddd24ec959497
 msgid "A representative update rule is `forecast_t0 = t0 + n_obs * dt`, where"
 msgstr "代表的な更新式は `forecast_t0 = t0 + n_obs * dt` です。ここで、"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:168
-#: 42027fe5da32439ca232f3bc1ea55269
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:171
+#: 6ec02dbc958d4f93972b5ff7d0357338
 msgid "`t0`: start GPS time of the original series"
 msgstr "`t0`: 元データ系列の開始 GPS 時刻"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:169
-#: c66dc78bb86c4b90b0e1ffec9b517f19
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:172
+#: b092aae6409e4a9bb580d9f66135926b
 msgid "`n_obs`: number of observed samples used for the fit"
 msgstr "`n_obs`: 学習に使った観測点数"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:170
-#: dcf356bc36494e4290a4f29f42ba3194
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:173
+#: 485752c0091f4002a132ab41748225f0
 msgid "`dt`: sampling interval in seconds"
 msgstr "`dt`: サンプル間隔（秒）"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:172
-#: cd2ebe2d4a594217bc0912ac7b596107
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:175
+#: df17d4e7a6b04d72802954d1eabc5f62
 msgid "This is the quantity mapping assumed when forecast timestamps are extended forward."
 msgstr "を表します。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:175
-#: d8076342cace45f7b48218dc8540b4a5
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:178
+#: 58c02b5c802e4817bdb0107e58641238
 msgid "The time system must be **GPS Time (no leap seconds)**."
 msgstr "時刻系は **GPS 時刻（閏秒なし）** であること。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:176
-#: 8ae9f72fadab443aa840640ce379beb9
-msgid ""
-"Using this in time systems with leap seconds (like UTC) will result in a 1-second "
-"offset in future predictions."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:179
+#: c501ef1e6b7040bfa43aa1ca0e004208
+msgid "Using this in time systems with leap seconds (like UTC) will result in a 1-second offset in future predictions."
 msgstr "UTC 等の閏秒が存在する時刻系でそのまま使用すると、将来予測時に 1 秒のズレが生じます。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:178
-#: 49ec1ee176a94cd3bf5661303dd7b81d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:181
+#: fe422a49489c42b3b4f22cad98d5c429
 #, python-brace-format
 msgid "**Source reference**: {ref}`S3 <validated-en-source-references>`"
 msgstr "**参照元**: {ref}`S3 <validated-ja-source-references>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:181
-#: 647806e576174cd58e0d6660c797c9a2
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:184
+#: d3324981b12b4700b486777af4afd2d9
 msgid "[Advanced ARIMA tutorial](../how-to/fitting/advanced_arima)"
 msgstr "[ARIMA 応用チュートリアル](../how-to/fitting/advanced_arima)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:191
-#: 125e4b77335f4327b731d8a15b13f7ed
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:194
+#: 70cb9f5f09604df58f1b4a721115c9ee
 msgid "5. MCMC / GLS Likelihood"
 msgstr "5. MCMC / GLS 尤度"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:192
-#: b26ace91a1df4c349e2bff54c696d217
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:195
+#: e059d5f7f1254a05844126a25275c900
 msgid "**Target**: `run_mcmc`, `GLS`"
 msgstr "**対象**: `run_mcmc`, `GLS`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:194
-#: 4f6945840e2246948b9563041194f5fc
-msgid ""
-"For complex-valued residuals, the MCMC likelihood path assumes a Hermitian quadratic "
-"form `r.conj() @ cov_inv @ r` and then takes the real part. In practice, this means "
-"the API can accept complex residual vectors without silently dropping the imaginary "
-"component."
-msgstr ""
-"MCMC の対数尤度計算では、複素残差に対してもエルミート形式 `r.conj() @ cov_inv @ r` "
-"の実部を用いる実装を前提にしています。つまり、**複素データを API にそのまま渡した場合でも、内部では複素共役を考慮した二次形式で評価**されます。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:197
+#: a2dc684a292840b19020ac4432adf1e8
+msgid "For complex-valued residuals, the MCMC likelihood path assumes a Hermitian quadratic form `r.conj() @ cov_inv @ r` and then takes the real part. In practice, this means the API can accept complex residual vectors without silently dropping the imaginary component."
+msgstr "MCMC の対数尤度計算では、複素残差に対してもエルミート形式 `r.conj() @ cov_inv @ r` の実部を用いる実装を前提にしています。つまり、**複素データを API にそのまま渡した場合でも、内部では複素共役を考慮した二次形式で評価**されます。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:197
-#: 0c1490ac8848491280dba0656037cfe5
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:200
+#: 6b055eca4bed43b7b99debfeafcfc492
 msgid "`cov_inv` should be close to Hermitian positive-definite."
 msgstr "共分散行列 `cov_inv` がエルミート正定値に近いこと。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:198
-#: 228af9bd22bd44ed81d125437d32a6df
-msgid ""
-"The implementation is intended for a circular-complex-Gaussian-style treatment of "
-"residuals rather than a naive \"real-part only\" model."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:201
+#: 8bfbf02a47d946d88518a40c9a40427b
+msgid "The implementation is intended for a circular-complex-Gaussian-style treatment of residuals rather than a naive \"real-part only\" model."
 msgstr "複素残差は circular complex Gaussian に準じた扱いを想定しており、単純に実部だけへ切り捨てる挙動ではありません。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:207
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:258
-#: 1dd472f664ad4e10a06a1ba26423607d d95d45b7de2b4ddf83fb9d6d576ae6f1
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:210
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:261
+#: 314b9eb480094c619a3ff1f2d4ba7fa1 3ccf70279dcd4ecfbdcfac87b527393c
 msgid "[Fitting API](../reference/api/fitting)"
 msgstr "[フィッティング API](../reference/api/fitting)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:208
-#: 8de550ff979649338f1e82f2a0f639d4
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:211
+#: c97ccbf0c14047e9998580beb37249d5
 msgid "[gwexpy.fitting](../reference/api/fitting)"
 msgstr "[gwexpy.fitting](../reference/api/fitting)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:217
-#: 52be14286a014d42bba092145f62fbc4
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:220
+#: 3ee0791d42654300ba34084b64753e9f
 msgid "6. Adaptive Whitening"
 msgstr "6. 適応ホワイトニング"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:218
-#: b378d207576c4f59a9a3eb1746a5ca26
-msgid ""
-"**Target**: `TimeSeriesMatrix.whiten_channels(eps=\"auto\")`, `whiten_matrix()`, "
-"`gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`"
-msgstr ""
-"**対象**: "
-"`TimeSeriesMatrix.whiten_channels(eps=\"auto\")`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()`、`WhiteningModel`"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:221
+#: 0d1a110802b5430ba5dbaaa9db9cf743
+msgid "**Target**: `TimeSeriesMatrix.whiten_channels(eps=\"auto\")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`"
+msgstr "**対象**: `TimeSeriesMatrix.whiten_channels(eps=\"auto\")`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()`、`WhiteningModel`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:220
-#: 67c4e12eebd740bdabd6a979e3e8d0ba
-msgid ""
-"Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-"
-"based normalization remains well behaved in the presence of very small bins or local "
-"numerical underflow."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:223
+#: 6dc9f2efde31468fa6e6c48ae93cfb0d
+msgid "Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow."
 msgstr "適応ホワイトニングでは、自動的に決まる安定化パラメータを用いて、非常に小さい PSD ビンや局所的な数値アンダーフローがあっても正規化が破綻しにくいようにしています。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:223
-#: f463c2a1e2f649cba2ccad97ee16a8c8
-msgid ""
-"The data are treated as locally quasi-stationary over the FFT segments used for "
-"whitening."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:226
+#: d0627263b4ba4e3e806cc49eaace968d
+msgid "The data are treated as locally quasi-stationary over the FFT segments used for whitening."
 msgstr "ホワイトニングに用いる FFT セグメントの範囲では、データが局所的に準定常とみなせること。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:224
-#: d8f8f093c456423dae8e1dd6fb3a5020
-msgid ""
-"The adaptive `eps` path is intended to stabilize small denominators, not to "
-"compensate for a badly chosen whitening window or clearly non-stationary bursts."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:227
+#: 8d95ef5845954c8bb49e4ee9b53da6f8
+msgid "The adaptive `eps` path is intended to stabilize small denominators, not to compensate for a badly chosen whitening window or clearly non-stationary bursts."
 msgstr "適応 `eps` は小さい分母を安定化するためのものであり、明らかに非定常なバーストや不適切な窓長設定まで補償するものではありません。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:226
-#: 0cc0b2c59c8f4a0aaf5c4a1d78bb3e27
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:229
+#: 4baaf41aba714afd9508428359eeea3e
 #, python-brace-format
 msgid "**Source reference**: {ref}`S4 <validated-en-source-references>`"
 msgstr "**参照元**: {ref}`S4 <validated-ja-source-references>`"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:241
-#: 3ced82676dfc4b4b81d4618e8415282b
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:244
+#: 188a1828d3694716baf589082140f7b0
 msgid "Audit Trail"
 msgstr "監査証跡 (Audit Trail)"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:243
-#: c0bb391351d244ff9414a0ec6c91c930
-msgid ""
-"The public audit trail is summarized on this page so readers do not need to follow "
-"developer-only or historical review artifacts. The validation summary table above "
-"records the reviewed algorithm families, while each per-algorithm section records the"
-" public-facing assumptions, implementation status, and related theory links."
-msgstr ""
-"公開向けの監査証跡は、開発者向け・履歴管理用のレビュー資料へ直接誘導せず、 このページ内に要約しています。上の検証サマリ表で対象アルゴリズム群を示し、 "
-"各アルゴリズム別セクションで公開向けの前提、実装状況、関連理論への導線を記録しています。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:246
+#: ae1e440f57474c24ad3049ce6a0551fb
+msgid "The public audit trail is summarized on this page so readers do not need to follow developer-only or historical review artifacts. The validation summary table above records the reviewed algorithm families, while each per-algorithm section records the public-facing assumptions, implementation status, and related theory links."
+msgstr "公開向けの監査証跡は、開発者向け・履歴管理用のレビュー資料へ直接誘導せず、 このページ内に要約しています。上の検証サマリ表で対象アルゴリズム群を示し、 各アルゴリズム別セクションで公開向けの前提、実装状況、関連理論への導線を記録しています。"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:249
-#: 6bcbda7d8721424c8da67d0e6513ec62
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:252
+#: fcb79e9327c8453580e4fa51fd381916
 msgid "Related Documents for Validation"
 msgstr "検証向け関連ドキュメント"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:251
-#: 7f359bd5774d419fac9be9376335961a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:254
+#: f2346d3b9ecd491fa9a9de6aaa123c3f
 msgid "[Numerical Stability](numerical_stability.md) - Precision management"
 msgstr "[数値安定性](numerical_stability.md) - 数値安定性（精度管理）"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:252
-#: bcc7ecb1990343eca340ab3b9989eb94
-msgid ""
-"[Prerequisites and Conventions](prerequisites_and_conventions.md) - Shared "
-"assumptions for time systems and FFT conventions"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:255
+#: efe4cd32650049e989179587895dc2b3
+msgid "[Prerequisites and Conventions](prerequisites_and_conventions.md) - Shared assumptions for time systems and FFT conventions"
 msgstr "[前提条件と規約](prerequisites_and_conventions.md) - 時刻系と FFT 規約の共通前提"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:253
-#: 5aea4908b44c4c22afe9b3a12f581b15
-msgid ""
-"[Verification and Quality Signals](verification_and_quality.md) - Public notebook, "
-"I/O, and coverage evidence map"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:256
+#: 473fe0fb0a84446fbf410b2b095b44f5
+msgid "[Verification and Quality Signals](verification_and_quality.md) - Public notebook, I/O, and coverage evidence map"
 msgstr "[検証と品質の見方](verification_and_quality.md) - notebook、I/O、coverage の公開根拠をまとめて確認する"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:254
-#: 924758211f3044a0befcc49ff083957f
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:257
+#: f2522837c5ca4875a0f7121559483245
 msgid "[API Reference](../reference/index.md) - Entry point to all API pages"
 msgstr "[API リファレンス](../reference/index.md) - すべての API ページへの入口"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:262
-#: f56b69b9ca354ee7ba969fea2b95b80a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:265
+#: d233c21cb23041efa3d27e976fe5f93a
 msgid "Next to Read"
 msgstr "次に読む"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:264
-#: 89a6d2a1e96948f38712a2a770acf08c
-msgid ""
-"[Prerequisites and Conventions](prerequisites_and_conventions.md) - Shared "
-"assumptions behind the validation notes"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:267
+#: aa1813ca98d14120a3b404881fc772ff
+msgid "[Prerequisites and Conventions](prerequisites_and_conventions.md) - Shared assumptions behind the validation notes"
 msgstr "[前提条件と規約](prerequisites_and_conventions.md) - このページの前提になる時刻系と FFT 規約を整理する"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:265
-#: 3f82973e86004f9b859153cd64609614
-msgid ""
-"[Numerical Stability](numerical_stability.md) - Stabilization behavior referenced by "
-"adaptive whitening"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:268
+#: 9e23af6971da4626b0d16765fc574e99
+msgid "[Numerical Stability](numerical_stability.md) - Stabilization behavior referenced by adaptive whitening"
 msgstr "[数値安定性](numerical_stability.md) - 適応ホワイトニングなど安定化の挙動を補う"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:266
-#: f2f75c1c03e94dae94820083f3a284a5
-msgid ""
-"[Architecture and Data Flow](architecture.md) - Container and API design context "
-"behind the validated methods"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:269
+#: 2355384bded440ac82fecf25cfb80f33
+msgid "[Architecture and Data Flow](architecture.md) - Container and API design context behind the validated methods"
 msgstr "[アーキテクチャとデータフロー](architecture.md) - 検証対象 API がどの設計の上にあるかを確認する"
 
-#: ../gwexpy-pr487-docs-update/docs_redesign/explanation/validated_algorithms.md:267
-#: 4f50ae19fa22446890f57cd03f541a8d
-msgid ""
-"[Tutorial Index](../tutorials/index.md) - Task-oriented notebooks that show the "
-"methods in use"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/explanation/validated_algorithms.md:270
+#: 3720f830495c4b799a6f1b79e1523dc4
+msgid "[Tutorial Index](../tutorials/index.md) - Task-oriented notebooks that show the methods in use"
 msgstr "[チュートリアル一覧](../tutorials/index.md) - 各手法の実用例を示すタスク指向のノートブック"
 
-#~ msgid ""
-#~ "The numerical algorithms implemented in `gwexpy` "
-#~ "have undergone a rigorous validation process "
-#~ "to ensure scientific accuracy and reliability."
+#~ msgid "The numerical algorithms implemented in `gwexpy` have undergone a rigorous validation process to ensure scientific accuracy and reliability."
 #~ msgstr "`gwexpy` で使用されている主要な数値アルゴリズムは、科学的な正確性を保証するために厳密な検証プロセスを経て実装されています。"
 
-#~ msgid ""
-#~ "Algorithms labeled as \"Validated\" meet the "
-#~ "following standards and achieve specific precision"
-#~ " (tolerance) benchmarks:"
+#~ msgid "Algorithms labeled as \"Validated\" meet the following standards and achieve specific precision (tolerance) benchmarks:"
 #~ msgstr "「検証済み」と表記されるアルゴリズムは、以下の基準に基づき、指定の精度（Tolerance）を達成しています。"
 
-#~ msgid ""
-#~ "**Tolerance**: We generally use $10^{-12}$ (relative"
-#~ " error) as the passing criterion. This "
-#~ "indicates no significant logic differences beyond"
-#~ " standard double-precision rounding errors."
-#~ msgstr ""
-#~ "**一致率 (Tolerance)**: $10^{-12}$ (相対誤差) "
-#~ "を原則的なパス基準としています。これは倍精度浮動小数点演算において、丸め誤差以外の有意なロジック差異がないことを示します。"
+#~ msgid "**Tolerance**: We generally use $10^{-12}$ (relative error) as the passing criterion. This indicates no significant logic differences beyond standard double-precision rounding errors."
+#~ msgstr "**一致率 (Tolerance)**: $10^{-12}$ (相対誤差) を原則的なパス基準としています。これは倍精度浮動小数点演算において、丸め誤差以外の有意なロジック差異がないことを示します。"
 
-#~ msgid ""
-#~ "**Invariance**: All algorithms are verified for "
-#~ "\"Scale Invariance,\" ensuring results remain "
-#~ "consistent even after scaling data (e.g., "
-#~ "multiplying by 1000)."
-#~ msgstr ""
-#~ "**物理的不変性 (Invariance)**: スケール変換（データの 1000 "
-#~ "倍など）をしても結果が整合する「Scale Invariance」を全アルゴリズムで検証しています。"
+#~ msgid "**Invariance**: All algorithms are verified for \"Scale Invariance,\" ensuring results remain consistent even after scaling data (e.g., multiplying by 1000)."
+#~ msgstr "**物理的不変性 (Invariance)**: スケール変換（データの 1000 倍など）をしても結果が整合する「Scale Invariance」を全アルゴリズムで検証しています。"
 
 #~ msgid "[Field Intro](../tutorials/index.md)"
 #~ msgstr "[フィールド入門](../tutorials/index.md)"
@@ -1025,4 +900,3 @@ msgstr "[チュートリアル一覧](../tutorials/index.md) - 各手法の実�
 
 #~ msgid "[Advanced ARIMA](../tutorials/index.md)"
 #~ msgstr "[ARIMA 応用](../tutorials/index.md)"
-

@@ -6,6 +6,11 @@ Time Series
 Overview
 --------
 
+.. note::
+   For the mathematical definitions, units, and normalization conventions of
+   ``fft()`` (including ``mode="transient"``), ``psd()``, ``asd()``, ``csd()``,
+   and ``transfer_function()``, see :doc:`../../explanation/spectral_conventions`.
+
 .. autosummary::
    :toctree:
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-05 15:59+0900\n"
+"POT-Creation-Date: 2026-11-29 15:33+0900\n"
 "PO-Revision-Date: 2026-09-05 00:00+0000\n"
 "Last-Translator: GWexpy Developers\n"
 "Language: ja\n"
@@ -16,2020 +16,1721 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.17.0\n"
 
-#: ../docs_redesign/reference/io_capabilities.md d26d82aaac72427cab872ceac33a167f
-msgid ""
-"Choose the right direct file or network I/O path in GWexpy, including "
-"supported formats, read/write limits, fetch routes, and when to set format= "
-"explicitly."
-msgstr ""
-"サポート形式、読み書きの制限、取得経路、`format=` を明示すべき場面を含め、GWexpy における適切な直接ファイル／ネットワーク I/O "
-"経路を選びましょう。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md
+#: eeb639089b824da48df4a31eccca38f2
+msgid "Choose the right direct file or network I/O path in GWexpy, including supported formats, read/write limits, fetch routes, and when to set format= explicitly."
+msgstr "サポート形式、読み書きの制限、取得経路、`format=` を明示すべき場面を含め、GWexpy における適切な直接ファイル／ネットワーク I/O 経路を選びましょう。"
 
-#: ../docs_redesign/reference/io_capabilities.md:7
-#: c0c09b15c204443aa08dd7ec6b941b9c
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:11
+#: d54ff56a78d84f09945b95c1d108d454
 msgid "<a id=\"io-formats-en-top\"></a>"
 msgstr "<a id=\"io-formats-en-top\"></a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:9
-#: 23da8a15fdfc4a9ea98c29a3da1fe168
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:13
+#: 79c679115a89484b93be7b9709c025ab
 msgid "File I/O Supported Formats Guide"
 msgstr "ファイル I/O 対応フォーマットガイド"
 
-#: ../docs_redesign/reference/io_capabilities.md:11
-#: 876571f285494b11a7cabd89b950e781
-msgid ""
-"This is the end-user I/O guide for `gwexpy`. This page only covers the "
-"public `.read()` / `.write()` / `fetch()` style APIs that users call "
-"directly to read, write, or fetch data."
-msgstr ""
-"gwexpy の利用者向け I/O ガイドです。 このページでは、ユーザーが直接使う `.read()` / `.write()` / "
-"`fetch()` 系 API による読み書き・取得だけを扱います。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:15
+#: 402013605a0845b8848e29f027af71b4
+msgid "This is the end-user I/O guide for `gwexpy`. This page only covers the public `.read()` / `.write()` / `fetch()` style APIs that users call directly to read, write, or fetch data."
+msgstr "gwexpy の利用者向け I/O ガイドです。 このページでは、ユーザーが直接使う `.read()` / `.write()` / `fetch()` 系 API による読み書き・取得だけを扱います。"
 
-#: ../docs_redesign/reference/io_capabilities.md:14
-#: 63fbc574300b4f46a712bc8e15385dc2
-msgid ""
-"It does **not** cover `to_*()` / `from_*()` conversions or object bridges to"
-" xarray, ROOT objects, or Zarr arrays. If the question is \"how do I convert"
-" this object into another library or container?\", that belongs to interop "
-"instead. For those topics, see the [interop tutorial](../how-"
-"to/interop/intro_interop.ipynb) and the [interop API "
-"reference](../reference/api/interop)."
-msgstr ""
-"このページは `to_*()` / `from_*()` の変換や、xarray・ROOT オブジェクト・Zarr "
-"配列へのオブジェクトブリッジは**扱いません**。「このオブジェクトを別のライブラリやコンテナに変換するには？」という問いであれば、それは "
-"interop に属します。それらの話題については [interop チュートリアル](../how-"
-"to/interop/intro_interop.ipynb) と [interop API "
-"リファレンス](../reference/api/interop) を参照してください。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:18
+#: a0f5a3c70d0f4ed8869fe750bfd4979b
+msgid "It does **not** cover `to_*()` / `from_*()` conversions or object bridges to xarray, ROOT objects, or Zarr arrays. If the question is \"how do I convert this object into another library or container?\", that belongs to interop instead. For those topics, see the [interop tutorial](../how-to/interop/intro_interop.ipynb) and the [interop API reference](../reference/api/interop)."
+msgstr "このページは `to_*()` / `from_*()` の変換や、xarray・ROOT オブジェクト・Zarr 配列へのオブジェクトブリッジは**扱いません**。「このオブジェクトを別のライブラリやコンテナに変換するには？」という問いであれば、それは interop に属します。それらの話題については [interop チュートリアル](../how-to/interop/intro_interop.ipynb) と [interop API リファレンス](../reference/api/interop) を参照してください。"
 
-#: ../docs_redesign/reference/io_capabilities.md:17
-#: c20badf5c1e949f4a0de5836b4358242
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:21
+#: b9ee12411b324ed1b968fa3399b9ce87
 msgid "**Security Warning: Pickle Files**"
 msgstr "**セキュリティ警告: Pickle 形式の取り扱い**"
 
-#: ../docs_redesign/reference/io_capabilities.md:19
-#: 7ab25e780a4b4baaa20a20cc9781f227
-msgid ""
-"**Pickle** (:term:`Pickle`) is convenient, but reading Pickle files from "
-"untrusted sources is dangerous. A malicious Pickle file can execute "
-"arbitrary code on your system."
-msgstr ""
-"**Pickle** (:term:`Pickle`) は便利ですが、信頼できないソースから受け取った Pickle "
-"ファイルを読み込むことは危険です。悪意のあるファイルにより、実行環境で任意のコードが実行される可能性があります。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:23
+#: 76374f3372ea45cab3dd9bfe8701ccf2
+msgid "**Pickle** (:term:`Pickle`) is convenient, but reading Pickle files from untrusted sources is dangerous. A malicious Pickle file can execute arbitrary code on your system."
+msgstr "**Pickle** (:term:`Pickle`) は便利ですが、信頼できないソースから受け取った Pickle ファイルを読み込むことは危険です。悪意のあるファイルにより、実行環境で任意のコードが実行される可能性があります。"
 
-#: ../docs_redesign/reference/io_capabilities.md:21
-#: c8b5f714d1bc4f788f311df691a7fa52
-msgid ""
-"For data sharing and long-term storage, prefer structured formats such as "
-"**HDF5**, **GWF**, or **Zarr**."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:25
+#: 76f7a64e25f94a2aa0d1056e2fac7cbb
+msgid "For data sharing and long-term storage, prefer structured formats such as **HDF5**, **GWF**, or **Zarr**."
 msgstr "共同研究者との共有や長期保存には、**HDF5**、**GWF**、**Zarr** のような構造化された形式を優先してください。"
 
-#: ../docs_redesign/reference/io_capabilities.md:24
-#: a2b03ee71a14438c95bfd435d03cfd43
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:28
+#: 5bd19e694ae94b73b3f10ebb062559ca
 msgid "First: Decision Rules"
 msgstr "まず最初に: 判断ルール"
 
-#: ../docs_redesign/reference/io_capabilities.md:26
-#: 5f1c1be6eaf34d78979c4ee2b19acb45
-msgid ""
-"If you need a **default GW storage format**, start with **HDF5**. For "
-"existing seismic or geophysical assets, start with **MiniSEED / SAC / WIN / "
-"ATS**. For general interchange, start with **CSV / NetCDF4 / Zarr**. For "
-"logger- or device-specific data, start with **GBD / TDMS / SDB / WAV / "
-"Audio**. For **MTH5**, the current public direct-I/O story is only the "
-"single **`ats.mth5`** path. A generic standalone **`format=\"mth5\"`** route"
-" is not published yet."
-msgstr ""
-"**まず保存形式を選ぶ**なら、GW 系データは **HDF5**、観測網の既存資産は **MiniSEED / SAC / WIN / "
-"ATS**、汎用交換は **CSV / NetCDF4 / Zarr**、ロガー固有データは **GBD / TDMS / SDB / WAV / "
-"Audio** を起点に考えると整理しやすいです。**MTH5** については、現時点の public direct-I/O は "
-"**`ats.mth5` の単一路だけ** で、汎用の standalone **`format=\"mth5\"`** はまだ公開していません。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:30
+#: 1919e3b3cf73499ba88af9df8b2e8962
+msgid "If you need a **default GW storage format**, start with **HDF5**. For existing seismic or geophysical assets, start with **MiniSEED / SAC / WIN / ATS**. For general interchange, start with **CSV / NetCDF4 / Zarr**. For logger- or device-specific data, start with **GBD / TDMS / SDB / WAV / Audio**. For **MTH5**, the current public direct-I/O story is only the single **`ats.mth5`** path. A generic standalone **`format=\"mth5\"`** route is not published yet."
+msgstr "**まず保存形式を選ぶ**なら、GW 系データは **HDF5**、観測網の既存資産は **MiniSEED / SAC / WIN / ATS**、汎用交換は **CSV / NetCDF4 / Zarr**、ロガー固有データは **GBD / TDMS / SDB / WAV / Audio** を起点に考えると整理しやすいです。**MTH5** については、現時点の public direct-I/O は **`ats.mth5` の単一路だけ** で、汎用の standalone **`format=\"mth5\"`** はまだ公開していません。"
 
-#: ../docs_redesign/reference/io_capabilities.md:27
-#: 36a559ae3a3c4942a1ce8629e87df57f
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:31
+#: 4e77cd38425042ddb99e0c64d3aca5a1
 msgid "**Auto-detect is fine** when the extension uniquely selects one reader."
 msgstr "**自動判別でよい**のは、拡張子から reader が一意に決まる場合です。"
 
-#: ../docs_redesign/reference/io_capabilities.md:28
-#: 3c64d2fb54c44f35bdfd09628f26f24a
-msgid ""
-"GWpy-backed **`TimeSeries`** and **`TimeSeriesDict`** auto-identify native "
-"HDF5 for `.h5` / `.hdf5`; structurally identified NDScope files take "
-"precedence. Set **`format=\"hdf5\"` explicitly** for other ambiguous or "
-"GWexpy-only HDF5 class families."
-msgstr ""
-"GWpy-backed の **`TimeSeries`** と **`TimeSeriesDict`** は、`.h5` / `.hdf5` の "
-"native HDF5 を自動判別します。構造が NDScope に一致するファイルは、汎用の native 経路より先に選択されます。その他の曖昧な "
-"HDF5 ファミリ、または GWexpy-only のクラスでは **`format=\"hdf5\"` を明示**してください。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:32
+#: 61eb42aeb5ed49959677977647f71532
+msgid "GWpy-backed **`TimeSeries`** and **`TimeSeriesDict`** auto-identify native HDF5 for `.h5` / `.hdf5`; structurally identified NDScope files take precedence. Set **`format=\"hdf5\"` explicitly** for other ambiguous or GWexpy-only HDF5 class families."
+msgstr "GWpy-backed の **`TimeSeries`** と **`TimeSeriesDict`** は、`.h5` / `.hdf5` の native HDF5 を自動判別します。構造が NDScope に一致するファイルは、汎用の native 経路より先に選択されます。その他の曖昧な HDF5 ファミリ、または GWexpy-only のクラスでは **`format=\"hdf5\"` を明示**してください。"
 
-#: ../docs_redesign/reference/io_capabilities.md:29
-#: 2d1ca52096ef4a6b879f884dfb5cd999
-msgid ""
-"**Set `format=` explicitly** for ambiguous extensions such as `.xml`, for "
-"custom lab extensions, or whenever auto-detection is unclear."
-msgstr ""
-"**`format=` を明示する**のは、`.xml` "
-"のように経路が複数ありうる場合、独自拡張子を使っている場合、または実験データで自動判別が不安な場合です。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:33
+#: 278cb22fb4d24b8b90daff5e2bf30949
+msgid "**Set `format=` explicitly** for ambiguous extensions such as `.xml`, for custom lab extensions, or whenever auto-detection is unclear."
+msgstr "**`format=` を明示する**のは、`.xml` のように経路が複数ありうる場合、独自拡張子を使っている場合、または実験データで自動判別が不安な場合です。"
 
-#: ../docs_redesign/reference/io_capabilities.md:30
-#: d1c8df1319174350b15fa02882098ead
-msgid ""
-"**Pass `timezone` explicitly** when the file stores local wall-clock time "
-"without embedded UTC/GPS. In the current user-facing guide, **GBD** is the "
-"main required case."
-msgstr ""
-"**`timezone` を必ず指定する**のは、ファイル内に UTC/GPS がなくローカル時刻だけを持つ形式です。現時点でユーザーが明示必須なのは "
-"**GBD** です。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:34
+#: 42b742e9d0a34620a61a0678679dd303
+msgid "**Pass `timezone` explicitly** when the file stores local wall-clock time without embedded UTC/GPS. In the current user-facing guide, **GBD** is the main required case."
+msgstr "**`timezone` を必ず指定する**のは、ファイル内に UTC/GPS がなくローカル時刻だけを持つ形式です。現時点でユーザーが明示必須なのは **GBD** です。"
 
-#: ../docs_redesign/reference/io_capabilities.md:31
-#: 8204a60cbe584b4b94174b0c174ea1b1
-msgid ""
-"**Read-only / write-only matters**: `○ / ×` means a format can be read but "
-"not written."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:35
+#: f34a4401c8ee461daf8c0a1a3b25fe7d
+msgid "**Read-only / write-only matters**: `○ / ×` means a format can be read but not written."
 msgstr "**読み込み・書き込みの対応を確認する**：表の `○ / ×` は「読み込み可能、書き込み不可」を意味します。"
 
-#: ../docs_redesign/reference/io_capabilities.md:32
-#: d79fd11f7b084398aa759887e8e07097
-msgid ""
-"For richer direct-I/O objects beyond plain Series, start with **HDF5** for "
-"`Spectrogram`, `Histogram`, and `EventTable`. Field-class direct `.read()` /"
-" `.write()` is still under audit and is not published as a stable contract "
-"on this page."
-msgstr ""
-"Series 以外の direct I/O では、まず **HDF5** の `Spectrogram` / `Histogram` / "
-"`EventTable` を基準に考えてください。Field 系の direct `.read()` / `.write()` "
-"はまだ監査中で、このページでは安定契約として公開していません。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:36
+#: a45cadb732704266909f5e8c5ef424eb
+msgid "For richer direct-I/O objects beyond plain Series, start with **HDF5** for `Spectrogram`, `Histogram`, and `EventTable`. Field-class direct `.read()` / `.write()` is still under audit and is not published as a stable contract on this page."
+msgstr "Series 以外の direct I/O では、まず **HDF5** の `Spectrogram` / `Histogram` / `EventTable` を基準に考えてください。Field 系の direct `.read()` / `.write()` はまだ監査中で、このページでは安定契約として公開していません。"
 
-#: ../docs_redesign/reference/io_capabilities.md:34
-#: 68112ee0a5fc4dc5b9af0329fb3c50db
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:38
+#: fa55829b6967458584d63eed17ad73b0
 msgid "Jump Links"
 msgstr "ジャンプリンク"
 
-#: ../docs_redesign/reference/io_capabilities.md:36
-#: 3bccf90dc6a142c5af2e3968f536d604
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:40
+#: 16349970d596497d954971742ffc2e19
 msgid "<a href=\"#io-formats-en-quick\">Quick Selection Table</a>"
 msgstr "<a href=\"#io-formats-en-quick\">クイック判定表</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:37
-#: ffa6d6e8978a4e5e951ab471d46b6c54
-msgid ""
-"<a href=\"#io-formats-en-basic\">Basic `.read()` / `.write()` / `fetch()` "
-"Usage</a>"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:41
+#: 1dfc5876c6e94d5c809a0150cea62867
+msgid "<a href=\"#io-formats-en-basic\">Basic `.read()` / `.write()` / `fetch()` Usage</a>"
 msgstr "<a href=\"#io-formats-en-basic\">`.read()` / `.write()` / `fetch()` の基本</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:38
-#: af866250e32a495297fa9d01dcc64fcd
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:42
+#: ea73dc0a95f542a889406ea7238e007a
 msgid "<a href=\"#io-formats-en-a\">A. GW Standards</a>"
 msgstr "<a href=\"#io-formats-en-a\">A. GW標準</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:39
-#: 4902ec28dcd7421f985a79a308aff7c4
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:43
+#: 504867bd23c34830a4f9f624e5f02b83
 msgid "<a href=\"#io-formats-en-b\">B. Seismic and Geophysical Observation</a>"
 msgstr "<a href=\"#io-formats-en-b\">B. 地震・地球物理観測</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:40
-#: 14335866cafb4251866ce44b75966652
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:44
+#: 2fd235c2a11b477693edbd17f27c092a
 msgid "<a href=\"#io-formats-en-c\">C. General Analysis and Exchange</a>"
 msgstr "<a href=\"#io-formats-en-c\">C. 汎用・解析用</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:41
-#: a4dc4bc29da44b70a41df484352a93cb
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:45
+#: 4180ccfd6fcc44db91ad80a2e7d595ed
 msgid "<a href=\"#io-formats-en-d\">D. Loggers and Instrument Formats</a>"
 msgstr "<a href=\"#io-formats-en-d\">D. 計測機器・ロガー</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:42
-#: e4fc3570f7854b90a9cad53bef8c7121
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:46
+#: 927f25738fd44b98805b2ffaa4d04cad
 msgid "<a href=\"#io-formats-en-dev\">Developer Notes</a>"
 msgstr "<a href=\"#io-formats-en-dev\">開発者向け補足</a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:44
-#: 56899b3c82614e2aa8a0be4cb0175b30
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:52
+#: c7b586a7eb3c440487645e6d35e90389
 msgid "<a id=\"io-formats-en-quick\"></a>"
 msgstr "<a id=\"io-formats-en-quick\"></a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:46
-#: 50d07a95d69b404f901571fd14b7c522
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:54
+#: 706d1c9578724fe4a8a2fee1e15c1ba0
 msgid "Quick Selection Table"
 msgstr "クイック判定表"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a68998c9a40a46c3bbbe051e21af7ab0
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 5fa53ec449bd43e19b44f79822cbb7f6
 msgid "Group"
 msgstr "グループ"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 677df91eb8774c8aa64609e9130fb51d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: e2e5380fe14944a19e9285738b5f0a61
 msgid "Start here when..."
 msgstr "まず見る場面"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 5ffa3e3673a242548f99315f4dbc4a69
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: d066ba5671d043bc80c6a8574547a976
 msgid "First format"
 msgstr "最初の形式"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 642bbc596bcc4cc2b635b392a0516965
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 90dbd85f67614c26a5a39e2ebad3bc30
 msgid "Formats covered here"
 msgstr "このページで扱う形式"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1da64085890f49a1b6352967b6122640
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 22312116b8c54bf88649604cff6b8bea
 msgid "**A. GW Standards**"
 msgstr "**A. GW標準**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 9a2f26999974476aa503dcdb359c026a
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 790da3be7d8b420ba5fa195d2fd7895a
 msgid "You want standard GW storage, exchange, or acquisition paths"
 msgstr "GW 系の標準保存、共有、取得経路を使いたい"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 55d78ffaecc74e3dae4549c1d45e41a0 912f10f3f1a84e0f846f9781d652f202
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 2a731774c82a42b19e2d577df8584d80 49ce8165d7e346f0a400e61d30f32a7f
 msgid "**HDF5**"
 msgstr "**HDF5**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 2cf0d1c0425844709b4980accac7285e
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 10fd2cb25b3f49bfa467ef132dc07314
 msgid "GWF, HDF5, hdf.ndscope, xml.diaggui, NDS2, GWOSC"
 msgstr "GWF, HDF5, hdf.ndscope, xml.diaggui, NDS2, GWOSC"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 7bb173308f3c4a448e2aa72402baf184
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: f49e65875e354fd5b6ad26b377150f9d
 msgid "**B. Seismic and Geophysical Observation**"
 msgstr "**B. 地震・地球物理観測**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8387d5c022094315972e93628838ff57
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 17ebae59a3054f7b8f8337ccc12a261d
 msgid "You need to read existing seismic or EM observation data"
 msgstr "既存の地震・電磁気観測フォーマットを読む"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: bfc83043e93a4e2da7132f3a96bbb311
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 6c1e47db1e0a49e0ae5174ffa1d8457f
 msgid "**mseed**"
 msgstr "**mseed**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 173900b15aa14f9aaa88802ebd5ede38
-msgid ""
-"mseed, SAC, GSE2, K-NET, WIN / WIN32, ATS, ATS.MTH5 (MTH5 standalone is "
-"status-only here)"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: f507a503ec0847d99f78706c7ba2f509
+msgid "mseed, SAC, GSE2, K-NET, WIN / WIN32, ATS, ATS.MTH5 (MTH5 standalone is status-only here)"
 msgstr "mseed, SAC, GSE2, K-NET, WIN / WIN32, ATS, ATS.MTH5（MTH5 standalone は状況注記のみ）"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 6dfb11c0734241a3abc649f261c57261
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 87cd48162a1345c781721610ed7a41ff
 msgid "**C. General Analysis and Exchange**"
 msgstr "**C. 汎用・解析用**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: f387398384e94edcb7bc44353dd171b0
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 44e61af570674b1d816cf65e0739d16c
 msgid "You need general-purpose storage or external analysis exchange"
 msgstr "汎用保存、外部解析、交換をしたい"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c24687be70284ac7bed5d567c030353d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 1ba34f9101da436882c8f19b43749896
 msgid "**CSV / TXT** or **Zarr**"
 msgstr "**CSV / TXT** または **Zarr**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 3e3e314b5b5a48ab93d9498a6c09f2f3
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 50415461dae04fdba81ef1ae08e72d7d
 msgid "CSV / TXT, NetCDF4, Zarr, ROOT"
 msgstr "CSV / TXT, NetCDF4, Zarr, ROOT"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b86bb12921db4ccc91a2c068ffa80b66
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: c5f2f1954b0f4ba0b51ad2166d1b27b6
 msgid "**D. Loggers and Instrument Formats**"
 msgstr "**D. 計測機器・ロガー**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: dbfc64c5a88e42bea2787fe69fe91150
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: a1f4ab3191b0433aa9203c59c480feda
 msgid "You are working with device- or logger-specific time series"
 msgstr "ロガーや機材固有の時系列を読む"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8a8bf754056a48a69297a0199b1ee6f6
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 7e3cf289d3dd4e658bfa9ce989dea66d
 msgid "**GBD** or **TDMS**"
 msgstr "**GBD** または **TDMS**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 242b9f8d113d4c97af7bdaac10219450
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:48
+#: 805b5c3406dc45bfa2e2de154ed1c45f
 msgid "GBD, TDMS, SDB, WAV, MP3, FLAC, OGG, M4A"
 msgstr "GBD、TDMS、SDB、WAV、MP3、FLAC、OGG、M4A"
 
-#: ../docs_redesign/reference/io_capabilities.md:55
-#: 53bd93b4d8bf4d73a08e6bdcb532559c
-msgid ""
-"**Note**: `NDS2` and `GWOSC` are not file formats. They are included in **A."
-" GW Standards** because they are common GW data entry points. In the tables "
-"below, they are labeled as `network path`."
-msgstr ""
-"**注**：`NDS2` と `GWOSC` はファイル形式ではありません。一般的な GW データの入口であるため、**A. GW "
-"Standards** に含めています。以下の表では `network path` として表示されます。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:63
+#: 7fb3571883f845bca6dd723a13d61aa8
+msgid "**Note**: `NDS2` and `GWOSC` are not file formats. They are included in **A. GW Standards** because they are common GW data entry points. In the tables below, they are labeled as `network path`."
+msgstr "**注**：`NDS2` と `GWOSC` はファイル形式ではありません。一般的な GW データの入口であるため、**A. GW Standards** に含めています。以下の表では `network path` として表示されます。"
 
-#: ../docs_redesign/reference/io_capabilities.md:57
-#: 3b4d7daba8ba449ca788df9d3e21279e
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:69
+#: 37cabe67ef7a4cc3bf4b392d7f6d8b8c
 msgid "<a id=\"io-formats-en-basic\"></a>"
 msgstr "<a id=\"io-formats-en-basic\"></a>"
 
-#: ../docs_redesign/reference/io_capabilities.md:59
-#: 9b3bcb859cf244bfa79ce3d4bc234844
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:71
+#: bfa131fa71ab4c2a9ec1cb95243d53cd
 msgid "Basic `.read()` / `.write()` / `fetch()` Usage"
 msgstr "`.read()` / `.write()` / `fetch()` の基本"
 
-#: ../docs_redesign/reference/io_capabilities.md:61
-#: 85b0098731ea47ad98654c77d002733b
-msgid ""
-"Purpose: show the baseline direct-I/O entry points before format-specific "
-"details"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:73
+#: 9a3f5d23d2e64e4282c60bd76a74bbd8
+msgid "Purpose: show the baseline direct-I/O entry points before format-specific details"
 msgstr "目的: 形式ごとの細かい違いを見る前に、direct I/O の基本入口を確認する"
 
-#: ../docs_redesign/reference/io_capabilities.md:62
-#: 8a187e54401c444db10ce03bd48aa14d
-msgid ""
-"Input: file paths, an explicit `format=` when needed, or a detector/network "
-"query"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:74
+#: f8d0c224ae3d47dc8e6625e580ad6b82
+msgid "Input: file paths, an explicit `format=` when needed, or a detector/network query"
 msgstr "入力: ファイルパス、必要に応じた `format=`、またはネットワーク取得の問い合わせ"
 
-#: ../docs_redesign/reference/io_capabilities.md:63
-#: 8505a73e4fc44a1ca92140043670add1
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:75
+#: c5533a3af8b7468c96d39c66b27cc6f3
 msgid "Output: `TimeSeries`, `TimeSeriesDict`, or other direct-I/O return objects"
 msgstr "出力: `TimeSeries`、`TimeSeriesDict` などの direct I/O の返り値"
 
-#: ../docs_redesign/reference/io_capabilities.md:82
-#: 6d196a42f707499b99c8b387da011d33
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:94
+#: fbd4caf28e1347509fada1609e7da141
 msgid "`.read()` / `.write()` uses the gwpy-style I/O registry."
 msgstr "`.read()` / `.write()` は gwpy の I/O レジストリを利用します。"
 
-#: ../docs_redesign/reference/io_capabilities.md:83
-#: 2691ed7210c54996a986b12508fc8656
-msgid ""
-"`.xml` is ambiguous, so **use `format=\"xml.diaggui\"` explicitly** for "
-"DiagGUI XML data."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:95
+#: 1c9f331a2066447b929af52df168db8a
+msgid "`.xml` is ambiguous, so **use `format=\"xml.diaggui\"` explicitly** for DiagGUI XML data."
 msgstr "`.xml` は用途が曖昧なので、**DiagGUI XML では `format=\"xml.diaggui\"` を明示**してください。"
 
-#: ../docs_redesign/reference/io_capabilities.md:84
-#: 03b55e027bb34df88eee9742a7f303b1
-msgid ""
-"`NDS2` and `GWOSC` are not file readers, so they use `fetch()` / "
-"`fetch_open_data()` instead of `.read()`."
-msgstr ""
-"`NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` "
-"を使います。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:96
+#: 454aed276b654e088ff4cea5a035c10f
+msgid "`NDS2` and `GWOSC` are not file readers, so they use `fetch()` / `fetch_open_data()` instead of `.read()`."
+msgstr "`NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` を使います。"
 
-#: ../docs_redesign/reference/io_capabilities.md:87
-#: d8cc418ea62e487196d991cf02f5a2dc
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:99
+#: fbb3997c258d4921b90bbaac5890e9f1
 msgid "Supported Classes at a Glance"
 msgstr "対応クラスの早見表"
 
-#: ../docs_redesign/reference/io_capabilities.md:89
-#: fe8e50b57a2c4658ace8f8522052920c
-msgid ""
-"If the main question is whether a format is for a single channel or multiple"
-" channels, use this table first."
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:101
+#: 745ad23489ad4b3980a71b68b3780362
+msgid "If the main question is whether a format is for a single channel or multiple channels, use this table first."
 msgstr "「単一チャネルなのか、複数チャネルなのか」で入口を迷いやすい形式を先に整理すると、次のようになります。"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4773a59ad1a842fb909463ee29ed2e3c
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 4e6e10af0fa14e3985496b8f829c4bdf
 msgid "Format / Family"
 msgstr "形式 / 系統"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: bf79de36007a43539b55da15e696f066
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 239849aa68ce4c3f902465f8ba1b9273
 msgid "Single"
 msgstr "単一"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b624ac591ea846d795a6b0f58af94e57
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 079e93b882b143b5b8d7cee4210d3f61
 msgid "Multi"
 msgstr "複数"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d6dac39bd163459fa7334283551d56f8
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 25823b06fb744d69801e9ee227b81989
 msgid "Other classes"
 msgstr "そのほかの対応"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 61d86e24e73c4c3fa7668b7eaaaabdcd
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 309a4621d6374253bacd482752c477c7
 msgid "**GWF / mseed / SAC / GSE2 / K-NET / WIN / WIN32 / ATS / SDB / WAV / Audio**"
 msgstr "**GWF / mseed / SAC / GSE2 / K-NET / WIN / WIN32 / ATS / SDB / WAV / Audio**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 034998434ad74cf5afc0fa572cad01a9 2fba5ff5b8644b6f9214f03f0faba4ba
-#: 3c1f3a317490437f95deae751577923d 6c46dd6dfaf04a4eb9439987e725a8d8
-#: d01da3010f7b4d8cb51f8a3669d1aff4 f5332ae9a1114242a31d49368a563c42
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 2b9d08d4b0dd4ed0967e5251f5899f38 540e878a01e44d7f84d6c60f6dc2916a
+#: b10bbf114fab4bccb9eb02cb25abab36 b5a18a45582d4c299b8191dbf717d9dc
+#: d7400338315147558b75080b6f90687e dcdde4006a1045c98522788eb4ed2fba
 msgid "`TimeSeries`"
 msgstr "`TimeSeries`"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0675b4938f0946a18963ecf4d4ccbd29 2466e537cf9c4511835e35e227f998e8
-#: 41706f21bd144349986a0b2f67792732 4dcfc657a3194c0c80be6b88fed9efec
-#: 92d9ed0853174d6fa6193ce03260fda5
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 30b5acecee1e4b3890ca9d275cd821e0 6d7dafe494934f4ebb84d1b9f3096eed
+#: a8f660f0b3dc411e9acc8211cdf6efc9 a98f7c9a9bee4c32ac4ffeabf7d0f5fd
+#: d57886a631224a81baaaef8b9a0c8674
 msgid "`TimeSeriesDict`"
 msgstr "`TimeSeriesDict`"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d813f18180f24fc8b7e5947085edfd86
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 7383f01eaabc4becb87697a3ebb0b368
 msgid "Baseline end-user direct I/O pattern"
 msgstr "end-user 向け direct I/O の基本形"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4ce64917ed7e44f1838b8e681d6baea7
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: c7978037f142406ca7a5d8f22437451d
 msgid "**CSV**"
 msgstr "**CSV**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 78c731d70069405ebe2fec605d2af374
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 5752d70b1f69452b8860b05cb88ac4c2
 msgid "`TimeSeriesDict` also supports manifest-backed collection directories"
 msgstr "`TimeSeriesDict` は manifest 付き collection directory にも対応"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: bc76a254f1934c6b84507bec96cbdf29
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: d8ad6a29a9e94a2f8ece74df7ebfeeb5
 msgid "**TXT**"
 msgstr "**TXT**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: ac2f73502fab441a83b8b7e0f1f61b90 e86d24d26df84f1689932998b8830fce
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: cb88c37acf43407696e4c60322f56587 ef3c33bf5d34420ca9e410a99f0388de
 msgid "Multi-channel direct I/O uses collection directories"
 msgstr "複数チャネルの direct I/O は collection directory を使う"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: f6ea8b539308433a881c6aecd570be95
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: fb99bd73264746eebc9ea2b2c25793b3
 msgid "**nc / Zarr / GBD / TDMS**"
 msgstr "**nc / Zarr / GBD / TDMS**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 80d5aff211224628bb0c1050afd2c663
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 073ec69552954d98bfd3a07844ea75dd
 msgid "`TimeSeriesDict`, `TimeSeriesMatrix`"
 msgstr "`TimeSeriesDict`, `TimeSeriesMatrix`"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 620bd4a835a249b0b6d18c40be8deaff
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: e7eb877a881947dc9acdc751094822ad
 msgid "Includes matrix-style direct I/O"
 msgstr "行列系まで含む direct I/O"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4052ab98bad14d109f4fc090fdbdfa9d
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: e1add151090d4f35a76d8a10896c0027
 msgid "`TimeSeries`, `FrequencySeries`, and related classes"
 msgstr "`TimeSeries`, `FrequencySeries` など"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 3bb7bf6397284824b582effb47de3d25
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: f7c9d763304441eca3b3e467e8788f40
 msgid "`TimeSeriesDict` and related collections"
 msgstr "`TimeSeriesDict` など"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 37f54b2effef4075b4a97687d0ca1c53
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 4a486a707efa41dbac96af1e79c280e3
 msgid "Also covers `Spectrogram`, `Histogram`, and `EventTable`"
 msgstr "`Spectrogram`, `Histogram`, `EventTable` を含む主保存先"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 51d0ba1fe3ce467582b43a9e67b45fc5
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 59ebc6f6ce2f45b880e8c9721f018f60
 msgid "**hdf.ndscope**"
 msgstr "**hdf.ndscope**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 23a5278ac74947e98fe9c5d345f23878 87b3a8a9c09845f1bdb43e6ba2a8df21
-#: e60f267b68f24ac6b9a7d1e8b011138c f0d4fac2082e492fa3e6558ecd76776f
-#: fcce0ddb0a8f457aa58e61e53abfc4a3
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 0c77f0ec10cb4c28a7bbbbf63ad9951f 374def79f12a4965ac1de53e33ff7e15
+#: 5b590dd1537e483fb39a73beb9e29b97 5f8a742faaa2423e9f848b4bbc41e279
+#: 784159c32f3d4217ae05192d8ba5cf1b fdf19f6fed174184a8b2eb73db3ad73a
 msgid "-"
 msgstr "-"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: f0910a8205604c9caf6ac58e3aa28e9f
-msgid ""
-"ndscope-compatible schema; aliases: `ndscope-hdf5`, `ndscope_hdf5`, "
-"`ndscopehdf5`"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 77d6950e821c4f56b6ae044ff00fee6a
+msgid "ndscope-compatible schema; aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
 msgstr "ndscope 互換スキーマ。alias: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 858cdecf69b54a368fdfa4be56f359f2
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: ea8bd31ead2742b99a54dee5d50d4beb
 msgid "**xml.diaggui**"
 msgstr "**xml.diaggui**"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 3fc997b29e814de096a0edfe2bf63c44
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 322f262eeaec4391a658760c4ed1d9c4
 msgid "Requires `products`; legacy alias: `dttxml`"
 msgstr "`products` 必須。旧 alias: `dttxml`"
 
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 2802468d8b964f2c937e2b57dea8d05b
-msgid "**NDS2 / GWOSC**"
-msgstr "**NDS2 / GWOSC**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 39b96137f7bd4670be243b4b367ce77c
-msgid "Use `fetch()` / `fetch_open_data()`"
-msgstr "`fetch()` / `fetch_open_data()` を使う"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1df29945c71d4b36bde8da15a5ad101d 3999c96896ea4954a273fe93fc32bd3a
-msgid "**ATS.MTH5**"
-msgstr "**ATS.MTH5**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0e34b092bc6f430b99266798ec9ce958
-msgid "Partial single-path support"
-msgstr "一部対応の単一路"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8e93fc3483b74b27bcc62d09568b33a3
-msgid "**ROOT**"
-msgstr "**ROOT**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 555af848a7164b8f8d110c9b6dc77018
-msgid "`EventTable`"
-msgstr "`EventTable`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 03cbfedb69154f6bba3a6719189058f0
-msgid "Direct I/O is limited to EventTable"
-msgstr "EventTable の直 I/O のみ"
-
-#: ../docs_redesign/reference/io_capabilities.md:104
-#: b9ac9c4501ac4bac8acd28790c941150
-msgid ""
-"If you are unsure, start by thinking in terms of `TimeSeries` and "
-"`TimeSeriesDict`."
-msgstr "**まず迷ったら** `TimeSeries` と `TimeSeriesDict` を基準に考えてください。"
-
-#: ../docs_redesign/reference/io_capabilities.md:105
-#: 901a6e26573244b08e9d3994ee75f371
-msgid "`TimeSeriesMatrix` mainly matters for `NetCDF4`, `Zarr`, `GBD`, and `TDMS`."
-msgstr "**`TimeSeriesMatrix` が出てくるのは主に** `NetCDF4`, `Zarr`, `GBD`, `TDMS` です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:106
-#: f1a8afa57b7c4bf6b1bc5f93d946edbe
-msgid ""
-"If you need to preserve richer objects beyond Series classes, start with "
-"**HDF5**."
-msgstr "**Series 以外もまとめて保持したい** 場合は、まず **HDF5** を検討してください。"
-
-#: ../docs_redesign/reference/io_capabilities.md:108
-#: 031c0a414cfe4180aba884421c574272
-msgid "Optional Dependency Matrix"
-msgstr "オプション依存関係の対応表"
-
-#: ../docs_redesign/reference/io_capabilities.md:110
-#: a270a0bc811c4267a73412661834e4fc
-msgid ""
-"Most direct-I/O routes work in a base GWexpy install. The formats below "
-"depend on optional packages or optional metadata helpers."
-msgstr ""
-"多くの direct I/O 経路は GWexpy の基本インストールで利用できます。次の形式は optional package または "
-"optional metadata helper に依存します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: bb8808ddb70047cf9f6baee874dd782c
-msgid "Format / family"
-msgstr "形式 / 系統"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d56584acf3e246d29f092cc81e8c1654
-msgid "Optional dependency"
-msgstr "オプション依存関係"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e652e820f8b94081aad897c2cda39425
-msgid "GWexpy extra"
-msgstr "GWexpy extra"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 66f1fe299f2a4d9583c5d6f8313f4b8e
-msgid "Missing-dependency behavior"
-msgstr "未導入時の挙動"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e419d136fa5646cb8e3065d60b1b4cd7
-msgid "**WAV metadata**"
-msgstr "**WAV メタデータ**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 813291448fd54efab9c78b8964c7ac37
-msgid "`tinytag`"
-msgstr "`tinytag`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: bb05c4edf2d74cecb6502e95f18db569 ce1e37a9b3574c2eafadf9f2d8657392
-msgid "`audio`"
-msgstr "`audio`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a6e7ae3e88d544419c99ae3e9d82ecad
-msgid ""
-"`.read(..., extract_metadata=True)` warns and skips metadata when `tinytag` "
-"is missing; install with the `audio` or `all` extra from the [Installation "
-"Guide](../tutorials/installation.md). Basic WAV read/write remains "
-"available."
-msgstr ""
-"`tinytag` が無い場合、`.read(..., extract_metadata=True)` "
-"は警告を出してメタデータをスキップします。[インストールガイド](../tutorials/installation.md) の `audio` または"
-" `all` extra でインストールしてください。基本的な WAV の読み書きは引き続き利用できます。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 7a79578f138f4afd99f62d838c88f81a a63c8fc855714b3d9ac109be63bec6e5
-msgid "**MP3 / FLAC / OGG / M4A**"
-msgstr "**MP3 / FLAC / OGG / M4A**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1eff03fe5df6451690db770fe1221f54
-msgid "`pydub`, `tinytag`"
-msgstr "`pydub`, `tinytag`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8daf5bfa13a941c789a9ec59734d415f
-msgid ""
-"Audio read/write raises `ImportError`; some codecs also need an external "
-"`ffmpeg`/`libav` binary."
-msgstr "音声の読み書きは `ImportError` を送出します。一部 codec は外部の `ffmpeg` / `libav` も必要です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 32ef32e003c6491aa14551f7e66c9406
-msgid "**TDMS**"
-msgstr "**TDMS**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b8f65410a8e147f3919bd712ae5afb8a
-msgid "`nptdms`"
-msgstr "`nptdms`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: ad67671f842749af98957805f4b22d89
-msgid "`io`"
-msgstr "`io`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c5ac6685255a4bfbb420c2b4df7fb894
-msgid ""
-"Reader raises `ImportError` with the required `io` extra in its install "
-"guidance."
-msgstr "reader は必要な `io` extra の案内付きで `ImportError` を送出します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a4ae63523d9849219f05eb3cc148f757
-msgid "**mseed / SAC / GSE2 / K-NET**"
-msgstr "**mseed / SAC / GSE2 / K-NET**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 05baeaf347264bf996546c5314f9513c 9fc4bc05abe642e68e71461dfd33ab1c
-msgid "`obspy`"
-msgstr "`obspy`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 185d09432c894518af2227f3aa18375a 94722ecff1dd43bab59f6715ce95d7bf
-#: d52fa1e175c94f15b2c80f7a102f8937
-msgid "`seismic`"
-msgstr "`seismic`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a14b718962974742b04698e8c8cea06c
-msgid ""
-"Registered reader/writer raises `ImportError` with the required `seismic` "
-"extra in its install guidance."
-msgstr "登録済みの reader / writer は必要な `seismic` extra の案内付きで `ImportError` を送出します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b8dd877c3bb74d67956e4e3c8028be76
-msgid "**WIN / WIN32**"
-msgstr "**WIN / WIN32**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 24c1e49a45b544d990e99e46dc2421ee
-msgid ""
-"Uses conditional registration: when ObsPy is unavailable, the `win` / "
-"`win32` registry entries may be absent."
-msgstr "条件付き登録です。ObsPy がない環境では `win` / `win32` の registry entry 自体が存在しない場合があります。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 6b55286ead76424d926f5ff6f99fddae
-msgid "`mth5`"
-msgstr "`mth5`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0c1e06a82bd4424b974257c7915a6533
-msgid ""
-"Reader raises `ImportError` with the required `seismic` extra in its install"
-" guidance."
-msgstr "reader は必要な `seismic` extra の案内付きで `ImportError` を送出します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 67e6e15911054748be796bd8c81e1be1
-msgid "**nc / NetCDF4**"
-msgstr "**nc / NetCDF4**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 33762010905344089f9e6c4c48e671c6
-msgid "`xarray`, `netCDF4`"
-msgstr "`xarray`, `netCDF4`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: dd50f459a9594c51876f59774b89c290
-msgid "`netcdf4`"
-msgstr "`netcdf4`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: ff3bd158ff23419e9f99b0133e0f68de
-msgid ""
-"Reader/writer raises `ImportError` with the required `netcdf4` extra in its "
-"install guidance."
-msgstr "reader / writer は必要な `netcdf4` extra の案内付きで `ImportError` を送出します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 39be122ca57f49698d2fba9ea5736579
-msgid "**Zarr**"
-msgstr "**Zarr**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 6cffe419e3444a07933b6b2db0bd9cad 7d4dc536ea2c420db2d12f95a2abdc0a
-msgid "`zarr`"
-msgstr "`zarr`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d9695f3935e94c22be3f1b2fa3b68a3a
-msgid ""
-"Reader/writer raises `ImportError` with the required `zarr` extra in its "
-"install guidance."
-msgstr "reader / writer は必要な `zarr` extra の案内付きで `ImportError` を送出します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:124
-#: 718fbaa37b144e39b684569681ce62ad
-msgid "<a id=\"io-formats-en-a\"></a>"
-msgstr "<a id=\"io-formats-en-a\"></a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:126
-#: c8e13d447d544d7681d4d8fd3dcb331d
-msgid "A. GW Standards"
-msgstr "A. GW標準"
-
-#: ../docs_redesign/reference/io_capabilities.md:128
-#: 9beba3a19f884422b10c3721dcfbe1a0
-msgid ""
-"These are the standard GW storage, exchange, and acquisition paths. If you "
-"are unsure, start with **HDF5**. Use **GWF** when you need external standard"
-" compatibility, and **DTTXML** for diagnostic tool output."
-msgstr ""
-"GW 系の標準保存・交換・取得経路です。 迷ったらまず **HDF5**、外部標準との互換が必要なら **GWF**、診断ツール出力なら "
-"**DTTXML** を見てください。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4cd54789f3274cb495645d1ecf267953
-msgid "Format / Path"
-msgstr "形式 / 経路"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a9e62d1db6c142e09ee03d9477bb7b07 c1ac65387bda4d2aafa0220f0ab21129
-#: c8fab513c6df46f2b2db4ad2f60b5a0b d5262d77fff8434995ec79966e07d4d3
-msgid "R / W"
-msgstr "読 / 書"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4c97fcc529c14115a9799e7ae220e1a2 99062508cf984cdf9d1d3c68c18e5a47
-#: a9c568741af24d2ea3131bae9aefd1e0 d5d75d60816147f58fb80807853c15e5
-msgid "Main entry"
-msgstr "主な入口"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8ce56dd0159d495cb7705ff8e0637cad c367d94638474271abab897f404ecfa0
-#: dc41ebe314de4120aad8f8e86a92a583 fc1377e0243146179f0e14b846777904
-msgid "Best for"
-msgstr "適したデータ"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4cf22bc54cde42739568593c69ac1177 4f5d77b8e2b84846a0e7065fa46b36a0
-#: a49dab02669840daaaba75ca48fc435e c8505c4ee59b4d6cbe473b1a348d912b
-#: df867b28625147439f6e514a0f801539
-msgid "Notes"
-msgstr "注意事項"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 98fab039454042fe80a2cbd0cb7ba373
-msgid "**GWF** (`.gwf`)"
-msgstr "**GWF** (`.gwf`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1a216777b1f14bcb9a44618f95f98e3e 3ba0f038b7b44a5095ec7b918de3242a
-#: 54af777b281d4d5e883277e492d29e81 562798547c744870bb5144ac386bb5f3
-#: 608cc85c5c104f5bbd2bf6422157cf09 6d43dc28c6ca499091edc7f98e9360ca
-#: 747840d3c25c4247962f4f09418cf229 8423264e84b7402b81fe719a482741a7
-#: 9b7e56db6f034e64abff2db7400e2a23 a2c96a2a2c494fa798e93f924e1168bd
-#: b38df3d4120c4634bceaf182caad8f22 c837c17a96ca41018ee850d39831b99d
-#: dacbbd385b8f4476a36cfc5985280e26
-msgid "○ / ○"
-msgstr "○ / ○"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0af269cb8795407692784517ab0d5252
-msgid "`TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()`"
-msgstr "`TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4576a9a50ac044efac644b9fb1b35b83
-msgid "Standard LIGO/KAGRA frame exchange"
-msgstr "LIGO/KAGRA の標準交換"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d131f5eb8c444b0ebaf96f31b15fe1e5
-msgid "Standard format, via gwpy"
-msgstr "標準形式。gwpy 経由"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 461bfa67f7a54f3ca515cb0551e973c3
-msgid "**HDF5** (`.h5`, `.hdf5`)"
-msgstr "**HDF5** (`.h5`, `.hdf5`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 519a04aecf62473e9f808a3b2e52e90d
-msgid ""
-"`TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`; "
-"other classes use `format=\"hdf5\"`"
-msgstr ""
-"`TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / "
-"`.write()`。その他のクラスは `format=\"hdf5\"` を使用"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 493d6bc85ca843f2ab54cd0dacdb2460
-msgid "Long-term storage with metadata"
-msgstr "長期保存、メタデータ保持"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: bd632a3d03ca48f7b945dbca45f6022e
-msgid ""
-"Native time-series HDF5 auto-identifies; prefer explicit format for other "
-"families"
-msgstr "native time-series HDF5 は自動判別。その他のファミリは明示を推奨"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 05037bf705304da3aca4a2a7bdc7225d
-msgid "**hdf.ndscope** (`.h5`, `.hdf5`)"
-msgstr "**hdf.ndscope** (`.h5`, `.hdf5`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a742bad5b3fb46f0b7df30af8961f4a9
-msgid ""
-"`TimeSeriesDict.read(..., format=\"hdf.ndscope\")`, `.write(..., "
-"format=\"hdf.ndscope\")`"
-msgstr ""
-"`TimeSeriesDict.read(..., format=\"hdf.ndscope\")`, `.write(..., "
-"format=\"hdf.ndscope\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 758da66f88024605aa88beffc9396e5e
-msgid "ndscope-compatible HDF5"
-msgstr "ndscope 互換"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 68d37e0d25aa4121a6064b6683a73445
-msgid ""
-"`TimeSeriesDict` only. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, "
-"`ndscopehdf5`"
-msgstr "`TimeSeriesDict` 限定。旧 alias: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: fe73a77f14d342868b782520d2401f3e
-msgid "**xml.diaggui** (`.xml`, `.xml.gz`)"
-msgstr "**xml.diaggui** (`.xml`, `.xml.gz`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 051d6a3e16284b7697897a763d6eebf0 3b9229be127a4a23a973690566c24bf3
-#: 4365681a49e54f8286288ab97e2b532c 5dfd8b1b0e844bc7bd36af13de941d95
-#: 7152964eab0a4435a7cbd06b33a0868b 9f7ec727d05d480a80240460bd25ea3c
-#: ae95cec30caf4af5ab8c476b4bd85b57 c7fa341e0e5845d9a580802687f4672f
-#: d6d58d6b141443b3acc3a85ce318bed1 e907ed3935cb41c1bd817e906d8a571a
-msgid "○ / ×"
-msgstr "○ / ×"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4633e686f81b4555bfa7277d5051bc6c
-msgid "`TimeSeriesDict.read(..., format=\"xml.diaggui\", products=\"...\")`"
-msgstr "`TimeSeriesDict.read(..., format=\"xml.diaggui\", products=\"...\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 111c6089bd674f3682799948ddaa8319
-msgid "DiagGUI / DTT outputs"
-msgstr "DiagGUI / DTT 出力"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 523f3c30b819483e8f8cbcbc246e65f3
-msgid "`products` is required; legacy alias: `dttxml`"
-msgstr "`products` 必須。旧 alias: `dttxml`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d881210ede554a30850c1d193f930fe0
-msgid "**NDS2**"
-msgstr "**NDS2**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 53c5e6114a93403f97116eba19e64da1
-msgid "`TimeSeries.fetch()`"
-msgstr "`TimeSeries.fetch()`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c8c8c5f871534f6a941bae8fd8198549
-msgid "Detector data server access"
-msgstr "検出器データサーバ取得"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4737d808fdac4ae895d91fdab2f805cf b9a3cf8911d54ac1af319d10fef466e8
-msgid "Network path"
-msgstr "ネットワーク経由"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d77f93689b5c45a58c554c74bfe49e18
-msgid "**GWOSC**"
-msgstr "**GWOSC**"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0691891be46a4eb9ada885a22d18c79f
-msgid "`TimeSeries.fetch_open_data()`"
-msgstr "`TimeSeries.fetch_open_data()`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e05860c5d847432fa0c07e904db48ae2
-msgid "Open data access"
-msgstr "オープンデータ取得"
-
-#: ../docs_redesign/reference/io_capabilities.md:140
-#: 3c09aa1b3db74ab4aac1a7da4cdad489
-msgid "Purpose: compare the main GW-oriented direct-I/O and network entry points"
-msgstr "目的: GW 系で代表的な direct I/O とネットワーク取得の入口を比較する"
-
-#: ../docs_redesign/reference/io_capabilities.md:141
-#: e8fed42b0d5f403ab650e379299a6666
-msgid "Input: HDF5, GWF, DTTXML, or detector/open-data access parameters"
-msgstr "入力: HDF5, GWF, DTTXML, または検出器 / オープンデータ取得の条件"
-
-#: ../docs_redesign/reference/io_capabilities.md:142
-#: b0d037eaa4f64c14b91664713ec92cdf
-msgid "Output: `TimeSeries`, `TimeSeriesDict`, or fetched open data"
-msgstr "出力: `TimeSeries`, `TimeSeriesDict`, または取得した open data"
-
-#: ../docs_redesign/reference/io_capabilities.md:155
-#: 7da7f8ad957842699f3ac0633a086e57
-msgid "**HDF5** is the safest general recommendation for structured GW data."
-msgstr "**HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:156
-#: 67409a510d324568a45794600abf4441
-msgid ""
-"**GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries` and "
-"`TimeSeriesDict`. Files are merged in time-span order; contiguous spans join"
-" normally, gaps raise by default, `pad=<value>` or `gap=\"pad\"` fills gaps,"
-" and `gap=\"ignore\"` concatenates without filling. Overlapping spans are "
-"rejected by default or with `gap=\"raise\"`, while `gap=\"ignore\"` "
-"concatenates files in span order and permits overlap concatenation. If "
-"`start` or `end` extends beyond available data, the default `gap=\"raise\"` "
-"behavior rejects the request; use `pad=<value>` or `gap=\"pad\"` to fill the"
-" outer interval. `gap=\"ignore\"` never pads missing samples, including "
-"outer `start`/`end` ranges. When channel names are not supplied for multi-"
-"file reads, auto-discovery uses the first file and assumes the remaining "
-"files expose compatible channels."
-msgstr ""
-"**GWF** は `TimeSeries` と `TimeSeriesDict` で `.gwf` ファイルの list / tuple "
-"入力に対応します。ファイルは時刻 span 順で結合されます。連続 span はそのまま結合し、ギャップは既定で失敗します。`pad=<値>` または "
-"`gap=\"pad\"` で埋められ、`gap=\"ignore\"` では埋めずに連結します。オーバーラップする span は既定または "
-"`gap=\"raise\"` で失敗しますが、`gap=\"ignore\"` では span "
-"順に連結し、オーバーラップの連結を許可します。`start` / `end` が実データの外側に伸びる場合も、既定の `gap=\"raise\"` "
-"では失敗します。外側区間を埋めるには `pad=<値>` または `gap=\"pad\"` を使ってください。`gap=\"ignore\"` "
-"は内部ギャップも外側の `start` / `end` 区間も padding しません。複数ファイル読み込みで channel "
-"名を指定しない場合、自動検出は先頭ファイルを使い、残りのファイルにも互換 channel がある前提です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:157
-#: 5bd11343cd05404d8796eacdba5c35e3
-msgid ""
-"**DTTXML** changes behavior depending on `products`. Keep public direct "
-"reads on `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)`."
-msgstr ""
-"**DTTXML** は `products` によって出力型が変わります。public direct read は "
-"`TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)` に揃えます。"
-
-#: ../docs_redesign/reference/io_capabilities.md:158
-#: 092f8cd2eefb41c2b7672886612802c0
-msgid ""
-"Frequency-domain DTTXML direct shims and registry adapters are "
-"implementation-only, not part of the public direct-I/O contract. Advanced "
-"internal users handling complex transfer functions can prefer `native=True` "
-"there."
-msgstr ""
-"周波数領域の DTTXML direct shim と registry adapter は implementation-only で、public "
-"direct-I/O contract には含めません。複素 transfer function を扱う高度な内部利用では `native=True` "
-"を優先できます。"
-
-#: ../docs_redesign/reference/io_capabilities.md:159
-#: 779847d2927e4ac4a5eba2a2ddbb554d
-msgid ""
-"**NDS2 / GWOSC** are shown inside group A, but explicitly marked as `network"
-" path` rather than file formats."
-msgstr "**NDS2 / GWOSC** はファイル形式ではないため、ページ中では A に置きつつ備考で `ネットワーク経由` と明示します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:161
-#: ba648438107049ac82c44ed5d49afc8a
-msgid "<a id=\"io-formats-en-b\"></a>"
-msgstr "<a id=\"io-formats-en-b\"></a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:163
-#: f1b5a55d44494ef4a92fe44530fb682a
-msgid "B. Seismic and Geophysical Observation"
-msgstr "B. 地震・地球物理観測"
-
-#: ../docs_redesign/reference/io_capabilities.md:165
-#: 7ca4d6625f22493fa4cbe10ec25bbc49
-msgid ""
-"This group is for existing seismic and electromagnetic observation formats. "
-"In practice, **MiniSEED** is the easiest starting point when you need to "
-"place a format in context."
-msgstr "地震観測・電磁気観測の既存フォーマットです。 既存資産をまず読めることが重要なグループで、MiniSEED を起点に考えると分かりやすいです。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 49d376a0d7dc495b9c9982948b89b126 5600471413af42ca8af5d77afb838739
-#: 7935cd8a5aab41278af93e2a6c434abc 940cf778b2444a9eb6f98648aace51d9
-#: da74ca38d741416e86e0a8e678c47a09 e0a1bd947fb640eb8ea12584dc10cc34
-msgid "Format"
-msgstr "形式"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e4ccf81c263a429284e3ce0b30d45f1a
-msgid "**mseed** (`.mseed`)"
-msgstr "**mseed** (`.mseed`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 703f619d6a4c46a283aaa45d693eee4a
-msgid "`TimeSeriesDict.read(..., format=\"mseed\")`, `.write(..., format=\"mseed\")`"
-msgstr "`TimeSeriesDict.read(..., format=\"mseed\")`, `.write(..., format=\"mseed\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 83884ffdcd7145edbde1ccf184e640b5
-msgid "Standard seismic waveform exchange"
-msgstr "地震波形の標準交換"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 917f6249eef04a9b9f752780f0fe7abf
-msgid "`gap` controls gap handling; legacy alias: `miniseed`"
-msgstr "`gap` でギャップ処理を指定。旧 alias: `miniseed`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0c91e336ee7e49cfaa2726bb5d90d7df
-msgid "**SAC** (`.sac`)"
-msgstr "**SAC** (`.sac`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 004818fdd9784241b34cd58c53aedf76
-msgid "`TimeSeriesDict.read(..., format=\"sac\")`, `.write(..., format=\"sac\")`"
-msgstr "`TimeSeriesDict.read(..., format=\"sac\")`, `.write(..., format=\"sac\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 84ae6ef91a584e1982aecbb07c81c7e1
-msgid "Seismic waveform analysis"
-msgstr "地震波形解析"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a40296a69e664c75b9d2108ee9b93573 bcbf7a16e76d422598abc7743dd33d9b
-msgid "Via ObsPy"
-msgstr "ObsPy 経由"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 598bc172cc1f48288498c7bfa0c40d1e
-msgid "**GSE2** (`.gse2`)"
-msgstr "**GSE2** (`.gse2`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 55f216fef47a4fccac4b50206300ec13
-msgid "`TimeSeriesDict.read(..., format=\"gse2\")`, `.write(..., format=\"gse2\")`"
-msgstr "`TimeSeriesDict.read(..., format=\"gse2\")`, `.write(..., format=\"gse2\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c74b1b1eaa4a4c55ade4b48f9eb3e6eb
-msgid "Seismic waveform exchange"
-msgstr "地震波形交換"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 6270e2befccc4cb6a96b70d20dceac2e
-msgid "**K-NET** (`.knet`)"
-msgstr "**K-NET** (`.knet`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 704dc9f8124b4156939cc9973cbb6078
-msgid "`TimeSeriesDict.read(..., format=\"knet\")`"
-msgstr "`TimeSeriesDict.read(..., format=\"knet\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: fd0a0bbd87d94c16b016fc6a49c9aac7
-msgid "Strong-motion records"
-msgstr "K-NET 強震記録"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 742a56d1bed848a58e93cec943247455
-msgid "Read-only"
-msgstr "読み込み専用"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8636a6d1e2b64d00bed72e0cf6632f76
-msgid "**WIN / WIN32** (`.win`, `.cnt`)"
-msgstr "**WIN / WIN32** (`.win`, `.cnt`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4ab738d6846c4d0d83543b4aaff1ba1c
-msgid ""
-"`TimeSeriesDict.read(..., format=\"win\")`, `TimeSeriesDict.read(..., "
-"format=\"win32\")`"
-msgstr ""
-"`TimeSeriesDict.read(..., format=\"win\")`, `TimeSeriesDict.read(..., "
-"format=\"win32\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 5736103e59eb41b5be10df43a0e091b5
-msgid "Japanese WIN datasets"
-msgstr "国内 WIN データ"
-
-msgid "Direct Zarr and HDF5 collection reads accept `gap=` and `pad=` for the requested time window. Padding uses the same fill value for retained uncertainty series; the fill is not an uncertainty estimate."
-msgstr "Zarr と HDF5 の直接コレクション読み込みでは、指定区間に `gap=` と `pad=` を使えます。保持される不確かさ系列にも同じ補完値を使いますが、その値は不確かさの推定値ではありません。"
-
-msgid "WIN header times require an explicit timezone because the format is timezone-naive. WIN packet times must advance by exactly one second; duplicate or backward packet times and global gaps raise `ValueError`."
-msgstr "WIN ヘッダ時刻にはタイムゾーンがないため、明示指定が必要です。WIN packet 時刻は 1 秒ずつ連続する必要があり、重複・逆行・global gap は `ValueError` になります。"
-
-msgid "`TimeSeriesDict.read(..., format=\"win\", timezone=\"Asia/Tokyo\")`"
-msgstr "`TimeSeriesDict.read(..., format=\"win\", timezone=\"Asia/Tokyo\")`"
-
-msgid "Explicit timezone required, read-only"
-msgstr "タイムゾーンの明示が必要、読み込み専用"
-
-msgid "Numeric CSV timestamps support explicit `time_scale=\"gps\"`, `\"unix\"`, or `\"relative\"` and `time_unit=`. Relative times stay relative without `epoch` and become absolute when `epoch` is supplied. Configured numeric columns require a scale; unconfigured auto-detection retains GPS seconds with a deprecation warning."
-msgstr "数値 CSV 時刻には `time_scale=\"gps\"`、`\"unix\"`、`\"relative\"` と `time_unit=` を指定できます。`epoch` を省略すると相対時刻のまま、指定すると絶対時刻になります。設定済み数値列では scale が必須です。自動検出時の省略は非推奨警告付きで従来の GPS 秒として扱います。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 84af1298dd564e6bb7986a4b944d482f
-msgid "Improved parser, read-only"
-msgstr "改良版 parser、読み込み専用"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 20efa9a3ab23491c96a9d9ef02b63822
-msgid "**ATS** (`.ats`)"
-msgstr "**ATS** (`.ats`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b73b0d63af054a289ab5496cfd1b7668
-msgid ""
-"`TimeSeries.read(..., format=\"ats\")`, `TimeSeriesDict.read(..., "
-"format=\"ats\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"ats\")`, `TimeSeriesDict.read(..., "
-"format=\"ats\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 663d6cedb64943e9b35d10907f04b8be
-msgid "Metronix observation data"
-msgstr "Metronix 観測データ"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1eeea72b96c54a90a7d3c8c2e2d11df5
-msgid "Native binary reader"
-msgstr "ネイティブ binary reader"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 7bf8364bf03d447a88f3def1bb2de7ba
-msgid "**ATS.MTH5** (`format=\"ats.mth5\"`)"
-msgstr "**ATS.MTH5** (`format=\"ats.mth5\"`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 7d6899943bfa4949a386579a351fe6ce
-msgid "`TimeSeries.read(..., format=\"ats.mth5\")`"
-msgstr "`TimeSeries.read(..., format=\"ats.mth5\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 7c57afa1b45847f5a864984a434d1b90
-msgid "Single MTH5-backed path"
-msgstr "MTH5 経由の単一路"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: debef2ad8d0146c8b5668258b559b0b3
-msgid "Partial support; requires `mth5>=0.6.8`"
-msgstr "対応を限定した経路。`mth5>=0.6.8` が必要"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 59d9134de7c8419788d0ba2e1e5626da
-msgid "**MTH5 standalone** (`.h5`)"
-msgstr "**MTH5 standalone** (`.h5`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0c80ee9cdcc04467a193687f4055908a 6ff530bb24b34dac815dbfbaa7b3018c
-msgid "In progress"
-msgstr "対応中"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: ce0d361c872f476791d0ba72d4d69d19
-msgid "Dedicated `format=\"mth5\"` not yet exposed"
-msgstr "専用 `format=\"mth5\"` は未整備"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 370bc9a1b6724efa981f56f882d39255
-msgid "Future general MTH5 direct I/O"
-msgstr "今後の汎用 MTH5 direct I/O"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: f697d83044264aada323107a484a61d0
-msgid ""
-"**Not currently a public direct-I/O format**. The only direct path today is "
-"`ats.mth5`"
-msgstr "**現時点では public direct-I/O 対応ではありません**。使える direct path は `ats.mth5` のみ"
-
-#: ../docs_redesign/reference/io_capabilities.md:179
-#: 63ea009407fc4c8cae6299eddc8d84c1
-msgid ""
-"Purpose: compare common seismic and geophysical readers without overstating "
-"MTH5 support"
-msgstr "目的: 地震・地球物理系 reader の違いを、MTH5 を過大評価せずに比較する"
-
-#: ../docs_redesign/reference/io_capabilities.md:180
-#: c057828268f84582aeaf8e1bc1a3361c
-msgid ""
-"Input: existing waveform files such as MiniSEED, WIN/WIN32, or the limited "
-"`ats.mth5` path"
-msgstr "入力: MiniSEED, WIN/WIN32, または限定公開中の `ats.mth5` 経路"
-
-#: ../docs_redesign/reference/io_capabilities.md:181
-#: 4a82b5b2d9284b25be22dedc873f4b08
-msgid "Output: `TimeSeries` or `TimeSeriesDict` objects depending on the reader"
-msgstr "出力: reader に応じた `TimeSeries` または `TimeSeriesDict`"
-
-#: ../docs_redesign/reference/io_capabilities.md:192
-#: d30015941b5f4350a89707a8e897521c
-msgid ""
-"**MiniSEED** pads gaps with `NaN` by default. Use `gap=\"raise\"` if you "
-"want failures instead."
-msgstr "**MiniSEED** はギャップがある場合、既定では `NaN` パディングされます。`gap=\"raise\"` で失敗させることもできます。"
-
-#: ../docs_redesign/reference/io_capabilities.md:193
-#: b905a7ed1be44c278b29ef032763a2d8
-msgid "**K-NET** and **WIN / WIN32** are intentionally read-only."
-msgstr "**K-NET**, **WIN / WIN32** は表のとおり読み込み専用です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:194
-#: d287610939e444d68b96f5a1da5ff0a3
-msgid "**ATS.MTH5** is the limited current direct path."
-msgstr "**ATS.MTH5** は利用経路が限定される current direct path です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:195
-#: 65cde1ed47564c9b89960750949f0594
-msgid ""
-"**MTH5 standalone** is still in design/publication cleanup. Read this as "
-"**\"`ats.mth5` has partial support\"**, not as **\"MTH5 direct I/O is "
-"generally complete.\"**"
-msgstr ""
-"**MTH5 standalone** は設計・公開整理中です。**「MTH5 は対応済み」ではなく、「`ats.mth5` のみ一部対応」** "
-"と読んでください。"
-
-#: ../docs_redesign/reference/io_capabilities.md:197
-#: fcc2b02f9d254b349b3e941af30d9d01
-msgid "<a id=\"io-formats-en-c\"></a>"
-msgstr "<a id=\"io-formats-en-c\"></a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:199
-#: 87982505cf10412093a1541e5b9fcf21
-msgid "C. General Analysis and Exchange"
-msgstr "C. 汎用・解析用"
-
-#: ../docs_redesign/reference/io_capabilities.md:201
-#: b661a452b3204b1b9d45df3504f34833
-msgid ""
-"These formats are useful for analysis notebooks, interchange, and general "
-"storage. The key rule here is not to mix up “format choice” with “library "
-"conversion.”"
-msgstr "解析ノート、外部解析、交換に向いた形式です。 このグループでは「保存形式として選ぶ話」と「他ライブラリへ変換する話」を混ぜないのが重要です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 24e7affaa3cf4a3cb5fc8339061a8af6
-msgid "**CSV** (`.csv`)"
-msgstr "**CSV** (`.csv`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e8ae9fd45fcd4720975970fa58c86e40
-msgid ""
-"`TimeSeries.read(\"data.csv\")`, `TimeSeriesDict.read(\"data.csv\")`, "
-"`TimeSeriesDict.write(..., format=\"csv\")`"
-msgstr ""
-"`TimeSeries.read(\"data.csv\")`, `TimeSeriesDict.read(\"data.csv\")`, "
-"`TimeSeriesDict.write(..., format=\"csv\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a90774dd8cbc493782cd699014c0f089
-msgid "Lightweight exchange and inspection"
-msgstr "軽量な交換、目視確認"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8cb7d56c838941bab015ab224bf8a321
-msgid "Auto-identifies `.csv`; simple CSV exchange is metadata-light"
-msgstr "`.csv` は自動判定されます。単純な CSV 交換は metadata-light です"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 9a0ff812ccea40429ae0604151bb2b02
-msgid "**TXT** (`.txt`)"
-msgstr "**TXT** (`.txt`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 5eedd497bfc44f1083fe81b887d454a4
-msgid ""
-"`TimeSeries.read(..., format=\"txt\")`, `TimeSeriesDict.read(dir, "
-"format=\"txt\")`, `TimeSeriesDict.write(dir, format=\"txt\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"txt\")`, `TimeSeriesDict.read(dir, "
-"format=\"txt\")`, `TimeSeriesDict.write(dir, format=\"txt\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 87bfe5c8d95749e8b9e290d98a900d16
-msgid "Plain-text exchange"
-msgstr "プレーンテキスト交換"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d9a8317896754338a21074881b9c87f4
-msgid "**nc** (`.nc`)"
-msgstr "**nc** (`.nc`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a3092f5f2d7646e99624bc2ac54683a3
-msgid ""
-"`TimeSeries.read(..., format=\"nc\")`, `TimeSeriesDict.read(..., "
-"format=\"nc\")`, `TimeSeriesMatrix.read(..., format=\"nc\")`, `.write(..., "
-"format=\"nc\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"nc\")`, `TimeSeriesDict.read(..., "
-"format=\"nc\")`, `TimeSeriesMatrix.read(..., format=\"nc\")`, `.write(..., "
-"format=\"nc\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: ed1dfeac4e95423490bb834bbd05dea3
-msgid "Scientific storage for time-series-oriented data"
-msgstr "時系列系の科学データ保存"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 9c2b1d50c6184f88b186b476532d42a4
-msgid ""
-"Direct I/O here is centered on TimeSeries classes; legacy format alias: "
-"`netcdf4`"
-msgstr "direct I/O は TimeSeries 系中心。旧 format alias: `netcdf4`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 562c61a49efc474dbc690663d8098690
-msgid "**Zarr** (`.zarr`)"
-msgstr "**Zarr** (`.zarr`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c91e98fb92a643e0a8ce8e1e7bfaa609
-msgid ""
-"`TimeSeries.read(..., format=\"zarr\")`, `TimeSeriesDict.read(..., "
-"format=\"zarr\")`, `TimeSeriesMatrix.read(..., format=\"zarr\")`, "
-"`.write(..., format=\"zarr\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"zarr\")`, `TimeSeriesDict.read(..., "
-"format=\"zarr\")`, `TimeSeriesMatrix.read(..., format=\"zarr\")`, "
-"`.write(..., format=\"zarr\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c65d8d613478403cbd452531fec75353
-msgid "Chunked storage and parallel workflows"
-msgstr "chunked 保存、並列処理"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 91c2e8910be44b14876445bdc3cd6649
-msgid "Direct I/O here is centered on TimeSeries classes"
-msgstr "direct I/O は TimeSeries 系中心"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 152ad242b93946c99bfaebb9948c24cf
-msgid "**ROOT** (`.root`)"
-msgstr "**ROOT** (`.root`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 3500060619c4454881bd55bf79015c2f
-msgid "`EventTable.read(\"events.root\")`, `EventTable.write(..., format=\"root\")`"
-msgstr "`EventTable.read(\"events.root\")`, `EventTable.write(..., format=\"root\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 94d9c8de314a485da800cc89838ee2a1
-msgid "EventTable I/O"
-msgstr "EventTable の入出力"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: c2f60a23a6604beda3a6132915a5b286
-msgid ""
-"Auto-identifies `.root`; direct I/O here is EventTable only and requires "
-"`uproot`"
-msgstr "`.root` は自動判定されます。直 I/O は EventTable のみで、`uproot` が必要です"
-
-#: ../docs_redesign/reference/io_capabilities.md:212
-#: bd65a6c8b0ba4f3987cf7269863fa506
-msgid ""
-"Purpose: show the general-purpose direct-I/O routes without mixing them with"
-" interop-only bridges"
-msgstr "目的: 汎用交換向けの direct I/O を、interop 専用の橋渡しと混同せず整理する"
-
-#: ../docs_redesign/reference/io_capabilities.md:213
-#: 448a410129f54c9197e194527fc8a624
-msgid "Input: CSV, Zarr, ROOT, or other general exchange formats"
-msgstr "入力: CSV, Zarr, ROOT などの汎用形式"
-
-#: ../docs_redesign/reference/io_capabilities.md:214
-#: 2e8064d598d14f328dd99b5c45846c65
-msgid "Output: `TimeSeriesDict`, `TimeSeriesMatrix`, or `EventTable`"
-msgstr "出力: `TimeSeriesDict`, `TimeSeriesMatrix`, または `EventTable`"
-
-#: ../docs_redesign/reference/io_capabilities.md:225
-#: eae0add911784b71967a7747bf8fe3f6
-msgid ""
-"**CSV** remains useful for lightweight exchange and inspection. Treat simple"
-" CSV files as metadata-light: use HDF5, GWF, Zarr, NetCDF, or a manifest-"
-"backed collection directory when name, channel, and unit metadata must be "
-"preserved."
-msgstr ""
-"**CSV** は素朴ですが、共有や確認には依然として有用です。単純な CSV ファイルは metadata-light "
-"と考えてください。`name`、`channel`、`unit` まで保持したい場合は HDF5、GWF、Zarr、NetCDF、または "
-"manifest 付き collection directory を使います。"
-
-#: ../docs_redesign/reference/io_capabilities.md:226
-#: 195dafee2d4b4061bef4b122d57f3ab7
-msgid ""
-"CSV component columns are naive civil time and use the configured "
-"`timezone`. Ambiguous daylight-saving folds and nonexistent gaps raise a "
-"line-numbered `ValueError`; the reader never chooses an offset silently. "
-"Numeric timestamps are absolute and the generated sample-index route remains"
-" relative; both ignore `timezone` with one warning per top-level read."
-msgstr ""
-"CSV component column は naive civil time であり、設定した `timezone` を使います。daylight-"
-"saving の曖昧な fold と存在しない gap は行番号付きの `ValueError` になり、reader が暗黙に offset "
-"を選ぶことはありません。numeric timestamp は absolute、生成された sample-index route は relative"
-" であり、どちらも top-level read ごとに 1 回の warning を出して `timezone` を無視します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:231
-#: edf8cc6daa0d442387c398ae656ed1fe
-msgid ""
-"CSV validates numeric and configured component-column cadence before "
-"resampling, using continuous GPS instants for UTC components. It rejects "
-"malformed or irregular input and any absolute float64 axis whose rounding "
-"error or spacing is not strictly below half the cadence. `resample=` applies"
-" only to requested channels; the 10,000,000-value cap covers all resampled "
-"values across a top-level single- or multi-file read before allocation."
-msgstr ""
-"CSV は数値時刻と設定済み component 列の cadence を resampling 前に検証し、UTC component には連続 "
-"GPS instant を使います。不正または不規則な入力と、丸め誤差または spacing が cadence の半分未満ではない絶対 float64"
-" 軸を拒否します。`resample=` は要求された channel だけに適用され、10,000,000個の上限は top-level の単一または"
-" multi-file read 全体で allocation 前に全 resampled value を数えます。"
-
-#: ../docs_redesign/reference/io_capabilities.md:237
-#: d484ebbf780d4347816f0336fdd5234d
-msgid ""
-"Malformed source rows include their physical line number. A finite, positive"
-" `sample_rate` declares source cadence and is used for single-row input; "
-"without it, the legacy one-second fallback remains. Component streams that "
-"cross a leap second without a representable `second=60` row fail closed as a"
-" missing sample."
-msgstr ""
-"不正な source row には物理行番号が含まれます。有限かつ正の `sample_rate` は source cadence を宣言し"
-"、single-row input に使われます。指定がなければ従来の 1 秒 fallback が残ります。表現可能な `second=60` row"
-" なしで leap second をまたぐ component stream は、missing sample として fail closed します。"
-
-#: ../docs_redesign/reference/io_capabilities.md:242
-#: cc9449d955a74a0c8b5c8b88992205cc
-msgid ""
-"Numeric CSV timestamps retain the legacy GPS-second interpretation. v0.1.14 "
-"does not add `time_scale=` or `time_unit=`; convert other scales before "
-"reading."
-msgstr ""
-"CSV の数値時刻は従来どおり GPS 秒として解釈します。v0.1.14 では `time_scale=` と `time_unit=` "
-"を追加しないため、他の time scale は読み込み前に変換してください。"
-
-#: ../docs_redesign/reference/io_capabilities.md:245
-#: d2e163f8f2b744a1b3433979b4e9337b
-msgid ""
-"**TXT** direct I/O is more limited: single-series paths are explicit "
-"`format=\"txt\"`, and multi-channel paths use collection directories."
-msgstr ""
-"**TXT** の direct I/O はより限定的で、単一 series は `format=\"txt\"` 明示、複数チャネルは "
-"collection directory 前提です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:246
-#: 25f93438dcfd4352a686f99414a0aa8d
-msgid ""
-"**Pickle** portability notes still exist in class references, but Pickle is "
-"not a published direct `.read()` / `.write()` format on this page."
-msgstr ""
-"**Pickle** の可搬性メモは各クラスの reference に残していますが、このページでは Pickle を public direct "
-"`.read()` / `.write()` 形式としては扱いません。"
-
-#: ../docs_redesign/reference/io_capabilities.md:247
-#: 5f955e1aa2bd43b7af11022dca289b4c
-msgid ""
-"**NetCDF4 / Zarr** are treated here only as **direct TimeSeries-style I/O**."
-" Field/xarray bridges belong to interop. For NetCDF, `netcdf4` is a legacy "
-"format token alias for `nc`; `.netcdf4` is not a documented auto-identified "
-"extension alias."
-msgstr ""
-"**NetCDF4 / Zarr** はこのページでは **TimeSeries 系の direct I/O** としてだけ扱います。Field と "
-"xarray の橋渡しは interop 側を見てください。NetCDF の `netcdf4` は `nc` の旧 format token "
-"alias であり、`.netcdf4` は公開された自動判定 extension alias ではありません。"
-
-#: ../docs_redesign/reference/io_capabilities.md:248
-#: ec8a358dbf4e42ccb347ab53a9dd400d
-msgid ""
-"**Zarr** direct I/O now expects per-array timing metadata explicitly. "
-"`sample_rate` is the primary key, `dt` is accepted as a fallback, and reads "
-"raise `ValueError` if neither is present unless you intentionally recover a "
-"legacy store with `sample_rate_override=...` or `dt_override=...`."
-msgstr ""
-"**Zarr** の direct I/O では、配列ごとの timing metadata を明示的に要求します。`sample_rate` "
-"を優先し、`dt` は fallback として受け付けます。どちらも無い場合は `ValueError` を送出し、legacy store "
-"を意図的に救済したい場合だけ `sample_rate_override=...` または `dt_override=...` を指定してください。"
-
-#: ../docs_redesign/reference/io_capabilities.md:249
-#: 1d5682847bf24122bc2a9a5d5700bc5d
-msgid ""
-"**ROOT** object-level export/import belongs to interop. This page only "
-"covers EventTable direct I/O, which requires `uproot`."
-msgstr ""
-"**ROOT** の object-level 変換はここでは扱いません。I/O ガイドでは `uproot` を必要とする EventTable の直"
-" I/O のみ扱います。"
-
-#: ../docs_redesign/reference/io_capabilities.md:251
-#: 6fb7f54053bd4df2a1e4e83685fb6307
-msgid "<a id=\"io-formats-en-d\"></a>"
-msgstr "<a id=\"io-formats-en-d\"></a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:253
-#: 0845858e71b14fe6bc67023cd19e9ed7
-msgid "D. Loggers and Instrument Formats"
-msgstr "D. 計測機器・ロガー"
-
-#: ../docs_redesign/reference/io_capabilities.md:255
-#: c004d25d31e042c98d233431baff82d9
-msgid ""
-"This group is for logger and instrument-specific time-series formats. Time "
-"handling, units, and audio `t0` semantics are the main points to watch."
-msgstr "ロガーや機材固有の時系列です。 時刻の扱い、単位、音声の `t0` など、フォーマットごとの注意点が比較的重要です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4c64b14f35284279b988d4a0dcb663e0
-msgid "**GBD** (`.gbd`)"
-msgstr "**GBD** (`.gbd`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8d6b1ef0bf24411ea3d64638cf7bde35
-msgid ""
-"`TimeSeries.read(..., format=\"gbd\", timezone=...)`, "
-"`TimeSeriesDict.read(..., format=\"gbd\", timezone=...)`, "
-"`TimeSeriesMatrix.read(..., format=\"gbd\", timezone=...)`"
-msgstr ""
-"`TimeSeries.read(..., format=\"gbd\", timezone=...)`, "
-"`TimeSeriesDict.read(..., format=\"gbd\", timezone=...)`, "
-"`TimeSeriesMatrix.read(..., format=\"gbd\", timezone=...)`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a9f93de28d26486e94a64ed9a3324200
-msgid "GRAPHTEC loggers"
-msgstr "GRAPHTEC ロガー"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 517e4b4e48a74e43b2839a1769f5cb18
-msgid "`timezone` is required for published reads"
-msgstr "public read では `timezone` 必須"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 5b5b6e21f2ac40629a22f17ba3d1cd96
-msgid "**TDMS** (`.tdms`)"
-msgstr "**TDMS** (`.tdms`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e2cef5542cee4ef89c341367a6191179
-msgid ""
-"`TimeSeries.read(..., format=\"tdms\")`, `TimeSeriesDict.read(..., "
-"format=\"tdms\")`, `TimeSeriesMatrix.read(..., format=\"tdms\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"tdms\")`, `TimeSeriesDict.read(..., "
-"format=\"tdms\")`, `TimeSeriesMatrix.read(..., format=\"tdms\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: f6d3dc4fa571488caefb0198bd8e21ae
-msgid "National Instruments data"
-msgstr "National Instruments"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0adbd0bf4a5c435f87377794ecd5f58f
-msgid "Read-only; requires `nptdms`"
-msgstr "読み込み専用。`nptdms` が必要"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1dddbe0277bc4dbe899bca1a9d995690
-msgid "**SDB** (`.sdb`)"
-msgstr "**SDB** (`.sdb`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0bb1c3e4fb504b3db9b09473747cb1cd
-msgid ""
-"`TimeSeries.read(..., format=\"sdb\")`, `TimeSeriesDict.read(..., "
-"format=\"sdb\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"sdb\")`, `TimeSeriesDict.read(..., "
-"format=\"sdb\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 3433add3a6794c96a0265b042091d178
-msgid "WeeWX and similar archives"
-msgstr "WeeWX 等の蓄積データ"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b59e6eea1030404486f2200e217c65d7
-msgid "Read-only; if present, every `usUnits` value must be integer `1`"
-msgstr "読み込み専用。存在する場合、すべての `usUnits` 値は整数の `1` でなければなりません"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 1d5b7e36ba2748d5ba77160ec07176ff
-msgid "**WAV** (`.wav`)"
-msgstr "**WAV** (`.wav`)"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4e3fb085964d4bc69df91bff0f96acc7
-msgid ""
-"`TimeSeries.read(..., format=\"wav\")`, `TimeSeriesDict.read(..., "
-"format=\"wav\")`, `TimeSeries.write(..., format=\"wav\")`"
-msgstr ""
-"`TimeSeries.read(..., format=\"wav\")`, `TimeSeriesDict.read(..., "
-"format=\"wav\")`, `TimeSeries.write(..., format=\"wav\")`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: b72d503facf642119b0eddc1525a0da1
-msgid "Uncompressed audio"
-msgstr "非圧縮音声"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 5b356b9769394907aa4846ed87e92136
-msgid "Public write is single-series only; does not preserve absolute time"
-msgstr "公開の書き込み API は単一時系列のみ対応。絶対時刻は保持しない"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 8f3e82512df344069a08797e90806d9a
-msgid ""
-"`TimeSeries.read(..., format=\"mp3\" / \"flac\" / \"ogg\" / \"m4a\")`, "
-"`TimeSeriesDict.read(..., format=...)`, `.write(...)`"
-msgstr ""
-"`TimeSeries.read(..., format=\"mp3\" / \"flac\" / \"ogg\" / \"m4a\")`, "
-"`TimeSeriesDict.read(..., format=...)`, `.write(...)`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: aa7bc597c3384a84ad795b86126612de
-msgid "Compressed audio"
-msgstr "圧縮音声"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: a29bbc4d444b47e9a87c30b22df9b4d7
-msgid "Uses `pydub`; some formats also need `ffmpeg`"
-msgstr "`pydub`、一部形式は `ffmpeg` が必要"
-
-#: ../docs_redesign/reference/io_capabilities.md:266
-#: 2a8da24a2a2443819fa7e6de367e683f
-msgid "Purpose: highlight logger-specific and audio-specific direct-I/O requirements"
-msgstr "目的: ロガー系・音声系 format で注意すべき条件をまとめる"
-
-#: ../docs_redesign/reference/io_capabilities.md:267
-#: a70587af9e9246ecbe9f1306b3988eb8
-msgid "Input: logger data, SDB archives, or audio files"
-msgstr "入力: logger data、SDB archive、または audio file"
-
-#: ../docs_redesign/reference/io_capabilities.md:268
-#: 533b504909e24e15917a9d2cf8219e7c
-msgid "Output: `TimeSeries`, `TimeSeriesDict`, or `TimeSeriesMatrix`"
-msgstr "出力: `TimeSeries`, `TimeSeriesDict`, または `TimeSeriesMatrix`"
-
-#: ../docs_redesign/reference/io_capabilities.md:278
-#: fc85f0be33574b24bee94c46193a0c92
-msgid "**GBD** requires `timezone`."
-msgstr "**GBD** は `timezone` を省略できません。"
-
-#: ../docs_redesign/reference/io_capabilities.md:279
-#: 0ca4dfb15c9345b5a57bc6a4ac07b9ec
-msgid "**TDMS** requires the optional `nptdms` dependency."
-msgstr "**TDMS** は optional dependency の `nptdms` が必要です。"
-
-#: ../docs_redesign/reference/io_capabilities.md:280
-#: a34962b69cc343b7a7548d2c74300ec2
-msgid ""
-"**MP3 / FLAC / OGG / M4A** require the optional `pydub` dependency. MP3/M4A "
-"commonly also need `ffmpeg`."
-msgstr ""
-"**MP3 / FLAC / OGG / M4A** は optional dependency の `pydub` が必要で、MP3/M4A は "
-"`ffmpeg` も必要になることが多いです。"
-
-#: ../docs_redesign/reference/io_capabilities.md:281
-#: fff1d8ae569a4f3e8112e754c39c0026
-msgid "**SDB** uses the canonical `.sdb` extension and `format=\"sdb\"` name."
-msgstr "**SDB** には canonical な `.sdb` extension と `format=\"sdb\"` 名を使います。"
-
-#: ../docs_redesign/reference/io_capabilities.md:282
-#: 7abc6be810764e5a9ac3c751866f47e1
-msgid ""
-"**WAV / compressed-audio formats** do not preserve absolute timestamps. "
-"Reading with `t0=0.0` is a convenience convention, not a claim that the "
-"source had an absolute epoch."
-msgstr ""
-"**WAV / 圧縮音声形式** は絶対時刻を持たないため、読み込み時は便宜上 `t0=0.0` "
-"として扱います。「絶対時刻がある」という意味ではありません。"
-
-#: ../docs_redesign/reference/io_capabilities.md:284
-#: ce86f54943294dd7bfcfd065fbdbbeca
-msgid "<a id=\"io-formats-en-dev\"></a>"
-msgstr "<a id=\"io-formats-en-dev\"></a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:286
-#: e43c8667583a4ae4830656eea7dd0f46
-msgid "Developer Notes"
-msgstr "開発者向け補足"
-
-#: ../docs_redesign/reference/io_capabilities.md:288
-#: 528108f9710548cca1f1fde4526887ca
-msgid ""
-"Most users can skip this section. It tracks implementation status for "
-"contributors: formats that work but are not yet prominent in the public "
-"tables, and format tokens reserved for future work."
-msgstr "ほとんどのユーザーはこのセクションを読み飛ばして構いません。このセクションは寄稿者向けに実装状況を追跡するためのもので、動作するもののまだ公開の対応表では目立たせていないフォーマットと、将来の実装のために予約されたフォーマットトークンをまとめています。"
-
-#: ../docs_redesign/reference/io_capabilities.md:291
-#: 55f531d4023f4232b97fc83a49c3f548
-msgid "Managed in design, but not prominent in the public page"
-msgstr "設計上は管理するが、公開ページでは主表示しないもの"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 475568620b7347ddadee35da3cfb43ba 4923614358874aa79bfd5a31aa9ddf98
-#: 896da84d61ec43589ca7a477ff4f3f93
-msgid "Status"
-msgstr "状態"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d4aaa51b337a4f4d8f8b499424002d65
-msgid "`hdf.ndscope`"
-msgstr "`hdf.ndscope`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: d7887c6f5d8d44579ffb7dbeb0db7b63
-msgid "Implemented, not yet prominent"
-msgstr "実装済み（未掲載）"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 125d323947fa428f8a1e6168f57d2fdd
-msgid ""
-"`TimeSeriesDict`-only HDF5 schema. Legacy aliases: `ndscope-hdf5`, "
-"`ndscope_hdf5`, `ndscopehdf5`"
-msgstr ""
-"`TimeSeriesDict` 限定の HDF5 スキーマ。旧 alias は `ndscope-hdf5`, `ndscope_hdf5`, "
-"`ndscopehdf5`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: e29a49f874fd401c8ae6605fc7afcf67
-msgid "`ATS.MTH5`"
-msgstr "`ATS.MTH5`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 500d3da4d84b4c26b8505572f4239d95
-msgid "Implemented with partial scope"
-msgstr "実装済み（一部対応）"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: efcb030b61b645e2819bc0656af8e7a2
-msgid "Current public direct path backed by MTH5"
-msgstr "MTH5 経由の current public direct path"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: ac726b0e31494653ae39a0aac8559a68
-msgid "`MTH5 standalone`"
-msgstr "`MTH5 standalone`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 91030b4194f542629eb86a9a83ad5877
-msgid ""
-"Dedicated `format=\"mth5\"` is not exposed yet; not published as public "
-"direct I/O"
-msgstr "専用 `format=\"mth5\"` は未整備。public direct-I/O としては未公開"
-
-#: ../docs_redesign/reference/io_capabilities.md:299
-#: 4b4a826df830488e9d1063bba5dccd1c
-msgid "Planned Format Tokens"
-msgstr "実装予定のフォーマットトークン"
-
-#: ../docs_redesign/reference/io_capabilities.md:301
-#: cac60e43c1dd4e6ca8d1534bf97cd365
-msgid ""
-"The entries below are FrequencySeries-specific contributor tracking only. "
-"They do not describe the separately supported TimeSeries and TimeSeriesDict "
-"routes for WIN, WIN32, or SDB shown above."
-msgstr ""
-"以下の項目は FrequencySeries 固有の contributor tracking だけを対象にします。上に示した、別途対応する "
-"WIN、WIN32、SDB の TimeSeries と TimeSeriesDict route を説明するものではありません。"
-
-#: ../docs_redesign/reference/io_capabilities.md:305
-#: 4565db95ae984b088f4fd0e595970bb8
-msgid "TimeSeries stubs"
-msgstr "時系列 stub"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 4c2da4a81a774c7990e1a2dd8f2c5d17 7934b85b0b394e8d91f976875dd61d5c
-msgid "`orf`"
-msgstr "`orf`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 02cf72534e0c4fa1a80069bd60ac0b34 09820b1268ef440fa5f48f2154a7f6b0
-#: 0aa13dd34b30415aa9c3b2d2fc064a21 0ab94ecb829e40519a2261cac6b71bdd
-#: 1f7756247c4f4a25bb148883f5103cf9 2e13b844c62f4e22b4492208291e9916
-#: 375fdd9d53a847e2b2d7a6041a8b9aa3 3ceb71c4b7af4f1fb1c749d4704c3594
-#: 480707ff71374a6d95f98eafabdfcc51 526803096a9f4a00a6e8d34a01de944a
-#: 58206f2f4bc1448094007a9c26d001a5 65983adbeb884e0ab80a509c16fa4075
-#: 69eb54abeb8945fb9e811eaa620caead 73476065f6ee4dfdb189e6b79703805c
-#: 86f3a80e5cba4662935cc5ea38701d9f b20554828a0b4e7fa279ade2db5018cc
-#: dceb1d6df140402c9d9a0d0e1315df56
-msgid "Planned"
-msgstr "対応予定"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: da984b4b528f4d4d82835528560f31d4 f33ea945a0b44bde85c09845a3c28ba4
-msgid "`mem`"
-msgstr "`mem`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 6b80956744ec44dfa8439df71282edab 85309f1c1cce45dc9d97dd920d8ff83a
-msgid "`wvf`"
-msgstr "`wvf`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 84d8c01776df4ca6be29779238165fea bc31479bd36f47068b18ffc8d0c7ab9c
-msgid "`wdf`"
-msgstr "`wdf`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 0212b799acc54c3aa458fa5443578e2d d3d41eef4cf540edadfe36b3495ab903
-msgid "`taffmat`"
-msgstr "`taffmat`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 10ad836c5b3544ca819cf8322a02caa7 c6e2309b00f942b3be4a039aca10788c
-msgid "`lsf`"
-msgstr "`lsf`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 046f85a45cef4a34824dd1763d5ffcc1 a86dd54cd2f545c180a4cb91e5b36622
-msgid "`li`"
-msgstr "`li`"
-
-#: ../docs_redesign/reference/io_capabilities.md:317
-#: dacbc142bc9449aa85789c42db7e1422
-msgid "FrequencySeries stubs"
-msgstr "周波数系列 stub"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 5936f50d6b694be094f4c2d4b60d2f93
-msgid "`win`"
-msgstr "`win`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: def8f7ec077143ec98b35ff58c9edc7b
-msgid "`win32`"
-msgstr "`win32`"
-
-#: ../docs_redesign/reference/io_capabilities.md:16
-#: 7c732f19a9ea44d898dbfa0e3ba53ab1
-msgid "`sdb`"
-msgstr "`sdb`"
-
-#: ../docs_redesign/reference/io_capabilities.md:332
-#: 3ca0432a897a4a419f04bbd14c5a7ae2
-msgid "Related Pages"
-msgstr "関連ページ"
-
-#: ../docs_redesign/reference/io_capabilities.md:334
-#: 538da1e8b5564cd5b345005ff7dac21c
-msgid "[Interop tutorial](../how-to/interop/intro_interop.ipynb)"
-msgstr "[Interop チュートリアル](../how-to/interop/intro_interop.ipynb)"
-
-#: ../docs_redesign/reference/io_capabilities.md:335
-#: 7d392ac269364b85ae62b357827639b5
-msgid "[Interop API reference](../reference/api/interop)"
-msgstr "[Interop API リファレンス](../reference/api/interop)"
-
-#: ../docs_redesign/reference/io_capabilities.md:336
-#: 68be2d0e434e4c709d3dc874e0514682
-msgid ""
-"[Verification and Quality "
-"Signals](../explanation/verification_and_quality.md)"
-msgstr "[検証と品質シグナル](../explanation/verification_and_quality.md)"
-
-#: ../docs_redesign/reference/io_capabilities.md:337
-#: 10c3a064af554c2ea22104bebd6af78c
-msgid "[Installation guide](../tutorials/installation.md)"
-msgstr "[インストールガイド](../tutorials/installation.md)"
-
-#: ../docs_redesign/reference/io_capabilities.md:339
-#: 97625f57ff3a4d21991de0134152de83
-msgid "Next to Read"
-msgstr "次に読む"
-
-#: ../docs_redesign/reference/io_capabilities.md:341
-#: 9e4853ecd92f42f9b2ff1e9a632d12fe
-msgid ""
-"[Interop / Conversion Guide](interop_capabilities.md) for `to_*()` / "
-"`from_*()` bridges and object-level conversion"
-msgstr "[相互運用と変換ガイド](interop_capabilities.md)：`to_*()` / `from_*()` による連携とオブジェクト単位の変換"
-
-#: ../docs_redesign/reference/io_capabilities.md:342
-#: 92ffc381faee42948e275607befee76f
-msgid ""
-"[GPS Time Utility Functions](../how-to/time_utilities.md) if your I/O "
-"workflow needs timezone or GPS-time handling"
-msgstr ""
-"I/O ワークフローでタイムゾーンや GPS 時刻の扱いが必要なら [GPS 時刻ユーティリティ関数](../how-"
-"to/time_utilities.md)"
-
-#: ../docs_redesign/reference/io_capabilities.md:343
-#: 43edc8707721468dad2c469be0f4ad02
-msgid ""
-"[Installation guide](../tutorials/installation.md) if you need optional "
-"dependencies before using a format backend"
-msgstr "フォーマットのバックエンドを使う前にオプション依存が必要なら [インストールガイド](../tutorials/installation.md)"
-
-#: ../docs_redesign/reference/io_capabilities.md:345
-#: bd960235da8d45e896e304aef0088715
-msgid "Page-End Navigation"
-msgstr "ページ末尾ナビゲーション"
-
-#: ../docs_redesign/reference/io_capabilities.md:347
-#: d41db0ada3ea4676949f4f9adac21409
-msgid "<a href=\"#io-formats-en-quick\">Back to Quick Selection Table</a>"
-msgstr "<a href=\"#io-formats-en-quick\">クイック判定表へ戻る</a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:348
-#: 7c18cc14a1d04c2598a871f890477290
-msgid "<a href=\"#io-formats-en-basic\">Back to Basic Usage</a>"
-msgstr "<a href=\"#io-formats-en-basic\">基本的な使い方へ戻る</a>"
-
-#: ../docs_redesign/reference/io_capabilities.md:349
-#: 018a0d6a11cf44c2abf8f10238c98a74
-msgid "<a href=\"#io-formats-en-top\">Back to Top</a>"
-msgstr "<a href=\"#io-formats-en-top\">トップへ戻る</a>"
-
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "ObsPy normalizes the K-NET header time from JST to UTC and applies the logger correction, so `t0` is 15 seconds earlier than the K-NET header Record Time. At the gwexpy boundary, K-NET timestamps are absolute UTC."
-msgstr "ObsPy は K-NET ヘッダ時刻を JST から UTC へ正規化し、logger correction も適用します。そのため `t0` はヘッダの Record Time より 15 秒早くなります。gwexpy 境界で K-NET 時刻は absolute UTC です。"
-
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "WIN header times are interpreted as UTC because the format header is timezone-naive; each top-level read reports that interpretation once. WIN packet times must advance by exactly one second; duplicate or backward packet times and global gaps raise `ValueError`."
-msgstr "WIN ヘッダ時刻は timezone-naive のため UTC として解釈し、top-level read ごとにこの解釈を 1 回警告します。WIN packet 時刻は 1 秒ずつ連続する必要があり、重複・逆行・global gap は `ValueError` になります。"
-
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "WIN channels may start after the first packet or end before the last. Each channel keeps the `t0` of its first packet; internal gaps followed by reappearance, duplicate blocks in one packet, or sample-rate changes raise `ValueError`. Packet and channel payload lengths and decoded sample counts are bounded; cumulative deltas do not wrap at int32 bounds, and only a BCD year transition from `99` to `00` advances the century."
-msgstr "WIN channel は最初の packet より遅く始まることも最後より早く終わることもあります。各 channel は最初に現れた packet の `t0` を保ちます。開始後の内部 gap と再出現、同一 packet 内の重複 block、sample rate の変更は `ValueError` になります。packet と channel の payload 長、decode 後の sample 数は上限内で検証します。累積 delta は int32 境界で wrap せず、BCD 年は `99` から `00` への遷移だけで century を進めます。"
-
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "**ATS.MTH5** is the limited current direct path and requires `mth5>=0.6.8`. It uses `mth5.read_file(..., file_type=\"metronix\")`, requires non-empty one-dimensional channel data and valid start/rate/component/unit metadata, preserves raw values, and maps Ex/Ey to mV/km and Hx/Hy/Hz to nT. Use `TimeSeries.read`; `TimeSeriesDict` is rejected. Source timing and units are authoritative, so reader overrides are rejected rather than ignored."
-msgstr "**ATS.MTH5** は限定された現行 direct path で、`mth5>=0.6.8` が必要です。`mth5.read_file(..., file_type=\"metronix\")` を使い、空でない 1 次元 channel data と有効な start/rate/component/unit metadata を要求します。raw value は変更せず、Ex/Ey は mV/km、Hx/Hy/Hz は nT として扱います。入口は `TimeSeries.read` のみで、`TimeSeriesDict` は拒否します。source の時刻と単位を正本とし、reader override は無視せず拒否します。"
-
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "CSV validates numeric and configured component-column cadence before resampling, using continuous GPS instants for UTC components. It rejects malformed or irregular input and any absolute float64 axis whose rounding error or spacing is not strictly below half the cadence. `resample=` must be finite and positive; requested-channel output values are evaluated on the exact target-cadence grid instead of relabelling source samples. The 10,000,000-value cap covers all resampled values across a top-level single- or multi-file read before allocation."
-msgstr "CSV は数値時刻と設定済み component 列の cadence を resampling 前に検証し、UTC component には連続 GPS instant を使います。不正または不規則な入力と、丸め誤差または spacing が cadence の半分未満ではない絶対 float64 軸を拒否します。`resample=` は有限かつ正でなければならず、要求された channel の出力値は厳密な target cadence grid 上で評価します。source sample に異なる `dt` を付け替えません。10,000,000個の上限は top-level の単一または multi-file read 全体で allocation 前に全 resampled value を数えます。"
-
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "SDB `dateTime` values are integer Unix seconds with regular cadence in database storage order. Duplicate, backward, missing, or overlarge gaps raise `ValueError`. SQLite rowid tables use rowid/B-tree order, not insertion chronology; WITHOUT ROWID tables use declared primary-key order, including direction and collation."
-msgstr "SDB の `dateTime` は database storage order 上で regular cadence を持つ整数 Unix 秒です。重複、逆行、欠落、過大な gap は `ValueError` になります。SQLite rowid table は挿入順ではなく rowid/B-tree order を使い、WITHOUT ROWID table は direction と collation を含む宣言済み primary-key order を使います。"
-
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 0300543f311e41d5b082b6af1bae75e8 9f4a13380dc04077b30cc131e00da198
 msgid "**root.datadisplay**"
 msgstr "**root.datadisplay**"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: ed45a2e1341c4667811c7170baf1d940
 msgid "`TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict`"
 msgstr "`TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict`"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 85253f07cdd245968233c929c8e2792f
 msgid "Read-only Virgo dataDisplay plots; requires `uproot`"
 msgstr "Virgo dataDisplay のプロットを読み込み専用で扱います。`uproot` が必要です"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 5b2aa0502a714282a96f3d4f305ebbd5
+msgid "**NDS2 / GWOSC**"
+msgstr "**NDS2 / GWOSC**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: b9cfa407f9cc41e1a77ebd6a8a86f0c4
+msgid "Use `fetch()` / `fetch_open_data()`"
+msgstr "`fetch()` / `fetch_open_data()` を使う"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 4e22831d32554414bad4b51c224a4a00 6114191d6cf3498dad46176e40e8dd18
+msgid "**ATS.MTH5**"
+msgstr "**ATS.MTH5**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: dad589b798154b9b990a44c22d7dc7a0
+msgid "Partial single-path support"
+msgstr "一部対応の単一路"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 2f9fffa938634c96894763abf2522bd2
+msgid "**ROOT**"
+msgstr "**ROOT**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 9b53e8a4dbc649e08eae19d9c93aeff4
+msgid "`EventTable`"
+msgstr "`EventTable`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 304e35e7f1b548f1b380ece4f98ac314
+msgid "Direct I/O is limited to EventTable"
+msgstr "EventTable の直 I/O のみ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:117
+#: b43ec8771b9e42b18893b1a90c0ac4ad
+msgid "If you are unsure, start by thinking in terms of `TimeSeries` and `TimeSeriesDict`."
+msgstr "**まず迷ったら** `TimeSeries` と `TimeSeriesDict` を基準に考えてください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:118
+#: 2dcac948ba294292915643d89279e019
+msgid "`TimeSeriesMatrix` mainly matters for `NetCDF4`, `Zarr`, `GBD`, and `TDMS`."
+msgstr "**`TimeSeriesMatrix` が出てくるのは主に** `NetCDF4`, `Zarr`, `GBD`, `TDMS` です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:119
+#: 4e3e26c301d84d07b123a97c254cb8a3
+msgid "If you need to preserve richer objects beyond Series classes, start with **HDF5**."
+msgstr "**Series 以外もまとめて保持したい** 場合は、まず **HDF5** を検討してください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:121
+#: e98823c169274306a8b1b1adb4453a36
+msgid "Optional Dependency Matrix"
+msgstr "オプション依存関係の対応表"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:123
+#: 373cc69e0a8245928c01084f79e7f190
+msgid "Most direct-I/O routes work in a base GWexpy install. The formats below depend on optional packages or optional metadata helpers."
+msgstr "多くの direct I/O 経路は GWexpy の基本インストールで利用できます。次の形式は optional package または optional metadata helper に依存します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 8843a7a8599745cba4aa23e05ef9d8eb
+msgid "Format / family"
+msgstr "形式 / 系統"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: a0c024b1d9fe44018b47f83d51c00445
+msgid "Optional dependency"
+msgstr "オプション依存関係"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: b07e0828051740e9a9f10659b1005ee7
+msgid "GWexpy extra"
+msgstr "GWexpy extra"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 76c09aa598124e02ba356118c9d342af
+msgid "Missing-dependency behavior"
+msgstr "未導入時の挙動"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 09ef5ddf6759423584ee003032644447
+msgid "**WAV metadata**"
+msgstr "**WAV メタデータ**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 908a6b4e47a342f3b9cc1f7eb3a20614
+msgid "`tinytag`"
+msgstr "`tinytag`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 300538eaf1fa4aadae44b0cd7b7537b8 b04eef97491e4326b3c019cf9e4fbfad
+msgid "`audio`"
+msgstr "`audio`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: f03f6d57ac1342a28af67fb2904e271d
+msgid "`.read(..., extract_metadata=True)` warns and skips metadata when `tinytag` is missing; install with the `audio` or `all` extra from the [Installation Guide](../tutorials/installation.md). Basic WAV read/write remains available."
+msgstr "`tinytag` が無い場合、`.read(..., extract_metadata=True)` は警告を出してメタデータをスキップします。[インストールガイド](../tutorials/installation.md) の `audio` または `all` extra でインストールしてください。基本的な WAV の読み書きは引き続き利用できます。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 2f27b3e485a1403f9088813cce2186d3 5e5a6b130e0e4f4d933f58cea459ff1e
+msgid "**MP3 / FLAC / OGG / M4A**"
+msgstr "**MP3 / FLAC / OGG / M4A**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 2c1fb07df514449589f2fb63729b0776
+msgid "`pydub`, `tinytag`"
+msgstr "`pydub`, `tinytag`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: e542fc8c75304b99991753b212c86921
+msgid "Audio read/write raises `ImportError`; some codecs also need an external `ffmpeg`/`libav` binary."
+msgstr "音声の読み書きは `ImportError` を送出します。一部 codec は外部の `ffmpeg` / `libav` も必要です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 6354e830050a427caebfbe481305e5b3
+msgid "**TDMS**"
+msgstr "**TDMS**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 8cd59da2b89e43d6ada9df86b64ad58c
+msgid "`nptdms`"
+msgstr "`nptdms`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 1bd8841210004ec28327338982c53c1f
+msgid "`io`"
+msgstr "`io`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 9d0347e943714236b0f2e150e38370bc
+msgid "Reader raises `ImportError` with the required `io` extra in its install guidance."
+msgstr "reader は必要な `io` extra の案内付きで `ImportError` を送出します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 7c5d9c2dac024911b138ad7831d90e37
+msgid "**mseed / SAC / GSE2 / K-NET**"
+msgstr "**mseed / SAC / GSE2 / K-NET**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 7d7d71f799e24bf0be77c1d38a4c1920 c5c5e93c13434d198116fd8f3234d2e2
+msgid "`obspy`"
+msgstr "`obspy`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 55fce9633f884f98808a9eac94a5417b 80925d895ca842c385bdc15f62ffa725
+#: c4501e5ad210447799ef41d0d4b90a3f
+msgid "`seismic`"
+msgstr "`seismic`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 46e8390513f64c948e95fb1bf95dda07
+msgid "Registered reader/writer raises `ImportError` with the required `seismic` extra in its install guidance."
+msgstr "登録済みの reader / writer は必要な `seismic` extra の案内付きで `ImportError` を送出します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: e3e34ec767514107807e07efd67b8861
+msgid "**WIN / WIN32**"
+msgstr "**WIN / WIN32**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 512a2bfb00f74202881f3c89977aa7ed
+msgid "Uses conditional registration: when ObsPy is unavailable, the `win` / `win32` registry entries may be absent."
+msgstr "条件付き登録です。ObsPy がない環境では `win` / `win32` の registry entry 自体が存在しない場合があります。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: db4f679edac54e69ac9a349687775e4d
+msgid "`mth5`"
+msgstr "`mth5`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: b75fe24e6c7b4565969840f58e573a3f
+msgid "Reader raises `ImportError` with the required `seismic` extra in its install guidance."
+msgstr "reader は必要な `seismic` extra の案内付きで `ImportError` を送出します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 13c5b7d7f7d04f258c6a27f8539c344d
+msgid "**nc / NetCDF4**"
+msgstr "**nc / NetCDF4**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: e0c8f7dd46894267a9175608e97b147b
+msgid "`xarray`, `netCDF4`"
+msgstr "`xarray`, `netCDF4`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: c59f0ec95edc4982afba3b9718059f46
+msgid "`netcdf4`"
+msgstr "`netcdf4`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: e2078550c9fb4d50afca086082f75e5f
+msgid "Reader/writer raises `ImportError` with the required `netcdf4` extra in its install guidance."
+msgstr "reader / writer は必要な `netcdf4` extra の案内付きで `ImportError` を送出します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 1bfb91af902f49c393e672dc30cc5fc4
+msgid "**Zarr**"
+msgstr "**Zarr**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 3396c53fcc354144aada638158bf8858 715ea94f384f477989deca204b1e8239
+msgid "`zarr`"
+msgstr "`zarr`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 42edbf3943d4491f816f03a2fb7a7016
+msgid "Reader/writer raises `ImportError` with the required `zarr` extra in its install guidance."
+msgstr "reader / writer は必要な `zarr` extra の案内付きで `ImportError` を送出します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 1a72c06e37ea464b8b1231a17c06082b
 msgid "`uproot`"
 msgstr "`uproot`"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: ee4ea7bd1a974d7982a09c1771dda3aa
 msgid "`root`"
 msgstr "`root`"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:65
+#: 0f7dfada883b41a5a2721e09342709d2
 msgid "Reader raises `ImportError` with the required `root` extra in its install guidance."
 msgstr "reader は必要な `root` extra の案内付きで `ImportError` を送出します。"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:142
+#: 5fc089e31992419ea6747de8f03a3073
+msgid "<a id=\"io-formats-en-a\"></a>"
+msgstr "<a id=\"io-formats-en-a\"></a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:144
+#: e9210b5ab0a2450382432bc0401f0ea3
+msgid "A. GW Standards"
+msgstr "A. GW標準"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:146
+#: 0e90e16d87fd43abb733c8cfdb440d3b
+msgid "These are the standard GW storage, exchange, and acquisition paths. If you are unsure, start with **HDF5**. Use **GWF** when you need external standard compatibility, and **DTTXML** for diagnostic tool output."
+msgstr "GW 系の標準保存・交換・取得経路です。 迷ったらまず **HDF5**、外部標準との互換が必要なら **GWF**、診断ツール出力なら **DTTXML** を見てください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 6824a47ac86b4ed3bcc51a9c52e5a193
+msgid "Format / Path"
+msgstr "形式 / 経路"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 03dbef1a14f6415a931e5f71cddd43bb 50f8cbb09e164c6382d9edf11a1b5a12
+#: aa3785b2cc754c5a859ae8f512c31230 ead2413059e644a9860ed452b0f2228c
+msgid "R / W"
+msgstr "読 / 書"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 1d79af59783345328ce5f88fd91332e5 38955a9a98024b8c89192e4e2652ea6e
+#: 540292e59aa843fe988812a80b93790f af713f61aa2b4d17a596a49804905c4e
+msgid "Main entry"
+msgstr "主な入口"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 1cf8dfde0ee84161a44965edcbe79d57 70b779d39e3e4d948166ba4f1cf727ff
+#: d35d81a8c9cb43fa834b1af7464b7ea3 de8ae16decd14b5e95187383285c0e06
+msgid "Best for"
+msgstr "適したデータ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 30dd9524a89445bc85c240c069d4214d 39be712dbfe1438096259f301ed5640d
+#: 9ed6bd0421e4456ca13c9439a6629478 abe94b9955b340a198c008645748b1ca
+#: dec19cd188424172ab31ba84bdc8463e
+msgid "Notes"
+msgstr "注意事項"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 42a4964854794aac99cd8c7087b334d7
+msgid "**GWF** (`.gwf`)"
+msgstr "**GWF** (`.gwf`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 1f11fd14997a40798cee3c3689e91a1a 269e375b92f4465ebc6a7f4021646cde
+#: 26e6b8a31af6414cad5e13ec87be6116 3cbcae84c4494b7186a7836accad82f2
+#: 40740adcb9744db2aad0ad35e1f4ec90 4be1f91a81e549c1aced24b4a801d5eb
+#: 54199d03a1154081bd73adb16eb0d682 62abc3dcfb7c4e089c2171cbc44d515d
+#: 6bb1ea290eb04cb6b12c8625137bd3bd 75944cc578b645388bea84aad6f18016
+#: b032e75415a842a3aaa056c2a9c1aaab c595184c765f4113bb70a05833ddb990
+#: d0594afaffd74af28ab6e508d1721525
+msgid "○ / ○"
+msgstr "○ / ○"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: e5a6af1d23e54a15bdb754fc40a987a2
+msgid "`TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()`"
+msgstr "`TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 522f2fae90354a1db4ffe1b8729d5d84
+msgid "Standard LIGO/KAGRA frame exchange"
+msgstr "LIGO/KAGRA の標準交換"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: a62964963e874fe8862b68ddafae3987
+msgid "Standard format, via gwpy"
+msgstr "標準形式。gwpy 経由"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 1ad18529e3f64ebb9c5950a13d7559d5
+msgid "**HDF5** (`.h5`, `.hdf5`)"
+msgstr "**HDF5** (`.h5`, `.hdf5`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 5da2d00769f04fad9373e4ba1ab13f03
+msgid "`TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`; other classes use `format=\"hdf5\"`"
+msgstr "`TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`。その他のクラスは `format=\"hdf5\"` を使用"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ecf46bdc69c0493b97705a5147656119
+msgid "Long-term storage with metadata"
+msgstr "長期保存、メタデータ保持"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 09898431d2a94f8ba446dfa4dd1e9d37
+msgid "Native time-series HDF5 auto-identifies; prefer explicit format for other families"
+msgstr "native time-series HDF5 は自動判別。その他のファミリは明示を推奨"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: adbe07e9630542859023cad1ddddc7d6
+msgid "**hdf.ndscope** (`.h5`, `.hdf5`)"
+msgstr "**hdf.ndscope** (`.h5`, `.hdf5`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: a05c36d4b39b43b38f44880a3f13121d
+msgid "`TimeSeriesDict.read(..., format=\"hdf.ndscope\")`, `.write(..., format=\"hdf.ndscope\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"hdf.ndscope\")`, `.write(..., format=\"hdf.ndscope\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 2a6725dcc5074d27badcaacf1dcaa4ea
+msgid "ndscope-compatible HDF5"
+msgstr "ndscope 互換"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: d4d7a0a89d834a0fbe011054fdaa6afc
+msgid "`TimeSeriesDict` only. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
+msgstr "`TimeSeriesDict` 限定。旧 alias: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ec7d50a0591e4f93921e7dfa5cd54dbc
+msgid "**xml.diaggui** (`.xml`, `.xml.gz`)"
+msgstr "**xml.diaggui** (`.xml`, `.xml.gz`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 0769ee9e9a354ea08c17ba293aef4acd 14307d77f879435c9db531fdafba99a4
+#: 6aefb8461caa45ac9224ff9d6ed3a577 716fbd87e5c8483f8031833a61571c49
+#: 774a975772ff4885b08b0e48212b704b 888c0f7903904a979555944257517776
+#: 9a796225f0f4453890a54c1aaf593ff7 9e8c2326f6ce4364a8203721e3519307
+#: b3d0396bce3f403db62a78b9ba852a90 bc4dce98c90048539a98374084e431c9
+#: d980590db26c4c199550737c24ef106d
+msgid "○ / ×"
+msgstr "○ / ×"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 4d974aadb7654714ba0dbcce3d1f70d8
+msgid "`TimeSeriesDict.read(..., format=\"xml.diaggui\", products=\"...\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"xml.diaggui\", products=\"...\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: a0d96ed1d7e64eafb360aa98a0543ba6
+msgid "DiagGUI / DTT outputs"
+msgstr "DiagGUI / DTT 出力"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 5676b61b8c864981afedbbd22c2580f9
+msgid "`products` is required; legacy alias: `dttxml`"
+msgstr "`products` 必須。旧 alias: `dttxml`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: a206c4503ec84f20af9b897a64f1677d
 msgid "**root.datadisplay** (`.root`)"
 msgstr "**root.datadisplay** (`.root`)"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: a460a5818c224cd4abf3f990673a8bf6
 msgid "`TimeSeriesDict.read(..., format=\"root.datadisplay\")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)`"
 msgstr "`TimeSeriesDict.read(..., format=\"root.datadisplay\")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)`"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 82199da8b2ed43f090c12a3cb0519511
 msgid "Virgo dataDisplay plots (TIME / FFT / FFTTIME)"
 msgstr "Virgo dataDisplay のプロット（TIME / FFT / FFTTIME）"
 
-#: ../docs_redesign/reference/io_capabilities.md
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 5661d75c2db346a08f382e68a281c6df
 msgid "Requires `uproot` (`root` extra); never auto-identified"
 msgstr "`uproot`（`root` extra）が必要です。自動判別はしません"
 
-#: ../docs_redesign/reference/io_capabilities.md
-msgid "**root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode) are refused by default; `allow_unverified_normalization=True` keeps the stored values and label with a warning, and the mutually exclusive `assume_bin_rms_amplitude=True` divides them by `sqrt(df)` to give an ASD in `<unit>/sqrt(Hz)` under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key=\"name\"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled `<unit>/sqrt(Hz)` whatever dataDisplay's `hertz` option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged."
-msgstr "**root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを読み込みます。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。プロットのタイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict`（インスタンスメソッド `SpectrogramDict().read(...)`）に対応します。保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。`FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻です。`<unit>/Hz` 表記のスペクトル（dataDisplay の `hertz` モード）は既定で拒否します。`allow_unverified_normalization=True` を指定すると、保存された数値と単位表記を警告付きで保持します。同時には指定できない `assume_bin_rms_amplitude=True` を指定すると、保存値が周波数 bin あたりの RMS 振幅（ASD × √df）であるという未検証の仮定のもとで `sqrt(df)` で割り、`<unit>/sqrt(Hz)` の ASD にします。変換前の単位表記、仮定、変換係数は provenance に記録します。PSD への変換は行いません。dB 表示と中央値正規化のプロットは拒否します。同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key=\"name\"` を指定してください。素のヒストグラムのコピーでは、時刻原点は整数の UTC 秒しか残っていないため、reader は警告を出します。FFTTIME の値は、dataDisplay の `hertz` オプションに関係なく常に `<unit>/sqrt(Hz)` と表記され、ファイルにこのオプションは記録されません。そのため FFTTIME を読み込むたびに、正規化が未検証であるという警告を出し、保存値はそのまま返します。"
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 30a8f19cce2e499caeeab7deffd39b29
+msgid "**NDS2**"
+msgstr "**NDS2**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: ee0b6d7cc3cd4cae9253a6d6820305a6
+msgid "`TimeSeries.fetch()`"
+msgstr "`TimeSeries.fetch()`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 9de4a6fe013a44e5962f05106ae0e3a6
+msgid "Detector data server access"
+msgstr "検出器データサーバ取得"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 983347d075de46d4ab28b40e8752e059 afb24313f7a341528855425b1905dc87
+msgid "Network path"
+msgstr "ネットワーク経由"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 2c3f49664ab84063a87a699d3896f1bc
+msgid "**GWOSC**"
+msgstr "**GWOSC**"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 8b7b1953cd7d428a9c0837ee2f134b85
+msgid "`TimeSeries.fetch_open_data()`"
+msgstr "`TimeSeries.fetch_open_data()`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:138
+#: 04a54710f43f47108a2da958bf3a11f7
+msgid "Open data access"
+msgstr "オープンデータ取得"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:159
+#: c478b82c4bc94aca914559783a60a2c8
+msgid "Purpose: compare the main GW-oriented direct-I/O and network entry points"
+msgstr "目的: GW 系で代表的な direct I/O とネットワーク取得の入口を比較する"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:160
+#: b699c9a379dd42c18f849a4b027e6097
+msgid "Input: HDF5, GWF, DTTXML, or detector/open-data access parameters"
+msgstr "入力: HDF5, GWF, DTTXML, または検出器 / オープンデータ取得の条件"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:161
+#: d07bf9f54d484874b9c1da7fcb88350f
+msgid "Output: `TimeSeries`, `TimeSeriesDict`, or fetched open data"
+msgstr "出力: `TimeSeries`, `TimeSeriesDict`, または取得した open data"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:174
+#: a58123094d47485bb2afd232fb35b9aa
+msgid "**HDF5** is the safest general recommendation for structured GW data."
+msgstr "**HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:175
+#: 367b11f9e0ce4c59b9f7fbe164fcae33
+msgid "**GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries` and `TimeSeriesDict`. Files are merged in time-span order; contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap=\"pad\"` fills gaps, and `gap=\"ignore\"` concatenates without filling. Overlapping spans are rejected by default or with `gap=\"raise\"`, while `gap=\"ignore\"` concatenates files in span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap=\"raise\"` behavior rejects the request; use `pad=<value>` or `gap=\"pad\"` to fill the outer interval. `gap=\"ignore\"` never pads missing samples, including outer `start`/`end` ranges. When channel names are not supplied for multi-file reads, auto-discovery uses the first file and assumes the remaining files expose compatible channels."
+msgstr "**GWF** は `TimeSeries` と `TimeSeriesDict` で `.gwf` ファイルの list / tuple 入力に対応します。ファイルは時刻 span 順で結合されます。連続 span はそのまま結合し、ギャップは既定で失敗します。`pad=<値>` または `gap=\"pad\"` で埋められ、`gap=\"ignore\"` では埋めずに連結します。オーバーラップする span は既定または `gap=\"raise\"` で失敗しますが、`gap=\"ignore\"` では span 順に連結し、オーバーラップの連結を許可します。`start` / `end` が実データの外側に伸びる場合も、既定の `gap=\"raise\"` では失敗します。外側区間を埋めるには `pad=<値>` または `gap=\"pad\"` を使ってください。`gap=\"ignore\"` は内部ギャップも外側の `start` / `end` 区間も padding しません。複数ファイル読み込みで channel 名を指定しない場合、自動検出は先頭ファイルを使い、残りのファイルにも互換 channel がある前提です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:176
+#: fa6bd93541d64728a120e6a901cb05f0
+msgid "**DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)`. See [Fourier Transform and Spectral Conventions](../explanation/spectral_conventions.md#spectral-conventions-en-tools) for why DiagGui/DTT labels its ASD display \"Power Spectrum\"."
+msgstr "**DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)` に揃えます。DiagGui/DTT が ASD 表示を \"Power Spectrum\" と呼ぶ理由については [フーリエ変換とスペクトルの規約](../explanation/spectral_conventions.md#spectral-conventions-en-tools)を参照してください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:177
+#: c299502fc15548be9bc1f26f7bc4a790
+msgid "Frequency-domain DTTXML direct shims and registry adapters are implementation-only, not part of the public direct-I/O contract. Advanced internal users handling complex transfer functions can prefer `native=True` there."
+msgstr "周波数領域の DTTXML direct shim と registry adapter は implementation-only で、public direct-I/O contract には含めません。複素 transfer function を扱う高度な内部利用では `native=True` を優先できます。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:178
+#: a596289a2e934b10bd7f29475d0b94c8
+msgid "**root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode) are refused by default; `allow_unverified_normalization=True` keeps the stored values and label with a warning, and the mutually exclusive `assume_bin_rms_amplitude=True` divides them by `sqrt(df)` to give an ASD in `<unit>/sqrt(Hz)` under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key=\"name\"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled `<unit>/sqrt(Hz)` whatever dataDisplay's `hertz` option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged. For the background on these label and normalization differences, see the [dataDisplay case study](../explanation/spectral_conventions.md#spectral-conventions-en-datadisplay)."
+msgstr "**root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを読み込みます。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。プロットのタイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict`（インスタンスメソッド `SpectrogramDict().read(...)`）に対応します。保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。`FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻です。`<unit>/Hz` 表記のスペクトル（dataDisplay の `hertz` モード）は既定で拒否します。`allow_unverified_normalization=True` を指定すると、保存された数値と単位表記を警告付きで保持します。同時には指定できない `assume_bin_rms_amplitude=True` を指定すると、保存値が周波数 bin あたりの RMS 振幅（ASD × √df）であるという未検証の仮定のもとで `sqrt(df)` で割り、`<unit>/sqrt(Hz)` の ASD にします。変換前の単位表記、仮定、変換係数は provenance に記録します。PSD への変換は行いません。dB 表示と中央値正規化のプロットは拒否します。同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key=\"name\"` を指定してください。素のヒストグラムのコピーでは、時刻原点は整数の UTC 秒しか残っていないため、reader は警告を出します。FFTTIME の値は、dataDisplay の `hertz` オプションに関係なく常に `<unit>/sqrt(Hz)` と表記され、ファイルにこのオプションは記録されません。そのため FFTTIME を読み込むたびに、正規化が未検証であるという警告を出し、保存値はそのまま返します。これらの表記と正規化の違いの背景については、[dataDisplay の事例](../explanation/spectral_conventions.md#spectral-conventions-en-datadisplay)を参照してください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:179
+#: f3a8ac54ea32453ea0c0ac157dcec019
+msgid "**NDS2 / GWOSC** are shown inside group A, but explicitly marked as `network path` rather than file formats."
+msgstr "**NDS2 / GWOSC** はファイル形式ではないため、ページ中では A に置きつつ備考で `ネットワーク経由` と明示します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:185
+#: 661183a5343d4eab8766aac76778a17b
+msgid "<a id=\"io-formats-en-b\"></a>"
+msgstr "<a id=\"io-formats-en-b\"></a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:187
+#: 9873e36a6fa4413da41b93daa7fc7397
+msgid "B. Seismic and Geophysical Observation"
+msgstr "B. 地震・地球物理観測"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:189
+#: 7c37824dff8a403fbcc3a49cb5b40507
+msgid "This group is for existing seismic and electromagnetic observation formats. In practice, **MiniSEED** is the easiest starting point when you need to place a format in context."
+msgstr "地震観測・電磁気観測の既存フォーマットです。 既存資産をまず読めることが重要なグループで、MiniSEED を起点に考えると分かりやすいです。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 4e2115d9c5c14963a201a88c8fee46f2 80ff4fe5f6f541c7916736fee8f7c468
+#: 9e3bfd4a5cff446bb56727e47696ea83 a62339d188ef4999a064ac96f1c4f738
+#: ce28d25403394916804449ab91292ff5 f4f9034a9e8646a7aa89761f1c988bfa
+msgid "Format"
+msgstr "形式"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: b7c60d4565ff462096dc75c69b4c4358
+msgid "**mseed** (`.mseed`)"
+msgstr "**mseed** (`.mseed`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: fc923120ed254e63b4ca670e4c648712
+msgid "`TimeSeriesDict.read(..., format=\"mseed\")`, `.write(..., format=\"mseed\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"mseed\")`, `.write(..., format=\"mseed\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 51fdc3d45630433dba02b13e18af9ebe
+msgid "Standard seismic waveform exchange"
+msgstr "地震波形の標準交換"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: e47b37c5f549456abaa5fc9ac6b4e3cd
+msgid "`gap` controls gap handling; legacy alias: `miniseed`"
+msgstr "`gap` でギャップ処理を指定。旧 alias: `miniseed`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: d2213be90bd44bbda98f8382d911d2ed
+msgid "**SAC** (`.sac`)"
+msgstr "**SAC** (`.sac`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 3cbfe75079c94691a8b5e4fce3793a00
+msgid "`TimeSeriesDict.read(..., format=\"sac\")`, `.write(..., format=\"sac\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"sac\")`, `.write(..., format=\"sac\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 23688e364d3840b69f6fdbcfd95a43e9
+msgid "Seismic waveform analysis"
+msgstr "地震波形解析"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 440830aa96bc4b91b76f199e8aaae9d5 67c33bcac5534260955c7bdab1a0ddd5
+msgid "Via ObsPy"
+msgstr "ObsPy 経由"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 05d6c1b269dd4e6b9cbf311d6bfd2a8b
+msgid "**GSE2** (`.gse2`)"
+msgstr "**GSE2** (`.gse2`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 48e7270b4807419f90dc6ba1389d2383
+msgid "`TimeSeriesDict.read(..., format=\"gse2\")`, `.write(..., format=\"gse2\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"gse2\")`, `.write(..., format=\"gse2\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 5fbb4e771ee74feeae7bea1592ec36d7
+msgid "Seismic waveform exchange"
+msgstr "地震波形交換"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 8b23e6e223494958a5768f047c7f81df
+msgid "**K-NET** (`.knet`)"
+msgstr "**K-NET** (`.knet`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: d9203c5d8fd04a43af4e24498cefbb3b
+msgid "`TimeSeriesDict.read(..., format=\"knet\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"knet\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 0952ab379b454a9383e7028c853c92d5
+msgid "Strong-motion records"
+msgstr "K-NET 強震記録"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 62ccf63a31a9448d9d7045ae5fcbc468
+msgid "Read-only"
+msgstr "読み込み専用"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 6d9f2d3b42d74c979af05d2f94f7d34e
+msgid "**WIN / WIN32** (`.win`, `.cnt`)"
+msgstr "**WIN / WIN32** (`.win`, `.cnt`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: e9cd4c1b125b4db5b11d864604c2c70d
+msgid "`TimeSeriesDict.read(..., format=\"win\", timezone=\"Asia/Tokyo\")`"
+msgstr "`TimeSeriesDict.read(..., format=\"win\", timezone=\"Asia/Tokyo\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: b8a5b41920b5420a9ba30de8a3cc6556
+msgid "Japanese WIN datasets"
+msgstr "国内 WIN データ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 8224cc2d82d34b6fb2d99246971f8ca6
+msgid "Explicit timezone required, read-only"
+msgstr "タイムゾーンの明示が必要、読み込み専用"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 405e6ab8a2d646b38c7947dbc5f46e87
+msgid "**ATS** (`.ats`)"
+msgstr "**ATS** (`.ats`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 522a987c8410417fb3dfa652082004b9
+msgid "`TimeSeries.read(..., format=\"ats\")`, `TimeSeriesDict.read(..., format=\"ats\")`"
+msgstr "`TimeSeries.read(..., format=\"ats\")`, `TimeSeriesDict.read(..., format=\"ats\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 76731f287a594abea37860980a628b62
+msgid "Metronix observation data"
+msgstr "Metronix 観測データ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 5e5b98dac0744c8eb0ee05147a2e5149
+msgid "Native binary reader"
+msgstr "ネイティブ binary reader"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: a34d79a9aed144a0942896d037d8c297
+msgid "**ATS.MTH5** (`format=\"ats.mth5\"`)"
+msgstr "**ATS.MTH5** (`format=\"ats.mth5\"`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: dcb639e5ebf54980bbb893b1bd859775
+msgid "`TimeSeries.read(..., format=\"ats.mth5\")`"
+msgstr "`TimeSeries.read(..., format=\"ats.mth5\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 87cf6cf581b242bdbd57c187abfa67c0
+msgid "Single MTH5-backed path"
+msgstr "MTH5 経由の単一路"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 6a78a4064bab4bf3ab4144555c2be992
+msgid "Partial support; requires `mth5>=0.6.8`"
+msgstr "対応を限定した経路。`mth5>=0.6.8` が必要"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 99d397ded2a54f1f861f19056c61ff81
+msgid "**MTH5 standalone** (`.h5`)"
+msgstr "**MTH5 standalone** (`.h5`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 029f4c9aaec84c248c6070229773b52a f547c47786e148998e47796f25510063
+msgid "In progress"
+msgstr "対応中"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 519264092dda4f339605cfbc7ff576c7
+msgid "Dedicated `format=\"mth5\"` not yet exposed"
+msgstr "専用 `format=\"mth5\"` は未整備"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 54d32f3e4d964c1995d88811eb140af1
+msgid "Future general MTH5 direct I/O"
+msgstr "今後の汎用 MTH5 direct I/O"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:181
+#: 724aaf78ed02446cac15fd37beb51abf
+msgid "**Not currently a public direct-I/O format**. The only direct path today is `ats.mth5`"
+msgstr "**現時点では public direct-I/O 対応ではありません**。使える direct path は `ats.mth5` のみ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:203
+#: 319b5fa545394db5b62593d01eaea0a9
+msgid "Purpose: compare common seismic and geophysical readers without overstating MTH5 support"
+msgstr "目的: 地震・地球物理系 reader の違いを、MTH5 を過大評価せずに比較する"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:204
+#: 0c1a09266327436fad740e1155b80c08
+msgid "Input: existing waveform files such as MiniSEED, WIN/WIN32, or the limited `ats.mth5` path"
+msgstr "入力: MiniSEED, WIN/WIN32, または限定公開中の `ats.mth5` 経路"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:205
+#: e55681afa160414cb0b9425a93e1a7be
+msgid "Output: `TimeSeries` or `TimeSeriesDict` objects depending on the reader"
+msgstr "出力: reader に応じた `TimeSeries` または `TimeSeriesDict`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:216
+#: 190665cc552c4099a7c38d61cc627d03
+msgid "**MiniSEED** pads gaps with `NaN` by default. Use `gap=\"raise\"` if you want failures instead."
+msgstr "**MiniSEED** はギャップがある場合、既定では `NaN` パディングされます。`gap=\"raise\"` で失敗させることもできます。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:217
+#: b12f9ddfbcb1416eb419030173409dc6
+msgid "**K-NET** and **WIN / WIN32** are intentionally read-only."
+msgstr "**K-NET**, **WIN / WIN32** は表のとおり読み込み専用です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:218
+#: 503530bea1df44ddb818cc3f738f41b6
+msgid "ObsPy normalizes the K-NET header time from JST to UTC and applies the logger correction, so `t0` is 15 seconds earlier than the K-NET header Record Time. At the gwexpy boundary, K-NET timestamps are absolute UTC."
+msgstr "ObsPy は K-NET ヘッダ時刻を JST から UTC へ正規化し、logger correction も適用します。そのため `t0` はヘッダの Record Time より 15 秒早くなります。gwexpy 境界で K-NET 時刻は absolute UTC です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:219
+#: 2db876d13a354ec09db6cd0fc3e3b6b3
+msgid "WIN header times require an explicit timezone because the format is timezone-naive. WIN packet times must advance by exactly one second; duplicate or backward packet times and global gaps raise `ValueError`."
+msgstr "WIN ヘッダ時刻にはタイムゾーンがないため、明示指定が必要です。WIN packet 時刻は 1 秒ずつ連続する必要があり、重複・逆行・global gap は `ValueError` になります。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:220
+#: c01b484d21f04a97b0220619c7abe280
+msgid "WIN channels may start after the first packet or end before the last. Each channel keeps the `t0` of its first packet; internal gaps followed by reappearance, duplicate blocks in one packet, or sample-rate changes raise `ValueError`. Packet and channel payload lengths and decoded sample counts are bounded; cumulative deltas do not wrap at int32 bounds, and only a BCD year transition from `99` to `00` advances the century."
+msgstr "WIN channel は最初の packet より遅く始まることも最後より早く終わることもあります。各 channel は最初に現れた packet の `t0` を保ちます。開始後の内部 gap と再出現、同一 packet 内の重複 block、sample rate の変更は `ValueError` になります。packet と channel の payload 長、decode 後の sample 数は上限内で検証します。累積 delta は int32 境界で wrap せず、BCD 年は `99` から `00` への遷移だけで century を進めます。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:221
+#: a5e487eccec04ff9b2d578bc83e6d314
+msgid "**ATS.MTH5** is the limited current direct path and requires `mth5>=0.6.8`. It uses `mth5.read_file(..., file_type=\"metronix\")`, requires non-empty one-dimensional channel data and valid start/rate/component/unit metadata, preserves raw values, and maps Ex/Ey to mV/km and Hx/Hy/Hz to nT. Use `TimeSeries.read`; `TimeSeriesDict` is rejected. Source timing and units are authoritative, so reader overrides are rejected rather than ignored."
+msgstr "**ATS.MTH5** は限定された現行 direct path で、`mth5>=0.6.8` が必要です。`mth5.read_file(..., file_type=\"metronix\")` を使い、空でない 1 次元 channel data と有効な start/rate/component/unit metadata を要求します。raw value は変更せず、Ex/Ey は mV/km、Hx/Hy/Hz は nT として扱います。入口は `TimeSeries.read` のみで、`TimeSeriesDict` は拒否します。source の時刻と単位を正本とし、reader override は無視せず拒否します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:222
+#: 70d374fdff004356898fb77def07acd7
+msgid "**MTH5 standalone** is still in design/publication cleanup. Read this as **\"`ats.mth5` has partial support\"**, not as **\"MTH5 direct I/O is generally complete.\"**"
+msgstr "**MTH5 standalone** は設計・公開整理中です。**「MTH5 は対応済み」ではなく、「`ats.mth5` のみ一部対応」** と読んでください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:228
+#: 4441232ac1bf4d28aac2be0d38f3dc47
+msgid "<a id=\"io-formats-en-c\"></a>"
+msgstr "<a id=\"io-formats-en-c\"></a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:230
+#: ccba3e329bc04bb88fb4f075b5b0e00a
+msgid "C. General Analysis and Exchange"
+msgstr "C. 汎用・解析用"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:232
+#: 2bb19166822e40f08a058e926fcd13d4
+msgid "These formats are useful for analysis notebooks, interchange, and general storage. The key rule here is not to mix up “format choice” with “library conversion.”"
+msgstr "解析ノート、外部解析、交換に向いた形式です。 このグループでは「保存形式として選ぶ話」と「他ライブラリへ変換する話」を混ぜないのが重要です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 04b2cdb059bb4279918616bf561d0f80
+msgid "**CSV** (`.csv`)"
+msgstr "**CSV** (`.csv`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 065d5f05d5b543a0a7d15f03a149ec11
+msgid "`TimeSeries.read(\"data.csv\")`, `TimeSeriesDict.read(\"data.csv\")`, `TimeSeriesDict.write(..., format=\"csv\")`"
+msgstr "`TimeSeries.read(\"data.csv\")`, `TimeSeriesDict.read(\"data.csv\")`, `TimeSeriesDict.write(..., format=\"csv\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 97b91208efcf48ef8d7d05aa32d3fdaf
+msgid "Lightweight exchange and inspection"
+msgstr "軽量な交換、目視確認"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: bf195233ea3140838f714482a7906f92
+msgid "Auto-identifies `.csv`; simple CSV exchange is metadata-light"
+msgstr "`.csv` は自動判定されます。単純な CSV 交換は metadata-light です"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 592a7407864c4f3192ea6c14867714bf
+msgid "**TXT** (`.txt`)"
+msgstr "**TXT** (`.txt`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 257646a2b7a34f89ad79b41db7d70dff
+msgid "`TimeSeries.read(..., format=\"txt\")`, `TimeSeriesDict.read(dir, format=\"txt\")`, `TimeSeriesDict.write(dir, format=\"txt\")`"
+msgstr "`TimeSeries.read(..., format=\"txt\")`, `TimeSeriesDict.read(dir, format=\"txt\")`, `TimeSeriesDict.write(dir, format=\"txt\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: d0017404233a42b498ad5537c566d2df
+msgid "Plain-text exchange"
+msgstr "プレーンテキスト交換"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 45fdaf3ff3d54c43ba29b099a597f540
+msgid "**nc** (`.nc`)"
+msgstr "**nc** (`.nc`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: b3cc11f4111a49d2be0a50845c5e9bc1
+msgid "`TimeSeries.read(..., format=\"nc\")`, `TimeSeriesDict.read(..., format=\"nc\")`, `TimeSeriesMatrix.read(..., format=\"nc\")`, `.write(..., format=\"nc\")`"
+msgstr "`TimeSeries.read(..., format=\"nc\")`, `TimeSeriesDict.read(..., format=\"nc\")`, `TimeSeriesMatrix.read(..., format=\"nc\")`, `.write(..., format=\"nc\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: bb5b2edd69b247d9a0ce18e5dfde0954
+msgid "Scientific storage for time-series-oriented data"
+msgstr "時系列系の科学データ保存"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: bcab481803444ef8b80820eb06f80cd5
+msgid "Direct I/O here is centered on TimeSeries classes; legacy format alias: `netcdf4`"
+msgstr "direct I/O は TimeSeries 系中心。旧 format alias: `netcdf4`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 1a595541aa114e0f8d6c2183a3541f4b
+msgid "**Zarr** (`.zarr`)"
+msgstr "**Zarr** (`.zarr`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 872ae9043d88426fae6fc48b26e551cf
+msgid "`TimeSeries.read(..., format=\"zarr\")`, `TimeSeriesDict.read(..., format=\"zarr\")`, `TimeSeriesMatrix.read(..., format=\"zarr\")`, `.write(..., format=\"zarr\")`"
+msgstr "`TimeSeries.read(..., format=\"zarr\")`, `TimeSeriesDict.read(..., format=\"zarr\")`, `TimeSeriesMatrix.read(..., format=\"zarr\")`, `.write(..., format=\"zarr\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 198c3386713d49fdb3731c67b7b3fbe5
+msgid "Chunked storage and parallel workflows"
+msgstr "chunked 保存、並列処理"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: b20984d92ade437a80c053b5956dd342
+msgid "Direct I/O here is centered on TimeSeries classes"
+msgstr "direct I/O は TimeSeries 系中心"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: fbbae85206f04c258c5f6f7dd0aeadfc
+msgid "**ROOT** (`.root`)"
+msgstr "**ROOT** (`.root`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: bfd0b56489e84e76808e3ef3fd3f1467
+msgid "`EventTable.read(\"events.root\")`, `EventTable.write(..., format=\"root\")`"
+msgstr "`EventTable.read(\"events.root\")`, `EventTable.write(..., format=\"root\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: 00db2680565b44ec87d41175bc2c10f8
+msgid "EventTable I/O"
+msgstr "EventTable の入出力"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:224
+#: e269a881139b401a8bd3b4a670774f80
+msgid "Auto-identifies `.root`; direct I/O here is EventTable only and requires `uproot`"
+msgstr "`.root` は自動判定されます。直 I/O は EventTable のみで、`uproot` が必要です"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:243
+#: 2bc176b7165c4851aa0d1a2442a8b5c4
+msgid "Purpose: show the general-purpose direct-I/O routes without mixing them with interop-only bridges"
+msgstr "目的: 汎用交換向けの direct I/O を、interop 専用の橋渡しと混同せず整理する"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:244
+#: e7a0185156e647f9b9514cccfe75ee21
+msgid "Input: CSV, Zarr, ROOT, or other general exchange formats"
+msgstr "入力: CSV, Zarr, ROOT などの汎用形式"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:245
+#: 9c61af3fba8c4ec2b9b8455491318a74
+msgid "Output: `TimeSeriesDict`, `TimeSeriesMatrix`, or `EventTable`"
+msgstr "出力: `TimeSeriesDict`, `TimeSeriesMatrix`, または `EventTable`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:256
+#: ad52016609604320858ba7d57c0aa583
+msgid "**CSV** remains useful for lightweight exchange and inspection. Treat simple CSV files as metadata-light: use HDF5, GWF, Zarr, NetCDF, or a manifest-backed collection directory when name, channel, and unit metadata must be preserved."
+msgstr "**CSV** は素朴ですが、共有や確認には依然として有用です。単純な CSV ファイルは metadata-light と考えてください。`name`、`channel`、`unit` まで保持したい場合は HDF5、GWF、Zarr、NetCDF、または manifest 付き collection directory を使います。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:257
+#: 5223da6534224601b3fdad38206ccc91
+msgid "CSV component columns are naive civil time and use the configured `timezone`. Ambiguous daylight-saving folds and nonexistent gaps raise a line-numbered `ValueError`; the reader never chooses an offset silently. Numeric timestamps are absolute and the generated sample-index route remains relative; both ignore `timezone` with one warning per top-level read."
+msgstr "CSV component column は naive civil time であり、設定した `timezone` を使います。daylight-saving の曖昧な fold と存在しない gap は行番号付きの `ValueError` になり、reader が暗黙に offset を選ぶことはありません。numeric timestamp は absolute、生成された sample-index route は relative であり、どちらも top-level read ごとに 1 回の warning を出して `timezone` を無視します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:262
+#: e4a3a467f1424910bb90f9a9c16af7d8
+msgid "CSV validates numeric and configured component-column cadence before resampling, using continuous GPS instants for UTC components. It rejects malformed or irregular input and any absolute float64 axis whose rounding error or spacing is not strictly below half the cadence. `resample=` must be finite and positive; requested-channel output values are evaluated on the exact target-cadence grid instead of relabelling source samples. The 10,000,000-value cap covers all resampled values across a top-level single- or multi-file read before allocation."
+msgstr "CSV は数値時刻と設定済み component 列の cadence を resampling 前に検証し、UTC component には連続 GPS instant を使います。不正または不規則な入力と、丸め誤差または spacing が cadence の半分未満ではない絶対 float64 軸を拒否します。`resample=` は有限かつ正でなければならず、要求された channel の出力値は厳密な target cadence grid 上で評価します。source sample に異なる `dt` を付け替えません。10,000,000個の上限は top-level の単一または multi-file read 全体で allocation 前に全 resampled value を数えます。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:270
+#: e3bb61241d7a4e33a81db3746216b8e1
+msgid "Malformed source rows include their physical line number. A finite, positive `sample_rate` declares source cadence and is used for single-row input; without it, the legacy one-second fallback remains. Component streams that cross a leap second without a representable `second=60` row fail closed as a missing sample."
+msgstr "不正な source row には物理行番号が含まれます。有限かつ正の `sample_rate` は source cadence を宣言し、single-row input に使われます。指定がなければ従来の 1 秒 fallback が残ります。表現可能な `second=60` row なしで leap second をまたぐ component stream は、missing sample として fail closed します。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:275
+#: bb3bf070c21a49da96399c7d99223d8b
+msgid "Numeric CSV timestamps support explicit `time_scale=\"gps\"`, `\"unix\"`, or `\"relative\"` and `time_unit=`. Relative times stay relative without `epoch` and become absolute when `epoch` is supplied. Configured numeric columns require a scale; unconfigured auto-detection retains GPS seconds with a deprecation warning."
+msgstr "数値 CSV 時刻には `time_scale=\"gps\"`、`\"unix\"`、`\"relative\"` と `time_unit=` を指定できます。`epoch` を省略すると相対時刻のまま、指定すると絶対時刻になります。設定済み数値列では scale が必須です。自動検出時の省略は非推奨警告付きで従来の GPS 秒として扱います。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:280
+#: 486570f66f1645a58a48ed3c3e85d243
+msgid "**TXT** direct I/O is more limited: single-series paths are explicit `format=\"txt\"`, and multi-channel paths use collection directories."
+msgstr "**TXT** の direct I/O はより限定的で、単一 series は `format=\"txt\"` 明示、複数チャネルは collection directory 前提です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:281
+#: be652a6826d545fdbff328722f8af6cc
+msgid "**Pickle** portability notes still exist in class references, but Pickle is not a published direct `.read()` / `.write()` format on this page."
+msgstr "**Pickle** の可搬性メモは各クラスの reference に残していますが、このページでは Pickle を public direct `.read()` / `.write()` 形式としては扱いません。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:282
+#: 1eb6bb4b7857413bb7dff3ca6496c6b0
+msgid "**NetCDF4 / Zarr** are treated here only as **direct TimeSeries-style I/O**. Field/xarray bridges belong to interop. For NetCDF, `netcdf4` is a legacy format token alias for `nc`; `.netcdf4` is not a documented auto-identified extension alias."
+msgstr "**NetCDF4 / Zarr** はこのページでは **TimeSeries 系の direct I/O** としてだけ扱います。Field と xarray の橋渡しは interop 側を見てください。NetCDF の `netcdf4` は `nc` の旧 format token alias であり、`.netcdf4` は公開された自動判定 extension alias ではありません。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:283
+#: b85480d688514207b961a373a50a2742
+msgid "**Zarr** direct I/O now expects per-array timing metadata explicitly. `sample_rate` is the primary key, `dt` is accepted as a fallback, and reads raise `ValueError` if neither is present unless you intentionally recover a legacy store with `sample_rate_override=...` or `dt_override=...`."
+msgstr "**Zarr** の direct I/O では、配列ごとの timing metadata を明示的に要求します。`sample_rate` を優先し、`dt` は fallback として受け付けます。どちらも無い場合は `ValueError` を送出し、legacy store を意図的に救済したい場合だけ `sample_rate_override=...` または `dt_override=...` を指定してください。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:284
+#: e7b567851fd44c36b94c13edb1f058d2
+msgid "Direct Zarr and HDF5 collection reads accept `gap=` and `pad=` for the requested time window. Padding uses the same fill value for retained uncertainty series; the fill is not an uncertainty estimate."
+msgstr "Zarr と HDF5 の直接コレクション読み込みでは、指定区間に `gap=` と `pad=` を使えます。保持される不確かさ系列にも同じ補完値を使いますが、その値は不確かさの推定値ではありません。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:285
+#: 5316d06627dc478c906dc80e756043e1
+msgid "**ROOT** object-level export/import belongs to interop. This page only covers EventTable direct I/O, which requires `uproot`."
+msgstr "**ROOT** の object-level 変換はここでは扱いません。I/O ガイドでは `uproot` を必要とする EventTable の直 I/O のみ扱います。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:291
+#: 77afad18059f49418732662ef9a4d36c
+msgid "<a id=\"io-formats-en-d\"></a>"
+msgstr "<a id=\"io-formats-en-d\"></a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:293
+#: d5ed752618744e679fc7d3d45335ec1e
+msgid "D. Loggers and Instrument Formats"
+msgstr "D. 計測機器・ロガー"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:295
+#: 643de0b2cfe0478e8646dafc70991b45
+msgid "This group is for logger and instrument-specific time-series formats. Time handling, units, and audio `t0` semantics are the main points to watch."
+msgstr "ロガーや機材固有の時系列です。 時刻の扱い、単位、音声の `t0` など、フォーマットごとの注意点が比較的重要です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: c931b81a99c04c10a2bd9682351cd5aa
+msgid "**GBD** (`.gbd`)"
+msgstr "**GBD** (`.gbd`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 3cec3ecaadc04c60b463f46b0ce5a64e
+msgid "`TimeSeries.read(..., format=\"gbd\", timezone=...)`, `TimeSeriesDict.read(..., format=\"gbd\", timezone=...)`, `TimeSeriesMatrix.read(..., format=\"gbd\", timezone=...)`"
+msgstr "`TimeSeries.read(..., format=\"gbd\", timezone=...)`, `TimeSeriesDict.read(..., format=\"gbd\", timezone=...)`, `TimeSeriesMatrix.read(..., format=\"gbd\", timezone=...)`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 758cfbd3231b45fe8bbf65b04706c3f5
+msgid "GRAPHTEC loggers"
+msgstr "GRAPHTEC ロガー"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 0f8af41d34284dc793a241b4f032cc33
+msgid "`timezone` is required for published reads"
+msgstr "public read では `timezone` 必須"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 84a1a120533948aeb85d98013f819609
+msgid "**TDMS** (`.tdms`)"
+msgstr "**TDMS** (`.tdms`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: e427f092da8846778694e9fac7856d52
+msgid "`TimeSeries.read(..., format=\"tdms\")`, `TimeSeriesDict.read(..., format=\"tdms\")`, `TimeSeriesMatrix.read(..., format=\"tdms\")`"
+msgstr "`TimeSeries.read(..., format=\"tdms\")`, `TimeSeriesDict.read(..., format=\"tdms\")`, `TimeSeriesMatrix.read(..., format=\"tdms\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 5ef02e8ee4364c9cbef546f264c1ff06
+msgid "National Instruments data"
+msgstr "National Instruments"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 3e43bd9f413f49ddac01da1ab1c8247c
+msgid "Read-only; requires `nptdms`"
+msgstr "読み込み専用。`nptdms` が必要"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 4005d33c7d754e9db0b7b3e1d964d2e4
+msgid "**SDB** (`.sdb`)"
+msgstr "**SDB** (`.sdb`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 022f6b45c06b45f4bd8cfdddfcdbfa18
+msgid "`TimeSeries.read(..., format=\"sdb\")`, `TimeSeriesDict.read(..., format=\"sdb\")`"
+msgstr "`TimeSeries.read(..., format=\"sdb\")`, `TimeSeriesDict.read(..., format=\"sdb\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: b5ade2b5bb8a40199fe12541fc9b33c3
+msgid "WeeWX and similar archives"
+msgstr "WeeWX 等の蓄積データ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 672c1323ecad45cfaae64ca57e4bdc17
+msgid "Read-only; if present, every `usUnits` value must be integer `1`"
+msgstr "読み込み専用。存在する場合、すべての `usUnits` 値は整数の `1` でなければなりません"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 84434f6634b14aca92392e6c529bc9cf
+msgid "**WAV** (`.wav`)"
+msgstr "**WAV** (`.wav`)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: d371beaf84304eb2baac8d7aec9944ff
+msgid "`TimeSeries.read(..., format=\"wav\")`, `TimeSeriesDict.read(..., format=\"wav\")`, `TimeSeries.write(..., format=\"wav\")`"
+msgstr "`TimeSeries.read(..., format=\"wav\")`, `TimeSeriesDict.read(..., format=\"wav\")`, `TimeSeries.write(..., format=\"wav\")`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 354a400c012f441e98f9df1991e389d2
+msgid "Uncompressed audio"
+msgstr "非圧縮音声"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: ba04976e96de48f1875a5ce5b11d970e
+msgid "Public write is single-series only; does not preserve absolute time"
+msgstr "公開の書き込み API は単一時系列のみ対応。絶対時刻は保持しない"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 54a9f16792f14e35800de18760a1757d
+msgid "`TimeSeries.read(..., format=\"mp3\" / \"flac\" / \"ogg\" / \"m4a\")`, `TimeSeriesDict.read(..., format=...)`, `.write(...)`"
+msgstr "`TimeSeries.read(..., format=\"mp3\" / \"flac\" / \"ogg\" / \"m4a\")`, `TimeSeriesDict.read(..., format=...)`, `.write(...)`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: e4d12dd840d74330aad972fa06cc6d39
+msgid "Compressed audio"
+msgstr "圧縮音声"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:287
+#: 6fad0ba2a6ad46bc9b821546bf21a8f8
+msgid "Uses `pydub`; some formats also need `ffmpeg`"
+msgstr "`pydub`、一部形式は `ffmpeg` が必要"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:306
+#: bd64c15a18cc4143a1fb4ce6ae6bdc4b
+msgid "Purpose: highlight logger-specific and audio-specific direct-I/O requirements"
+msgstr "目的: ロガー系・音声系 format で注意すべき条件をまとめる"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:307
+#: dc8b1107c5e7432f9fb5f14dcb16b63a
+msgid "Input: logger data, SDB archives, or audio files"
+msgstr "入力: logger data、SDB archive、または audio file"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:308
+#: d8aa10d3b2f44d428698a31aac92f529
+msgid "Output: `TimeSeries`, `TimeSeriesDict`, or `TimeSeriesMatrix`"
+msgstr "出力: `TimeSeries`, `TimeSeriesDict`, または `TimeSeriesMatrix`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:318
+#: b81aa7418b5e40e7935558a1b4a9a166
+msgid "**GBD** requires `timezone`."
+msgstr "**GBD** は `timezone` を省略できません。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:319
+#: 32ec958036f6441f86a9e160a967f300
+msgid "**TDMS** requires the optional `nptdms` dependency."
+msgstr "**TDMS** は optional dependency の `nptdms` が必要です。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:320
+#: dde0b63059a84760a965aef55d87bb01
+msgid "**MP3 / FLAC / OGG / M4A** require the optional `pydub` dependency. MP3/M4A commonly also need `ffmpeg`."
+msgstr "**MP3 / FLAC / OGG / M4A** は optional dependency の `pydub` が必要で、MP3/M4A は `ffmpeg` も必要になることが多いです。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:321
+#: 80a436760eae4f9297d46c49020b6357
+msgid "**SDB** uses the canonical `.sdb` extension and `format=\"sdb\"` name."
+msgstr "**SDB** には canonical な `.sdb` extension と `format=\"sdb\"` 名を使います。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:322
+#: a8cf365e72da4294aa791500400223bd
+msgid "SDB `dateTime` values are integer Unix seconds with regular cadence in database storage order. Duplicate, backward, missing, or overlarge gaps raise `ValueError`. SQLite rowid tables use rowid/B-tree order, not insertion chronology; WITHOUT ROWID tables use declared primary-key order, including direction and collation."
+msgstr "SDB の `dateTime` は database storage order 上で regular cadence を持つ整数 Unix 秒です。重複、逆行、欠落、過大な gap は `ValueError` になります。SQLite rowid table は挿入順ではなく rowid/B-tree order を使い、WITHOUT ROWID table は direction と collation を含む宣言済み primary-key order を使います。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:323
+#: 057356caaac445a7be60a2fc06f07cb6
+msgid "**WAV / compressed-audio formats** do not preserve absolute timestamps. Reading with `t0=0.0` is a convenience convention, not a claim that the source had an absolute epoch."
+msgstr "**WAV / 圧縮音声形式** は絶対時刻を持たないため、読み込み時は便宜上 `t0=0.0` として扱います。「絶対時刻がある」という意味ではありません。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:329
+#: 711b072fa4a747798a9badd4df8607d6
+msgid "<a id=\"io-formats-en-dev\"></a>"
+msgstr "<a id=\"io-formats-en-dev\"></a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:331
+#: 2e98b3dd09f2433b9c9e55b40cc24e27
+msgid "Developer Notes"
+msgstr "開発者向け補足"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:333
+#: 48b437ac4f1a4e25a4f3fa6a066c00e8
+msgid "Most users can skip this section. It tracks implementation status for contributors: formats that work but are not yet prominent in the public tables, and format tokens reserved for future work."
+msgstr "ほとんどのユーザーはこのセクションを読み飛ばして構いません。このセクションは寄稿者向けに実装状況を追跡するためのもので、動作するもののまだ公開の対応表では目立たせていないフォーマットと、将来の実装のために予約されたフォーマットトークンをまとめています。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:336
+#: 5d2d3685252e415c929af5986ce6366c
+msgid "Managed in design, but not prominent in the public page"
+msgstr "設計上は管理するが、公開ページでは主表示しないもの"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: c68cffaf118541a7b6a73009e5e1878c c70763fdf30546d786dea695c1088020
+#: eb0d678150044e759d69af3f3d737054
+msgid "Status"
+msgstr "状態"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 7fc2e867516e4c0d82014929ddb415ec
+msgid "`hdf.ndscope`"
+msgstr "`hdf.ndscope`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 691c5d115c4b4152b9d67a6eee2736c1
+msgid "Implemented, not yet prominent"
+msgstr "実装済み（未掲載）"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 8e8c6affdd1d453c8f586a08ac571aaf
+msgid "`TimeSeriesDict`-only HDF5 schema. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
+msgstr "`TimeSeriesDict` 限定の HDF5 スキーマ。旧 alias は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: a02b3748ff744873896963afa1cf4e54
+msgid "`ATS.MTH5`"
+msgstr "`ATS.MTH5`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 5123426a519c4666b67c93daee682ae5
+msgid "Implemented with partial scope"
+msgstr "実装済み（一部対応）"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 94eada803d6346e887f384b076914b7f
+msgid "Current public direct path backed by MTH5"
+msgstr "MTH5 経由の current public direct path"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 314a4c0d7b6344c19b12f12b0f5f2f6d
+msgid "`MTH5 standalone`"
+msgstr "`MTH5 standalone`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: f23fbac35e6e491987d8e99fc2c56160
+msgid "Dedicated `format=\"mth5\"` is not exposed yet; not published as public direct I/O"
+msgstr "専用 `format=\"mth5\"` は未整備。public direct-I/O としては未公開"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:344
+#: 53cf2a05efa24098b568f3c67ebeef31
+msgid "Planned Format Tokens"
+msgstr "実装予定のフォーマットトークン"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:346
+#: a3cb3aa2fbce4e9b963b35e1c97e69aa
+msgid "The entries below are FrequencySeries-specific contributor tracking only. They do not describe the separately supported TimeSeries and TimeSeriesDict routes for WIN, WIN32, or SDB shown above."
+msgstr "以下の項目は FrequencySeries 固有の contributor tracking だけを対象にします。上に示した、別途対応する WIN、WIN32、SDB の TimeSeries と TimeSeriesDict route を説明するものではありません。"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:350
+#: aeb636dad88a431184f69e0e99cfd6d9
+msgid "TimeSeries stubs"
+msgstr "時系列 stub"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 2aeb18f74ff04b4c9bce6644f352a04c 534cfd5530014ca98bec12dbb6920c7e
+msgid "`orf`"
+msgstr "`orf`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 0132012b1b244951b927057cdca6646a 093a0e7917e542a0947d0290e704ad79
+#: 1eb4db783e0742a2b87bd5b7e9e712fc 20b7a2614cf044bcb4b6502a06eeaff9
+#: 354771c05fed4b4e89e67641af24b3ae 3774f269c40041fd818df3cfd3731d39
+#: 3e5e1c27a8df441abcf402ab5743e50d 41b306c8336e409bb8c817ee302c4731
+#: 43368263b7ad44a29ec6b7726526b80c 523f49ec595b4a7abf519e8bf7f5b704
+#: 593b5228802b45e081e519d97bf5c7dd 5a7e93d2d5d746f08359a734056881aa
+#: 5b9e306db4474c7e8054b4fbbf3a2985 91563d9a8fab4b3aa856fe483e513ae4
+#: 938907fe7056431cbc32f0115e0e757a d3c66e86bebe4666ad083d39bc5898aa
+#: f6bd8f5081e04bfa88becc24e6f0a09d
+msgid "Planned"
+msgstr "対応予定"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 13a003f0ef4c429cbd697f847c58b713 d6a12ffe3cb845568b5c37c898721a86
+msgid "`mem`"
+msgstr "`mem`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 32587167cbcf44dc8574b695ff4df2c0 7c47ff7413c6448f8f9bdc442bbc9806
+msgid "`wvf`"
+msgstr "`wvf`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 68a9a22135a146a5b98bb8649397f190 fab1e2ece53c40cc86ed689ed62cbe51
+msgid "`wdf`"
+msgstr "`wdf`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 3f95dabce55a40a18cea6c7ff63cb8dd 574c65a5f7d048f19eec7561e2f47979
+msgid "`taffmat`"
+msgstr "`taffmat`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 3dbd4ae13a14405a86b4be5bf9a01040 628df47b8062420583e6566caeedc23e
+msgid "`lsf`"
+msgstr "`lsf`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 9ced762ccf4b4916baa11f2383d764e9 e356793df05a4eac8fb86548b63a7c1a
+msgid "`li`"
+msgstr "`li`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:362
+#: d894f6afb2ba4e748289e2eb9c155ced
+msgid "FrequencySeries stubs"
+msgstr "周波数系列 stub"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 34da1c1f8e874147a89c579cf1d62b9b
+msgid "`win`"
+msgstr "`win`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 791cebb51cbc4777947c6625b2e57bc6
+msgid "`win32`"
+msgstr "`win32`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:325
+#: 09484c7d04914f1e9ea7167cacc763f4
+msgid "`sdb`"
+msgstr "`sdb`"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:377
+#: 5811cc4cf2b7427bb50b3e443198decf
+msgid "Related Pages"
+msgstr "関連ページ"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:379
+#: df95672afd13478dac73c29343881d57
+msgid "[Interop tutorial](../how-to/interop/intro_interop.ipynb)"
+msgstr "[Interop チュートリアル](../how-to/interop/intro_interop.ipynb)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:380
+#: e9cb1339c7874bce9185f0c24df7f737
+msgid "[Interop API reference](../reference/api/interop)"
+msgstr "[Interop API リファレンス](../reference/api/interop)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:381
+#: 8c6cca465d474768969f4f9f7c8036f8
+msgid "[Verification and Quality Signals](../explanation/verification_and_quality.md)"
+msgstr "[検証と品質シグナル](../explanation/verification_and_quality.md)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:382
+#: 297d29bd459448ac959a67ec642776e1
+msgid "[Installation guide](../tutorials/installation.md)"
+msgstr "[インストールガイド](../tutorials/installation.md)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:384
+#: f6d1e7cae7c54f98ac55bbb6b18e0ec6
+msgid "Next to Read"
+msgstr "次に読む"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:386
+#: b1ae44f8c7594c788e5ee271c52b1280
+msgid "[Interop / Conversion Guide](interop_capabilities.md) for `to_*()` / `from_*()` bridges and object-level conversion"
+msgstr "[相互運用と変換ガイド](interop_capabilities.md)：`to_*()` / `from_*()` による連携とオブジェクト単位の変換"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:387
+#: 1ab58295e9b143bcb27cf4abb06c75ec
+msgid "[GPS Time Utility Functions](../how-to/time_utilities.md) if your I/O workflow needs timezone or GPS-time handling"
+msgstr "I/O ワークフローでタイムゾーンや GPS 時刻の扱いが必要なら [GPS 時刻ユーティリティ関数](../how-to/time_utilities.md)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:388
+#: 33808a37740840ab8da481db79649420
+msgid "[Installation guide](../tutorials/installation.md) if you need optional dependencies before using a format backend"
+msgstr "フォーマットのバックエンドを使う前にオプション依存が必要なら [インストールガイド](../tutorials/installation.md)"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:390
+#: b0b48501408a455f8c0765dfad61d957
+msgid "Page-End Navigation"
+msgstr "ページ末尾ナビゲーション"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:392
+#: 957789bed5d349e49778a2289dd9157e
+msgid "<a href=\"#io-formats-en-quick\">Back to Quick Selection Table</a>"
+msgstr "<a href=\"#io-formats-en-quick\">クイック判定表へ戻る</a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:393
+#: d84867a091bc48b2bf0f29451c69125b
+msgid "<a href=\"#io-formats-en-basic\">Back to Basic Usage</a>"
+msgstr "<a href=\"#io-formats-en-basic\">基本的な使い方へ戻る</a>"
+
+#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/reference/io_capabilities.md:394
+#: adfd4c5a99ef47e9ac2b2510970ae5fd
+msgid "<a href=\"#io-formats-en-top\">Back to Top</a>"
+msgstr "<a href=\"#io-formats-en-top\">トップへ戻る</a>"
+
+#~ msgid "`TimeSeriesDict.read(..., format=\"win\")`, `TimeSeriesDict.read(..., format=\"win32\")`"
+#~ msgstr "`TimeSeriesDict.read(..., format=\"win\")`, `TimeSeriesDict.read(..., format=\"win32\")`"
+
+#~ msgid "Improved parser, read-only"
+#~ msgstr "改良版 parser、読み込み専用"
+
+#~ msgid "**ATS.MTH5** is the limited current direct path."
+#~ msgstr "**ATS.MTH5** は利用経路が限定される current direct path です。"
+
+#~ msgid "CSV validates numeric and configured component-column cadence before resampling, using continuous GPS instants for UTC components. It rejects malformed or irregular input and any absolute float64 axis whose rounding error or spacing is not strictly below half the cadence. `resample=` applies only to requested channels; the 10,000,000-value cap covers all resampled values across a top-level single- or multi-file read before allocation."
+#~ msgstr "CSV は数値時刻と設定済み component 列の cadence を resampling 前に検証し、UTC component には連続 GPS instant を使います。不正または不規則な入力と、丸め誤差または spacing が cadence の半分未満ではない絶対 float64 軸を拒否します。`resample=` は要求された channel だけに適用され、10,000,000個の上限は top-level の単一または multi-file read 全体で allocation 前に全 resampled value を数えます。"
+
+#~ msgid "Numeric CSV timestamps retain the legacy GPS-second interpretation. v0.1.14 does not add `time_scale=` or `time_unit=`; convert other scales before reading."
+#~ msgstr "CSV の数値時刻は従来どおり GPS 秒として解釈します。v0.1.14 では `time_scale=` と `time_unit=` を追加しないため、他の time scale は読み込み前に変換してください。"
+
+#~ msgid "WIN header times are interpreted as UTC because the format header is timezone-naive; each top-level read reports that interpretation once. WIN packet times must advance by exactly one second; duplicate or backward packet times and global gaps raise `ValueError`."
+#~ msgstr "WIN ヘッダ時刻は timezone-naive のため UTC として解釈し、top-level read ごとにこの解釈を 1 回警告します。WIN packet 時刻は 1 秒ずつ連続する必要があり、重複・逆行・global gap は `ValueError` になります。"
