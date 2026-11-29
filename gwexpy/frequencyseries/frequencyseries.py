@@ -881,8 +881,8 @@ class FrequencySeries(
         n_freq = len(self)
         target_nfft = getattr(self, "_gwex_target_nfft", None) or (n_freq - 1) * 2
         spectrum = self.value.copy()
-        if spectrum.shape[-1] > 1:
-            spectrum[..., 1 : -1 if target_nfft % 2 == 0 else None] /= 2.0
+        interior_stop = -1 if target_nfft % 2 == 0 else None
+        spectrum[..., 1:interior_stop] /= 2.0
         time_data = np.fft.irfft(spectrum * target_nfft, n=target_nfft)
 
         # derive dt from df and nfft
