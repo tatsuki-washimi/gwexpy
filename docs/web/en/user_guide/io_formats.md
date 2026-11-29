@@ -111,6 +111,7 @@ If the main question is whether a format is for a single channel or multiple cha
 | **hdf.ndscope** | - | `TimeSeriesDict` | ndscope-compatible schema; aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
 | **hdf.gwdama** | - | `TimeSeriesDict` | GWDama hierarchical HDF5; aliases: `gwdama`, `gwdama-hdf5`; uses base `h5py` |
 | **xml.diaggui** | - | `TimeSeriesDict` | Requires `products`; legacy alias: `dttxml` |
+| **root.datadisplay** | - | `TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict` | Read-only Virgo dataDisplay plots; requires `uproot` |
 | **NDS2 / GWOSC** | `TimeSeries` | - | Use `fetch()` / `fetch_open_data()` |
 | **ATS.MTH5** | `TimeSeries` | - | Partial single-path support |
 | **ROOT** | `EventTable` | - | Direct I/O is limited to EventTable |
@@ -134,6 +135,7 @@ on optional packages or optional metadata helpers.
 | **ATS.MTH5** | `mth5` (>=0.6.8) | `seismic` | Reader raises `ImportError` with the required `seismic` extra in its install guidance. |
 | **nc / NetCDF4** | `xarray`, `netCDF4` | `netcdf4` | Reader/writer raises `ImportError` with the required `netcdf4` extra in its install guidance. |
 | **Zarr** | `zarr` | `zarr` | Reader/writer raises `ImportError` with the required `zarr` extra in its install guidance. |
+| **root.datadisplay** | `uproot` | `root` | Reader raises `ImportError` with the required `root` extra in its install guidance. |
 | **GeoTIFF** | `rasterio` (`pyproj` for projection) | `geospatial` | `ScalarField.read()` and `.write()` require the geospatial extra. |
 
 ## Terrain Field I/O
@@ -158,6 +160,7 @@ If you are unsure, start with **HDF5**. Use **GWF** when you need external stand
 | **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | `TimeSeriesDict` only. Writers use `rate_hz`; readers also accept external `sample_rate`. A group holding data but neither attribute raises `ValueError` naming the group, rather than being silently skipped. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
 | **hdf.gwdama** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.gwdama", group="run1")`, `.write(..., format="hdf.gwdama")` | GWDama hierarchical HDF5 | Specify `format` because HDF5 suffixes are shared. Nested groups are supported. Missing `sample_rate` and `dt` raises `ValueError`; missing `t0` warns and uses 0.0. Unknown HDF5 attributes round-trip. Requires only `h5py`, not `gwdama`. |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT outputs | `products` is required; legacy alias: `dttxml` |
+| **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay plots (TIME / FFT / FFTTIME) | Requires `uproot` (`root` extra); never auto-identified |
 | **NDS2** | ○ / × | `TimeSeries.fetch()` | Detector data server access | Network path |
 | **GWOSC** | ○ / × | `TimeSeries.fetch_open_data()` | Open data access | Network path |
 
@@ -180,6 +183,31 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 - **GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries`, `TimeSeriesDict`, `StateVector`, and `StateVectorDict`. Files are merged by each decoded payload's actual time span (not filename order); equal decoded spans retain input order. Contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap="pad"` fills gaps, and `gap="ignore"` concatenates without filling. Overlapping spans are rejected by default or with `gap="raise"`, while `gap="ignore"` concatenates files in decoded-span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap="raise"` behavior rejects the request; use `pad=<value>` or `gap="pad"` to fill the outer interval. When `gap="pad"` is used without an explicit `pad=`, gaps and outer intervals are filled with `NaN` (matching `SeriesMatrix.append`); reading a non-floating-point channel this way raises a `ValueError`, so pass an explicit `pad=` for integer channels. `gap="ignore"` never pads missing samples, including outer `start`/`end` ranges. `TimeSeries` and `TimeSeriesDict` may auto-discover channels from the first multi-file source; multi-worker `StateVector` and `StateVectorDict` reads require an explicit channel selector.
 - **GWF parallel reads:** all four readers accept `parallel=` and the compatible `nproc=` alias. `None`, `False`, and `1` keep serial behavior; `True` selects `min(CPU count, source count, 8)` workers; explicit worker counts must be integers from 2 through 8. Supplying both aliases raises `TypeError` before file/backend I/O. Actual multi-worker reads require a list or tuple of individual local `.gwf` frame paths (`str`, `bytes`, or `os.PathLike`). At the public parallel boundary, each `PathLike` is converted with `os.fspath` exactly once into an immutable `str`/`bytes` snapshot; that same snapshot is validated, scheduled, and passed to the spawned worker. `os.fspath` errors therefore propagate before I/O, and a `PathLike` cannot change its later resolver or worker source. Only an exact original `os.fspath` spelling that is a local regular file (including a symlink) is accepted by existence; a percent-decoded counterpart is never substituted for the resolver or worker source. Unresolved spellings are first tokenized raw: LAL cache-shaped three-to-five-token records with a GWF/path/URI-like final token are rejected even when the header fields contain arbitrary slash, backslash, drive, or UNC-like text. Bounded percent decoding then checks every stage for cache, token-boundary URI (including `file:`/`http:` forms without `//`), and composite hazards before span/backend I/O. Query/composite sources, globs, and file-like objects are also rejected. In parallel mode, expressions that join two `.gwf` names with `+`, `|`, `;`, `@`, or whitespace (including percent-encoded spellings) are intentionally rejected. The check is path-component-aware: these characters remain valid inside an ordinary filename or directory component. Windows drive and UNC single-path spellings are accepted structurally. When a filename has no encoded time segment, preflight queries the selected local backend only for scheduling validation; decoded payload spans still determine merge order. Spawn-safe workers propagate backend exceptions—including `ImportError`—unchanged; daemon processes are rejected during preflight. This is a GWF-specific extension of the existing gwpy-style unified reader interface.
 - **DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format="xml.diaggui", products=...)`.
+- **root.datadisplay** reads ROOT files saved by Virgo dataDisplay without PyROOT (install the `root` extra). It accepts both the canvas layout (`VDyPlot` / `VDyPlot2` inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict().read(...)`.
+  - Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, no spectral renormalization.
+  - The `FrequencySeries` epoch is the **end** of the latest data dataDisplay used, not the start.
+  - Spectra labelled `<unit>/Hz` come from dataDisplay's `hertz` mode. They are refused by default; two explicit, mutually exclusive options read them:
+    - `allow_unverified_normalization=True` keeps the stored values and the stored label, with a warning.
+    - `assume_bin_rms_amplitude=True` divides the stored values by `sqrt(df)` (`df` is the stored bin width) and labels the result `<unit>/sqrt(Hz)`. It assumes the stored values are RMS amplitudes per frequency bin (ASD × √df). That was confirmed numerically on one sample (see below) but not from the dataDisplay or Frv source, so a warning is issued. The original label, the assumption and the factor are kept in the provenance (`_gwexpy_io["conversion"]`). Plots not labelled `/Hz` are read unchanged.
+  - No PSD conversion is ever applied. dB and median-normalized plots are refused.
+  - The `FFTTIME` value label is always `<unit>/sqrt(Hz)` in dataDisplay, even when its `hertz` option changes the computation, and the file does not record that option. The normalization of `FFTTIME` values therefore cannot be confirmed from the file: every `FFTTIME` read issues a `UserWarning` and marks the provenance `label_only_hertz_option_unrecorded`. The stored values are returned unchanged.
+  - Plots sharing a channel raise `ValueError`; use `key="name"` to key by histogram name.
+  - Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it.
+  - What was checked on the two sample files (spectra recomputed from the `TIME` plot of the same file; one sample each from ROOT 6 and ROOT 5):
+    - `Pa/sqrt(Hz)` spectra (ROOT 6 sample) are Hann-window one-sided ASDs: the `FFTTIME` columns match the recomputed ASD (median ratio 1.01–1.04, log-spectrum correlation 0.99, for a Hann window and two averaged segments), and the `FFT` and `FFTTIME` agree within about 1 % at different resolutions.
+    - The ROOT 5 sample's `nT/Hz` `FFT` equals the ASD recomputed from `TIME` at the same resolution multiplied by √df (ratio 0.123–0.128 on the 50 and 100 Hz lines, √df = 0.125). This is the basis of `assume_bin_rms_amplitude`; it is one sample only.
+    - The ROOT 5 sample's `FFTTIME` is not reproduced. Its frequency axis (df = 0.1 Hz, 0.1–128.2 Hz, top bin at the Nyquist frequency of `TIME`) and (time, frequency) layout are consistent, but the columns overlapping `TIME` agree with the recomputed ASD only band by band (median ratio about 0.4 at 1–10 Hz, 1.2 at 10–45 Hz, 0.4 at 55–120 Hz), the 50 Hz line (steady across `TIME`) is about 450 times lower than recomputed, and the last column is an exact copy of the previous one. The cause is unresolved, which is why `FFTTIME` is returned as stored with a warning.
+    - In that sample the `FFT` epoch lies exactly at the middle of the 64 s `TIME` window, so the file does not record how the data ranges of the three plots relate.
+
+```python
+from gwexpy.frequencyseries import FrequencySeriesDict
+from gwexpy.spectrogram import SpectrogramDict
+from gwexpy.timeseries import TimeSeriesDict
+
+time = TimeSeriesDict.read("gDDCanvas.root", format="root.datadisplay")
+spectra = FrequencySeriesDict.read("gDDCanvas.root", format="root.datadisplay")
+specgram = SpectrogramDict().read("gDDCanvas.root", format="root.datadisplay")
+```
 - Frequency-domain DTTXML direct shims and registry adapters are implementation-only, not part of the public direct-I/O contract. Advanced internal users handling complex transfer functions can prefer `native=True` there.
 - **NDS2 / GWOSC** are shown inside group A, but explicitly marked as `network path` rather than file formats.
 

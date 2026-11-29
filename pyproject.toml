@@ -115,6 +115,12 @@ netcdf4 = [
   "xarray",
 ]
 
+# ROOT file reading without PyROOT (Virgo dataDisplay outputs, format
+# "root.datadisplay"); upper-bounded to the tested uproot major version.
+root = [
+  "uproot>=5,<6",
+]
+
 # Zarr store I/O
 # Upper-bounded after the Zarr 3 API break (#368): pin the tested major range so
 # a future Zarr 4 cannot silently change store behaviour (see D1/D5).
@@ -201,6 +207,8 @@ all = [
   # netcdf4
   "netCDF4<2",
   "xarray",
+  # root
+  "uproot>=5,<6",
   # zarr
   "zarr>=2,<4",
   # plotting

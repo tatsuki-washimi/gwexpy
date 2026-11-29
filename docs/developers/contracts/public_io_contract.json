@@ -616,6 +616,67 @@
             }
         },
         {
+            "name": "root.datadisplay",
+            "canonical": "root.datadisplay",
+            "time_semantics": "absolute",
+            "epoch_arg": "none",
+            "timezone_arg": "not_accepted",
+            "aliases": [],
+            "public_api": {
+                "read": [
+                    "TimeSeriesDict",
+                    "FrequencySeriesDict",
+                    "SpectrogramDict"
+                ],
+                "write": []
+            },
+            "direct_api": {
+                "read": [
+                    "SpectrogramDict"
+                ],
+                "write": []
+            },
+            "registry_api": {
+                "read": [
+                    "TimeSeries",
+                    "TimeSeriesDict",
+                    "FrequencySeries",
+                    "FrequencySeriesDict",
+                    "Spectrogram"
+                ],
+                "write": []
+            },
+            "public_auto_identify": false,
+            "registry_auto_identify": false,
+            "required_args": {
+                "read": [],
+                "write": []
+            },
+            "trusted_only": false,
+            "metadata_requirements": [
+                "Plot titles must follow dataDisplay's <channel>__<TYPE> convention; TIME, FFT and FFTTIME plots map to TimeSeries, FrequencySeries and Spectrogram.",
+                "Canvas (VDyPlot/VDyPlot2) plots take their origin from mTimeUTC, cross-checked against the GPS value in mTimeString; plain TH1F/TH2F copies take the integer UTC second from the <plot>_<UTC> key name and warn that the fraction was truncated by dataDisplay."
+            ],
+            "notes": [
+                "Read-only, uproot-based reader for Virgo dataDisplay ROOT outputs; no PyROOT or dataDisplay dictionary is needed.",
+                "Stored axes and values are kept unchanged: no sample-rate rounding, no added DC bin, no spectral renormalization; FFT epoch is the end of the latest data used.",
+                "Spectra labelled <unit>/Hz are refused by default. allow_unverified_normalization=True keeps the stored values and label with a warning; the mutually exclusive assume_bin_rms_amplitude=True divides them by sqrt(df) to give an ASD in <unit>/sqrt(Hz) under an unverified bin-RMS assumption and records the original label, assumption and factor in the provenance. dB and median-normalized plots are always refused.",
+                "FFTTIME values are always labelled <unit>/sqrt(Hz) whatever dataDisplay's hertz option is and the file does not record it, so every FFTTIME read warns that the normalization is unverified.",
+                "Plots sharing a key raise ValueError; key=\"name\" keys by histogram name. Never auto-identified because .root is shared with the EventTable reader.",
+                "SpectrogramDict uses the instance method SpectrogramDict().read(path, format=\"root.datadisplay\")."
+            ],
+            "optional_dependencies": [
+                "uproot"
+            ],
+            "extras": [
+                "root"
+            ],
+            "unavailable_behavior": {
+                "read": "raises_import_error",
+                "write": "not_public"
+            }
+        },
+        {
             "name": "sdb",
             "canonical": "sdb",
             "time_semantics": "absolute",

@@ -126,6 +126,7 @@ pip install -e ".[dev,all]"
 | `io` | `nptdms` | LabVIEW TDMS 形式の読み込み。 |
 | `netcdf4` | `netCDF4`, `xarray` | xarray 経由の NetCDF4 時系列ファイルの読み書き。 |
 | `zarr` | `zarr` | Zarr array store の読み書き。 |
+| `root` | `uproot` | Virgo dataDisplay の ROOT 出力を PyROOT なしで読み込み（`format="root.datadisplay"`）。 |
 | `plotting` | `pygmt` | 高精度な地図投影（GeoMap）。 |
 | `audio` | `pydub`, `tinytag` | 音声書き出し、オーディオ解析、任意のメタデータ抽出。 |
 | `geospatial` | `rasterio`, `pyproj` | GeoTIFF の Field 入出力と座標投影。`all` とは別に導入します。 |

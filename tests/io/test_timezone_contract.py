@@ -24,6 +24,7 @@ EXPECTED_TIME_CONTRACT = {
     "xml.diaggui": ("absolute", "override", "epoch_localize_only"),
     "csv": ("absolute", "none", "component_localize"),
     "txt": ("absolute", "none", "not_accepted"),
+    "root.datadisplay": ("absolute", "none", "not_accepted"),
     "sdb": ("absolute", "none", "rejected"),
     "wav": ("relative", "override", "not_accepted"),
     "flac": ("relative", "override", "not_accepted"),

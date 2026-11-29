@@ -111,6 +111,7 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 | **hdf.ndscope** | - | `TimeSeriesDict` | ndscope 互換スキーマ。alias: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
 | **hdf.gwdama** | - | `TimeSeriesDict` | GWDama 階層 HDF5。alias: `gwdama`, `gwdama-hdf5`。基本依存の `h5py` のみ使用 |
 | **xml.diaggui** | - | `TimeSeriesDict` | `products` 必須。旧 alias: `dttxml` |
+| **root.datadisplay** | - | `TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict` | Virgo dataDisplay のプロットを読み込み専用で扱います。`uproot` が必要です |
 | **NDS2 / GWOSC** | `TimeSeries` | - | `fetch()` / `fetch_open_data()` を使う |
 | **ATS.MTH5** | `TimeSeries` | - | 一部対応の単一路 |
 | **ROOT** | `EventTable` | - | EventTable の直 I/O のみ |
@@ -133,6 +134,7 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 | **ATS.MTH5** | `mth5` (>=0.6.8) | `seismic` | reader は必要な `seismic` extra の案内付きで `ImportError` を送出します。 |
 | **nc / NetCDF4** | `xarray`, `netCDF4` | `netcdf4` | reader / writer は必要な `netcdf4` extra の案内付きで `ImportError` を送出します。 |
 | **Zarr** | `zarr` | `zarr` | reader / writer は必要な `zarr` extra の案内付きで `ImportError` を送出します。 |
+| **root.datadisplay** | `uproot` | `root` | reader は必要な `root` extra の案内付きで `ImportError` を送出します。 |
 | **GeoTIFF** | `rasterio`（投影には `pyproj`） | `geospatial` | `ScalarField.read()` と `.write()` には geospatial extra が必要です。 |
 
 ## 地形 Field の入出力
@@ -157,6 +159,7 @@ GW 系の標準保存・交換・取得経路です。
 | **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope 互換 | `TimeSeriesDict` 限定。writer は `rate_hz` を使用し、reader は外部データの `sample_rate` も受理します。データを持つ group にどちらの属性もない場合は、黙って読み飛ばさず group 名を含む `ValueError` を送出します。旧 alias: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
 | **hdf.gwdama** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.gwdama", group="run1")`, `.write(..., format="hdf.gwdama")` | GWDama 階層 HDF5 | HDF5 拡張子を共有するため `format` を明示します。入れ子の group に対応し、標本化情報がなければ `ValueError`、`t0` がなければ警告して 0.0 を使用します。未知の属性も再保存できます。`gwdama` パッケージは不要です。 |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT 出力 | `products` 必須。旧 alias: `dttxml` |
+| **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay のプロット（TIME / FFT / FFTTIME） | `uproot`（`root` extra）が必要です。自動判別はしません |
 | **NDS2** | ○ / × | `TimeSeries.fetch()` | 検出器データサーバ取得 | ネットワーク経由 |
 | **GWOSC** | ○ / × | `TimeSeries.fetch_open_data()` | オープンデータ取得 | ネットワーク経由 |
 
@@ -179,6 +182,31 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 - **GWF** は `TimeSeries`、`TimeSeriesDict`、`StateVector`、`StateVectorDict` で `.gwf` ファイルの list / tuple 入力に対応します。ファイル名順ではなく、decode 後 payload の実際の時刻 span 順で結合し、同じ span は入力順を維持します。連続 span はそのまま結合し、ギャップは既定で失敗します。`pad=<値>` または `gap="pad"` で埋められ、`gap="ignore"` では埋めずに連結します。オーバーラップする span は既定または `gap="raise"` で失敗しますが、`gap="ignore"` では decode 後 span 順に連結し、オーバーラップの連結を許可します。`start` / `end` が実データの外側に伸びる場合も、既定の `gap="raise"` では失敗します。外側区間を埋めるには `pad=<値>` または `gap="pad"` を使ってください。`gap="pad"` を明示的な `pad=` なしで使うと、ギャップおよび外側区間は `NaN` で充填されます（`SeriesMatrix.append` と同じ挙動）。非浮動小数点チャンネルをこの方法で読むと `ValueError` になるため、整数チャンネルでは明示的に `pad=` を渡してください。`gap="ignore"` は内部ギャップも外側の `start` / `end` 区間も padding しません。複数ファイルでは `TimeSeries` と `TimeSeriesDict` は先頭 source から channel を自動検出できますが、multi-worker の `StateVector` と `StateVectorDict` には明示的な channel selector が必要です。
 - **GWF parallel read:** 4 種の reader は `parallel=` と互換 alias の `nproc=` を受け取ります。`None`、`False`、`1` は serial、`True` は `min(CPU 数, source 数, 8)` worker、明示値は 2〜8 の整数です。両方を指定すると file/backend I/O 前に `TypeError` になります。実際に複数 worker を使う場合は個別の local `.gwf` frame path の list / tuple（`str`、`bytes`、`os.PathLike`）が必要です。public parallel boundary では各 `PathLike` を `os.fspath` で一度だけ immutable な `str` / `bytes` snapshot に変換し、その同じ snapshot を validation、scheduling、spawn worker に渡します。そのため `os.fspath` の例外は I/O 前に伝播し、`PathLike` が後から resolver / worker source を変えることはできません。existence で受理するのは local regular file（symlink を含む）に解決する正確な元の `os.fspath` spelling だけであり、percent-decode した counterpart を resolver / worker source に置換しません。未解決 spelling はまず raw token 化し、GWF/path/URI-like final token を持つ LAL cache-shaped 3〜5 token record を拒否します。header field に slash、backslash、drive、UNC-like text があっても同様です。続いて最大 4 回の percent decode の各段階で、cache、token boundary の URI（`//` なしの `file:` / `http:` を含む）、composite hazard を span/backend I/O 前に検査します。query/composite source、glob、file-like object も拒否されます。parallel mode では、2 つの `.gwf` 名を `+`、`|`、`;`、`@`、空白で連結した式（percent-encoding を含む）も意図的に拒否します。判定は path component 単位なので、これらの文字は通常の単一 filename または directory component 内では使用できます。Windows の drive / UNC の単一 path 表記は構造的に受理されます。ファイル名に時刻 segment がない場合、preflight は選択済み local backend に scheduling validation のためだけに問い合わせます。結合順は引き続き decode 後 payload span で決まります。spawn-safe process の backend 例外（`ImportError` を含む）はそのまま伝播し、daemon process からは preflight で拒否されます。これは既存の gwpy-style unified reader interface に対する GWF 固有の拡張です。
 - **DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format="xml.diaggui", products=...)` に揃えます。
+- **root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを PyROOT なしで読み込みます（`root` extra を導入してください）。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。タイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict().read(...)` に対応します。
+  - 保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。
+  - `FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻で、開始時刻ではありません。
+  - `<unit>/Hz` 表記のスペクトルは、dataDisplay の `hertz` モードの出力です。既定では拒否し、次の 2 つの明示的なオプション（同時指定は不可）のどちらかを指定したときだけ読み込めます。
+    - `allow_unverified_normalization=True`：保存された数値と単位表記を、警告付きでそのまま保持します。
+    - `assume_bin_rms_amplitude=True`：保存値を `sqrt(df)`（`df` は保存されたビン幅）で割り、単位を `<unit>/sqrt(Hz)` にします。保存値が周波数 bin あたりの RMS 振幅（ASD × √df）であるという仮定に基づきます。この仮定は 1 つのサンプルで数値的に確認しましたが（下記）、dataDisplay や Frv のソースでは確認できていないため、警告を出します。変換前の単位表記、仮定、変換係数は provenance（`_gwexpy_io["conversion"]`）に保持します。`/Hz` 表記でないプロットはそのまま読み込みます。
+  - PSD への変換は行いません。dB 表示と中央値正規化のプロットは拒否します。
+  - dataDisplay の `FFTTIME` の値ラベルは、`hertz` オプションで計算が変わる場合でも常に `<unit>/sqrt(Hz)` で、ファイルにはこのオプションが記録されません。そのため `FFTTIME` の正規化はファイルから確認できません。`FFTTIME` を読み込むたびに `UserWarning` を出し、provenance に `label_only_hertz_option_unrecorded` を記録します。保存値はそのまま返します。
+  - 同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key="name"` を指定してください。
+  - 素のヒストグラムのコピーでは時刻原点が整数の UTC 秒しか残っていないため、reader は警告を出します。
+  - 2 つのサンプルファイル（ROOT 6 と ROOT 5 が 1 つずつ）で、同じファイルの `TIME` から再計算したスペクトルと比べた結果：
+    - ROOT 6 サンプルの `Pa/sqrt(Hz)` スペクトルは、Hann 窓の片側 ASD でした。`FFTTIME` の各列は再計算した ASD と一致し（比の中央値 1.01〜1.04、対数スペクトルの相関 0.99。Hann 窓・2 区間の平均で比較）、`FFT` と `FFTTIME` は分解能が違っても約 1% 以内で一致します。
+    - ROOT 5 サンプルの `nT/Hz` の `FFT` は、`TIME` から同じ分解能で再計算した ASD に √df を掛けた値と一致しました（50 Hz と 100 Hz のラインで比 0.123〜0.128、√df = 0.125）。これが `assume_bin_rms_amplitude` の根拠で、サンプルは 1 つだけです。
+    - ROOT 5 サンプルの `FFTTIME` は再現できていません。周波数軸（df = 0.1 Hz、0.1〜128.2 Hz、最上位の bin は `TIME` のナイキスト周波数）と（時間, 周波数）の配列方向は整合しています。しかし、`TIME` と時間が重なる列は再計算した ASD と帯域ごとにしか一致せず（比の中央値は 1〜10 Hz で約 0.4、10〜45 Hz で約 1.2、55〜120 Hz で約 0.4）、`TIME` の間ずっと安定している 50 Hz ラインは再計算値の約 450 分の 1 で、最後の列は直前の列と完全に同一でした。原因は未解明で、そのため `FFTTIME` は警告付きで保存値のまま返します。
+    - このサンプルでは `FFT` の epoch が 64 秒の `TIME` 区間のちょうど中央に当たるため、3 つのプロットのデータ区間の関係はファイルから分かりません。
+
+```python
+from gwexpy.frequencyseries import FrequencySeriesDict
+from gwexpy.spectrogram import SpectrogramDict
+from gwexpy.timeseries import TimeSeriesDict
+
+time = TimeSeriesDict.read("gDDCanvas.root", format="root.datadisplay")
+spectra = FrequencySeriesDict.read("gDDCanvas.root", format="root.datadisplay")
+specgram = SpectrogramDict().read("gDDCanvas.root", format="root.datadisplay")
+```
 - 周波数領域の DTTXML direct shim と registry adapter は implementation-only で、public direct-I/O contract には含めません。複素 transfer function を扱う高度な内部利用では `native=True` を優先できます。
 - **NDS2 / GWOSC** はファイル形式ではないため、ページ中では A に置きつつ備考で `ネットワーク経由` と明示します。
 

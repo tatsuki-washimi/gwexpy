@@ -1989,3 +1989,47 @@ msgstr "CSV は数値時刻と設定済み component 列の cadence を resampli
 #: ../docs_redesign/reference/io_capabilities.md
 msgid "SDB `dateTime` values are integer Unix seconds with regular cadence in database storage order. Duplicate, backward, missing, or overlarge gaps raise `ValueError`. SQLite rowid tables use rowid/B-tree order, not insertion chronology; WITHOUT ROWID tables use declared primary-key order, including direction and collation."
 msgstr "SDB の `dateTime` は database storage order 上で regular cadence を持つ整数 Unix 秒です。重複、逆行、欠落、過大な gap は `ValueError` になります。SQLite rowid table は挿入順ではなく rowid/B-tree order を使い、WITHOUT ROWID table は direction と collation を含む宣言済み primary-key order を使います。"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "**root.datadisplay**"
+msgstr "**root.datadisplay**"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict`"
+msgstr "`TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Read-only Virgo dataDisplay plots; requires `uproot`"
+msgstr "Virgo dataDisplay のプロットを読み込み専用で扱います。`uproot` が必要です"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`uproot`"
+msgstr "`uproot`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`root`"
+msgstr "`root`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Reader raises `ImportError` with the required `root` extra in its install guidance."
+msgstr "reader は必要な `root` extra の案内付きで `ImportError` を送出します。"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "**root.datadisplay** (`.root`)"
+msgstr "**root.datadisplay** (`.root`)"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "`TimeSeriesDict.read(..., format=\"root.datadisplay\")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)`"
+msgstr "`TimeSeriesDict.read(..., format=\"root.datadisplay\")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)`"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Virgo dataDisplay plots (TIME / FFT / FFTTIME)"
+msgstr "Virgo dataDisplay のプロット（TIME / FFT / FFTTIME）"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "Requires `uproot` (`root` extra); never auto-identified"
+msgstr "`uproot`（`root` extra）が必要です。自動判別はしません"
+
+#: ../docs_redesign/reference/io_capabilities.md
+msgid "**root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode) are refused by default; `allow_unverified_normalization=True` keeps the stored values and label with a warning, and the mutually exclusive `assume_bin_rms_amplitude=True` divides them by `sqrt(df)` to give an ASD in `<unit>/sqrt(Hz)` under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key=\"name\"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled `<unit>/sqrt(Hz)` whatever dataDisplay's `hertz` option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged."
+msgstr "**root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを読み込みます。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。プロットのタイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict`（インスタンスメソッド `SpectrogramDict().read(...)`）に対応します。保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。`FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻です。`<unit>/Hz` 表記のスペクトル（dataDisplay の `hertz` モード）は既定で拒否します。`allow_unverified_normalization=True` を指定すると、保存された数値と単位表記を警告付きで保持します。同時には指定できない `assume_bin_rms_amplitude=True` を指定すると、保存値が周波数 bin あたりの RMS 振幅（ASD × √df）であるという未検証の仮定のもとで `sqrt(df)` で割り、`<unit>/sqrt(Hz)` の ASD にします。変換前の単位表記、仮定、変換係数は provenance に記録します。PSD への変換は行いません。dB 表示と中央値正規化のプロットは拒否します。同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key=\"name\"` を指定してください。素のヒストグラムのコピーでは、時刻原点は整数の UTC 秒しか残っていないため、reader は警告を出します。FFTTIME の値は、dataDisplay の `hertz` オプションに関係なく常に `<unit>/sqrt(Hz)` と表記され、ファイルにこのオプションは記録されません。そのため FFTTIME を読み込むたびに、正規化が未検証であるという警告を出し、保存値はそのまま返します。"
