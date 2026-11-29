@@ -380,15 +380,13 @@ class TestIfft:
 
     @pytest.mark.parametrize("kind", KINDS)
     def test_fft_then_ifft_round_trip_keeps_everything(self, kind):
-        # transient mode halves the Nyquist bin of an even-length transform
-        # (existing behavior, see the ifft docstring), so it uses odd lengths.
         rng = np.random.default_rng(3)
         kw: dict[str, float | None] = {"t0": None}
         if kind == "absolute_zero":
             kw = {"t0": 0.0}
         elif kind == "absolute_gps":
             kw = {"t0": GPS}
-        for mode, n in (("gwpy", 512), ("transient", 511)):
+        for mode, n in (("gwpy", 512), ("transient", 512)):
             x = rng.standard_normal(n)
             ts = TimeSeries(x, sample_rate=128.0, unit=UNIT, **kw)
             back = ts.fft(mode=mode).ifft()

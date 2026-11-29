@@ -31,6 +31,12 @@
 
 ### Fixed
 
+- **Transient FFT/IFFT Nyquist round-trip**: transient inverse transforms now
+  leave DC and the Nyquist bin of an even effective FFT length undivided, while
+  halving all interior positive-frequency bins (including the final bin for
+  odd lengths). Zero padding is included when determining the transform
+  length. Nonzero Nyquist components are therefore restored at their original
+  amplitude (#956).
 - Zarr writers now preserve irregular and non-affine (GWpy-"regular" but not reproducible from `t0`/`dt`) time axes exactly. Such channels store `xindex`, `xunit` and `gwexpy_time_reference` and omit `sample_rate`/`dt`/`t0`; regular axes keep the existing layout unchanged. TimeSeriesMatrix writers and readers require identical `xindex` across channels instead of interpolating channels onto a common uniform grid, and a corrupt `xindex` length raises `ValueError` (#887 follow-up, U-7).
 - **Spectrogram HDF5 coordinate preservation** (#887 follow-up, U-7):
   `Spectrogram.write(format="hdf5")` (also through `SpectrogramDict` and

@@ -1482,8 +1482,8 @@ msgstr "DC（$k=0$）: $c_0=X_0/N$ でブロックの平均値そのものであ
 
 #: ../../explanation/spectral_conventions.md:424
 #: 93a44c1892c44cae8878d392ffd60e45
-msgid "Nyquist ($k=N/2$, even $N$): not doubled; its mirror image coincides with itself. The same test shows that a constant signal has Nyquist coefficient 0 and that the DC value is unchanged."
-msgstr "Nyquist（$k=N/2$、偶数 $N$）: 自分自身が鏡像と重なるため 2 倍しません。同テストでは定数信号の Nyquist 係数が 0 になることが確認されています。"
+msgid "Nyquist ($k=N/2$, even $N$): not doubled; its mirror image coincides with itself. The DC and Nyquist coefficients are both preserved by the transient inverse (test `test_even_transient_ifft_restores_dc_interior_and_nonzero_nyquist`)."
+msgstr "Nyquist（$k=N/2$、偶数 $N$）: 自分自身が鏡像と重なるため 2 倍しません。DC 係数と Nyquist 係数はどちらも transient 逆変換で保持されます（テスト `test_even_transient_ifft_restores_dc_interior_and_nonzero_nyquist`）。"
 
 #: ../../explanation/spectral_conventions.md:426
 #: 91775728eaaf4f169a3c41cdcda1106d
@@ -1534,8 +1534,8 @@ msgstr "5.9 逆変換との関係"
 #: ../../explanation/spectral_conventions.md:447
 #: 2b287abc10fd4d32af02d3cf25e1d49a
 #, python-brace-format
-msgid "`FrequencySeries.ifft()` uses the transient inverse automatically for spectra created by the transient mode (`mode=\"auto\"`). It divides every bin except DC by 2, multiplies by $N$, applies `numpy.fft.irfft`, and trims the padding using the stored padding and original length **[Source]**. This restores the original samples exactly for odd $N$ and for even $N$ when the Nyquist coefficient is zero. For even $N$ the inverse also halves the Nyquist bin, which the forward transform did not double, so a nonzero Nyquist component comes back at half its amplitude; the docstring of `FrequencySeries.ifft` describes this as existing behavior. **[Run]**: the round-trip maximum error for random data is $1.4\\times10^{-15}$ at $N=1001$ and $1.4\\times10^{-2}$ at $N=1000$; a pure Nyquist tone of amplitude 1 returns with amplitude 0.5; the padded damped oscillation (4024-point transform) returns to its original length of 1024 samples with a maximum error of $9.6\\times10^{-6}$ V, which is consistent with the halved Nyquist bin of that even-length transform (not isolated separately). This page documents the behavior and does not change it."
-msgstr "`FrequencySeries.ifft()` は、transient mode で生成されたスペクトルに対して自動的に transient 逆変換を選択します（`mode=\"auto\"`）。DC を除く全ビンを 2 で割り、$N$ を掛けて `numpy.fft.irfft` を実行し、記録されていたパディング幅と元の長さを用いてトリミングを行います **[Source]**。奇数長 $N$、および Nyquist 成分が 0 の偶数長 $N$ では元のサンプルが厳密に復元されます。一方、偶数長 $N$ の逆変換では順変換で 2 倍されなかった Nyquist ビンも 2 で割られるため、非零の Nyquist 成分は半分の振幅で復元されます（`FrequencySeries.ifft` の docstring にも既存挙動として記載されています）。**[Run]**: 乱数データのラウンドトリップ最大誤差は $N=1001$ で $1.4\\times10^{-15}$、$N=1000$ で $1.4\\times10^{-2}$、振幅 1 の純粋な Nyquist 成分は振幅 0.5 で復元され、ゼロパディングした減衰振動（4024 点変換）は元の 1024 サンプル長に戻り最大誤差は $9.6\\times10^{-6}$ V（偶数長変換の Nyquist 半減と整合、個別切り分けは未実施）でした。本ページはこの既存挙動を文書化するものであり、変更しません。"
+msgid "`FrequencySeries.ifft()` uses the transient inverse automatically for spectra created by the transient mode (`mode=\"auto\"`). Using the effective transform length $N$, including zero padding, it divides interior positive-frequency bins by 2, leaves DC and the Nyquist bin of an even-length transform unchanged, multiplies by $N$, applies `numpy.fft.irfft`, and trims the padding using the stored padding and original length **[Source]**. Thus the inverse undoes the forward factors $m_k$ for both even and odd $N$, including the last one-sided bin when $N$ is odd. **[Run]**: the examples script round-trips random records of lengths 1000 and 1001, a unit-amplitude Nyquist tone, and a damped oscillation padded to 4024 points; each returns to the original samples with a maximum absolute error below $10^{-12}$, and the Nyquist tone returns with amplitude 1."
+msgstr "`FrequencySeries.ifft()` は transient mode で生成されたスペクトルに対して自動的に transient 逆変換を選択します（`mode=\"auto\"`）。ゼロパディングを含む実効変換長 $N$ を使い、内部の正周波数ビンを 2 で割り、DC と偶数長変換の Nyquist ビンはそのままにしてから $N$ を掛け、`numpy.fft.irfft` を適用し、保存されたパディング幅と元の長さを使ってトリミングします **[Source]**。このため、奇数・偶数いずれの $N$ でも順変換の係数 $m_k$ が相殺され、奇数 $N$ では最後の片側ビンも含めて復元されます。**[Run]**: examples スクリプトでは、長さ 1000 と 1001 の乱数データ、振幅 1 の Nyquist 信号、および 4024 点にゼロパディングした減衰振動を往復変換し、すべて元のサンプルに対して最大絶対誤差 $10^{-12}$ 未満で復元されます。Nyquist 信号の振幅も 1 に戻ります。"
 
 #: ../../explanation/spectral_conventions.md:455
 #: 5ea7d820ff9c4ac7a08280292fede0ab

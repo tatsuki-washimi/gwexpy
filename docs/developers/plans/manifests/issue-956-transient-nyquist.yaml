@@ -1,0 +1,61 @@
+schema: gwexpy-agent-audit-v1
+task: issue-956-transient-nyquist
+skills:
+  - setup_plan
+  - gwexpy_conda_jobs
+  - verify_physics
+  - manage_docs
+  - git-commit-conventional
+  - pr-writer
+  - github-mcp-secret-filter
+scope:
+  - Correct transient IFFT normalization for even and odd effective FFT lengths.
+  - Preserve transient forward normalization and GWpy-compatible defaults.
+  - Update the bilingual spectral-conventions explanation and Unreleased changelog.
+files:
+  - CHANGELOG.md
+  - docs/developers/plans/active/2026-11-29-issue-956-transient-nyquist-plan.md
+  - docs/developers/plans/manifests/issue-956-transient-nyquist.yaml
+  - docs_redesign/_static/downloads/spectral_conventions_examples.py
+  - docs_redesign/explanation/spectral_conventions.md
+  - docs_redesign/locales/ja/LC_MESSAGES/explanation/spectral_conventions.po
+  - gwexpy/frequencyseries/frequencyseries.py
+  - tests/docs/test_spectral_conventions_examples.py
+  - tests/frequencyseries/test_time_reference_frequencyseries.py
+  - tests/frequencyseries/test_transient_ifft_roundtrip.py
+verification:
+  reproduction_before_fix:
+    command: "PYTHONPATH=<clean worktree at origin/main> conda run -n gwexpy python <TMPDIR>/issue956_repro.py"
+    revision: 07266c1d34dccf21b7a73ef4c915457329d14070
+    result: "N=16; Nyquist spectrum coefficient 1.0; reconstructed alternating amplitude 0.5; max absolute error 0.5."
+  regression_red:
+    command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/frequencyseries/test_transient_ifft_roundtrip.py -q"
+    result: "before the fix: 4 failed, 1 passed; failures included the nonzero Nyquist round-trip and effective-length parity cases"
+  regression_after_fix:
+    command: "PYTHONPATH=<fix/956 worktree> conda run -n gwexpy python <TMPDIR>/issue956_repro.py"
+    result: "N=16; Nyquist spectrum coefficient 1.0; reconstructed alternating amplitude 1.0; max absolute error 0."
+  numerical_examples:
+    result: "N=1000 and N=1001 round-trip errors 1.33227e-15; unit Nyquist amplitude 1.0 with max error 0; 4024-point padded damped signal max error 6.66134e-16."
+  commands:
+    - command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/frequencyseries/test_transient_ifft_roundtrip.py tests/frequencyseries/test_time_reference_frequencyseries.py tests/frequencyseries/test_fs_methods.py tests/timeseries/test_timeseries_extensions.py tests/timeseries/test_spectral_gwpy_phase3_compat.py tests/docs/test_spectral_conventions_examples.py tests/docs/test_check_terms.py -q"
+      result: "passed: 311 passed, 1 skipped, 2 runtime warnings in existing transfer-function tests"
+    - command: "conda run -n gwexpy rtk proxy ruff check <changed Python files>"
+      result: passed
+    - command: "conda run -n gwexpy rtk proxy ruff format --check <changed Python files>"
+      result: passed: 5 files already formatted
+    - command: "memcap -- env PYTHONPATH=<fix/956 worktree> conda run -n gwexpy python -m sphinx -b html -D nb_execution_mode=off -d <prepared docs>/_build/doctrees_en <prepared docs> <prepared docs>/_build/html"
+      result: passed
+    - command: "memcap -- env PYTHONPATH=<fix/956 worktree> conda run -n gwexpy python -m sphinx -b html -D language=ja -D nb_execution_mode=off -d <prepared docs>/_build/doctrees_ja <prepared docs> <prepared docs>/_build/html/ja"
+      result: "passed with 7 warnings in unrelated docstrings, duplicate API descriptions and English-anchor references"
+    - command: "python scripts/check_public_docs.py <prepared output> --expected-revision 07266c1d34dccf21b7a73ef4c915457329d14070"
+      result: "not a complete-docs pass: the intentionally non-executing build has no notebook execution evidence or generated analysis figures"
+    - command: "git diff --cached --check"
+      result: passed
+  omitted:
+    - "Full repository pytest, Ruff and MyPy suites; the change is confined to the transient FrequencySeries inverse path and its focused tests."
+    - "Notebook-executing public-docs build and check_public_docs pass; PR Docs CI runs that heavier workflow."
+  physics_review:
+    summary: "For c_k=m_k X_k/N, inverse preprocessing must form X_k=N c_k/m_k. DC and even-N Nyquist have m_k=1; all interior bins, including the final bin for odd N, have m_k=2. The implementation uses the stored effective transform length, including padding. The scaling is dimensionless; units and axes remain attached to the same objects."
+    human_review: required
+    label: needs-physics-review
+  ci: "Pending PR creation; report final check statuses and workflow URL in the PR/final response."

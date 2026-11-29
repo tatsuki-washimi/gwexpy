@@ -846,9 +846,10 @@ class FrequencySeries(
         convention, ``rfft(x) / n`` with every bin except DC doubled).
         ``"transient"`` mode inverts the transient amplitude spectrum
         (``rfft(x) / n`` with the bins strictly between DC and Nyquist
-        doubled); it undoes the doubling for every bin but DC, so the
-        Nyquist bin of an even-length transform comes back at half its
-        amplitude (existing behavior; odd lengths round-trip exactly).
+        doubled for even lengths, and every positive-frequency bin doubled
+        for odd lengths). It undoes the doubling for interior positive
+        frequencies while leaving DC and, for even transform lengths, the
+        Nyquist bin unchanged. Transform-length parity includes zero padding.
 
         """
         TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
@@ -882,7 +883,10 @@ class FrequencySeries(
         target_nfft = getattr(self, "_gwex_target_nfft", None) or (n_freq - 1) * 2
         spectrum = self.value.copy()
         if spectrum.shape[-1] > 1:
-            spectrum[..., 1:] /= 2.0
+            if target_nfft % 2 == 0:
+                spectrum[..., 1:-1] /= 2.0
+            else:
+                spectrum[..., 1:] /= 2.0
         time_data = np.fft.irfft(spectrum * target_nfft, n=target_nfft)
 
         # derive dt from df and nfft

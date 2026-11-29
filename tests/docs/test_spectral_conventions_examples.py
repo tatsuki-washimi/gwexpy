@@ -91,8 +91,12 @@ def test_spectral_conventions_numerical_examples() -> None:
     assert tr["padding"][1.0]["nyquist_ratio_gwpy_over_transient"] == pytest.approx(2.0)
     assert tr["roundtrip"]["nyquist_amp_transient"] == pytest.approx(1.0)
     assert tr["roundtrip"]["nyquist_amp_gwpy"] == pytest.approx(2.0)
-    assert tr["roundtrip"]["nyquist_roundtrip_amp"] == pytest.approx(0.5)
+    assert tr["roundtrip"]["nyquist_roundtrip_amp"] == pytest.approx(1.0)
+    assert tr["roundtrip"]["nyquist_roundtrip_max_abs_error"] < 1e-12
+    assert tr["roundtrip"][1000] < 1e-12
+    assert tr["roundtrip"][1001] < 1e-12
     assert tr["roundtrip"]["padded_roundtrip_len"] == [1024, 1024]
+    assert tr["roundtrip"]["padded_roundtrip_err"] < 1e-12
 
     # CSD / Transfer function
     ct = res["csd_transfer"]
