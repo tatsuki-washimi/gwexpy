@@ -119,7 +119,9 @@ GWexpy には既に GWDama interop（外部 project との thin interop / reader
 
 ## 3. 実測結果
 
-Status: F1〜F3 は completed (verified: `python /tmp/verify_root_dtype.py`)、F4 は planned（未実測）
+Status: F1〜F4 completed. F4 verified: `PYTHONPATH=. conda run -n gwexpy python scripts/virgo_ffl_probe.py` (GWpy 4.0.2, GWexpy 0.2.10, lalframe).
+
+合成 GWF 2 本を指す通常・ネスト `.ffl` の直接読み込みは、GWpy/GWexpy の TimeSeries/TimeSeriesDict の全組合せで、format 指定・省略とも失敗した。GWpy と形式省略時は TypeError、GWexpy の明示的 GWF 指定時は filename の ValueError。通常 `.ffl` を `gwpy.io.cache.read_cache()` で展開した list は4経路とも成功し、16 samples、GPS 1000000000、dt 0.25 s、unit m、name V1:TEST、span 4 s が一致した。channel 属性は None だった。ネスト形式の展開回避策は未検証。
 
 環境: ROOT 6.36.04（system python 3.12）、gwpy 4.0.1、gwexpy `main` @ `7ded3b0f9`。
 検証スクリプトの内容は Appendix B に収録（`/tmp` 上にあるため揮発性。再現時は Appendix B
@@ -197,9 +199,9 @@ TCanvas -> TimeSeries: TypeError: Object Name: c_f3 Title: c_f3 is neither TH1, 
 `"read an individual object from the file first"` / `"convert each TGraph individually"`）。
 `TCanvas` は汎用 TypeError。設計会話で指摘された gap の認識は正しい。
 
-### F4. `.ffl` の直接読み出しは gwpy 側に穴がある可能性が高い
+### F4. `.ffl` の直接読み出し
 
-Status: planned（**未実測**。以下は静的コードリーディングのみに基づく）
+Status: completed (verified: `PYTHONPATH=. conda run -n gwexpy python scripts/virgo_ffl_probe.py`)。実測結果は本節冒頭を参照。以下は実測前の静的分析であり、失敗原因の仮説として残す。
 
 静的コードリーディングによる根拠:
 
@@ -218,8 +220,7 @@ Status: planned（**未実測**。以下は静的コードリーディングの�
 GWexpy の `_gwf_io.read_gwf_timeseriesdict` は gwpy の `read_timeseriesdict` を直接呼ぶため、
 この挙動をそのまま継承する。
 
-> **注意**: 「GWpy が `.ffl` を読めるので継承クラスでも読める」という前提は、実測で確認する
-> まで docs に書かない。確定は Issue B の責務。
+> 直接読み込みの修正や upstream への報告は別途判断する。
 
 ### F5. 既存資産と制約
 
@@ -235,31 +236,29 @@ Status: planned（コード・docs の読み取りに基づく事実整理。動
 - conda `gwexpy` 環境には ROOT が入っていない（system python にのみ ROOT 6.36.04）。
   ROOT テストは `pytest.importorskip("ROOT")` で skip される。上記実測は system python で
   実施した。
-- `gwexpy/gui/loaders/loaders.py:19` と `gwexpy/gui/README.md:55` は既に `.ffl` を
-  サポート形式として宣言している。F4 が未検証のまま残るとこの記述が誇大表示になる。
-- Virgo / ffl / dataDisplay / TCanvas に関する既存 issue は open / closed とも無し。
+- 過去に存在した `gwexpy/gui` の `.ffl` サポート宣言は現行 main に存在しない。
 
 ---
 
-## 4. plot type → GWexpy container 対応表（暫定）
+## 4. plot type → GWexpy container 対応表
 
-Status: planned
+Status: partially completed (#952)
 
-> **暫定**。dataDisplay 実サンプルの ROOT class 構成を未確認のため、確定は Issue C 完了後。
+PR #952 の ROOT 5/6 実サンプルで canvas 内 VDyPlot (TH1F) と VDyPlot2 (TH2F) の TIME、FFT、FFTTIME を確認した。plain histogram は合成 fixture で検証済み、実ファイルは未検証。以下のその他の plot type は実サンプルによる構造・物理量とも未確定。
 
 | dataDisplay plot | 想定 ROOT object | GWexpy container | 現状 |
 |---|---|---|---|
-| TIME | `TGraph` / `TGraphErrors` | `TimeSeries` | 実装済み |
-| BRMSTIME | `TGraph` / `TH1` | `TimeSeries` | TGraph 経由なら可 |
-| FFT | `TH1` / `TGraph` | `FrequencySeries` | generic `TH1` conversion is implemented; dataDisplay file compatibility remains unconfirmed |
+| TIME | `VDyPlot` / `TH1F` | `TimeSeries` | reader 対応済み |
+| BRMSTIME | 未検証 | `TimeSeries` 候補 | 未対応 |
+| FFT | `VDyPlot` / `TH1F` | `FrequencySeries` | reader 対応済み、hertz 正規化は未確定 |
 | COHE | `TGraph` / `TH1` | `FrequencySeries` | generic `TH1` conversion is implemented; dataDisplay file compatibility remains unconfirmed |
 | TRFCT | `TGraph` ペア | `FrequencySeriesDict` 等 | 未検討 |
-| 1D-DISTRIB | `TH1` | `Histogram` | 実装済み（ただし F1） |
-| FFTTIME | `TH2` | `Spectrogram` | 実装済み（ただし F1） |
+| 1D-DISTRIB | 未検証 | `Histogram` 候補 | 未対応 |
+| FFTTIME | `VDyPlot2` / `TH2F` | `Spectrogram` | reader 対応済み、正規化は未確定 |
 | 2D-DISTRIB | `TH2` | 2D histogram 相当 | 未検討 |
 | RAWTIME / RAW-IMAGE | 要調査 | 要調査 | 未検討 |
 
-確定に必要な情報（Issue C で収集）:
+追加 plot type と plain histogram の実ファイルで残る確認事項:
 
 - ヒストグラムの実クラスが `TH1F` か `TH1D` か（F1 の影響範囲を決める）
 - object が `TCanvas` の内部にのみ存在するか、top-level に直置きされるか
@@ -301,6 +300,8 @@ def from_root_canvas(canvas, cls=None) -> dict[str, Any]:
 - 既存 `from_root()` の `TypeError` メッセージを、新 API を案内する文面に更新する。
 
 ### 5.3 unit 抽出の制約
+
+**#952 の dataDisplay 専用 reader の方針:** 値軸 title 全体を単位式として解析し、元のラベルを provenance に保存する。`no_units` は無次元として扱う。dB および median 正規化は拒否する。`/Hz` は正規化未検証のため既定で拒否し、明示指定で保持または仮定に基づく変換を許可する。FFTTIME のラベルは hertz 設定を識別できず、常に警告する。以下は generic ROOT interop の旧設計上の制約である。
 
 現行の unit 抽出は axis title に対する正規表現 `\[(.*?)\]` に依存している
 （`root_.py:341-348`, `404-411`, `445-451`）。これは gwexpy 自身の `to_th1d` / `to_tgraph`

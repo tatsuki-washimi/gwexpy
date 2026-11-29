@@ -168,6 +168,18 @@ def run_gate(gate: str, with_fixtures: bool) -> None:
         run_cmd(["pytest", "-q", "-m", "historical_audit", *HISTORICAL_AUDIT_TESTS])
         return
 
+    if gate == "io-root":
+        _run_strict_junit_gate(
+            gate,
+            Path("junit/io-root.xml"),
+            [
+                "-k",
+                "not real_datadisplay_samples and not real_sample",
+                "tests/io/test_datadisplay_root.py",
+            ],
+        )
+        return
+
     if gate == "io-contract":
         if with_fixtures:
             run_cmd(["python", "tests/fixtures/generate_fixtures.py"])
@@ -341,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
             "pr-fast",
             "historical-audit-replay",
             "io-contract",
+            "io-root",
             "io-conformance",
             "io-optional",
             "io-network-backend",

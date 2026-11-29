@@ -8,6 +8,8 @@ myst:
 
 # ファイル I/O 対応フォーマットガイド
 
+Virgo の frame と dataDisplay product は [Virgo データアクセスガイド](virgo_data_access.md)を参照してください。
+
 > **ページ種別:** ガイド
 
 gwexpy の利用者向け I/O ガイドです。
