@@ -318,6 +318,7 @@ GWexpy は GWpy の上に構築されています。GWpy の基本操作は下�
    :caption: 🗂 フォーマット & I/O
 
    user_guide/io_formats
+   user_guide/virgo_data_access
 
 .. toctree::
    :maxdepth: 2

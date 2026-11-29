@@ -54,6 +54,21 @@ jobs:
           python -m build --sdist --wheel --no-isolation
           python scripts/check_release_artifacts.py dist
 
+  io-root-gate:
+    name: ROOT dataDisplay I/O gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash -leo pipefail {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gwexpy
+        with:
+          extras: "'uproot>=5,<6'"
+      - name: Run synthetic ROOT dataDisplay tests
+        run: python scripts/ci/run_gate.py io-root
+
   io-contract-gate:
     name: Core I/O contract gate
     runs-on: ubuntu-latest

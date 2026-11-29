@@ -7,6 +7,8 @@ myst:
 
 # Interop / 変換ガイド
 
+Virgo の frame と dataDisplay product は [Virgo データアクセスガイド](virgo_data_access.md)を参照してください。
+
 > **ページ種別:** ガイド
 
 このページは、`gwexpy` の **interop 専用ガイド** です。  
