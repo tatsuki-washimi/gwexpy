@@ -18,207 +18,207 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:1
+#: ../../how-to/io_formats.md:1
 #: 659ada725f904882a96faffb3d6989cd
 msgid "Read and write data"
 msgstr "データの読み書き"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:3
+#: ../../how-to/io_formats.md:3
 #: 851dc3ac059f4026aa8b6067428bb060
 msgid "Use a reader that matches the file's schema and the class of data it contains. The [I/O capability catalogue](../reference/io_capabilities.md) lists supported classes, formats, optional dependencies, time interpretation, and metadata retention."
 msgstr "ファイルのスキーマと格納されているデータのクラスに合ったリーダーを選びます。[I/O 対応一覧](../reference/io_capabilities.md)では、対応クラス、形式、追加の依存パッケージ、時刻の解釈、メタデータの保持範囲を確認できます。"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:7
+#: ../../how-to/io_formats.md:7
 #: 7f9ba67622e549c787aa8d2a709bbde6
 msgid "Read an ndscope file"
 msgstr "ndscope ファイルの読み込み"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:15
+#: ../../how-to/io_formats.md:15
 #: f522ce312677489fb7d3a1b92acdf2d5
 msgid "Follow the [Commissioner tutorial](../tutorials/commissioner.md) for a downloadable sample, interval selection, ASD/coherence, and saved analysis conditions."
 msgstr "ダウンロードできるサンプル、時間区間の選択、ASD とコヒーレンス、解析条件の保存は、[Commissioner 向けチュートリアル](../tutorials/commissioner.md)を参照してください。"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:18
+#: ../../how-to/io_formats.md:18
 #: 1d6b29474c374b63ab4dafdf4330d185
 msgid "Read and write GWDama HDF5"
 msgstr "GWDama HDF5 の読み書き"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:27
+#: ../../how-to/io_formats.md:27
 #: 79bdf9d7442043f89543e1f655650334
 msgid "Specifying the format is recommended because `.h5` and `.hdf5` are shared with other HDF5 schemas. The reader scans nested groups when `group` is omitted. GWDama dataset attributes such as `sample_rate`, `t0`, `channel`, and `unit` are restored; other HDF5 attributes are retained for a read/write round trip. This support uses `h5py` and does not require the `gwdama` package."
 msgstr "`.h5` と `.hdf5` は他の HDF5 スキーマと共用するため、形式の明示を推奨します。`group` を省略すると入れ子のグループを走査します。`sample_rate`、`t0`、`channel`、`unit` などの GWDama データセット属性を復元し、その他の HDF5 属性も再保存のために保持します。この機能は `h5py` を使い、`gwdama` パッケージを必要としません。"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:33
+#: ../../how-to/io_formats.md:33
 #: dd66edcbb190431fbd4d7989fcc51523
 msgid "Read DiagGUI time-series products"
 msgstr "DiagGUI の時系列データの読み込み"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:39
+#: ../../how-to/io_formats.md:39
 #: 85886c723877461186334a2fce33fd29
 msgid "Specify `products` explicitly. This example requires saved time-series data; a saved spectral or transfer-function result is a different product. See the [DTT workflow](case-studies/case_dttxml_calibration.ipynb) for response data, and [Fourier Transform and Spectral Conventions](../explanation/spectral_conventions.md) for how DiagGui/DTT and Virgo dataDisplay name and normalize saved spectra."
 msgstr "`products` を明示的に指定します。この例には保存済みの時系列データが必要です。保存済みのスペクトルや伝達関数の結果は別のデータ種別です。応答データについては [DTT ワークフロー](case-studies/case_dttxml_calibration.ipynb)を、DiagGui/DTT や Virgo dataDisplay における保存済みスペクトルの呼称と正規化については [フーリエ変換とスペクトルの規約](../explanation/spectral_conventions.md)を参照してください。"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:45
+#: ../../how-to/io_formats.md:45
 #: 011d7b625d10444d9baad8d6a1d0d190
 msgid "Preserve data and metadata"
 msgstr "データとメタデータの保存"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:52
+#: ../../how-to/io_formats.md:52
 #: 9074b2076b6141c6acdef111a50abb50
 msgid "Choose [HDF5 provenance](case-studies/case_hdf5_provenance.ipynb) when you need an example of recording origin and processing history. Check the capabilities of the specific writer before choosing an exchange format."
 msgstr "データの由来と処理履歴を記録する例は、[HDF5 による来歴管理](case-studies/case_hdf5_provenance.ipynb)を参照してください。交換形式を選ぶ前に、使用するライターの対応範囲を確認します。"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:56
+#: ../../how-to/io_formats.md:56
 #: 32687f2c263a43d38253cbc07dc1b973
 msgid "Detailed capabilities"
 msgstr "対応機能の詳細"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:58
+#: ../../how-to/io_formats.md:58
 #: 462f22f33920461b8fdf823e96b00235
 msgid "The former catalogue sections remain available through these links."
 msgstr "従来の対応一覧の各節は、以下のリンクから参照できます。"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md
+#: ../../how-to/io_formats.md
 #: f97275f73f1d46a6b673f92e77d6c166
 msgid "Catalogue sections"
 msgstr "対応一覧の各節"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:66
+#: ../../how-to/io_formats.md:66
 #: 5a30d50d03aa4bd2b872b21637bf5994
 msgid "<a href=\"../reference/io_capabilities.html#file-i-o-supported-formats-guide\">File I/O Supported Formats Guide</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#file-i-o-supported-formats-guide\">ファイル I/O 対応形式ガイド</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:72
+#: ../../how-to/io_formats.md:72
 #: eaf0170cb730400d8932ca354e7b5835
 msgid "<a href=\"../reference/io_capabilities.html#first-decision-rules\">First: Decision Rules</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#first-decision-rules\">最初に確認する選択基準</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:78
+#: ../../how-to/io_formats.md:78
 #: c828bf755f054162ae426634f4a30054
 msgid "<a href=\"../reference/io_capabilities.html#jump-links\">Jump Links</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#jump-links\">ページ内リンク</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:84
+#: ../../how-to/io_formats.md:84
 #: ee825d84dcc74cc9ba97b293f860c700
 msgid "<a href=\"../reference/io_capabilities.html#quick-selection-table\">Quick Selection Table</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#quick-selection-table\">早見表</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:90
+#: ../../how-to/io_formats.md:90
 #: 92de2b1772fa4dea96e992b5d65ae0cf
 msgid "<a href=\"../reference/io_capabilities.html#basic-read-write-fetch-usage\">Basic `.read()` / `.write()` / `fetch()` Usage</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#basic-read-write-fetch-usage\">`.read()` / `.write()` / `fetch()` の基本的な使い方</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:96
+#: ../../how-to/io_formats.md:96
 #: 93ba8eb3c8544c07a547e3328d26e216
 msgid "<a href=\"../reference/io_capabilities.html#supported-classes-at-a-glance\">Supported Classes at a Glance</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#supported-classes-at-a-glance\">対応クラス一覧</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:102
+#: ../../how-to/io_formats.md:102
 #: 04390c3f53f04b9896c7fda36cd7f3b1
 msgid "<a href=\"../reference/io_capabilities.html#optional-dependency-matrix\">Optional Dependency Matrix</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#optional-dependency-matrix\">オプション依存関係の対応表</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:108
+#: ../../how-to/io_formats.md:108
 #: 20ba869aaff1481e96c1a46a02405261
 msgid "<a href=\"../reference/io_capabilities.html#a-gw-standards\">A. GW Standards</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#a-gw-standards\">A. 重力波分野の標準形式</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:114
+#: ../../how-to/io_formats.md:114
 #: d9ce7232af004d40bc34ddecfd23c604
 msgid "<a href=\"../reference/io_capabilities.html#b-seismic-and-geophysical-observation\">B. Seismic and Geophysical Observation</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#b-seismic-and-geophysical-observation\">B. 地震と地球物理観測</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:120
+#: ../../how-to/io_formats.md:120
 #: 5e98e55c70304c7ba34b7246c191cd7b
 msgid "<a href=\"../reference/io_capabilities.html#c-general-analysis-and-exchange\">C. General Analysis and Exchange</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#c-general-analysis-and-exchange\">C. 一般的な解析とデータ交換</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:126
+#: ../../how-to/io_formats.md:126
 #: 947944ba29f14a69a0ced20f6ada2719
 msgid "<a href=\"../reference/io_capabilities.html#d-loggers-and-instrument-formats\">D. Loggers and Instrument Formats</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#d-loggers-and-instrument-formats\">D. ロガーと計測器の形式</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:132
+#: ../../how-to/io_formats.md:132
 #: eff36320b5484639b9f8b29b5292cf8b
 msgid "<a href=\"../reference/io_capabilities.html#developer-notes\">Developer Notes</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#developer-notes\">開発者向け補足</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:138
+#: ../../how-to/io_formats.md:138
 #: f537806fb1f54aadb8db15e2b1b65977
 msgid "<a href=\"../reference/io_capabilities.html#managed-in-design-but-not-prominent-in-the-public-page\">Managed in design, but not prominent in the public page</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#managed-in-design-but-not-prominent-in-the-public-page\">設計上は管理されているが公開ページでは目立たない項目</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:144
+#: ../../how-to/io_formats.md:144
 #: 6e6696c047e34956aef995cf267a4d8d
 msgid "<a href=\"../reference/io_capabilities.html#planned-format-tokens\">Planned Format Tokens</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#planned-format-tokens\">計画中の形式トークン</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:150
+#: ../../how-to/io_formats.md:150
 #: cff7ad60568548afb596ddae56051569
 msgid "<a href=\"../reference/io_capabilities.html#timeseries-stubs\">TimeSeries stubs</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#timeseries-stubs\">TimeSeries の未実装スタブ</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:156
+#: ../../how-to/io_formats.md:156
 #: 54e199d21f6d428eb4f2772d4b06ea7c
 msgid "<a href=\"../reference/io_capabilities.html#frequencyseries-stubs\">FrequencySeries stubs</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#frequencyseries-stubs\">FrequencySeries の未実装スタブ</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:162
+#: ../../how-to/io_formats.md:162
 #: 5543f84de9864a14af00e717a96b5700
 msgid "<a href=\"../reference/io_capabilities.html#related-pages\">Related Pages</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#related-pages\">関連ページ</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:168
+#: ../../how-to/io_formats.md:168
 #: 75bbc993c91849f2ac559473328109dd
 msgid "<a href=\"../reference/io_capabilities.html#next-to-read\">Next to Read</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#next-to-read\">次に読むページ</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:174
+#: ../../how-to/io_formats.md:174
 #: 07615ff7f5004281b7b1384a349e785a
 msgid "<a href=\"../reference/io_capabilities.html#page-end-navigation\">Page-End Navigation</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#page-end-navigation\">ページ末尾のナビゲーション</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:180
+#: ../../how-to/io_formats.md:180
 #: f3d25016431e4646a4362a64536ada60
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-supported-classes\">io-formats-en-supported-classes</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-supported-classes\">対応クラス一覧</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:187
+#: ../../how-to/io_formats.md:187
 #: e1f94a2f28aa447cbd539ab2e1353412
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-top\">File I/O Supported Formats Guide</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-top\">ファイル I/O 対応形式ガイド</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:194
+#: ../../how-to/io_formats.md:194
 #: 800fd380b8674b02b131e6c2cbd6e6e1
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-quick\">Quick Selection Table</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-quick\">早見表</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:201
+#: ../../how-to/io_formats.md:201
 #: 8339f44a36424f0ea5964eb236594566
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-basic\">Basic read / write / fetch usage</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-basic\">read / write / fetch の基本的な使い方</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:208
+#: ../../how-to/io_formats.md:208
 #: a226835b71794da792f7092ba582f909
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-a\">GW Standards</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-a\">重力波分野の標準形式</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:215
+#: ../../how-to/io_formats.md:215
 #: 471f69cfd14c4f4dbf25467d2e51caa0
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-b\">Seismic and Geophysical Observation</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-b\">地震と地球物理観測</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:222
+#: ../../how-to/io_formats.md:222
 #: f4cd52f498704a1fabff5eefbb6c44bf
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-c\">General Analysis and Exchange</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-c\">一般的な解析とデータ交換</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:229
+#: ../../how-to/io_formats.md:229
 #: 783037af98f4478085d00f524dbda357
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-d\">Loggers and Instrument Formats</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-d\">ロガーと計測器の形式</a>"
 
-#: ../../home/washimi/SSD2TB/worktrees/gwexpy/docs-953/docs_redesign/how-to/io_formats.md:236
+#: ../../how-to/io_formats.md:236
 #: 43e2cd39f967482197e1d3aca1933d1d
 msgid "<a href=\"../reference/io_capabilities.html#io-formats-en-dev\">Developer Notes</a>"
 msgstr "<a href=\"../reference/io_capabilities.html#io-formats-en-dev\">開発者向け補足</a>"
