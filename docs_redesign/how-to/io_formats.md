@@ -4,6 +4,8 @@ Use a reader that matches the file's schema and the class of data it contains.
 The [I/O capability catalogue](../reference/io_capabilities.md) lists supported
 classes, formats, optional dependencies, time interpretation, and metadata retention.
 
+For Virgo frames and dataDisplay products, see [Virgo data access](virgo_data_access.md).
+
 ## Read an ndscope file
 
 ```python
