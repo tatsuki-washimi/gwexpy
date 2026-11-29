@@ -16,6 +16,13 @@ Goal-oriented recipes. These pages assume you already know the basics
 Supported file formats and direct `.read()` / `.write()` paths.
 :::
 
+:::{grid-item-card} Virgo data access
+:link: virgo_data_access
+:link-type: doc
+
+Read Virgo frames and reuse dataDisplay plot products.
+:::
+
 :::{grid-item-card} {octicon}`plug;1.5em;sd-mr-1` Interop & conversion
 :link: interop
 :link-type: doc
@@ -148,6 +155,7 @@ A gallery of complete, real-world analyses you can adapt.
 :caption: Data and formats
 
 io_formats
+virgo_data_access
 interop
 time_utilities
 ```
