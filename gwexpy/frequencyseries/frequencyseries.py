@@ -845,11 +845,10 @@ class FrequencySeries(
         Normalization: ``"gwpy"`` mode inverts ``TimeSeries.fft`` (GWpy
         convention, ``rfft(x) / n`` with every bin except DC doubled).
         ``"transient"`` mode inverts the transient amplitude spectrum
-        (``rfft(x) / n`` with the bins strictly between DC and Nyquist
-        doubled for even lengths, and every positive-frequency bin doubled
-        for odd lengths). It undoes the doubling for interior positive
-        frequencies while leaving DC and, for even transform lengths, the
-        Nyquist bin unchanged. Transform-length parity includes zero padding.
+        (``rfft(x) / n``, with interior positive bins doubled for even lengths
+        and all positive bins doubled for odd lengths). The inverse halves
+        interior bins only; DC and even-length Nyquist stay unchanged. Parity
+        includes zero padding in the effective transform length.
 
         """
         TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
@@ -883,10 +882,7 @@ class FrequencySeries(
         target_nfft = getattr(self, "_gwex_target_nfft", None) or (n_freq - 1) * 2
         spectrum = self.value.copy()
         if spectrum.shape[-1] > 1:
-            if target_nfft % 2 == 0:
-                spectrum[..., 1:-1] /= 2.0
-            else:
-                spectrum[..., 1:] /= 2.0
+            spectrum[..., 1 : -1 if target_nfft % 2 == 0 else None] /= 2.0
         time_data = np.fft.irfft(spectrum * target_nfft, n=target_nfft)
 
         # derive dt from df and nfft
