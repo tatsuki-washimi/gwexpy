@@ -18,8 +18,9 @@ Use documented public entry points. A generated member listing alone does not
 establish a supported contract. Experimental and implementation-only paths keep
 the status stated in their guide; pre-1.0 APIs are not universally stable.
 See [Known limitations](../about/known_limitations.md),
-[I/O capabilities](io_capabilities.md), and [Conversion capabilities](interop_capabilities.md)
-for supported classes, dependencies, and metadata boundaries.
+[I/O capabilities](io_capabilities.md), [Conversion capabilities](interop_capabilities.md),
+and [Fourier Transform and Spectral Conventions](../explanation/spectral_conventions.md)
+for supported classes, dependencies, metadata boundaries, and spectral normalizations.
 
 ## API by domain
 

@@ -38,7 +38,9 @@ data = TimeSeriesDict.read("measurement.xml", format="xml.diaggui", products="TS
 
 Specify `products` explicitly. This example requires saved time-series data;
 a saved spectral or transfer-function result is a different product. See the
-[DTT workflow](case-studies/case_dttxml_calibration.ipynb) for response data.
+[DTT workflow](case-studies/case_dttxml_calibration.ipynb) for response data,
+and [Fourier Transform and Spectral Conventions](../explanation/spectral_conventions.md)
+for how DiagGui/DTT and Virgo dataDisplay name and normalize saved spectra.
 
 ## Preserve data and metadata
 

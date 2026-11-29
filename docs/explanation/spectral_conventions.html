@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Mathematical definitions and normalization conventions for the Fourier transform, amplitude spectra, PSD and ASD, Parseval's theorem, windows, GWexpy's transient-mode FFT, and how NumPy, SciPy, GWpy, GWexpy, LIGO DTT and Virgo dataDisplay name and scale them." name="description" />
+
+    <title>Fourier Transform and Spectral Conventions &#8212; GWexpy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=27e7dca1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=1db4c2ab"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=ccdb6887"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'explanation/spectral_conventions';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/explanation/spectral_conventions.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Validated Algorithms" href="validated_algorithms.html" />
+    <link rel="prev" title="Numerical Stability and Precision" href="numerical_stability.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  <link rel="alternate" hreflang="en" href="https://tatsuki-washimi.github.io/gwexpy/docs/explanation/spectral_conventions.html" />
+  <link rel="alternate" hreflang="ja" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/explanation/spectral_conventions.html" />
+  <link rel="alternate" hreflang="x-default" href="https://tatsuki-washimi.github.io/gwexpy/docs/explanation/spectral_conventions.html" />
+
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">GWexpy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to/index.html">
+    How-to guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Explanation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about/index.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item"><div class="navbar-item language-switcher">
+    <span class="active">EN / </span>
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/explanation/spectral_conventions.html" title="日本語">
+      <i class="fa-solid fa-language"></i> 日本語</a>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to/index.html">
+    How-to guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Explanation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about/index.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item"><div class="navbar-item language-switcher">
+    <span class="active">EN / </span>
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/explanation/spectral_conventions.html" title="日本語">
+      <i class="fa-solid fa-language"></i> 日本語</a>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Design and concepts</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture and Data Flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="prerequisites_and_conventions.html">Prerequisites and Conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gwexpy_for_gwpy_users.html">GWexpy for GWpy Users</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gwpy_compatibility_policy.html">GWpy Behavioral Compatibility Policy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ecosystem.html">Where GWexpy Sits in the GW Python Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="roadmap.html">Roadmap</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Theory and quality</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="physics_models.html">Physics Models and Analysis Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="numerical_stability.html">Numerical Stability and Precision</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Fourier Transform and Spectral Conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validated_algorithms.html">Validated Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verification_and_quality.html">Verification and Quality Signals</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Explanation</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Fourier Transform and Spectral Conventions</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
+  <span>Development documentation · 0.2.10</span>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/25afdafda09bbabf018688aee953379065a4e13e">25afdafd</a>
+  · Intro examples tested with 0.2.4
+  · <a href="../about/documentation_version.html">Version details</a>
+  · <a href="../about/known_limitations.html">Known limitations</a>
+</div>
+  
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="fourier-transform-and-spectral-conventions">
+<h1>Fourier Transform and Spectral Conventions<a class="headerlink" href="#fourier-transform-and-spectral-conventions" title="Link to this heading">#</a></h1>
+<p>Different analysis tools use different names and normalizations for the same mathematical quantities.
+LIGO DiagGui/DTT labels its default ASD display “Power Spectrum”, and Virgo dataDisplay labels its amplitude-density plot “FFT”.
+A unit label such as <code class="docutils literal notranslate"><span class="pre">V/√Hz</span></code> or <code class="docutils literal notranslate"><span class="pre">nT/Hz</span></code> does not by itself identify the estimator behind a number.
+This page is the shared reference for the definitions, units and normalizations that GWexpy documentation relies on, and for comparing spectra produced by different tools.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>Evidence levels.</strong> Statements are tagged by how they were established.</p>
+<ul class="simple">
+<li><p><strong>[Math]</strong> a general mathematical result, independent of any tool.</p></li>
+<li><p><strong>[Doc]</strong> stated in the official documentation of the tool (cited in <a class="reference internal" href="#spectral-conventions-en-references"><span class="std std-ref">10. References and verification status</span></a>).</p></li>
+<li><p><strong>[Source]</strong> read in the source code of a specific version (cited with the commit or version).</p></li>
+<li><p><strong>[Run]</strong> reproduced by the script that accompanies this page (<a class="reference internal" href="#spectral-conventions-en-numerics"><span class="std std-ref">8. Reproducible numerical examples</span></a>).</p></li>
+<li><p><strong>[Hypothesis]</strong> an interpretation that is not confirmed by any of the above.</p></li>
+</ul>
+<p>Where a source could not be obtained, the page says so and does not fill the gap from the name of an option.</p>
+</div>
+<p>This page does not change any GWexpy behavior.
+Algorithm assumptions stay in <a class="reference internal" href="validated_algorithms.html"><span class="std std-doc">Validated Algorithms</span></a>, the short convention checklist stays in <a class="reference internal" href="prerequisites_and_conventions.html"><span class="std std-doc">Prerequisites and Conventions</span></a>, and API usage stays in the <a class="reference internal" href="../reference/index.html"><span class="std std-doc">API Reference</span></a>.</p>
+<section id="spectral-conventions-en-notation">
+<span id="notation"></span><span id="0-notation"></span><h2>0. Notation<a class="headerlink" href="#spectral-conventions-en-notation" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Symbol</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p>physical unit of the input time series (for example V, Pa, nT)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(x_n\)</span>, <span class="math notranslate nohighlight">\(n=0,\dots,N-1\)</span></p></td>
+<td><p>samples, <span class="math notranslate nohighlight">\(x_n = x(t_0 + n\,\Delta t)\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Delta t\)</span>, <span class="math notranslate nohighlight">\(f_s=1/\Delta t\)</span></p></td>
+<td><p>sample interval and sampling frequency</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p>number of samples in one transform (FFT length, including any zero padding)</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>number of samples of the actual record before padding; <span class="math notranslate nohighlight">\(N \ge L\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(T = N\,\Delta t\)</span></p></td>
+<td><p>duration covered by one transform</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Delta f = 1/T = f_s/N\)</span></p></td>
+<td><p>frequency-bin spacing</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(w_n\)</span></p></td>
+<td><p>window; <span class="math notranslate nohighlight">\(\sum w\)</span> and <span class="math notranslate nohighlight">\(\sum w^2\)</span> are taken over the <span class="math notranslate nohighlight">\(L\)</span> non-padded samples</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(X_k\)</span></p></td>
+<td><p>raw DFT coefficient, <span class="math notranslate nohighlight">\(k=0,\dots,N-1\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="spectral-conventions-en-fundamentals">
+<span id="fourier-transform-fundamentals"></span><span id="1-fourier-transform-fundamentals"></span><h2>1. Fourier transform fundamentals<a class="headerlink" href="#spectral-conventions-en-fundamentals" title="Link to this heading">#</a></h2>
+<section id="continuous-fourier-transform">
+<span id="11-continuous-fourier-transform"></span><h3>1.1 Continuous Fourier transform<a class="headerlink" href="#continuous-fourier-transform" title="Link to this heading">#</a></h3>
+<p>For a signal <span class="math notranslate nohighlight">\(x(t)\)</span> with unit <span class="math notranslate nohighlight">\(U\)</span>, the continuous transform used throughout this page is</p>
+<div class="math notranslate nohighlight">
+\[\tilde{x}(f) = \int_{-\infty}^{\infty} x(t)\, e^{-2\pi i f t}\, dt ,
+\qquad
+x(t) = \int_{-\infty}^{\infty} \tilde{x}(f)\, e^{+2\pi i f t}\, df .\]</div>
+<p>The unit of <span class="math notranslate nohighlight">\(\tilde{x}(f)\)</span> is <span class="math notranslate nohighlight">\(U\cdot\mathrm{s} = U/\mathrm{Hz}\)</span>.
+This sign and scaling (the <span class="math notranslate nohighlight">\(-\)</span> sign in the forward transform, no <span class="math notranslate nohighlight">\(1/\sqrt{2\pi}\)</span>, frequency <span class="math notranslate nohighlight">\(f\)</span> rather than angular frequency) is a convention.
+Physics texts that use <span class="math notranslate nohighlight">\(e^{+i\omega t}\)</span> in the forward transform, or angular frequency, produce complex conjugates or factors of <span class="math notranslate nohighlight">\(2\pi\)</span> of the same physical content.
+<strong>[Math]</strong></p>
+</section>
+<section id="discrete-fourier-transform">
+<span id="12-discrete-fourier-transform"></span><h3>1.2 Discrete Fourier transform<a class="headerlink" href="#discrete-fourier-transform" title="Link to this heading">#</a></h3>
+<p>For <span class="math notranslate nohighlight">\(N\)</span> samples, the DFT in the convention of NumPy, SciPy and FFTW is</p>
+<div class="math notranslate nohighlight">
+\[X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i\, kn/N},
+\qquad
+x_n = \frac{1}{N}\sum_{k=0}^{N-1} X_k\, e^{+2\pi i\, kn/N}.\]</div>
+<p><span class="math notranslate nohighlight">\(X_k\)</span> has the same unit <span class="math notranslate nohighlight">\(U\)</span> as <span class="math notranslate nohighlight">\(x_n\)</span>: it is a plain sum, with no <span class="math notranslate nohighlight">\(\Delta t\)</span> and no <span class="math notranslate nohighlight">\(1/N\)</span>.
+Bin <span class="math notranslate nohighlight">\(k\)</span> corresponds to frequency <span class="math notranslate nohighlight">\(f_k = k\,f_s/N\)</span> for <span class="math notranslate nohighlight">\(0\le k\le N/2\)</span>; bins above <span class="math notranslate nohighlight">\(N/2\)</span> represent negative frequencies <span class="math notranslate nohighlight">\(f_k - f_s\)</span>.
+For real input, <span class="math notranslate nohighlight">\(X_{N-k} = X_k^{*}\)</span> (Hermitian symmetry), so only <span class="math notranslate nohighlight">\(k=0,\dots,\lfloor N/2\rfloor\)</span> carry independent information.
+That one-sided half is what <code class="docutils literal notranslate"><span class="pre">numpy.fft.rfft</span></code> returns.
+<strong>[Math]</strong></p>
+</section>
+<section id="relation-between-the-dft-and-the-continuous-transform">
+<span id="13-relation-between-the-dft-and-the-continuous-transform"></span><h3>1.3 Relation between the DFT and the continuous transform<a class="headerlink" href="#relation-between-the-dft-and-the-continuous-transform" title="Link to this heading">#</a></h3>
+<p>If <span class="math notranslate nohighlight">\(x(t)\)</span> is nonzero only inside the sampled interval, the Riemann sum <span class="math notranslate nohighlight">\(\tilde{x}(f_k)\approx \Delta t\,X_k\)</span> approximates the continuous transform (unit <span class="math notranslate nohighlight">\(U/\mathrm{Hz}\)</span>) up to sampling effects such as aliasing.
+The factor <span class="math notranslate nohighlight">\(\Delta t\)</span> is what turns a unit-<span class="math notranslate nohighlight">\(U\)</span> DFT sum into a density in <span class="math notranslate nohighlight">\(U/\mathrm{Hz}\)</span>.
+It is the reason that “amplitude spectrum” (<span class="math notranslate nohighlight">\(U\)</span>) and “spectral density” (<span class="math notranslate nohighlight">\(U/\mathrm{Hz}\)</span> or <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span>) are different objects.
+<strong>[Math]</strong></p>
+</section>
+<section id="the-fft-is-an-algorithm">
+<span id="14-the-fft-is-an-algorithm"></span><h3>1.4 The FFT is an algorithm<a class="headerlink" href="#the-fft-is-an-algorithm" title="Link to this heading">#</a></h3>
+<p>“FFT” names a family of algorithms that evaluate the DFT in <span class="math notranslate nohighlight">\(O(N\log N)\)</span> operations.
+It does not specify what is plotted.
+After the transform, a tool chooses a scale factor (<span class="math notranslate nohighlight">\(1\)</span>, <span class="math notranslate nohighlight">\(1/N\)</span>, <span class="math notranslate nohighlight">\(\Delta t\)</span>, <span class="math notranslate nohighlight">\(\sqrt{\Delta t/N}\)</span>, <span class="math notranslate nohighlight">\(1/\sum w\)</span>, …), whether to double the one-sided values, whether to apply a window, and whether to take a magnitude.
+Two tools that both “compute an FFT” can therefore report numbers that differ by factors of <span class="math notranslate nohighlight">\(N\)</span>, <span class="math notranslate nohighlight">\(\sqrt{N}\)</span>, <span class="math notranslate nohighlight">\(\sqrt{2}\)</span> or the window’s coherent gain, with equally valid labels.
+<strong>[Math]</strong></p>
+</section>
+<section id="complex-coefficients-and-phase">
+<span id="15-complex-coefficients-and-phase"></span><h3>1.5 Complex coefficients and phase<a class="headerlink" href="#complex-coefficients-and-phase" title="Link to this heading">#</a></h3>
+<p>Write <span class="math notranslate nohighlight">\(X_k = |X_k|\,e^{i\varphi_k}\)</span>.
+With the forward sign <span class="math notranslate nohighlight">\(e^{-i\cdot}\)</span> above, a cosine <span class="math notranslate nohighlight">\(A\cos(2\pi f_k t_n + \phi)\)</span> sampled from <span class="math notranslate nohighlight">\(t=0\)</span> at the first sample gives <span class="math notranslate nohighlight">\(X_k = \tfrac{N A}{2}\,e^{i\phi}\)</span>, so <span class="math notranslate nohighlight">\(\varphi_k=\phi\)</span> is the phase of the cosine <strong>at the first sample of the transformed block</strong>.
+The phase is therefore defined relative to the time origin of the block, not to GPS time or to <span class="math notranslate nohighlight">\(t=0\)</span> of any other clock.
+A delay <span class="math notranslate nohighlight">\(\tau_d\)</span> of the same waveform multiplies the coefficient by <span class="math notranslate nohighlight">\(e^{-2\pi i f \tau_d}\)</span>, which decreases the phase for a positive delay.
+Opposite sign conventions (for example <span class="math notranslate nohighlight">\(e^{+i\omega t}\)</span>) flip the sign of every phase.
+<strong>[Math]</strong></p>
+</section>
+<section id="axes-and-quantities-that-are-tied-together">
+<span id="16-axes-and-quantities-that-are-tied-together"></span><h3>1.6 Axes and quantities that are tied together<a class="headerlink" href="#axes-and-quantities-that-are-tied-together" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Relation</p></th>
+<th class="head"><p>Remark</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sample interval</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Delta t = 1/f_s\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>Observation time of the data</p></td>
+<td><p><span class="math notranslate nohighlight">\(T_{\mathrm{obs}} = L\,\Delta t\)</span></p></td>
+<td><p>physical length of the record</p></td>
+</tr>
+<tr class="row-even"><td><p>Transform duration</p></td>
+<td><p><span class="math notranslate nohighlight">\(T = N\,\Delta t\)</span></p></td>
+<td><p>equals <span class="math notranslate nohighlight">\(T_{\mathrm{obs}}\)</span> only without padding</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bin spacing</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Delta f = 1/T = f_s/N\)</span></p></td>
+<td><p>set by the transform length, <strong>including padding</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>Nyquist frequency</p></td>
+<td><p><span class="math notranslate nohighlight">\(f_s/2\)</span></p></td>
+<td><p>the last bin of an even-length one-sided spectrum</p></td>
+</tr>
+<tr class="row-odd"><td><p>Number of one-sided bins</p></td>
+<td><p><span class="math notranslate nohighlight">\(\lfloor N/2\rfloor + 1\)</span></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="math notranslate nohighlight">\(\Delta f\)</span> is the spacing of the output grid.
+It is not the same thing as the frequency resolution (the ability to separate two lines), which is set by <span class="math notranslate nohighlight">\(T_{\mathrm{obs}}\)</span> and the window (<a class="reference internal" href="#spectral-conventions-en-windows"><span class="std std-ref">4. Windows and spectral density estimation</span></a>).</p>
+</section>
+</section>
+<section id="spectral-conventions-en-quantities">
+<span id="spectral-quantities-and-units"></span><span id="2-spectral-quantities-and-units"></span><h2>2. Spectral quantities and units<a class="headerlink" href="#spectral-conventions-en-quantities" title="Link to this heading">#</a></h2>
+<p>All formulas below are for a real input of unit <span class="math notranslate nohighlight">\(U\)</span> and a <strong>one-sided</strong> spectrum (<span class="math notranslate nohighlight">\(0\le f\le f_s/2\)</span>).
+Let <span class="math notranslate nohighlight">\(w_n\)</span> be a window of <span class="math notranslate nohighlight">\(L\)</span> samples (<span class="math notranslate nohighlight">\(w_n=1\)</span> for the rectangular window) and <span class="math notranslate nohighlight">\(\mathrm{rfft}\)</span> the DFT of the windowed, optionally zero-padded block.
+Write <span class="math notranslate nohighlight">\(S_1=\sum_n w_n\)</span> and <span class="math notranslate nohighlight">\(S_2=\sum_n w_n^2\)</span>.
+Define the interior bins as <span class="math notranslate nohighlight">\(0&lt;k&lt;N/2\)</span>, and let <span class="math notranslate nohighlight">\(m_k=1\)</span> at DC (<span class="math notranslate nohighlight">\(k=0\)</span>) and at the even-length Nyquist bin (<span class="math notranslate nohighlight">\(k=N/2\)</span>), and <span class="math notranslate nohighlight">\(m_k=2\)</span> at all other (interior) bins.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Definition (bin <span class="math notranslate nohighlight">\(k\)</span>)</p></th>
+<th class="head"><p>Unit</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Raw DFT coefficient</p></td>
+<td><p><span class="math notranslate nohighlight">\(X_k=\sum_n w_n x_n e^{-2\pi i kn/N}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p>NumPy <code class="docutils literal notranslate"><span class="pre">fft</span></code>/<code class="docutils literal notranslate"><span class="pre">rfft</span></code>; no scaling at all</p></td>
+</tr>
+<tr class="row-odd"><td><p>Complex amplitude spectrum</p></td>
+<td><p><span class="math notranslate nohighlight">\(C_k = m_k X_k / S_1\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\lvert C_k\rvert\)</span> is the amplitude of a sinusoid in that bin; keeps the phase</p></td>
+</tr>
+<tr class="row-even"><td><p>Peak amplitude spectrum</p></td>
+<td><p><span class="math notranslate nohighlight">\(\lvert C_k\rvert\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span> (peak)</p></td>
+<td><p>for a sinusoid <span class="math notranslate nohighlight">\(A\sin(2\pi f_k t)\)</span>, <span class="math notranslate nohighlight">\(\lvert C_k\rvert = A\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Coherent-gain-normalized RMS amplitude spectrum</p></td>
+<td><p><span class="math notranslate nohighlight">\(\sqrt{P_k}\)</span> (<span class="math notranslate nohighlight">\(\lvert C_k\rvert/\sqrt{2}\)</span> interior; <span class="math notranslate nohighlight">\(\lvert C_k\rvert\)</span> at DC/Nyquist)</p></td>
+<td><p><span class="math notranslate nohighlight">\(U_{\mathrm{rms}}\)</span></p></td>
+<td><p>equals <span class="math notranslate nohighlight">\(\mathrm{ASD}_k\sqrt{\mathrm{ENBW}}\)</span>; distinct from bin RMS (<span class="math notranslate nohighlight">\(\mathrm{ASD}_k\sqrt{\Delta f}\)</span>) except for an unpadded rectangular window</p></td>
+</tr>
+<tr class="row-even"><td><p>Coherent-gain-normalized power spectrum</p></td>
+<td><p><span class="math notranslate nohighlight">\(P_k = m_k\lvert X_k\rvert^2 / S_1^{2}\)</span> (<span class="math notranslate nohighlight">\(\tfrac12\lvert C_k\rvert^2\)</span> interior; <span class="math notranslate nohighlight">\(\lvert C_k\rvert^2\)</span> at DC/Nyquist)</p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2\)</span></p></td>
+<td><p>SciPy <code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code>; sum over bins is <strong>not</strong> the total power for non-rectangular windows</p></td>
+</tr>
+<tr class="row-odd"><td><p>Power spectral density</p></td>
+<td><p><span class="math notranslate nohighlight">\(S_k = m_k\,\Delta t\,\lvert X_k\rvert^2 / S_2\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}\)</span></p></td>
+<td><p>SciPy <code class="docutils literal notranslate"><span class="pre">scaling=&quot;density&quot;</span></code>, GWpy/GWexpy <code class="docutils literal notranslate"><span class="pre">psd</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Amplitude spectral density</p></td>
+<td><p><span class="math notranslate nohighlight">\(\sqrt{S_k}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span></p></td>
+<td><p>GWpy/GWexpy <code class="docutils literal notranslate"><span class="pre">asd</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Bin-integrated power</p></td>
+<td><p><span class="math notranslate nohighlight">\(S_k\,\Delta f\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2\)</span></p></td>
+<td><p>PSD integrated over one bin of width <span class="math notranslate nohighlight">\(\Delta f\)</span>; its square root <span class="math notranslate nohighlight">\(\sqrt{S_k\,\Delta f}=\mathrm{ASD}_k\sqrt{\Delta f}\)</span> is the <strong>bin RMS</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>[Math]</strong> for the definitions; the tool names in the notes are verified in <a class="reference internal" href="#spectral-conventions-en-tools"><span class="std std-ref">6. Names and normalizations in each tool</span></a>.</p>
+<section id="which-conversions-are-exact">
+<span id="21-which-conversions-are-exact"></span><h3>2.1 Which conversions are exact<a class="headerlink" href="#which-conversions-are-exact" title="Link to this heading">#</a></h3>
+<p>Let <span class="math notranslate nohighlight">\(\mathrm{ENBW}\)</span> be the equivalent noise bandwidth of the window and <span class="math notranslate nohighlight">\(\mathrm{CG}\)</span> its coherent gain,</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{ENBW} = \frac{f_s\,S_2}{S_1^{2}} ,\qquad
+\mathrm{CG} = \frac{S_1}{L}\ \text{(for an unpadded record, } L=N\text{)} .\]</div>
+<p>For an unpadded record, <span class="math notranslate nohighlight">\(\mathrm{ENBW}=\Delta f\cdot N S_2/S_1^2\)</span>, which is <span class="math notranslate nohighlight">\(\Delta f\)</span> for the rectangular window and <span class="math notranslate nohighlight">\(1.5\,\Delta f\)</span> for the Hann window.
+The ratio of the power spectrum to the PSD is then exactly this bandwidth:</p>
+<div class="math notranslate nohighlight">
+\[\frac{P_k}{S_k} = \frac{m_k|X_k|^2/S_1^{2}}{m_k\Delta t\,|X_k|^2/S_2}
+= \frac{S_2}{\Delta t\,S_1^{2}} = \mathrm{ENBW}\quad[\mathrm{Hz}] ,\]</div>
+<p>and it does not depend on zero padding, because <span class="math notranslate nohighlight">\(S_1\)</span> and <span class="math notranslate nohighlight">\(S_2\)</span> are sums over the real samples.
+This matches the statement in the SciPy documentation that the ratio of the <code class="docutils literal notranslate"><span class="pre">spectrum</span></code> scaling to the <code class="docutils literal notranslate"><span class="pre">density</span></code> scaling is <code class="docutils literal notranslate"><span class="pre">sum(abs(window)**2)*fs</span> <span class="pre">/</span> <span class="pre">abs(sum(window))**2</span></code> <strong>[Doc]</strong>.
+Consequences, all <strong>[Math]</strong>:</p>
+<ul class="simple">
+<li><p><strong>Bin RMS versus coherent-gain-normalized RMS amplitude.</strong>
+The <strong>bin RMS</strong> is <span class="math notranslate nohighlight">\(\sqrt{S_k\,\Delta f} = \mathrm{ASD}_k\,\sqrt{\Delta f}\)</span> by definition: it is the square root of the physical power integrated over one frequency bin of width <span class="math notranslate nohighlight">\(\Delta f\)</span>.
+The <strong>coherent-gain-normalized RMS amplitude</strong> is <span class="math notranslate nohighlight">\(|C_k|/\sqrt{2} = \mathrm{ASD}_k\,\sqrt{\mathrm{ENBW}}\)</span> (interior bins).
+These two quantities coincide <strong>only for an unpadded rectangular window</strong>, where <span class="math notranslate nohighlight">\(\mathrm{ENBW}=\Delta f\)</span>.
+For a Hann window without padding, <span class="math notranslate nohighlight">\(\mathrm{ENBW}=1.5\,\Delta f\)</span>, so the coherent-gain-normalized RMS amplitude is <span class="math notranslate nohighlight">\(\sqrt{1.5}\)</span> times the bin RMS, while the bin RMS itself remains <span class="math notranslate nohighlight">\(\mathrm{ASD}_k\,\sqrt{\Delta f}\)</span>.</p></li>
+<li><p><strong>PSD multiplied by the bin width</strong> (<span class="math notranslate nohighlight">\(S_k\Delta f\)</span>) is the physically integrated power in the bin.
+<strong>SciPy’s <code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code></strong> (<span class="math notranslate nohighlight">\(P_k\)</span>) is a different quantity: it is normalized so that a sinusoid centered on a bin reads its correct power, which makes it larger than <span class="math notranslate nohighlight">\(S_k\Delta f\)</span> by the factor <span class="math notranslate nohighlight">\(\mathrm{ENBW}/\Delta f\)</span> (1.5 for Hann).
+Summing <span class="math notranslate nohighlight">\(P_k\)</span> over the bins that a line leaks into overcounts its power by the same factor (Section <a class="reference internal" href="#spectral-conventions-en-numerics"><span class="std std-ref">8. Reproducible numerical examples</span></a>, Table 4).</p></li>
+<li><p><strong>Peak versus RMS</strong> is a factor <span class="math notranslate nohighlight">\(\sqrt2\)</span> <strong>only for a sinusoid</strong>.
+A broadband noise has no peak amplitude, and the “peak amplitude spectrum” <span class="math notranslate nohighlight">\(|C_k|\)</span> of noise is just <span class="math notranslate nohighlight">\(\sqrt2\)</span> times its coherent-gain-normalized RMS amplitude with no physical meaning of its own.</p></li>
+<li><p><strong>Complex spectrum versus its magnitude</strong>: the complex spectrum keeps the phase and can be inverted; the magnitude cannot.
+Averaging complex values, averaging magnitudes and averaging powers give different results for non-coherent data (<a class="reference internal" href="#spectral-conventions-en-averaging"><span class="std std-ref">4.5 Amplitude averaging, power averaging and the median</span></a>).</p></li>
+<li><p><strong>A line and noise scale differently.</strong>
+For a sinusoid the peak amplitude spectrum does not depend on <span class="math notranslate nohighlight">\(T\)</span>, while the ASD of the line grows as <span class="math notranslate nohighlight">\(A\sqrt{T/2}\)</span> (rectangular window).
+For stationary noise the peak amplitude level falls as <span class="math notranslate nohighlight">\(1/\sqrt{T}\)</span>, while the ASD does not depend on <span class="math notranslate nohighlight">\(T\)</span>.
+Units alone cannot tell which behavior a plot has.</p></li>
+</ul>
+</section>
+<section id="the-name-power-spectrum">
+<span id="22-the-name-power-spectrum"></span><h3>2.2 The name “Power Spectrum”<a class="headerlink" href="#the-name-power-spectrum" title="Link to this heading">#</a></h3>
+<p>“Power Spectrum” is used for at least three different things.</p>
+<ol class="arabic simple">
+<li><p><strong>A mathematical object</strong>: the squared magnitude of the Fourier coefficients, <span class="math notranslate nohighlight">\(U^2\)</span> (<span class="math notranslate nohighlight">\(P_k\)</span> above, or <span class="math notranslate nohighlight">\(|X_k|^2\)</span>).</p></li>
+<li><p><strong>SciPy and similar libraries</strong>: <code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code>, in <span class="math notranslate nohighlight">\(U^2\)</span>, coherent-gain normalized.</p></li>
+<li><p><strong>A GUI label</strong>: LIGO DiagGui/DTT’s plot called “Power Spectrum” is, in the source examined, an amplitude spectral density in <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span> (<a class="reference internal" href="#spectral-conventions-en-tools"><span class="std std-ref">6. Names and normalizations in each tool</span></a>).</p></li>
+</ol>
+<p>Always resolve the label to a formula and a unit before comparing two spectra.</p>
+</section>
+</section>
+<section id="spectral-conventions-en-parseval">
+<span id="parseval-s-theorem-rms-and-brms"></span><span id="3-parsevals-theorem-rms-and-brms"></span><h2>3. Parseval’s theorem, RMS and BRMS<a class="headerlink" href="#spectral-conventions-en-parseval" title="Link to this heading">#</a></h2>
+<section id="discrete-parseval-theorem">
+<span id="31-discrete-parseval-theorem"></span><h3>3.1 Discrete Parseval theorem<a class="headerlink" href="#discrete-parseval-theorem" title="Link to this heading">#</a></h3>
+<p>For the unwindowed DFT of <span class="math notranslate nohighlight">\(N\)</span> real samples <strong>[Math]</strong>,</p>
+<div class="math notranslate nohighlight">
+\[\sum_{n=0}^{N-1} x_n^2 = \frac{1}{N}\sum_{k=0}^{N-1} |X_k|^2 ,
+\qquad\text{so}\qquad
+\overline{x^2} \equiv \frac1N\sum_n x_n^2 = \frac{1}{N^2}\sum_{k=0}^{N-1}|X_k|^2 .\]</div>
+<p>Folding the negative-frequency half onto the positive half gives the one-sided form: interior bins carry <span class="math notranslate nohighlight">\(2|X_k|^2\)</span>, while DC (<span class="math notranslate nohighlight">\(k=0\)</span>) and the Nyquist bin (<span class="math notranslate nohighlight">\(k=N/2\)</span>, even <span class="math notranslate nohighlight">\(N\)</span> only) are their own mirror images and are counted <strong>once</strong>.
+This is why one-sided PSDs double every bin except DC and Nyquist.
+With the rectangular window, one segment and no detrending,</p>
+<div class="math notranslate nohighlight">
+\[\sum_{k=0}^{\lfloor N/2\rfloor} S_k\,\Delta f = \overline{x^2}
+\quad\text{(mean square, including the DC offset).}\]</div>
+<p><strong>[Run]</strong>: for 8 s of seeded white noise plus a 3 V offset at 1024 Hz, <span class="math notranslate nohighlight">\(\sum S_k\Delta f = 10.1157\,\mathrm{V^2}\)</span> and <span class="math notranslate nohighlight">\(\overline{x^2}=10.1157\,\mathrm{V^2}\)</span>.</p>
+</section>
+<section id="mean-square-variance-and-rms">
+<span id="32-mean-square-variance-and-rms"></span><h3>3.2 Mean square, variance and RMS<a class="headerlink" href="#mean-square-variance-and-rms" title="Link to this heading">#</a></h3>
+<p><span class="math notranslate nohighlight">\(\overline{x^2} = \sigma^2 + \bar{x}^2\)</span>: the mean square is the variance plus the squared mean.
+For a <strong>single segment with a rectangular window</strong>, Parseval’s theorem gives an exact algebraic equality: <span class="math notranslate nohighlight">\(\sum S_k\,\Delta f = \overline{x^2}\)</span> without detrending, and <span class="math notranslate nohighlight">\(\sum S_k\,\Delta f = \sigma^2\)</span> when the segment mean is subtracted (<code class="docutils literal notranslate"><span class="pre">detrend=&quot;constant&quot;</span></code>).
+For a <strong>general window</strong> <span class="math notranslate nohighlight">\(w_n\)</span> on a single detrended segment, the PSD is normalized by <span class="math notranslate nohighlight">\(S_2=\sum w_n^2\)</span>, so Parseval’s theorem gives the <strong>window-weighted</strong> mean square</p>
+<div class="math notranslate nohighlight">
+\[\sum_{k=0}^{\lfloor N/2\rfloor} S_k\,\Delta f = \frac{1}{S_2}\sum_{n=0}^{L-1} w_n^2\,(x_n - \bar{x})^2,\]</div>
+<p>which differs from the unweighted sample variance <span class="math notranslate nohighlight">\(\sigma^2\)</span> of that block.
+<strong>Welch’s method</strong> averages these window-weighted periodograms across overlapping segments, and SciPy’s <code class="docutils literal notranslate"><span class="pre">welch</span></code> (and GWpy/GWexpy <code class="docutils literal notranslate"><span class="pre">psd</span></code>) use <code class="docutils literal notranslate"><span class="pre">detrend=&quot;constant&quot;</span></code> by default.
+Thus <span class="math notranslate nohighlight">\(\sum S_k\,\Delta f \approx \sigma^2\)</span> holds in expectation for stationary data (and approximately for long records), rather than as an exact algebraic identity for a finite realization.
+<strong>[Run]</strong>: for the 8 s record above with <code class="docutils literal notranslate"><span class="pre">detrend=&quot;constant&quot;</span></code>, a single rectangular segment gives <span class="math notranslate nohighlight">\(\sum S_k\Delta f = 1.02699\,\mathrm{V^2}\)</span>, matching the sample variance exactly, whereas a Hann/50 %-overlap Welch estimate gives <span class="math notranslate nohighlight">\(1.02205\,\mathrm{V^2}\)</span>.
+A linear detrend removes a trend as well, and any DC or slow drift in the band below the first bin is lost.</p>
+</section>
+<section id="rms-and-brms-from-a-psd-or-asd">
+<span id="33-rms-and-brms-from-a-psd-or-asd"></span><h3>3.3 RMS and BRMS from a PSD or ASD<a class="headerlink" href="#rms-and-brms-from-a-psd-or-asd" title="Link to this heading">#</a></h3>
+<p>The band-limited RMS of the fluctuation part is</p>
+<div class="math notranslate nohighlight">
+\[x_{\mathrm{rms}}(f_1,f_2) = \sqrt{\int_{f_1}^{f_2} S(f)\,df}
+\;\approx\;\sqrt{\sum_{f_k\in[f_1,f_2]} S_k\,\Delta f}
+= \sqrt{\sum_{f_k\in[f_1,f_2]} \mathrm{ASD}_k^2\,\Delta f}.\]</div>
+<p>Conditions that must hold for this to equal the true band RMS <strong>[Math]</strong>:</p>
+<ul class="simple">
+<li><p>the PSD is a proper one-sided density normalized by <span class="math notranslate nohighlight">\(S_2\)</span> (window-corrected), as for <code class="docutils literal notranslate"><span class="pre">scaling=&quot;density&quot;</span></code>; it is <strong>not</strong> valid to sum the <code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code> values for a window other than the rectangular one;</p></li>
+<li><p>the signal is stationary over the averaged data, and the band edges are wide compared with <span class="math notranslate nohighlight">\(\Delta f\)</span> and the window’s main lobe, so that the leakage across the edges is negligible;</p></li>
+<li><p>DC and slow trends are handled as in Section 3.2 (the band excludes DC unless the mean is meant to be included).</p></li>
+</ul>
+<p><strong>[Run]</strong>: for a 100 Hz sinusoid (<span class="math notranslate nohighlight">\(A=2\)</span> V, RMS <span class="math notranslate nohighlight">\(\sqrt2\)</span> V) plus seeded unit white noise sampled at 1024 Hz, the 90–110 Hz band RMS integrated from a Hann/50 %-overlap Welch PSD is <span class="math notranslate nohighlight">\(1.4268\,\mathrm{V}\)</span>, against <span class="math notranslate nohighlight">\(1.4280\,\mathrm{V}\)</span> expected from <span class="math notranslate nohighlight">\(\sqrt{A^2/2 + 20\,\mathrm{Hz}\cdot 2\sigma^2/f_s}\)</span>.</p>
+<p>Virgo dataDisplay’s <code class="docutils literal notranslate"><span class="pre">rms</span></code> curve in the FFT plot is described, in the manual, as the integrated rms computed over the FFT module from the Nyquist frequency down to 0 Hz, whose value at 0 Hz is the rms of the signal <strong>[Doc]</strong>.
+That is a cumulative integral from high to low frequency, which is a different presentation from a band-limited <span class="math notranslate nohighlight">\(\sqrt{\sum S\Delta f}\)</span> at fixed edges.
+Its exact scaling beyond this description was not verified.</p>
+</section>
+</section>
+<section id="spectral-conventions-en-windows">
+<span id="windows-and-spectral-density-estimation"></span><span id="4-windows-and-spectral-density-estimation"></span><h2>4. Windows and spectral density estimation<a class="headerlink" href="#spectral-conventions-en-windows" title="Link to this heading">#</a></h2>
+<section id="window-constants">
+<span id="41-window-constants"></span><h3>4.1 Window constants<a class="headerlink" href="#window-constants" title="Link to this heading">#</a></h3>
+<p>For a window <span class="math notranslate nohighlight">\(w_n\)</span> of <span class="math notranslate nohighlight">\(N\)</span> samples (periodic form, as used by <code class="docutils literal notranslate"><span class="pre">scipy.signal.get_window</span></code> with its default <code class="docutils literal notranslate"><span class="pre">fftbins=True</span></code>), <strong>[Math]</strong> and <strong>[Run]</strong>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Window (no padding)</p></th>
+<th class="head"><p>Coherent gain <span class="math notranslate nohighlight">\(\mathrm{CG}=S_1/N\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\mathrm{ENBW}/\Delta f\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\sqrt{\mathrm{ENBW}/\Delta f}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Rectangular (<code class="docutils literal notranslate"><span class="pre">boxcar</span></code>)</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hann</p></td>
+<td><p>0.5</p></td>
+<td><p>1.5</p></td>
+<td><p>1.2247</p></td>
+</tr>
+<tr class="row-even"><td><p>Flat top (SciPy)</p></td>
+<td><p>0.2156</p></td>
+<td><p>3.770</p></td>
+<td><p>1.942</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Applying a window multiplies the data by <span class="math notranslate nohighlight">\(w_n\)</span> before the transform.
+The <strong>coherent gain</strong> is the factor by which the window lowers the peak of a sinusoid centered on a bin: with a Hann window the uncorrected amplitude reads <span class="math notranslate nohighlight">\(A/2\)</span>.
+The corrected value divides by <span class="math notranslate nohighlight">\(\mathrm{CG}\)</span>, which is what <span class="math notranslate nohighlight">\(C_k=2X_k/S_1\)</span> does.
+The <strong>ENBW</strong> is the width of a rectangle of height equal to the window’s peak power response that has the same area as the window’s power response.
+It sets how much broadband noise power the window admits relative to a rectangular window, and therefore how an amplitude-normalized spectrum converts to a density (Section 2.1).</p>
+</section>
+<section id="bin-spacing-enbw-and-resolving-power">
+<span id="42-bin-spacing-enbw-and-resolving-power"></span><h3>4.2 Bin spacing, ENBW and resolving power<a class="headerlink" href="#bin-spacing-enbw-and-resolving-power" title="Link to this heading">#</a></h3>
+<p>Three widths are routinely confused.</p>
+<ul class="simple">
+<li><p><strong>Bin spacing</strong> <span class="math notranslate nohighlight">\(\Delta f=1/T\)</span>: the grid of the output, set by the transform length, <strong>including padding</strong>.</p></li>
+<li><p><strong>ENBW</strong> <span class="math notranslate nohighlight">\(=f_s S_2/S_1^2\)</span>: the noise bandwidth of the window, set by the window and the <strong>non-padded</strong> record length (it equals <span class="math notranslate nohighlight">\(\Delta f\cdot N S_2/S_1^2\)</span> without padding).</p></li>
+<li><p><strong>Frequency resolution</strong>: the ability to separate two nearby lines, set by the main-lobe width of the window and the observation time <span class="math notranslate nohighlight">\(T_{\mathrm{obs}}\)</span>, roughly <span class="math notranslate nohighlight">\(\gtrsim 1/T_{\mathrm{obs}}\)</span> (wider for a tapered window).</p></li>
+</ul>
+<p><strong>Zero padding</strong> (increasing <span class="math notranslate nohighlight">\(N\)</span> at fixed <span class="math notranslate nohighlight">\(L\)</span>) shrinks the bin spacing and interpolates the spectrum of the same finite record.
+It <strong>does not improve the resolving power</strong>: the main lobe has the same width and no new information is added.
+It also changes the meaning of a <span class="math notranslate nohighlight">\(1/N\)</span> normalization: a <span class="math notranslate nohighlight">\(1/N\)</span> transform scales the amplitude by <span class="math notranslate nohighlight">\(L/N\)</span> (<a class="reference internal" href="#spectral-conventions-en-transient"><span class="std std-ref">5. GWexpy transient-mode FFT</span></a>), whereas <span class="math notranslate nohighlight">\(S_1\)</span> and <span class="math notranslate nohighlight">\(S_2\)</span> are computed over the real samples and are not affected.</p>
+<p><strong>[Run]</strong>, 2 s sinusoid (<span class="math notranslate nohighlight">\(A=2\)</span> V, 100 Hz) padded to 8 s:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Result</p></th>
+<th class="head"><p>Interpretation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries.fft(nfft=8192)</span></code> peak (GWpy convention, <span class="math notranslate nohighlight">\(1/N\)</span>)</p></td>
+<td><p>0.5 V</p></td>
+<td><p>scaled by <span class="math notranslate nohighlight">\(L/N=1/4\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(2\lvert X_k\rvert/S_1\)</span> peak with <span class="math notranslate nohighlight">\(S_1\)</span> over the real samples</p></td>
+<td><p>2.0 V</p></td>
+<td><p>amplitude preserved</p></td>
+</tr>
+<tr class="row-even"><td><p>ASD peak (SciPy <code class="docutils literal notranslate"><span class="pre">welch</span></code>, <code class="docutils literal notranslate"><span class="pre">nperseg</span></code>=2048, <code class="docutils literal notranslate"><span class="pre">nfft</span></code>=8192)</p></td>
+<td><p>2.0 V/√Hz</p></td>
+<td><p>equals <span class="math notranslate nohighlight">\(A\sqrt{L/2}\)</span> with <span class="math notranslate nohighlight">\(L=2\)</span> s, <strong>not</strong> <span class="math notranslate nohighlight">\(T=8\)</span> s</p></td>
+</tr>
+<tr class="row-odd"><td><p>White-noise ASD level, same padding</p></td>
+<td><p>0.04504 V/√Hz</p></td>
+<td><p>equals the unpadded level; expected <span class="math notranslate nohighlight">\(\sqrt{2\sigma^2/f_s}=0.04419\)</span> for the infinite-sample mean</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The bin spacing falls from 0.5 Hz to 0.125 Hz in this example while the resolving width stays about <span class="math notranslate nohighlight">\(1/L=0.5\)</span> Hz.</p>
+</section>
+<section id="spectral-leakage">
+<span id="43-spectral-leakage"></span><h3>4.3 Spectral leakage<a class="headerlink" href="#spectral-leakage" title="Link to this heading">#</a></h3>
+<p>A finite record is the product of the signal and a rectangular gate, so each line is convolved with the gate’s spectrum, a sinc function with slowly decaying sidelobes.
+A line that does not sit on a bin center spreads over many bins.
+A taper (Hann, flat top) lowers the sidelobes at the price of a wider main lobe and a larger ENBW.
+For lines that must be read as amplitudes, a flat-top window keeps the peak reading nearly independent of the offset from a bin center; for broadband noise a Hann window with overlap is the usual compromise.</p>
+</section>
+<section id="welch-s-method-and-overlap">
+<span id="44-welchs-method-and-overlap"></span><h3>4.4 Welch’s method and overlap<a class="headerlink" href="#welch-s-method-and-overlap" title="Link to this heading">#</a></h3>
+<p>Welch’s method splits the record into segments of <span class="math notranslate nohighlight">\(N\)</span> samples that may overlap, windows each, computes the one-sided PSD of each, and averages the PSDs.
+Averaging <span class="math notranslate nohighlight">\(K\)</span> independent segments reduces the relative standard deviation of the PSD estimate roughly as <span class="math notranslate nohighlight">\(1/\sqrt{K}\)</span>.
+Overlap recovers some of the data that a taper gives little weight; for a Hann window 50 % overlap is the common choice, and SciPy’s documentation describes it as a reasonable trade-off <strong>[Doc]</strong>.
+Overlapping segments are correlated, so the effective number of independent averages is smaller than the number of segments.
+The frequency resolution is not improved by averaging: it stays set by the segment length <span class="math notranslate nohighlight">\(T\)</span>.</p>
+</section>
+<section id="spectral-conventions-en-averaging">
+<span id="amplitude-averaging-power-averaging-and-the-median"></span><span id="45-amplitude-averaging-power-averaging-and-the-median"></span><h3>4.5 Amplitude averaging, power averaging and the median<a class="headerlink" href="#spectral-conventions-en-averaging" title="Link to this heading">#</a></h3>
+<p>Let <span class="math notranslate nohighlight">\(a_k^{(m)}=\sqrt{S_k^{(m)}}\)</span> be the single-segment ASD estimate (in <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span>) of bin <span class="math notranslate nohighlight">\(k\)</span> in segment <span class="math notranslate nohighlight">\(m\)</span>.
+For stationary complex Gaussian noise, <span class="math notranslate nohighlight">\(S_k^{(m)}\)</span> is exponentially distributed with mean <span class="math notranslate nohighlight">\(\mathrm{PSD}_k\)</span>, so <span class="math notranslate nohighlight">\(a_k^{(m)}\)</span> follows a Rayleigh distribution.
+In the <strong>limit of many independent segments (<span class="math notranslate nohighlight">\(K\to\infty\)</span>)</strong>, three common estimators of the stationary noise ASD converge to different values <strong>[Math]</strong>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Estimator</p></th>
+<th class="head"><p>Definition</p></th>
+<th class="head"><p>Large-<span class="math notranslate nohighlight">\(K\)</span> limit for Gaussian white noise</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Power average (Welch)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\sqrt{\langle (a^{(m)})^2\rangle}\)</span></p></td>
+<td><p>the true ASD</p></td>
+</tr>
+<tr class="row-odd"><td><p>Amplitude (magnitude) average</p></td>
+<td><p><span class="math notranslate nohighlight">\(\langle a^{(m)}\rangle\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\tfrac{\sqrt\pi}{2}\,\mathrm{ASD}=0.8862\,\mathrm{ASD}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Median of the amplitude, uncorrected</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathrm{median}(a^{(m)})\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\sqrt{\ln 2}\,\mathrm{ASD}=0.8326\,\mathrm{ASD}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Because <span class="math notranslate nohighlight">\(a_k^{(m)}\)</span> is Rayleigh-distributed, its expectation is below the root-mean-square.
+Averaging amplitudes therefore does <strong>not</strong> converge to <span class="math notranslate nohighlight">\(\sqrt{\text{averaged power}}\)</span> as <span class="math notranslate nohighlight">\(K\to\infty\)</span>, and the uncorrected median converges to a lower value still unless a bias correction is applied.
+GWpy’s <code class="docutils literal notranslate"><span class="pre">median</span></code> average applies a bias correction for Gaussian noise (so that it estimates the same PSD as the mean), and its default PSD method is <code class="docutils literal notranslate"><span class="pre">median</span></code> <strong>[Source]</strong>.
+For data with glitches or lines that are not present in every segment, the median is more robust than the mean; for stationary Gaussian noise they agree after correction.</p>
+<p><strong>[Run]</strong>: for 1024 s of seeded white noise at 1024 Hz, Hann window, 1 s segments and 50 % overlap (2047 segments), the ratio to the true ASD is 1.0004 (power mean, equal to <code class="docutils literal notranslate"><span class="pre">TimeSeries.asd(method=&quot;welch&quot;)</span></code>), 0.8867 (magnitude average; expected 0.8862), 0.8334 (uncorrected median of magnitudes; expected 0.8326), and 1.0008 for <code class="docutils literal notranslate"><span class="pre">TimeSeries.asd(method=&quot;median&quot;)</span></code>.</p>
+</section>
+</section>
+<section id="spectral-conventions-en-transient">
+<span id="gwexpy-transient-mode-fft"></span><span id="5-gwexpy-transient-mode-fft"></span><h2>5. GWexpy transient-mode FFT<a class="headerlink" href="#spectral-conventions-en-transient" title="Link to this heading">#</a></h2>
+<p>This section is derived from the current source of <code class="docutils literal notranslate"><span class="pre">TimeSeries.fft(mode=&quot;transient&quot;)</span></code> (<code class="docutils literal notranslate"><span class="pre">gwexpy/timeseries/_spectral_fourier.py</span></code>, <code class="docutils literal notranslate"><span class="pre">_fft_transient</span></code>), its inverse <code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft</span></code> (<code class="docutils literal notranslate"><span class="pre">gwexpy/frequencyseries/frequencyseries.py</span></code>) and the tests in <code class="docutils literal notranslate"><span class="pre">tests/timeseries/test_fft.py</span></code>.
+The name “transient” was not used to infer the specification.</p>
+<section id="purpose">
+<span id="51-purpose"></span><h3>5.1 Purpose<a class="headerlink" href="#purpose" title="Link to this heading">#</a></h3>
+<p>The mode provides a one-sided <strong>complex amplitude spectrum with a built-in inverse and padding bookkeeping</strong> for a finite record: it can pad the record (left and right, with zeros or by reflection), choose a convenient transform length, and <code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft()</span></code> restores the original samples, trimming the padding <strong>[Source]</strong>.
+It is intended for analyzing the Fourier content of a single finite segment, such as a transient, and for round trips such as filtering in the frequency domain.
+It is not a density estimator and applies no window and no averaging.</p>
+</section>
+<section id="definition">
+<span id="52-definition"></span><h3>5.2 Definition<a class="headerlink" href="#definition" title="Link to this heading">#</a></h3>
+<p>Let <span class="math notranslate nohighlight">\(x_0,\dots,x_{L-1}\)</span> be the samples (after any padding, <span class="math notranslate nohighlight">\(N\)</span> samples) and <span class="math notranslate nohighlight">\(X_k=\sum_{n=0}^{N-1}x_n e^{-2\pi i kn/N}\)</span> the unwindowed DFT of the padded block, computed with <code class="docutils literal notranslate"><span class="pre">numpy.fft.rfft</span></code>.
+The returned coefficients are <strong>[Source]</strong></p>
+<div class="math notranslate nohighlight">
+\[\begin{split}c_k = m_k\,\frac{X_k}{N},
+\qquad
+m_k=\begin{cases}
+1 &amp; k=0\ \text{(DC)},\\
+1 &amp; k=N/2\ \text{with } N \text{ even (Nyquist)},\\
+2 &amp; \text{all other } k=1,\dots,\lfloor N/2\rfloor .
+\end{cases}\end{split}\]</div>
+<p>In words: <span class="math notranslate nohighlight">\(c_k = \mathrm{rfft}(x)/N\)</span> with every bin doubled except DC and, for even <span class="math notranslate nohighlight">\(N\)</span>, the Nyquist bin.
+The output unit is the unit <span class="math notranslate nohighlight">\(U\)</span> of the input (not <span class="math notranslate nohighlight">\(U/\mathrm{Hz}\)</span>), and the frequency axis is <span class="math notranslate nohighlight">\(f_k = k\,f_s/N\)</span> with <span class="math notranslate nohighlight">\(N\)</span> the <strong>padded</strong> length (<code class="docutils literal notranslate"><span class="pre">numpy.fft.rfftfreq</span></code>).
+The output is complex and its length is <span class="math notranslate nohighlight">\(\lfloor N/2\rfloor+1\)</span>.</p>
+<p><strong>Relation to GWpy’s <code class="docutils literal notranslate"><span class="pre">mode=&quot;gwpy&quot;</span></code> default.</strong> GWpy’s <code class="docutils literal notranslate"><span class="pre">fft</span></code> computes <code class="docutils literal notranslate"><span class="pre">rfft(x,</span> <span class="pre">n=nfft)/nfft</span></code> and doubles <strong>every</strong> bin except DC, including the Nyquist bin <strong>[Source]</strong> (GWpy 4.0.1).
+The transient mode differs only in the Nyquist bin of an even-length transform, where GWpy’s value is twice the transient one.
+<strong>[Run]</strong>: for the padded damped oscillation the maximum difference over all bins except the Nyquist bin is exactly 0, and the Nyquist ratio (GWpy/transient) is 2; the tests assert that the Nyquist bin of an even-length transient transform is not doubled.</p>
+</section>
+<section id="what-the-value-means">
+<span id="53-what-the-value-means"></span><h3>5.3 What the value means<a class="headerlink" href="#what-the-value-means" title="Link to this heading">#</a></h3>
+<p>With <span class="math notranslate nohighlight">\(m_k\)</span> defined as above (<span class="math notranslate nohighlight">\(m_k=1\)</span> at DC and at the even-<span class="math notranslate nohighlight">\(N\)</span> Nyquist bin, and <span class="math notranslate nohighlight">\(m_k=2\)</span> at all interior bins), <span class="math notranslate nohighlight">\(c_k/m_k = X_k/N\)</span> is the <strong>time average over the transform interval</strong> of <span class="math notranslate nohighlight">\(x(t)e^{-2\pi i f_k t}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\frac{c_k}{m_k} = \frac{1}{N}\sum_{n=0}^{N-1} x_n\,e^{-2\pi i kn/N}
+\simeq \frac{1}{T}\int_0^{T} x(t)\,e^{-2\pi i f_k t}\,dt
+\quad(\text{rectangular gate over } [0,T)),\]</div>
+<p>with <span class="math notranslate nohighlight">\(T=N\Delta t\)</span> the length of the (padded) transform.
+Two readings follow <strong>[Math]</strong>.</p>
+<ul>
+<li><p><strong>Stationary sinusoid filling the whole block</strong>: <span class="math notranslate nohighlight">\(|c_k|=A\)</span> at a bin-centered interior frequency (<span class="math notranslate nohighlight">\(m_k=2\)</span>), the peak amplitude in <span class="math notranslate nohighlight">\(U\)</span>, independent of <span class="math notranslate nohighlight">\(T\)</span>.
+The phase of <span class="math notranslate nohighlight">\(c_k\)</span> is the phase of the cosine at the first sample of the block (<a class="reference internal" href="#spectral-conventions-en-fundamentals"><span class="std std-ref">1. Fourier transform fundamentals</span></a>, Section 1.5).
+<strong>[Run]</strong>: <span class="math notranslate nohighlight">\(1.5\cos(2\pi\cdot 100\,t+0.7)\)</span> gives <span class="math notranslate nohighlight">\(|c_{100}|=1.5\)</span> and <span class="math notranslate nohighlight">\(\arg c_{100}=0.7\)</span> rad.</p></li>
+<li><p><strong>Finite transient</strong>: the discrete approximation to the continuous Fourier transform (<a class="reference internal" href="#spectral-conventions-en-fundamentals"><span class="std std-ref">1. Fourier transform fundamentals</span></a>, Section 1.3) and the exact discrete relation to <span class="math notranslate nohighlight">\(c_k\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[  \tilde{x}(f_k) \simeq \Delta t\,X_k = \frac{T}{m_k}\,c_k \quad [U/\mathrm{Hz}],\]</div>
+<p>where <span class="math notranslate nohighlight">\(T=N\Delta t\)</span> and <span class="math notranslate nohighlight">\(m_k=1\)</span> at DC and Nyquist (even <span class="math notranslate nohighlight">\(N\)</span>), <span class="math notranslate nohighlight">\(m_k=2\)</span> at interior bins.
+Here <span class="math notranslate nohighlight">\(\tilde{x}(f_k)\simeq \Delta t\,X_k\)</span> is a sampling approximation (up to aliasing), whereas <span class="math notranslate nohighlight">\(\Delta t\,X_k = (T/m_k)\,c_k\)</span> is an <strong>exact discrete identity</strong> for the transform output.
+Because padding with zeros adds <span class="math notranslate nohighlight">\(x_n=0\)</span> terms to the DFT sum <span class="math notranslate nohighlight">\(X_k\)</span>, <span class="math notranslate nohighlight">\(\Delta t\,X_k = (T/m_k)\,c_k\)</span> is invariant under zero padding <strong>provided it is evaluated at the same physical frequency <span class="math notranslate nohighlight">\(f\)</span></strong> (for example at matching bin frequencies across grids, as samples of the same underlying DTFT) <strong>and with the same time origin</strong> (right-side padding <code class="docutils literal notranslate"><span class="pre">pad_right</span></code> keeps the first sample <span class="math notranslate nohighlight">\(t=0\)</span> fixed; left-side padding <code class="docutils literal notranslate"><span class="pre">pad_left</span></code> shifts the time origin by <span class="math notranslate nohighlight">\(\mathrm{pad\_left}\,\Delta t\)</span> and multiplies the complex spectrum by <span class="math notranslate nohighlight">\(e^{-2\pi i f\,\mathrm{pad\_left}\,\Delta t}\)</span>).
+Its squared magnitude integrates to the energy <span class="math notranslate nohighlight">\(\sum x_n^2\Delta t\)</span> of the transient (Parseval).
+<span class="math notranslate nohighlight">\(|c_k|\)</span> itself is <strong>not</strong> invariant under zero padding: it scales as <span class="math notranslate nohighlight">\(1/T\)</span>.</p>
+</li>
+</ul>
+</section>
+<section id="stationary-signals-versus-finite-transients">
+<span id="54-stationary-signals-versus-finite-transients"></span><h3>5.4 Stationary signals versus finite transients<a class="headerlink" href="#stationary-signals-versus-finite-transients" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Stationary signal (line or noise)</p></th>
+<th class="head"><p>Finite transient</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>What grows with more data</p></td>
+<td><p>the record becomes more informative; the line amplitude and the noise density are unchanged</p></td>
+<td><p>nothing: all the energy is already in the record</p></td>
+</tr>
+<tr class="row-odd"><td><p>Natural quantity</p></td>
+<td><p><span class="math notranslate nohighlight">\(\lvert C_k\rvert\)</span> for lines (<span class="math notranslate nohighlight">\(U\)</span>), ASD for noise (<span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span>)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tilde x(f)\)</span> (<span class="math notranslate nohighlight">\(U/\mathrm{Hz}\)</span>), or the energy spectral density <span class="math notranslate nohighlight">\(\lvert \tilde x\rvert^2\)</span> (<span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}^2\)</span>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Effect of zero padding the transform</p></td>
+<td><p>the bin spacing shrinks; the <span class="math notranslate nohighlight">\(1/N\)</span> amplitude is diluted by <span class="math notranslate nohighlight">\(L/N\)</span> unless <span class="math notranslate nohighlight">\(S_1\)</span> is used</p></td>
+<td><p>the bin spacing shrinks; <span class="math notranslate nohighlight">\(\lvert c_k\rvert\propto 1/T\)</span> while <span class="math notranslate nohighlight">\((T/m_k)c_k\)</span> is unchanged (at fixed <span class="math notranslate nohighlight">\(f\)</span> and time origin)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Averaging</p></td>
+<td><p>segments are averaged (Welch)</p></td>
+<td><p>a single block, no averaging</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The transient mode applies a <span class="math notranslate nohighlight">\(1/N\)</span> amplitude normalization suited to reading a line’s peak amplitude.
+For a transient the physically stable quantity is <span class="math notranslate nohighlight">\(\tilde x(f_k) \simeq (T/m_k)\,c_k\)</span> (<span class="math notranslate nohighlight">\((T/2)\,c_k\)</span> at interior bins).</p>
+</section>
+<section id="zero-padding-the-analysis-interval-versus-lengthening-the-signal">
+<span id="55-zero-padding-the-analysis-interval-versus-lengthening-the-signal"></span><h3>5.5 Zero-padding the analysis interval versus lengthening the signal<a class="headerlink" href="#zero-padding-the-analysis-interval-versus-lengthening-the-signal" title="Link to this heading">#</a></h3>
+<p>These are different operations and have different effects.</p>
+<ul class="simple">
+<li><p><strong>Extending the analysis interval with zeros</strong> (<code class="docutils literal notranslate"><span class="pre">pad_right</span></code>, <code class="docutils literal notranslate"><span class="pre">pad_left</span></code>, or <code class="docutils literal notranslate"><span class="pre">nfft</span></code> larger than the record): the signal is unchanged and <span class="math notranslate nohighlight">\(T\)</span> grows.
+<span class="math notranslate nohighlight">\(|c_k|\propto 1/T\)</span> because the same transient is averaged over a longer interval.
+<span class="math notranslate nohighlight">\((T/m_k)\,c_k\)</span> (at fixed physical frequency <span class="math notranslate nohighlight">\(f\)</span> and time origin) and the energy are unchanged.</p></li>
+<li><p><strong>Lengthening the signal itself</strong> (the oscillation really lasts longer, for example a larger decay time <span class="math notranslate nohighlight">\(\tau\)</span> at fixed <span class="math notranslate nohighlight">\(T\)</span>): more of the interval is occupied and <span class="math notranslate nohighlight">\(|c_k|\)</span> increases.</p></li>
+</ul>
+<p>For the damped oscillation <span class="math notranslate nohighlight">\(x(t)=A\,e^{-t/\tau}\sin(2\pi f_0 t)\)</span> and <span class="math notranslate nohighlight">\(f_0\tau\gg1\)</span>, the peak of the continuous transform is <span class="math notranslate nohighlight">\(|\tilde x(f_0)|\approx A\tau/2\)</span>, so <span class="math notranslate nohighlight">\(|c_{\mathrm{peak}}|\approx A\tau/T\)</span>.</p>
+<p><strong>[Run]</strong>, <span class="math notranslate nohighlight">\(A=1\)</span> V, <span class="math notranslate nohighlight">\(f_0=50\)</span> Hz, <span class="math notranslate nohighlight">\(\tau=0.1\)</span> s, 1 s record sampled at 1024 Hz (Figure 3 and Table 3):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Transform length <span class="math notranslate nohighlight">\(T\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\Delta f\)</span></p></th>
+<th class="head"><p>peak <span class="math notranslate nohighlight">\(\lvert c_k\rvert\)</span> at 50 Hz</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(A\tau/T\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\((T/2)\,\lvert c_k\rvert\)</span></p></th>
+<th class="head"><p>reconstruction of <span class="math notranslate nohighlight">\(\tilde x\)</span> from the DFT, max relative error</p></th>
+<th class="head"><p>energy: <span class="math notranslate nohighlight">\(\int\lvert x\rvert^2dt\)</span> versus <span class="math notranslate nohighlight">\(\sum\lvert \tilde x\rvert^2\Delta f\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1 s (no padding)</p></td>
+<td><p>1 Hz</p></td>
+<td><p>0.09998</p></td>
+<td><p>0.1</p></td>
+<td><p>0.04999</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.5\times10^{-14}\)</span></p></td>
+<td><p>0.0249747 and 0.0249747</p></td>
+</tr>
+<tr class="row-odd"><td><p>4 s (zero-padded)</p></td>
+<td><p>0.25 Hz</p></td>
+<td><p>0.02500</p></td>
+<td><p>0.025</p></td>
+<td><p>0.04999</p></td>
+<td><p><span class="math notranslate nohighlight">\(9.0\times10^{-14}\)</span></p></td>
+<td><p>0.0249747 and 0.0249747</p></td>
+</tr>
+<tr class="row-even"><td><p>16 s (zero-padded)</p></td>
+<td><p>0.0625 Hz</p></td>
+<td><p>0.006249</p></td>
+<td><p>0.00625</p></td>
+<td><p>0.04999</p></td>
+<td><p><span class="math notranslate nohighlight">\(9.0\times10^{-14}\)</span></p></td>
+<td><p>0.0249747 and 0.0249747</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On a fixed 16 s interval with a physically longer decay, the peak <span class="math notranslate nohighlight">\(|c_k|\)</span> is 0.006249, 0.01250 and 0.02500 for <span class="math notranslate nohighlight">\(\tau=0.1,\,0.2,\,0.4\)</span> s, against <span class="math notranslate nohighlight">\(A\tau/T=0.00625,\,0.0125,\,0.025\)</span>.</p>
+</section>
+<section id="dc-and-nyquist-components">
+<span id="56-dc-and-nyquist-components"></span><h3>5.6 DC and Nyquist components<a class="headerlink" href="#dc-and-nyquist-components" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>DC (<span class="math notranslate nohighlight">\(k=0\)</span>): <span class="math notranslate nohighlight">\(c_0=X_0/N\)</span>, the mean of the block, <strong>not</strong> doubled.
+A constant signal of 1 gives <span class="math notranslate nohighlight">\(c_0=1\)</span> (test <code class="docutils literal notranslate"><span class="pre">test_fft_transient_nyquist_even</span></code>).</p></li>
+<li><p>Nyquist (<span class="math notranslate nohighlight">\(k=N/2\)</span>, even <span class="math notranslate nohighlight">\(N\)</span>): not doubled; its mirror image coincides with itself.
+The same test shows that a constant signal has Nyquist coefficient 0 and that the DC value is unchanged.</p></li>
+<li><p>Odd <span class="math notranslate nohighlight">\(N\)</span>: there is no Nyquist bin, and every bin except DC is doubled (test <code class="docutils literal notranslate"><span class="pre">test_fft_transient_nyquist_odd</span></code>).</p></li>
+</ul>
+</section>
+<section id="time-origin-and-metadata">
+<span id="57-time-origin-and-metadata"></span><h3>5.7 Time origin and metadata<a class="headerlink" href="#time-origin-and-metadata" title="Link to this heading">#</a></h3>
+<p>The phase of <span class="math notranslate nohighlight">\(c_k\)</span> is referred to the <strong>first sample of the transformed block</strong>, including any left padding.
+<code class="docutils literal notranslate"><span class="pre">epoch</span></code> and <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> are carried as metadata of the output and do not enter the values <strong>[Source]</strong>; <strong>[Run]</strong>: a series with <code class="docutils literal notranslate"><span class="pre">t0=0</span></code> and one with <code class="docutils literal notranslate"><span class="pre">t0=1000000000</span></code> give identical coefficients.
+<strong>[Run]</strong>: delaying the damped oscillation by 16 samples changes the phase of its largest coefficient by 1.37445 rad, equal to <span class="math notranslate nohighlight">\(\arg e^{-2\pi i f\,16\Delta t}\)</span> at 50 Hz.
+To refer the phase to another instant <span class="math notranslate nohighlight">\(t_r\)</span> (for example a merger time), multiply by <span class="math notranslate nohighlight">\(e^{+2\pi i f (t_r-t_{\text{first}})}\)</span> explicitly; the transient mode does not do it.</p>
+</section>
+<section id="windows-padding-and-options">
+<span id="58-windows-padding-and-options"></span><h3>5.8 Windows, padding and options<a class="headerlink" href="#windows-padding-and-options" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The transient mode has <strong>no window argument</strong>: the data are transformed with a rectangular window.
+A window applied beforehand changes the amplitude by the coherent gain, which the caller must correct (<a class="reference internal" href="#spectral-conventions-en-windows"><span class="std std-ref">4. Windows and spectral density estimation</span></a>; this is the assumption stated in <a class="reference internal" href="validated_algorithms.html"><span class="std std-doc">Validated Algorithms</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pad_left</span></code> and <code class="docutils literal notranslate"><span class="pre">pad_right</span></code> are in samples when given as integers and in seconds when given as a float or a <code class="docutils literal notranslate"><span class="pre">Quantity</span></code>; <code class="docutils literal notranslate"><span class="pre">pad_mode</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;zero&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;reflect&quot;</span></code>.
+Reflection is a different signal, not a zero extension, and it changes the content.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nfft</span></code> must be at least the padded length; a smaller value raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+Without <code class="docutils literal notranslate"><span class="pre">nfft</span></code>, the length is the padded length, optionally extended by <code class="docutils literal notranslate"><span class="pre">other_length</span></code> (for linear convolution) and rounded up with <code class="docutils literal notranslate"><span class="pre">nfft_mode=&quot;next_fast_len&quot;</span></code>.</p></li>
+<li><p>GWpy’s default mode, by contrast, calls <code class="docutils literal notranslate"><span class="pre">rfft(x,</span> <span class="pre">n=nfft)</span></code>, so an <code class="docutils literal notranslate"><span class="pre">nfft</span></code> smaller than the record truncates it without error.</p></li>
+</ul>
+</section>
+<section id="inverse-transform">
+<span id="59-inverse-transform"></span><h3>5.9 Inverse transform<a class="headerlink" href="#inverse-transform" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft()</span></code> uses the transient inverse automatically for spectra created by the transient mode (<code class="docutils literal notranslate"><span class="pre">mode=&quot;auto&quot;</span></code>).
+It divides every bin except DC by 2, multiplies by <span class="math notranslate nohighlight">\(N\)</span>, applies <code class="docutils literal notranslate"><span class="pre">numpy.fft.irfft</span></code>, and trims the padding using the stored padding and original length <strong>[Source]</strong>.
+This restores the original samples exactly for odd <span class="math notranslate nohighlight">\(N\)</span> and for even <span class="math notranslate nohighlight">\(N\)</span> when the Nyquist coefficient is zero.
+For even <span class="math notranslate nohighlight">\(N\)</span> the inverse also halves the Nyquist bin, which the forward transform did not double, so a nonzero Nyquist component comes back at half its amplitude; the docstring of <code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft</span></code> describes this as existing behavior.
+<strong>[Run]</strong>: the round-trip maximum error for random data is <span class="math notranslate nohighlight">\(1.4\times10^{-15}\)</span> at <span class="math notranslate nohighlight">\(N=1001\)</span> and <span class="math notranslate nohighlight">\(1.4\times10^{-2}\)</span> at <span class="math notranslate nohighlight">\(N=1000\)</span>; a pure Nyquist tone of amplitude 1 returns with amplitude 0.5; the padded damped oscillation (4024-point transform) returns to its original length of 1024 samples with a maximum error of <span class="math notranslate nohighlight">\(9.6\times10^{-6}\)</span> V, which is consistent with the halved Nyquist bin of that even-length transform (not isolated separately).
+This page documents the behavior and does not change it.</p>
+</section>
+</section>
+<section id="spectral-conventions-en-tools">
+<span id="names-and-normalizations-in-each-tool"></span><span id="6-names-and-normalizations-in-each-tool"></span><h2>6. Names and normalizations in each tool<a class="headerlink" href="#spectral-conventions-en-tools" title="Link to this heading">#</a></h2>
+<section id="frequency-domain-outputs">
+<span id="61-frequency-domain-outputs"></span><h3>6.1 Frequency-domain outputs<a class="headerlink" href="#frequency-domain-outputs" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tool</p></th>
+<th class="head"><p>GUI/API name</p></th>
+<th class="head"><p>Mathematical quantity</p></th>
+<th class="head"><p>Unit</p></th>
+<th class="head"><p>Normalization and settings that matter</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NumPy 2.5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">numpy.fft.fft</span></code>, <code class="docutils literal notranslate"><span class="pre">rfft</span></code></p></td>
+<td><p>raw DFT <span class="math notranslate nohighlight">\(X_k\)</span> <strong>[Doc]</strong></p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p>default <code class="docutils literal notranslate"><span class="pre">norm=&quot;backward&quot;</span></code>: forward unscaled, inverse <span class="math notranslate nohighlight">\(1/N\)</span>; no window, no one-sided doubling</p></td>
+</tr>
+<tr class="row-odd"><td><p>SciPy 1.18</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">signal.periodogram</span></code>, <code class="docutils literal notranslate"><span class="pre">welch</span></code></p></td>
+<td><p>PSD (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;density&quot;</span></code>, default) or coherent-gain-normalized power spectrum (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code>) <strong>[Doc]</strong></p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}\)</span> (PSD) or <span class="math notranslate nohighlight">\(U^2\)</span> (power spectrum)</p></td>
+<td><p>one-sided for real data; <code class="docutils literal notranslate"><span class="pre">welch</span></code> default window Hann, <code class="docutils literal notranslate"><span class="pre">detrend=&quot;constant&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">average=&quot;mean&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code> available), default overlap half a segment; <code class="docutils literal notranslate"><span class="pre">periodogram</span></code> default window rectangular</p></td>
+</tr>
+<tr class="row-even"><td><p>SciPy 1.18</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">signal.csd</span></code></p></td>
+<td><p>CSD (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;density&quot;</span></code>, default) or cross spectrum (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code>) <strong>[Doc]</strong></p></td>
+<td><p><span class="math notranslate nohighlight">\(U_xU_y/\mathrm{Hz}\)</span> (CSD) or <span class="math notranslate nohighlight">\(U_xU_y\)</span> (cross spectrum)</p></td>
+<td><p>same window, detrend and averaging conventions as <code class="docutils literal notranslate"><span class="pre">welch</span></code>; computes <span class="math notranslate nohighlight">\(\langle X^* Y\rangle\)</span> <strong>[Doc]</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>SciPy 1.18</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">signal.stft</span></code></p></td>
+<td><p>complex STFT</p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span> (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code>, default)</p></td>
+<td><p>divided by <span class="math notranslate nohighlight">\(\sum w\)</span>; <code class="docutils literal notranslate"><span class="pre">scaling=&quot;psd&quot;</span></code> gives a density scaling <strong>[Doc]</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>GWpy 4.0.1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries.fft()</span></code></p></td>
+<td><p>complex peak amplitude spectrum</p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rfft(x,</span> <span class="pre">n=nfft)/nfft</span></code>, every bin but DC doubled (the Nyquist bin too); no window <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>GWpy 4.0.1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">psd()</span></code></p></td>
+<td><p>PSD</p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">welch</span></code>/<code class="docutils literal notranslate"><span class="pre">median</span></code> through SciPy; default method <code class="docutils literal notranslate"><span class="pre">median</span></code>, default window Hann, <code class="docutils literal notranslate"><span class="pre">fftlength=None</span></code> uses the whole series <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>GWpy 4.0.1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">asd()</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\sqrt{\mathrm{PSD}}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span></p></td>
+<td><p>same estimator as <code class="docutils literal notranslate"><span class="pre">psd</span></code> <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>GWexpy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries.fft()</span></code> (default <code class="docutils literal notranslate"><span class="pre">mode=&quot;gwpy&quot;</span></code>)</p></td>
+<td><p>as GWpy</p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p>identical to GWpy <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>GWexpy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries.fft(mode=&quot;transient&quot;)</span></code></p></td>
+<td><p>complex amplitude spectrum with inverse</p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathrm{rfft}/N\)</span>, interior bins doubled, Nyquist not doubled, padding options; see Section 5</p></td>
+</tr>
+<tr class="row-odd"><td><p>GWexpy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">psd()</span></code>, <code class="docutils literal notranslate"><span class="pre">asd()</span></code>, <code class="docutils literal notranslate"><span class="pre">csd()</span></code>, <code class="docutils literal notranslate"><span class="pre">coherence()</span></code></p></td>
+<td><p>as GWpy</p></td>
+<td><p>as GWpy</p></td>
+<td><p>thin wrappers around GWpy that keep metadata <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>LIGO DiagGui/DTT</p></td>
+<td><p>“Power Spectrum”</p></td>
+<td><p>ASD in the source examined</p></td>
+<td><p>amplitude per <span class="math notranslate nohighlight">\(\sqrt{\mathrm{Hz}}\)</span></p></td>
+<td><p>see the detailed rows below</p></td>
+</tr>
+<tr class="row-odd"><td><p>Virgo dataDisplay</p></td>
+<td><p>“FFT”</p></td>
+<td><p>“module of the Fourier transform (amplitude spectral density of the noise)” <strong>[Doc]</strong></p></td>
+<td><p><span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span> by default; <span class="math notranslate nohighlight">\(U/\mathrm{Hz}\)</span> with the <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> option</p></td>
+<td><p>Hanning window; average of FFT <strong>modules</strong>; see Section 8</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>LIGO DiagGui/DTT</strong> (source: <code class="docutils literal notranslate"><span class="pre">cds/software/dtt</span></code> commit <code class="docutils literal notranslate"><span class="pre">6d35e62a</span></code> and <code class="docutils literal notranslate"><span class="pre">cds/software/gds-sigp</span></code> commit <code class="docutils literal notranslate"><span class="pre">6c85f215</span></code>, both public; the LIGO DCC manual is behind a login and was not read) <strong>[Source]</strong>:</p>
+<ul class="simple">
+<li><p>The plot type internally named <code class="docutils literal notranslate"><span class="pre">kPTPowerSpectrum</span></code> is saved with the calibration kind <code class="docutils literal notranslate"><span class="pre">kCalDensityAmpPerRtHz</span></code>, an amplitude density per <span class="math notranslate nohighlight">\(\sqrt{\mathrm{Hz}}\)</span>.</p></li>
+<li><p>The window is normalized to unit mean square, <span class="math notranslate nohighlight">\(\tilde w=w/\sqrt{S_2/N}\)</span>.
+The transform is scaled by <span class="math notranslate nohighlight">\(\sqrt{\Delta t/N}\)</span>, so <span class="math notranslate nohighlight">\(\tilde X_k=\sqrt{\Delta t/N}\,\mathrm{DFT}(\tilde w x)_k\)</span>.
+The spectrum is <span class="math notranslate nohighlight">\(\sqrt2|\tilde X_k|\)</span> for bins above DC and <span class="math notranslate nohighlight">\(|\tilde X_0|\)</span> for DC, which is <span class="math notranslate nohighlight">\(\sqrt{S_k}\)</span> of Section 2 (the one-sided ASD).</p></li>
+<li><p>Averaging is a root-mean-square over spectra (<code class="docutils literal notranslate"><span class="pre">AVG_LINEAR_SQUARE</span></code>) or its exponential variant, that is a power average followed by a square root; this is the same estimator family as Welch, not a magnitude average.</p></li>
+<li><p>The “bandwidth” stored in the result header is <span class="math notranslate nohighlight">\(\Delta f/\overline{\tilde w}^{\,2}\)</span>, which equals the ENBW because <span class="math notranslate nohighlight">\(\tilde w\)</span> has unit mean square.
+This is derived from reading the code; it was not run.</p></li>
+<li><p>Cross spectra are computed by a routine returning <span class="math notranslate nohighlight">\(2X_A\overline{X_B}\)</span> for the argument order passed (A, B) and the transfer function is formed from the cross spectrum divided by the square of the A-channel “Power Spectrum” trace.
+I did not trace the display-level sign of the phase, so the sign of DTT’s transfer-function phase should be checked against a known delay before comparing it with the GWpy convention in Section 7.</p></li>
+<li><p>No spectrogram plot type was found in the source examined; DTT’s results are the time series, power spectrum, cross spectrum (“cross-correlation” in the code), coherence and transfer function.</p></li>
+</ul>
+<p><strong>Virgo dataDisplay</strong> (manual VIR-0047C-21, 3 June 2022; the maintainers’ local copy was read, and the document is hosted on the Virgo TDS and may require access) <strong>[Doc]</strong>:</p>
+<ul class="simple">
+<li><p>FFT: “the module of the Fourier Transform of the channel (amplitude spectral density of the noise in this channel)”; each data stretch is multiplied by a Hanning window; “Number of FFTs to average” is described as the number of <strong>modules</strong> of the FFT averaged; the <code class="docutils literal notranslate"><span class="pre">median</span></code> option computes a median FFT module; <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> shows “the FFT module in 1/Hz units instead of 1/sqrt(Hz) units”; <code class="docutils literal notranslate"><span class="pre">noDC</span></code> subtracts the mean of the last FFT.</p></li>
+<li><p>The manual does not give a formula for the scale factor, and the Frv source that performs the computation was not available.
+The amplitude-versus-power averaging is therefore stated as documented wording, and the bias of averaging magnitudes in Section 4.5 is a mathematical consequence <strong>if</strong> modules are averaged without correction, not a statement about the implementation <strong>[Hypothesis]</strong>.</p></li>
+</ul>
+</section>
+<section id="time-frequency-outputs">
+<span id="62-time-frequency-outputs"></span><h3>6.2 Time-frequency outputs<a class="headerlink" href="#time-frequency-outputs" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tool</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Quantity</p></th>
+<th class="head"><p>Unit</p></th>
+<th class="head"><p>Normalization</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SciPy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">signal.spectrogram</span></code></p></td>
+<td><p>PSD per segment (<code class="docutils literal notranslate"><span class="pre">mode=&quot;psd&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">scaling=&quot;density&quot;</span></code>)</p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}\)</span></p></td>
+<td><p>default window is Tukey (0.25), unlike <code class="docutils literal notranslate"><span class="pre">welch</span></code> <strong>[Doc]</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>SciPy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">signal.stft</span></code></p></td>
+<td><p>complex coefficients per segment</p></td>
+<td><p><span class="math notranslate nohighlight">\(U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1/\sum w\)</span> (“spectrum”)</p></td>
+</tr>
+<tr class="row-even"><td><p>GWpy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spectrogram(stride,</span> <span class="pre">fftlength=...)</span></code></p></td>
+<td><p>average PSD per stride</p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">psd</span></code> averaging within each stride <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>GWpy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spectrogram2(fftlength,</span> <span class="pre">...)</span></code></p></td>
+<td><p>non-averaged PSD per segment</p></td>
+<td><p><span class="math notranslate nohighlight">\(U^2/\mathrm{Hz}\)</span> (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;density&quot;</span></code>) or <span class="math notranslate nohighlight">\(U^2\)</span> (“spectrum”)</p></td>
+<td><p><strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>GWpy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fftgram(fftlength,</span> <span class="pre">...)</span></code></p></td>
+<td><p>complex STFT from <code class="docutils literal notranslate"><span class="pre">scipy.signal.spectrogram(mode=&quot;complex&quot;)</span></code></p></td>
+<td><p>see below</p></td>
+<td><p>SciPy’s default density scaling, no one-sided doubling <strong>[Source]</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>GWexpy</p></td>
+<td><p>the same methods</p></td>
+<td><p>as GWpy</p></td>
+<td><p>as GWpy</p></td>
+<td><p>wrappers keep metadata</p></td>
+</tr>
+<tr class="row-even"><td><p>Virgo dataDisplay</p></td>
+<td><p>“FFTTIME”</p></td>
+<td><p>“module of the Fourier Transform” versus UTC time <strong>[Doc]</strong></p></td>
+<td><p><span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span> label always, even with the <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> option</p></td>
+<td><p>“Time resolution” sets how many FFTs are averaged per time bin; Hanning window and <code class="docutils literal notranslate"><span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">decay</span></code> options</p></td>
+</tr>
+<tr class="row-odd"><td><p>LIGO DTT</p></td>
+<td><p>none found</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For GWpy <code class="docutils literal notranslate"><span class="pre">fftgram</span></code> in 4.0.1 <strong>[Run]</strong>: under the same window, segment length, detrending and density normalization, the squared magnitude satisfies <span class="math notranslate nohighlight">\(|\mathrm{STFT}_k|^2 = S_k / 2\)</span> for <strong>interior frequency bins</strong>, and <span class="math notranslate nohighlight">\(|\mathrm{STFT}_k|^2 = S_k\)</span> at <strong>DC and the even-length Nyquist bin</strong> (confirmed at 1.0, 0.5 and 1.0 respectively).
+Thus the values are in <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span> while the <code class="docutils literal notranslate"><span class="pre">Spectrogram</span></code> unit label is <span class="math notranslate nohighlight">\(U\)</span>.
+Do not read <code class="docutils literal notranslate"><span class="pre">fftgram</span></code> values as peak amplitudes in <span class="math notranslate nohighlight">\(U\)</span>.</p>
+</section>
+<section id="practical-consequences">
+<span id="63-practical-consequences"></span><h3>6.3 Practical consequences<a class="headerlink" href="#practical-consequences" title="Link to this heading">#</a></h3>
+<p>The same label and unit can hide different numbers, because the window, the averaging estimator, the one-sided convention and the detrending differ.
+For example, a quantity in <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span> computed with a magnitude average is lower than the Welch ASD by 0.886 for Gaussian noise (<a class="reference internal" href="#spectral-conventions-en-averaging"><span class="std std-ref">4.5 Amplitude averaging, power averaging and the median</span></a>); a Hann spectrum divided by <span class="math notranslate nohighlight">\(\sqrt{\Delta f}\)</span> instead of <span class="math notranslate nohighlight">\(\sqrt{\mathrm{ENBW}}\)</span> is wrong by 1.2247.
+Compare two spectra only after matching the estimator, the window, the averaging and the unit.</p>
+</section>
+</section>
+<section id="spectral-conventions-en-related">
+<span id="related-spectral-quantities"></span><span id="7-related-spectral-quantities"></span><h2>7. Related spectral quantities<a class="headerlink" href="#spectral-conventions-en-related" title="Link to this heading">#</a></h2>
+<p>Short definitions in the one-sided density convention of SciPy, GWpy and GWexpy.
+For algorithms and API usage see the <a class="reference internal" href="../reference/api/timeseries.html"><span class="doc std std-doc">Time Series API</span></a>, <a class="reference internal" href="../reference/api/frequencyseries.html"><span class="doc std std-doc">Frequency Series API</span></a> and <a class="reference internal" href="validated_algorithms.html"><span class="std std-doc">Validated Algorithms</span></a>.</p>
+<p><strong>Cross spectral density (CSD) and cross spectrum.</strong>
+SciPy states that <span class="math notranslate nohighlight">\(P_{xy}\)</span> is computed with “the conjugate FFT of <span class="math notranslate nohighlight">\(X\)</span> multiplied by the FFT of <span class="math notranslate nohighlight">\(Y\)</span>” <strong>[Doc]</strong>:</p>
+<div class="math notranslate nohighlight">
+\[S_{xy}(f_k) = \frac{m_k\,\Delta t}{S_2}\left\langle X_k^*\,Y_k\right\rangle
+\quad[U_xU_y/\mathrm{Hz}],\]</div>
+<p>where <span class="math notranslate nohighlight">\(m_k\)</span> is as defined in Section 2 (<span class="math notranslate nohighlight">\(m_k=1\)</span> at DC and even-length Nyquist, <span class="math notranslate nohighlight">\(m_k=2\)</span> at interior bins), and GWpy’s <code class="docutils literal notranslate"><span class="pre">csd</span></code> follows the same order, with the first series conjugated.
+Swapping the arguments conjugates the result (<span class="math notranslate nohighlight">\(S_{yx}=S_{xy}^*\)</span>), flipping the sign of the phase.
+The CSD of a series with itself is its PSD.
+<strong>[Run]</strong>: for white noise <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y=0.5\,x(t-8\Delta t)\)</span> (circular delay of 8 samples at 1024 Hz), at 100 Hz the phase of <code class="docutils literal notranslate"><span class="pre">x.csd(y)</span></code> is <span class="math notranslate nohighlight">\(+1.3744\)</span> rad, that of <code class="docutils literal notranslate"><span class="pre">y.csd(x)</span></code> is <span class="math notranslate nohighlight">\(-1.3744\)</span> rad, and the expected <span class="math notranslate nohighlight">\(\arg e^{-2\pi i f\tau_d}\)</span> is <span class="math notranslate nohighlight">\(1.3745\)</span> rad (the value <span class="math notranslate nohighlight">\(-4.909\)</span> wrapped by <span class="math notranslate nohighlight">\(2\pi\)</span>).
+The “cross spectrum” (<code class="docutils literal notranslate"><span class="pre">scaling=&quot;spectrum&quot;</span></code>) has the window-dependent factor of Section 2.1 instead of the density.</p>
+<p><strong>Magnitude-squared coherence.</strong></p>
+<div class="math notranslate nohighlight">
+\[\gamma^2_{xy}(f)=\frac{|S_{xy}(f)|^2}{S_{xx}(f)\,S_{yy}(f)}\in[0,1] ,\]</div>
+<p>dimensionless; the density normalization cancels.
+It requires averaging over several segments: a single segment gives exactly 1.</p>
+<p><strong>Transfer function.</strong>
+With <span class="math notranslate nohighlight">\(x\)</span> the input (reference, denominator) and <span class="math notranslate nohighlight">\(y\)</span> the output (numerator), the estimator used by GWpy is
+<span class="math notranslate nohighlight">\(H_{xy}(f)=S_{xy}(f)/S_{xx}(f)=\langle X^*Y\rangle/\langle|X|^2\rangle\)</span>, which tends to <span class="math notranslate nohighlight">\(Y/X\)</span> for a linear system without noise <strong>[Source]</strong>.
+<strong>[Run]</strong>: for the same pair, <code class="docutils literal notranslate"><span class="pre">x.transfer_function(y)</span></code> has magnitude 0.5006 and phase <span class="math notranslate nohighlight">\(+1.3744\)</span> rad at 100 Hz, that is <span class="math notranslate nohighlight">\(y/x\)</span> with <span class="math notranslate nohighlight">\(x\)</span> as input; the delay appears as <span class="math notranslate nohighlight">\(-2\pi f\tau_d\)</span> wrapped into <span class="math notranslate nohighlight">\((-\pi,\pi]\)</span>.
+The first series (<code class="docutils literal notranslate"><span class="pre">self</span></code>) is the input and the series passed as <code class="docutils literal notranslate"><span class="pre">other</span></code> is the output.
+The unit is <span class="math notranslate nohighlight">\(U_y/U_x\)</span>, and a delay of the output relative to the input gives a negative phase <span class="math notranslate nohighlight">\(-2\pi f\tau_d\)</span>.
+GWexpy’s steady mode is the same estimator; its <code class="docutils literal notranslate"><span class="pre">mode=&quot;transient&quot;</span></code> is the single-shot ratio <span class="math notranslate nohighlight">\(\mathrm{FFT}_B/\mathrm{FFT}_A\)</span> of two transient FFTs, whose normalization cancels <strong>[Source]</strong>.</p>
+<p><strong>Short-time Fourier transform (STFT) and spectrogram.</strong>
+The STFT is the sequence of windowed DFTs of overlapping segments, complex-valued and phase-preserving.
+A spectrogram is usually the squared magnitude of the STFT, scaled as a PSD per segment, or an average of PSDs per stride.
+Time and frequency resolution trade off: the bin spacing is <span class="math notranslate nohighlight">\(1/T_{\mathrm{seg}}\)</span>.</p>
+<p><strong>BRMS.</strong>
+The band-limited RMS of Section 3.3, computed per time interval from the integrated PSD.</p>
+</section>
+<section id="spectral-conventions-en-numerics">
+<span id="reproducible-numerical-examples"></span><span id="8-reproducible-numerical-examples"></span><h2>8. Reproducible numerical examples<a class="headerlink" href="#spectral-conventions-en-numerics" title="Link to this heading">#</a></h2>
+<p>Every number and figure on this page comes from one script, <a class="reference download internal" download="" href="../_downloads/12374e686721b0547b3958fb8cb8788b/spectral_conventions_examples.py"><code class="xref download docutils literal notranslate"><span class="pre">spectral_conventions_examples.py</span></code></a>.
+Run it in a working folder where GWexpy is installed:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>spectral_conventions_examples.py<span class="w"> </span>--figures<span class="w"> </span>out
+</pre></div>
+</div>
+<p>Fixed inputs: sampling frequency 1024 Hz; sinusoid <span class="math notranslate nohighlight">\(A=2\)</span> V at 100 Hz (an exact bin for all record lengths used); white noise from <code class="docutils literal notranslate"><span class="pre">numpy.random.default_rng(953)</span></code> with <span class="math notranslate nohighlight">\(\sigma=1\)</span> V; damped oscillation <span class="math notranslate nohighlight">\(A=1\)</span> V, <span class="math notranslate nohighlight">\(f_0=50\)</span> Hz, <span class="math notranslate nohighlight">\(\tau=0.1\)</span> s for <span class="math notranslate nohighlight">\(t\ge0\)</span>.
+APIs: <code class="docutils literal notranslate"><span class="pre">TimeSeries.fft</span></code> in both modes, <code class="docutils literal notranslate"><span class="pre">TimeSeries.asd</span></code>, <code class="docutils literal notranslate"><span class="pre">scipy.signal.welch</span></code> and <code class="docutils literal notranslate"><span class="pre">numpy.fft.rfft</span></code>.
+The test <code class="docutils literal notranslate"><span class="pre">tests/docs/test_spectral_conventions_examples.py</span></code> fails if the numbers quoted here change.
+Software versions of the committed figures: NumPy 2.5.5, SciPy 1.18.1, GWpy 4.0.1, Matplotlib 3.11.2.</p>
+<section id="sinusoid">
+<span id="81-sinusoid"></span><h3>8.1 Sinusoid<a class="headerlink" href="#sinusoid" title="Link to this heading">#</a></h3>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/spectral_conventions_sine.png"><img alt="Peak amplitude spectrum and ASD of a 100 Hz, 2 V sinusoid for 2 s and 8 s records." src="../_images/spectral_conventions_sine.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Figure 1. Left: peak amplitude spectrum in V of a 2 V, 100 Hz sinusoid for <span class="math notranslate nohighlight">\(T=2\)</span> s and 8 s (rectangular window, <span class="math notranslate nohighlight">\(C_k=2X_k/S_1\)</span>); both peak at 2 V. Right: ASD in V/√Hz of the same records; the peak is <span class="math notranslate nohighlight">\(A\sqrt{T/2}\)</span>. Computed by the script.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(T\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\Delta f\)</span></p></th>
+<th class="head"><p>peak amplitude, <code class="docutils literal notranslate"><span class="pre">TimeSeries.fft()</span></code></p></th>
+<th class="head"><p>ASD peak (rectangular)</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(A\sqrt{T/2}\)</span></p></th>
+<th class="head"><p>ASD peak (Hann)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2 s</p></td>
+<td><p>0.5 Hz</p></td>
+<td><p>2.000 V</p></td>
+<td><p>2.000 V/√Hz</p></td>
+<td><p>2.000</p></td>
+<td><p>1.633 V/√Hz</p></td>
+</tr>
+<tr class="row-odd"><td><p>8 s</p></td>
+<td><p>0.125 Hz</p></td>
+<td><p>2.000 V</p></td>
+<td><p>4.000 V/√Hz</p></td>
+<td><p>4.000</p></td>
+<td><p>3.266 V/√Hz</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The Hann ASD peak is <span class="math notranslate nohighlight">\(A/\sqrt{2\,\mathrm{ENBW}}\)</span> with <span class="math notranslate nohighlight">\(\mathrm{ENBW}=1.5\Delta f\)</span>; the Hann peak amplitude with <span class="math notranslate nohighlight">\(S_1\)</span> correction is 2.000 V, and 1.000 V without it (the coherent gain 0.5).</p>
+</section>
+<section id="white-noise">
+<span id="82-white-noise"></span><h3>8.2 White noise<a class="headerlink" href="#white-noise" title="Link to this heading">#</a></h3>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/spectral_conventions_noise.png"><img alt="Peak amplitude spectrum and ASD of seeded white noise for 2 s, 8 s and 32 s records." src="../_images/spectral_conventions_noise.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Figure 2. Left: peak amplitude spectrum in V of seeded white noise (<span class="math notranslate nohighlight">\(\sigma=1\)</span> V) for three record lengths; the level falls as <span class="math notranslate nohighlight">\(1/\sqrt{T}\)</span>. Right: ASD in V/√Hz; the level is independent of <span class="math notranslate nohighlight">\(T\)</span> and tends to <span class="math notranslate nohighlight">\(\sqrt{2\sigma^2/f_s}=0.04419\)</span> V/√Hz (dashed). Computed by the script.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(T\)</span></p></th>
+<th class="head"><p>sample std</p></th>
+<th class="head"><p>RMS over bins of the peak amplitude spectrum</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(2\sigma/\sqrt{N}\)</span></p></th>
+<th class="head"><p>RMS over bins of the ASD</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\sqrt{2\sigma^2/f_s}\)</span></p></th>
+<th class="head"><p>ASD<span class="math notranslate nohighlight">\(\times\sqrt{\Delta f}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2 s</p></td>
+<td><p>1.019</p></td>
+<td><p>0.04503 V</p></td>
+<td><p>0.04419 V</p></td>
+<td><p>0.04503 V/√Hz</p></td>
+<td><p>0.04419</p></td>
+<td><p>0.03184 V</p></td>
+</tr>
+<tr class="row-odd"><td><p>8 s</p></td>
+<td><p>1.013</p></td>
+<td><p>0.02239 V</p></td>
+<td><p>0.02210 V</p></td>
+<td><p>0.04478 V/√Hz</p></td>
+<td><p>0.04419</p></td>
+<td><p>0.01583 V</p></td>
+</tr>
+<tr class="row-even"><td><p>32 s</p></td>
+<td><p>1.001</p></td>
+<td><p>0.01106 V</p></td>
+<td><p>0.01105 V</p></td>
+<td><p>0.04426 V/√Hz</p></td>
+<td><p>0.04419</p></td>
+<td><p>0.007824 V</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The ASD level is stable, and the deviations from <span class="math notranslate nohighlight">\(0.04419\)</span> reflect the sample standard deviation of a finite record.
+The bin RMS amplitude, ASD<span class="math notranslate nohighlight">\(\times\sqrt{\Delta f}\)</span>, falls as <span class="math notranslate nohighlight">\(1/\sqrt{T}\)</span>.</p>
+</section>
+<section id="transient-zero-padding-versus-a-longer-signal">
+<span id="83-transient-zero-padding-versus-a-longer-signal"></span><h3>8.3 Transient: zero padding versus a longer signal<a class="headerlink" href="#transient-zero-padding-versus-a-longer-signal" title="Link to this heading">#</a></h3>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../_images/spectral_conventions_transient.png"><img alt="Damped oscillation and the transient-mode FFT for zero padding to 1 s, 4 s and 16 s." src="../_images/spectral_conventions_transient.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Figure 3. Left: damped oscillation (<span class="math notranslate nohighlight">\(A=1\)</span> V, <span class="math notranslate nohighlight">\(f_0=50\)</span> Hz, <span class="math notranslate nohighlight">\(\tau=0.1\)</span> s) in a 1 s record. Center: <span class="math notranslate nohighlight">\(|c_k|\)</span> in V from <code class="docutils literal notranslate"><span class="pre">TimeSeries.fft(mode=&quot;transient&quot;,</span> <span class="pre">pad_right=...)</span></code> for transform lengths 1, 4 and 16 s; the peak falls as <span class="math notranslate nohighlight">\(1/T\)</span>. Right: <span class="math notranslate nohighlight">\((T/2)|c_k|\)</span> in V/Hz; the three curves coincide. Computed by the script.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The numbers for Figure 3 are in the table of Section 5.5.
+Zero padding changes <span class="math notranslate nohighlight">\(|c_k|\)</span> and the bin spacing but not <span class="math notranslate nohighlight">\((T/2)|c_k|\)</span>; lengthening the signal (larger <span class="math notranslate nohighlight">\(\tau\)</span>) increases <span class="math notranslate nohighlight">\(|c_k|\)</span>.</p>
+</section>
+<section id="bin-spacing-and-enbw">
+<span id="84-bin-spacing-and-enbw"></span><h3>8.4 Bin spacing and ENBW<a class="headerlink" href="#bin-spacing-and-enbw" title="Link to this heading">#</a></h3>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="../_images/spectral_conventions_enbw.png"><img alt="Ratio of the SciPy power-spectrum amplitude to the ASD in units of the square root of the bin spacing, and recovery of a line's RMS from the ASD with the bin spacing and with the ENBW." src="../_images/spectral_conventions_enbw.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Figure 4. Left: <span class="math notranslate nohighlight">\(\sqrt{P_k/S_k}\)</span> (square root of SciPy’s <code class="docutils literal notranslate"><span class="pre">spectrum</span></code> over <code class="docutils literal notranslate"><span class="pre">density</span></code> scaling), in units of <span class="math notranslate nohighlight">\(\sqrt{\Delta f}\)</span>, for white noise (dots) compared with <span class="math notranslate nohighlight">\(1\)</span> and <span class="math notranslate nohighlight">\(\sqrt{\mathrm{ENBW}/\Delta f}\)</span>. Right: RMS of a 2 V line recovered from the ASD peak by multiplying with <span class="math notranslate nohighlight">\(\sqrt{\Delta f}\)</span> (blue) or <span class="math notranslate nohighlight">\(\sqrt{\mathrm{ENBW}}\)</span> (orange); the dashed line is the true <span class="math notranslate nohighlight">\(A/\sqrt2\)</span>. Computed by the script (4 s segments, 50 % overlap, 256 s of data).</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Window</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\mathrm{ENBW}/\Delta f\)</span></p></th>
+<th class="head"><p>measured <span class="math notranslate nohighlight">\(\sqrt{P/S}/\sqrt{\Delta f}\)</span> (noise)</p></th>
+<th class="head"><p>line: ASD<span class="math notranslate nohighlight">\(\times\sqrt{\mathrm{ENBW}}\)</span></p></th>
+<th class="head"><p>line: ASD<span class="math notranslate nohighlight">\(\times\sqrt{\Delta f}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\sum P_k\)</span> over the line vs <span class="math notranslate nohighlight">\(\sum S_k\Delta f\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Rectangular</p></td>
+<td><p>1</p></td>
+<td><p>1.0000</p></td>
+<td><p>1.4142 V</p></td>
+<td><p>1.4142 V</p></td>
+<td><p>2.000 and 2.000 V²</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hann</p></td>
+<td><p>1.5</p></td>
+<td><p>1.2247</p></td>
+<td><p>1.4142 V</p></td>
+<td><p>1.1547 V</p></td>
+<td><p>3.000 and 2.000 V²</p></td>
+</tr>
+<tr class="row-even"><td><p>Flat top</p></td>
+<td><p>3.770</p></td>
+<td><p>1.9417</p></td>
+<td><p>1.4142 V</p></td>
+<td><p>0.7283 V</p></td>
+<td><p>7.540 and 2.000 V²</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The true power of the line is <span class="math notranslate nohighlight">\(A^2/2=2\,\mathrm{V^2}\)</span>.
+Only the PSD integral recovers it for every window; the sum of <code class="docutils literal notranslate"><span class="pre">spectrum</span></code>-scaled bins overcounts by <span class="math notranslate nohighlight">\(\mathrm{ENBW}/\Delta f\)</span>.</p>
+</section>
+<section id="what-changes-and-what-is-preserved">
+<span id="85-what-changes-and-what-is-preserved"></span><h3>8.5 What changes and what is preserved<a class="headerlink" href="#what-changes-and-what-is-preserved" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Sinusoid</p></th>
+<th class="head"><p>White noise</p></th>
+<th class="head"><p>Finite transient</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Longer record <span class="math notranslate nohighlight">\(T\)</span> (more data)</p></td>
+<td><p>peak amplitude preserved; ASD peak <span class="math notranslate nohighlight">\(\propto\sqrt{T}\)</span>; line width <span class="math notranslate nohighlight">\(\propto 1/T\)</span></p></td>
+<td><p>peak-amplitude level <span class="math notranslate nohighlight">\(\propto 1/\sqrt{T}\)</span>; ASD preserved</p></td>
+<td><p>not applicable: the record already contains the whole signal</p></td>
+</tr>
+<tr class="row-odd"><td><p>Window (Hann instead of rectangular)</p></td>
+<td><p>peak amplitude preserved after <span class="math notranslate nohighlight">\(/\mathrm{CG}\)</span> (uncorrected: <span class="math notranslate nohighlight">\(\times0.5\)</span>); ASD peak scaled by <span class="math notranslate nohighlight">\(1/\sqrt{1.5}\)</span></p></td>
+<td><p>ASD level and bin RMS (<span class="math notranslate nohighlight">\(\mathrm{ASD}\sqrt{\Delta f}\)</span>) preserved; coherent-gain-normalized RMS amplitude (<span class="math notranslate nohighlight">\(\mathrm{ASD}\sqrt{\mathrm{ENBW}}\)</span>) scaled by <span class="math notranslate nohighlight">\(\sqrt{1.5}\)</span></p></td>
+<td><p>the rectangular transient mode has no window; a pre-applied window changes the amplitude</p></td>
+</tr>
+<tr class="row-even"><td><p>Zero padding <span class="math notranslate nohighlight">\(L\to N\)</span></p></td>
+<td><p>with <span class="math notranslate nohighlight">\(S_1\)</span> normalization: peak amplitude and ASD preserved, finer grid; with <span class="math notranslate nohighlight">\(1/N\)</span>: amplitude <span class="math notranslate nohighlight">\(\times L/N\)</span></p></td>
+<td><p>ASD level preserved</p></td>
+<td><p><span class="math notranslate nohighlight">\(\lvert c_k\rvert\propto1/T\)</span>; <span class="math notranslate nohighlight">\((T/m_k)c_k\)</span> (at fixed <span class="math notranslate nohighlight">\(f\)</span> and time origin) and the energy preserved</p></td>
+</tr>
+<tr class="row-odd"><td><p>Physically longer signal</p></td>
+<td><p>not applicable</p></td>
+<td><p>not applicable</p></td>
+<td><p><span class="math notranslate nohighlight">\(\lvert c_k\rvert\)</span> grows; <span class="math notranslate nohighlight">\(\tilde x\)</span> grows</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="spectral-conventions-en-datadisplay">
+<span id="case-study-virgo-datadisplay-pr-952"></span><span id="9-case-study-virgo-datadisplay-pr-952"></span><h2>9. Case study: Virgo dataDisplay (PR #952)<a class="headerlink" href="#spectral-conventions-en-datadisplay" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">root.datadisplay</span></code> reader added in <a class="reference external" href="https://github.com/tatsuki-washimi/gwexpy/pull/952">PR #952</a> is an example of the gap between a tool’s label and the physical quantity.
+The details of the reader are in the <a class="reference internal" href="../reference/io_capabilities.html"><span class="std std-doc">I/O capabilities reference</span></a>; this section records what was documented, what was observed and what remains open.
+No Virgo source code or sample data is part of this repository.</p>
+<p><strong>What the official documentation says [Doc].</strong>
+The dataDisplay manual VIR-0047C-21 describes FFT as the module of the Fourier transform, that is the amplitude spectral density in <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span>, with a Hanning window and an option <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> that shows the module in <span class="math notranslate nohighlight">\(1/\mathrm{Hz}\)</span> units instead.
+It describes FFTTIME as the same module versus UTC time, with the same <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> option and “Time resolution” bins that average several FFTs.
+The manual gives no normalization formula for the <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> option.</p>
+<p><strong>What the ROOT 6 sample showed [Run on private data, PR #952].</strong>
+For a <code class="docutils literal notranslate"><span class="pre">Pa/sqrt(Hz)</span></code> sample, FFTTIME columns recomputed from the TIME plot of the same file (Hann window, two averaged segments) matched the stored values with a median ratio of 1.01 to 1.04 and a log-spectrum correlation of 0.99; FFT and FFTTIME agreed within about 1 % at different resolutions.
+The TIME and FFTTIME intervals only <strong>partly overlap</strong>, so this is not a comparison over an identical interval.</p>
+<p><strong>What the ROOT 5 MAG sample showed [Run on private data, PR #952].</strong>
+The sample’s FFT was labelled <code class="docutils literal notranslate"><span class="pre">nT/Hz</span></code>.
+Compared with the ASD recomputed from the TIME plot at the same resolution (<span class="math notranslate nohighlight">\(\Delta f=1/64\)</span> Hz), the stored values were smaller by a factor of 0.123 to 0.128 on the 50 Hz and 100 Hz lines, against <span class="math notranslate nohighlight">\(\sqrt{\Delta f}=0.125\)</span>.
+They are therefore consistent with ASD<span class="math notranslate nohighlight">\(\times\sqrt{\Delta f}\)</span>, the RMS amplitude per frequency bin, and not with <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span> (so the label is not a simple typo) or a PSD.
+By definition, the bin RMS is <span class="math notranslate nohighlight">\(\mathrm{ASD}\times\sqrt{\Delta f}\)</span> regardless of the window, whereas the coherent-gain-normalized RMS amplitude is <span class="math notranslate nohighlight">\(\mathrm{ASD}\times\sqrt{\mathrm{ENBW}}\)</span> (<a class="reference internal" href="#spectral-conventions-en-quantities"><span class="std std-ref">2. Spectral quantities and units</span></a>), which coincides with <span class="math notranslate nohighlight">\(\mathrm{ASD}\times\sqrt{\Delta f}\)</span> only for an unpadded rectangular window.
+Because the dataDisplay/Frv <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> normalization formula could not be checked in source, whether the <code class="docutils literal notranslate"><span class="pre">nT/Hz</span></code> output is bin RMS (<span class="math notranslate nohighlight">\(\mathrm{ASD}\times\sqrt{\Delta f}\)</span>), a rectangular-window amplitude, or something else remains unconfirmed; this is why the interpretation is a hypothesis.</p>
+<p><strong>Status of that interpretation [Hypothesis].</strong>
+The reading rests on <strong>one sample</strong> and is not confirmed by the dataDisplay or Frv source, which could not be obtained.
+It is not a verified rule for every <code class="docutils literal notranslate"><span class="pre">nT/Hz</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;unit&gt;/Hz</span></code> plot.</p>
+<p><strong>How GWexpy handles it.</strong>
+By default the reader refuses spectra labelled <code class="docutils literal notranslate"><span class="pre">&lt;unit&gt;/Hz</span></code>.
+<code class="docutils literal notranslate"><span class="pre">allow_unverified_normalization=True</span></code> keeps the stored values and label with a warning.
+<code class="docutils literal notranslate"><span class="pre">assume_bin_rms_amplitude=True</span></code> is the explicit, mutually exclusive alternative: it divides the values by <span class="math notranslate nohighlight">\(\sqrt{\Delta f}\)</span> and labels the result in <span class="math notranslate nohighlight">\(U/\sqrt{\mathrm{Hz}}\)</span>, and records the original label, the assumption and the factor in the provenance.
+It applies to FFT plots only and applies no other correction (window, one-sided factor, averaging).</p>
+<p><strong>FFTTIME.</strong>
+dataDisplay writes <code class="docutils literal notranslate"><span class="pre">&lt;unit&gt;/sqrt(Hz)</span></code> on FFTTIME values whatever the <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> (<code class="docutils literal notranslate"><span class="pre">hertz</span></code>) option was, and the file does not record that option.
+Every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged.</p>
+<p><strong>Unresolved: MAG FFTTIME.</strong>
+For the ROOT 5 sample the FFTTIME columns that overlap the TIME interval (partially, 48.1 s of 80 s for column 43 and 15.9 s of 80 s for column 44) do not match an ASD recomputed from the overlapping data by one factor: the median ratio is about 0.36 at 1–10 Hz, 1.17 at 10–45 Hz and 0.44 at 55–120 Hz.
+The 50 Hz line, steady across the TIME window, is about 450 times lower in the stored column, and the last column is an exact copy of the previous one.
+The cause is unresolved and is outside the scope of this page; the values are returned as stored.</p>
+</section>
+<section id="spectral-conventions-en-references">
+<span id="references-and-verification-status"></span><span id="10-references-and-verification-status"></span><h2>10. References and verification status<a class="headerlink" href="#spectral-conventions-en-references" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>What was checked</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NumPy 2.5.5 <code class="docutils literal notranslate"><span class="pre">numpy.fft.fft</span></code> docstring (installed version)</p></td>
+<td><p>DFT definition and <code class="docutils literal notranslate"><span class="pre">norm</span></code> options</p></td>
+<td><p>read in the installed version</p></td>
+</tr>
+<tr class="row-odd"><td><p>SciPy <code class="docutils literal notranslate"><span class="pre">signal.welch</span></code>, <code class="docutils literal notranslate"><span class="pre">csd</span></code>, <code class="docutils literal notranslate"><span class="pre">periodogram</span></code>, <code class="docutils literal notranslate"><span class="pre">spectrogram</span></code>, <code class="docutils literal notranslate"><span class="pre">stft</span></code> documentation and docstrings (SciPy 1.18.1)</p></td>
+<td><p>defaults; <code class="docutils literal notranslate"><span class="pre">spectrum</span></code> versus <code class="docutils literal notranslate"><span class="pre">density</span></code> ratio; conjugation order of <code class="docutils literal notranslate"><span class="pre">csd</span></code></p></td>
+<td><p>read in the installed version</p></td>
+</tr>
+<tr class="row-even"><td><p>GWpy 4.0.1 source: <code class="docutils literal notranslate"><span class="pre">gwpy/timeseries/timeseries.py</span></code>, <code class="docutils literal notranslate"><span class="pre">gwpy/signal/spectral/_scipy.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fft</span></code>, <code class="docutils literal notranslate"><span class="pre">psd</span></code>, <code class="docutils literal notranslate"><span class="pre">asd</span></code>, <code class="docutils literal notranslate"><span class="pre">csd</span></code>, <code class="docutils literal notranslate"><span class="pre">transfer_function</span></code>, <code class="docutils literal notranslate"><span class="pre">fftgram</span></code>, <code class="docutils literal notranslate"><span class="pre">spectrogram2</span></code>, defaults</p></td>
+<td><p>read in the installed version</p></td>
+</tr>
+<tr class="row-odd"><td><p>GWexpy source and tests at <code class="docutils literal notranslate"><span class="pre">origin/main</span></code> (commit <code class="docutils literal notranslate"><span class="pre">710598740</span></code>): <code class="docutils literal notranslate"><span class="pre">gwexpy/timeseries/_spectral_fourier.py</span></code>, <code class="docutils literal notranslate"><span class="pre">gwexpy/frequencyseries/frequencyseries.py</span></code>, <code class="docutils literal notranslate"><span class="pre">gwexpy/timeseries/_signal.py</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/timeseries/test_fft.py</span></code></p></td>
+<td><p>transient FFT, inverse, transfer function</p></td>
+<td><p>read and run</p></td>
+</tr>
+<tr class="row-even"><td><p>LIGO DTT, <a class="reference external" href="https://git.ligo.org/cds/software/dtt">https://git.ligo.org/cds/software/dtt</a> (commit <code class="docutils literal notranslate"><span class="pre">6d35e62a</span></code>), <code class="docutils literal notranslate"><span class="pre">src/dtt/diag/ffttools.cc</span></code>, <code class="docutils literal notranslate"><span class="pre">src/dtt/gui/dttgui/TLGSave.cc</span></code>, <code class="docutils literal notranslate"><span class="pre">src/dtt/gui/diagplot.cc</span></code></p></td>
+<td><p>spectrum accumulation, averaging type, units, transfer function</p></td>
+<td><p>read, not run</p></td>
+</tr>
+<tr class="row-odd"><td><p>LIGO gds-sigp, <a class="reference external" href="https://git.ligo.org/cds/software/gds-sigp">https://git.ligo.org/cds/software/gds-sigp</a> (commit <code class="docutils literal notranslate"><span class="pre">6c85f215</span></code>), <code class="docutils literal notranslate"><span class="pre">src/SignalProcessing/algo/fftmodule.c</span></code>, <code class="docutils literal notranslate"><span class="pre">window.c</span></code>, <code class="docutils literal notranslate"><span class="pre">avgmodule.c</span></code></p></td>
+<td><p>transform scaling, window normalization, cross power</p></td>
+<td><p>read, not run</p></td>
+</tr>
+<tr class="row-even"><td><p>LIGO DCC DTT manual</p></td>
+<td><p>not obtained (login required)</p></td>
+<td><p><strong>not read</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>Virgo dataDisplay Users Manual VIR-0047C-21, 3 June 2022, <a class="reference external" href="https://tds.ego-gw.it/ql/?c=16295">https://tds.ego-gw.it/ql/?c=16295</a></p></td>
+<td><p>FFT/FFTTIME descriptions, options</p></td>
+<td><p>read (maintainers’ local copy)</p></td>
+</tr>
+<tr class="row-even"><td><p>Virgo dataDisplay and Frv source</p></td>
+<td><p>normalization of the <code class="docutils literal notranslate"><span class="pre">1/Hz</span></code> option, averaging implementation</p></td>
+<td><p><strong>not obtained</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/tatsuki-washimi/gwexpy/pull/952">PR #952</a></p></td>
+<td><p>dataDisplay reader and its sample checks</p></td>
+<td><p>read; sample data not redistributed</p></td>
+</tr>
+<tr class="row-even"><td><p>Oppenheim and Schafer, <em>Discrete-Time Signal Processing</em>, 3rd ed., 2010, Ch. 8</p></td>
+<td><p>DFT, Parseval, windows</p></td>
+<td><p>general reference</p></td>
+</tr>
+<tr class="row-odd"><td><p>Harris, F. J., “On the use of windows for harmonic analysis with the discrete Fourier transform,” Proc. IEEE 66, 51 (1978)</p></td>
+<td><p>coherent gain, ENBW</p></td>
+<td><p>general reference</p></td>
+</tr>
+<tr class="row-even"><td><p>Welch, P. D., IEEE Trans. Audio Electroacoust. 15, 70 (1967)</p></td>
+<td><p>averaged modified periodograms</p></td>
+<td><p>general reference</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Related pages: <a class="reference internal" href="validated_algorithms.html"><span class="std std-doc">Validated Algorithms</span></a>, <a class="reference internal" href="prerequisites_and_conventions.html"><span class="std std-doc">Prerequisites and Conventions</span></a>, <a class="reference internal" href="../how-to/case-studies/case_signal_extraction.html"><span class="doc std std-doc">Signal Extraction tutorial</span></a>, <a class="reference internal" href="../reference/io_capabilities.html"><span class="std std-doc">File I/O capabilities</span></a> and the <a class="reference internal" href="../reference/index.html"><span class="std std-doc">API Reference</span></a>.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="numerical_stability.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Numerical Stability and Precision</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="validated_algorithms.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Validated Algorithms</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-notation">0. Notation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-fundamentals">1. Fourier transform fundamentals</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#continuous-fourier-transform">1.1 Continuous Fourier transform</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discrete-fourier-transform">1.2 Discrete Fourier transform</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#relation-between-the-dft-and-the-continuous-transform">1.3 Relation between the DFT and the continuous transform</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-fft-is-an-algorithm">1.4 The FFT is an algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complex-coefficients-and-phase">1.5 Complex coefficients and phase</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#axes-and-quantities-that-are-tied-together">1.6 Axes and quantities that are tied together</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-quantities">2. Spectral quantities and units</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#which-conversions-are-exact">2.1 Which conversions are exact</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-name-power-spectrum">2.2 The name “Power Spectrum”</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-parseval">3. Parseval’s theorem, RMS and BRMS</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discrete-parseval-theorem">3.1 Discrete Parseval theorem</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mean-square-variance-and-rms">3.2 Mean square, variance and RMS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rms-and-brms-from-a-psd-or-asd">3.3 RMS and BRMS from a PSD or ASD</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-windows">4. Windows and spectral density estimation</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#window-constants">4.1 Window constants</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bin-spacing-enbw-and-resolving-power">4.2 Bin spacing, ENBW and resolving power</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-leakage">4.3 Spectral leakage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#welch-s-method-and-overlap">4.4 Welch’s method and overlap</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-averaging">4.5 Amplitude averaging, power averaging and the median</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-transient">5. GWexpy transient-mode FFT</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#purpose">5.1 Purpose</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#definition">5.2 Definition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-value-means">5.3 What the value means</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stationary-signals-versus-finite-transients">5.4 Stationary signals versus finite transients</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-padding-the-analysis-interval-versus-lengthening-the-signal">5.5 Zero-padding the analysis interval versus lengthening the signal</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dc-and-nyquist-components">5.6 DC and Nyquist components</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-origin-and-metadata">5.7 Time origin and metadata</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#windows-padding-and-options">5.8 Windows, padding and options</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inverse-transform">5.9 Inverse transform</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-tools">6. Names and normalizations in each tool</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#frequency-domain-outputs">6.1 Frequency-domain outputs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-frequency-outputs">6.2 Time-frequency outputs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-consequences">6.3 Practical consequences</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-related">7. Related spectral quantities</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-numerics">8. Reproducible numerical examples</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sinusoid">8.1 Sinusoid</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#white-noise">8.2 White noise</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#transient-zero-padding-versus-a-longer-signal">8.3 Transient: zero padding versus a longer signal</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bin-spacing-and-enbw">8.4 Bin spacing and ENBW</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-changes-and-what-is-preserved">8.5 What changes and what is preserved</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-datadisplay">9. Case study: Virgo dataDisplay (PR #952)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-conventions-en-references">10. References and verification status</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/explanation/spectral_conventions.md">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, GWexpy Developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

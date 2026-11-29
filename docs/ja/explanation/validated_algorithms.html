@@ -58,7 +58,7 @@
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="検索" href="../search.html" />
     <link rel="next" title="検証と品質の見方" href="verification_and_quality.html" />
-    <link rel="prev" title="数値的安定性と精度" href="numerical_stability.html" />
+    <link rel="prev" title="フーリエ変換とスペクトルの規約" href="spectral_conventions.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -397,6 +397,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="physics_models.html">物理モデルと解析理論</a></li>
 <li class="toctree-l1"><a class="reference internal" href="numerical_stability.html">数値的安定性と精度</a></li>
+<li class="toctree-l1"><a class="reference internal" href="spectral_conventions.html">フーリエ変換とスペクトルの規約</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">検証済みアルゴリズム</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verification_and_quality.html">検証と品質の見方</a></li>
 </ul>
@@ -456,7 +457,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.2.10</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/7105987406d477849da089f8a47d55aea708c88f">71059874</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/25afdafda09bbabf018688aee953379065a4e13e">25afdafd</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -660,6 +661,7 @@
 <li><p>窓関数適用済みのデータに対しては、別途コヒーレント・ゲインによる補正が必要です。</p></li>
 </ul>
 <p><strong>参照元</strong>: <span class="xref std std-ref">S5</span></p>
+<p><strong>数学的定義</strong>: 正確な正規化式、単位、DC・Nyquist 成分の扱い、位相規約、逆変換については、<a class="reference internal" href="spectral_conventions.html#spectral-conventions-en-transient"><span class="std std-ref">フーリエ変換とスペクトルの規約</span></a>で導出しています。</p>
 <p><strong>関連チュートリアル</strong></p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../how-to/case-studies/case_signal_extraction.html"><span class="doc std std-doc">信号抽出チュートリアル</span></a></p></li>
@@ -673,6 +675,7 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="prerequisites_and_conventions.html"><span class="std std-doc">前提条件と規約</span></a></p></li>
 <li><p><a class="reference internal" href="numerical_stability.html"><span class="std std-doc">数値安定性</span></a></p></li>
+<li><p><a class="reference internal" href="spectral_conventions.html"><span class="std std-doc">フーリエ変換とスペクトルの規約</span></a></p></li>
 </ul>
 <hr class="docutils" />
 </section>
@@ -827,12 +830,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="numerical_stability.html"
+       href="spectral_conventions.html"
        title="前のページ">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">前へ</p>
-        <p class="prev-next-title">数値的安定性と精度</p>
+        <p class="prev-next-title">フーリエ変換とスペクトルの規約</p>
       </div>
     </a>
     <a class="right-next"
