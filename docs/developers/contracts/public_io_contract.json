@@ -660,7 +660,8 @@
             "notes": [
                 "Read-only, uproot-based reader for Virgo dataDisplay ROOT outputs; no PyROOT or dataDisplay dictionary is needed.",
                 "Stored axes and values are kept unchanged: no sample-rate rounding, no added DC bin, no spectral renormalization; FFT epoch is the end of the latest data used.",
-                "Spectra labelled <unit>/Hz are refused unless allow_unverified_normalization=True; dB and median-normalized plots are always refused.",
+                "Spectra labelled <unit>/Hz are refused by default. allow_unverified_normalization=True keeps the stored values and label with a warning; the mutually exclusive assume_bin_rms_amplitude=True divides them by sqrt(df) to give an ASD in <unit>/sqrt(Hz) under an unverified bin-RMS assumption and records the original label, assumption and factor in the provenance. dB and median-normalized plots are always refused.",
+                "FFTTIME values are always labelled <unit>/sqrt(Hz) whatever dataDisplay's hertz option is and the file does not record it, so every FFTTIME read warns that the normalization is unverified.",
                 "Plots sharing a key raise ValueError; key=\"name\" keys by histogram name. Never auto-identified because .root is shared with the EventTable reader.",
                 "SpectrogramDict uses the instance method SpectrogramDict().read(path, format=\"root.datadisplay\")."
             ],

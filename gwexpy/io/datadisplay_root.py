@@ -38,7 +38,9 @@ import numpy as np
 __all__ = [
     "DATADISPLAY_FORMAT",
     "DataDisplayAxis",
+    "BIN_RMS_ASSUMPTION",
     "DataDisplayPlot",
+    "bin_rms_to_asd",
     "is_unverified_normalization",
     "plot_gps",
     "plot_value_unit",
@@ -491,7 +493,56 @@ def is_unverified_normalization(plot: DataDisplayPlot) -> bool:
     )
 
 
-def plot_value_unit(plot: DataDisplayPlot, *, allow_unverified_normalization=False):
+BIN_RMS_ASSUMPTION = (
+    "values labelled '<unit>/Hz' are assumed to be RMS amplitudes per frequency "
+    "bin (ASD x sqrt(df)); this was checked on one real sample only and is not "
+    "confirmed from the dataDisplay or Frv source"
+)
+
+
+def bin_rms_to_asd(plot: DataDisplayPlot) -> tuple[np.ndarray, dict[str, Any]]:
+    """Convert ``<unit>/Hz``-labelled FFT values to an ASD by dividing by sqrt(df).
+
+    This is an explicit, assumption-based conversion (see
+    :data:`BIN_RMS_ASSUMPTION`): the stored values are taken to be the RMS
+    amplitude per frequency bin, so ``ASD = value / sqrt(df)`` with ``df`` the
+    stored bin width. The result is float64; no other correction (window,
+    one-sided factor, averaging) is applied.
+
+    Returns
+    -------
+    values : numpy.ndarray
+        Converted values in ``<unit>/sqrt(Hz)``.
+    info : dict
+        Provenance of the conversion: kind, assumption, original unit label,
+        ``df_hz`` and ``divisor`` (``sqrt(df)``).
+
+    """
+    if plot.plot_type != "FFT" or not plot.x.is_regular:
+        raise ValueError(
+            f"root.datadisplay: plot {plot.name!r} cannot be converted: only "
+            "FFT plots with a regular frequency axis support "
+            "assume_bin_rms_amplitude"
+        )
+    df = float(plot.x.width)
+    divisor = float(np.sqrt(df))
+    values = np.asarray(plot.values, dtype=np.float64) / divisor
+    info = {
+        "kind": "divide_by_sqrt_df",
+        "assumption": BIN_RMS_ASSUMPTION,
+        "original_unit_label": plot.value_label,
+        "df_hz": df,
+        "divisor": divisor,
+    }
+    return values, info
+
+
+def plot_value_unit(
+    plot: DataDisplayPlot,
+    *,
+    allow_unverified_normalization=False,
+    assume_bin_rms_amplitude=False,
+):
     """Return the unit of the stored values from the value-axis title.
 
     Rules (no conversion between ASD and PSD is ever applied):
@@ -503,10 +554,22 @@ def plot_value_unit(plot: DataDisplayPlot, *, allow_unverified_normalization=Fal
       when its ``hertz`` option is on, and the normalization of that mode is
       not confirmed. With the flag the stored numbers and the label are kept
       unchanged and a warning is issued.
+    * With ``assume_bin_rms_amplitude=True`` a ``<unit>/Hz`` label is instead
+      interpreted under :data:`BIN_RMS_ASSUMPTION` and the returned unit is
+      ``<unit>/sqrt(Hz)``; the caller must convert the values with
+      :func:`bin_rms_to_asd`. The two flags are mutually exclusive.
     * ``no_units`` (dataDisplay's marker for a channel without units) maps to
       a dimensionless numerator.
     """
+    import astropy.units as u
     from gwpy.detector.units import parse_unit
+
+    if allow_unverified_normalization and assume_bin_rms_amplitude:
+        raise ValueError(
+            "allow_unverified_normalization and assume_bin_rms_amplitude are "
+            "mutually exclusive: keep the stored label, or convert under the "
+            "bin-RMS assumption"
+        )
 
     label = plot.value_label.strip()
     # dB, dBm, dBV, ... in any case: logarithmic values.
@@ -520,14 +583,16 @@ def plot_value_unit(plot: DataDisplayPlot, *, allow_unverified_normalization=Fal
             f"root.datadisplay: plot {plot.name!r} is normalized by its median "
             f"spectrum ({label!r}); this mode is not supported"
         )
-    if is_unverified_normalization(plot):
+    unverified = is_unverified_normalization(plot)
+    if unverified and not assume_bin_rms_amplitude:
         if not allow_unverified_normalization:
             raise ValueError(
                 f"root.datadisplay: plot {plot.name!r} is labelled {label!r}. "
                 "dataDisplay uses this label for its 'hertz' mode, whose "
                 "normalization is not confirmed. Pass "
                 "allow_unverified_normalization=True to keep the stored "
-                "values and label unchanged"
+                "values and label unchanged, or assume_bin_rms_amplitude=True "
+                "to convert them to an ASD under the bin-RMS assumption"
             )
         warnings.warn(
             f"root.datadisplay: plot {plot.name!r} keeps the stored values and "
@@ -538,4 +603,7 @@ def plot_value_unit(plot: DataDisplayPlot, *, allow_unverified_normalization=Fal
     if not label:
         return parse_unit("")
     expression = re.sub(r"(?<![A-Za-z_])no_units(?![A-Za-z_])", "1", label)
-    return parse_unit(expression, parse_strict="warn")
+    unit = parse_unit(expression, parse_strict="warn")
+    if unverified and assume_bin_rms_amplitude:
+        unit = unit * u.Hz**0.5  # <unit>/Hz -> <unit>/sqrt(Hz)
+    return unit

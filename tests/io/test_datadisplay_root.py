@@ -22,6 +22,12 @@ from gwexpy.timeseries import TimeSeries, TimeSeriesDict
 from .datadisplay_fixture import Plot, write_canvas_file, write_histogram_file
 
 FMT = "root.datadisplay"
+
+# Every FFTTIME read warns by design; tests that check the warning use
+# pytest.warns, which records it regardless of this filter.
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:root.datadisplay. FFTTIME plot .* normalization is unverified:UserWarning"
+)
 RNG = np.random.default_rng(758)
 
 
@@ -162,10 +168,98 @@ def test_per_hz_spectrum_opt_in_keeps_values_and_label(tmp_path):
     assert fs._gwexpy_io["unit_label"] == "nT/Hz"
 
 
+def test_bin_rms_assumption_converts_to_asd_with_provenance(tmp_path):
+    path = tmp_path / "hz.root"
+    plot = _fft_plot(label="nT/Hz")
+    write_canvas_file(path, [plot])
+
+    with pytest.warns(UserWarning, match="divided by sqrt"):
+        fsd = FrequencySeriesDict.read(path, format=FMT, assume_bin_rms_amplitude=True)
+    fs = fsd["V1:ENV_CEB_MIC"]
+
+    df = 0.5  # stored bin width: 200 bins over 0.25..100.25 Hz
+    expected = plot.values.astype(np.float64) / np.sqrt(df)
+    np.testing.assert_allclose(fs.value, expected, rtol=1e-12)
+    assert fs.value.dtype == np.float64
+    assert fs.unit == u.nT / u.Hz**0.5
+    assert fs.df.value == pytest.approx(df)  # the axis is untouched
+    info = fs._gwexpy_io
+    assert info["unit_label"] == "nT/Hz"  # label as stored
+    assert info["normalization"] == "converted_assumed_bin_rms_to_asd"
+    conversion = info["conversion"]
+    assert conversion["kind"] == "divide_by_sqrt_df"
+    assert conversion["original_unit_label"] == "nT/Hz"
+    assert conversion["df_hz"] == pytest.approx(df)
+    assert conversion["divisor"] == pytest.approx(np.sqrt(df))
+    assert "RMS amplitudes per frequency bin" in conversion["assumption"]
+    assert "not confirmed" in conversion["assumption"]
+    assert u.Unit(conversion["result_unit"]) == u.nT / u.Hz**0.5
+
+
+def test_bin_rms_assumption_leaves_sqrt_hz_labels_unchanged(tmp_path):
+    path = tmp_path / "asd.root"
+    plot = _fft_plot(label="Pa/sqrt(Hz)")
+    write_canvas_file(path, [plot])
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        fs = FrequencySeries.read(path, format=FMT, assume_bin_rms_amplitude=True)
+    np.testing.assert_array_equal(fs.value, plot.values)
+    assert fs.value.dtype == np.float32
+    assert fs._gwexpy_io["normalization"] == "as_labelled"
+    assert "conversion" not in fs._gwexpy_io
+
+
+def test_bin_rms_assumption_and_keep_label_are_mutually_exclusive(tmp_path):
+    path = tmp_path / "hz.root"
+    write_canvas_file(path, [_fft_plot(label="nT/Hz")])
+
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        FrequencySeriesDict.read(
+            path,
+            format=FMT,
+            allow_unverified_normalization=True,
+            assume_bin_rms_amplitude=True,
+        )
+
+
+def test_default_refusal_names_both_opt_in_options(tmp_path):
+    path = tmp_path / "hz.root"
+    write_canvas_file(path, [_fft_plot(label="nT/Hz")])
+
+    with pytest.raises(ValueError, match="assume_bin_rms_amplitude=True"):
+        FrequencySeriesDict.read(path, format=FMT)
+
+
+def test_bin_rms_assumption_does_not_apply_to_db_labels(tmp_path):
+    path = tmp_path / "db.root"
+    write_canvas_file(path, [_fft_plot(label="nT dB/Hz")])
+
+    with pytest.raises(ValueError, match="dB"):
+        FrequencySeriesDict.read(path, format=FMT, assume_bin_rms_amplitude=True)
+
+
+@pytest.mark.parametrize("reader", [TimeSeriesDict.read, SpectrogramDict().read])
+def test_bin_rms_assumption_is_rejected_outside_fft_plots(canvas_file, reader):
+    path, _ = canvas_file
+    with pytest.raises(TypeError, match="assume_bin_rms_amplitude"):
+        reader(path, format=FMT, assume_bin_rms_amplitude=True)
+
+
 def test_ffttime_provenance_records_unrecorded_hertz_option(canvas_file):
     path, _ = canvas_file
-    spec = Spectrogram.read(path, format=FMT)
+    with pytest.warns(UserWarning, match="regardless of its 'hertz' option"):
+        spec = Spectrogram.read(path, format=FMT)
     assert spec._gwexpy_io["normalization"] == "label_only_hertz_option_unrecorded"
+
+
+def test_ffttime_read_always_warns_that_normalization_is_unverified(canvas_file):
+    path, (_, _, spec_plot) = canvas_file
+    with pytest.warns(UserWarning, match="normalization is unverified") as record:
+        sgd = SpectrogramDict().read(path, format=FMT)
+    assert any("returned unchanged" in str(w.message) for w in record)
+    # The warning never alters the data.
+    np.testing.assert_array_equal(sgd["V1:ENV_CEB_MIC"].value, spec_plot.values)
 
 
 def test_normalization_flag_is_rejected_for_time_plots(canvas_file):
@@ -398,3 +492,49 @@ def test_real_datadisplay_samples(filename, channel, time, fft, ffttime):
     assert spec.t0.value == pytest.approx(ffttime[1], abs=1e-3)
     assert spec.dt.value == pytest.approx(ffttime[2], rel=1e-6)
     assert spec.df.value == pytest.approx(ffttime[3], rel=1e-6)
+
+
+@pytest.mark.skipif(
+    not SAMPLES, reason="set GWEXPY_DATADISPLAY_SAMPLES to the sample directory"
+)
+def test_real_sample_bin_rms_conversion_matches_time_asd():
+    """The MAG 'nT/Hz' FFT equals ASD x sqrt(df): checked on the 50 Hz line.
+
+    The converted spectrum is compared with the ASD recomputed from the TIME
+    plot of the same file (one 64 s Hann periodogram, so the same resolution).
+    """
+    path = Path(SAMPLES) / "gDDCanvas.root"
+    channel = "ENV_EXT_MAG_N"
+    ts = TimeSeriesDict.read(path, format=FMT)[channel]
+    with pytest.warns(UserWarning, match="divided by sqrt"):
+        fs = FrequencySeriesDict.read(path, format=FMT, assume_bin_rms_amplitude=True)[
+            channel
+        ]
+
+    assert fs.unit == u.nT / u.Hz**0.5
+    assert fs._gwexpy_io["conversion"]["divisor"] == pytest.approx(0.125, rel=1e-5)
+
+    x = np.asarray(ts.value, dtype=float)
+    rate = 1.0 / ts.dt.value
+    window = np.hanning(x.size)
+    asd = np.sqrt(
+        2.0
+        * np.abs(np.fft.rfft((x - x.mean()) * window)) ** 2
+        / (rate * np.sum(window**2))
+    )
+    freqs = np.fft.rfftfreq(x.size, 1.0 / rate)
+    line_time = asd[(freqs > 49.9) & (freqs < 50.1)].max()
+    band = (fs.frequencies.value > 49.9) & (fs.frequencies.value < 50.1)
+    line_fft = np.asarray(fs.value)[band].max()
+    assert line_fft == pytest.approx(line_time, rel=0.05)
+
+
+@pytest.mark.skipif(
+    not SAMPLES, reason="set GWEXPY_DATADISPLAY_SAMPLES to the sample directory"
+)
+def test_real_sample_ffttime_warns_and_keeps_stored_values():
+    path = Path(SAMPLES) / "gDDCanvas.root"
+    with pytest.warns(UserWarning, match="normalization is unverified"):
+        spec = SpectrogramDict().read(path, format=FMT)["ENV_EXT_MAG_N"]
+    assert spec._gwexpy_io["normalization"] == "label_only_hertz_option_unrecorded"
+    assert spec.shape == (45, 1282)

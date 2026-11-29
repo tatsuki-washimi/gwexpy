@@ -10,10 +10,15 @@ keeping the stored axes and values unchanged:
   spectrum, which marks the **end of the latest data** used.
 * ``FFTTIME`` → ``Spectrogram``: times are the lower edges of the stored time
   bins measured from the plot origin; frequencies are the stored bin centers.
+
+The only numerical change ever made is the explicit, opt-in conversion of
+``<unit>/Hz``-labelled FFT values to an ASD (``assume_bin_rms_amplitude``),
+whose assumption, original label and factor are kept in the provenance.
 """
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 import numpy as np
@@ -21,6 +26,7 @@ import numpy as np
 from gwexpy.io.datadisplay_root import (
     DATADISPLAY_FORMAT,
     DataDisplayPlot,
+    bin_rms_to_asd,
     is_unverified_normalization,
     plot_gps,
     plot_value_unit,
@@ -48,19 +54,27 @@ def _normalization(plot: DataDisplayPlot, unverified: bool) -> str:
     return "as_labelled"
 
 
-def _provenance(plot: DataDisplayPlot, unverified: bool) -> dict[str, Any]:
-    return {
+def _provenance(
+    plot: DataDisplayPlot,
+    unverified: bool,
+    conversion: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    info: dict[str, Any] = {
         "format": DATADISPLAY_FORMAT,
         "storage": plot.storage,
         "root_class": plot.root_class,
         "histogram_name": plot.name,
         "plot_title": plot.title,
         "plot_type": plot.plot_type,
-        "unit_label": plot.value_label,
+        "unit_label": plot.value_label,  # always the label as stored
         "time_string": plot.time_string,
         "epoch_reference": _EPOCH_REFERENCE[plot.plot_type or "TIME"],
         "normalization": _normalization(plot, unverified),
     }
+    if conversion is not None:
+        info["normalization"] = "converted_assumed_bin_rms_to_asd"
+        info["conversion"] = conversion
+    return info
 
 
 def _regular(axis, plot: DataDisplayPlot, what: str):
@@ -89,26 +103,54 @@ def _build_timeseries(cls, plot: DataDisplayPlot, opts) -> Any:
 
 def _build_frequencyseries(cls, plot: DataDisplayPlot, opts) -> Any:
     unit = plot_value_unit(plot, **opts)
+    values: np.ndarray = plot.values
+    conversion = None
+    if opts.get("assume_bin_rms_amplitude") and is_unverified_normalization(plot):
+        values, conversion = bin_rms_to_asd(plot)
+        conversion["result_unit"] = str(unit)
+        warnings.warn(
+            f"root.datadisplay: plot {plot.name!r} labelled "
+            f"{plot.value_label!r} was divided by sqrt(df) = "
+            f"{conversion['divisor']:.6g} to give an ASD in {unit}, assuming "
+            "the stored values are RMS amplitudes per frequency bin; this "
+            "assumption is not verified",
+            UserWarning,
+            stacklevel=3,
+        )
     kwargs: dict[str, Any] = {}
     if plot.x.is_regular:
         kwargs.update(f0=plot.x.low + 0.5 * plot.x.width, df=plot.x.width)
     else:
         kwargs.update(frequencies=plot.x.bin_centers())
     series = cls(
-        plot.values,
+        values,
         epoch=plot_gps(plot),
         unit=unit,
         name=plot.channel,
         channel=plot.channel,
         **kwargs,
     )
-    set_provenance(series, _provenance(plot, is_unverified_normalization(plot)))
+    set_provenance(
+        series,
+        _provenance(plot, is_unverified_normalization(plot), conversion),
+    )
     return series
 
 
 def _build_spectrogram(cls, plot: DataDisplayPlot, opts) -> Any:
     taxis = _regular(plot.x, plot, "time")
     unit = plot_value_unit(plot, **opts)
+    # dataDisplay writes "<unit>/sqrt(Hz)" on FFTTIME values whatever its
+    # 'hertz' option is, and the file does not record that option.
+    warnings.warn(
+        f"root.datadisplay: FFTTIME plot {plot.name!r} is labelled "
+        f"{plot.value_label!r} but "
+        "dataDisplay writes that label regardless of its 'hertz' option, which "
+        "the file does not record; the normalization is unverified. The stored "
+        "values are returned unchanged",
+        UserWarning,
+        stacklevel=3,
+    )
     kwargs: dict[str, Any] = {}
     faxis = plot.y
     if faxis is None:
@@ -148,26 +190,42 @@ def read_collection(
     channels=None,
     key: str = "channel",
     allow_unverified_normalization: bool | None = None,
+    assume_bin_rms_amplitude: bool | None = None,
     **kwargs,
 ):
     """Read all plots of one type into ``dict_cls`` keyed without overwriting."""
     reject_time_selection(DATADISPLAY_FORMAT, kwargs)
     for selector in ("start", "end"):
         kwargs.pop(selector, None)  # explicit None is not a request
-    if plot_type == "TIME" and allow_unverified_normalization is not None:
-        kwargs["allow_unverified_normalization"] = allow_unverified_normalization
+    if plot_type == "TIME":
+        if allow_unverified_normalization is not None:
+            kwargs["allow_unverified_normalization"] = allow_unverified_normalization
+        if assume_bin_rms_amplitude is not None:
+            kwargs["assume_bin_rms_amplitude"] = assume_bin_rms_amplitude
+    elif plot_type == "FFTTIME" and assume_bin_rms_amplitude is not None:
+        # FFTTIME values are always labelled <unit>/sqrt(Hz): nothing to convert.
+        kwargs["assume_bin_rms_amplitude"] = assume_bin_rms_amplitude
     if kwargs:
         raise TypeError(
             f"root.datadisplay {plot_type} reader got unexpected keyword "
             f"arguments: {sorted(kwargs)}"
         )
+    if allow_unverified_normalization and assume_bin_rms_amplitude:
+        raise ValueError(
+            "allow_unverified_normalization and assume_bin_rms_amplitude are "
+            "mutually exclusive: keep the stored label, or convert under the "
+            "bin-RMS assumption"
+        )
     if channels is not None:
         channels = tuple([channels] if isinstance(channels, str) else channels)
-    opts = (
-        {}
-        if plot_type == "TIME"
-        else {"allow_unverified_normalization": bool(allow_unverified_normalization)}
-    )
+    opts: dict[str, bool] = {}
+    if plot_type == "FFT":
+        opts = {
+            "allow_unverified_normalization": bool(allow_unverified_normalization),
+            "assume_bin_rms_amplitude": bool(assume_bin_rms_amplitude),
+        }
+    elif plot_type == "FFTTIME":
+        opts = {"allow_unverified_normalization": bool(allow_unverified_normalization)}
     plots = read_datadisplay_plots(source)
     selected = select_plots(plots, plot_type, channels=channels, key=key)
     if not selected:

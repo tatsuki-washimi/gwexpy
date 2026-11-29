@@ -186,10 +186,18 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 - **root.datadisplay** reads ROOT files saved by Virgo dataDisplay without PyROOT (install the `root` extra). It accepts both the canvas layout (`VDyPlot` / `VDyPlot2` inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict().read(...)`.
   - Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, no spectral renormalization.
   - The `FrequencySeries` epoch is the **end** of the latest data dataDisplay used, not the start.
-  - Spectra labelled `<unit>/Hz` come from dataDisplay's `hertz` mode, whose normalization is not verified; they are refused unless you pass `allow_unverified_normalization=True`, which keeps the stored values and label with a warning. No ASD/PSD conversion is applied. dB and median-normalized plots are refused.
-  - The `FFTTIME` value label is always `<unit>/sqrt(Hz)` in dataDisplay, even when its `hertz` option changes the computation; the file does not record that option.
+  - Spectra labelled `<unit>/Hz` come from dataDisplay's `hertz` mode. They are refused by default; two explicit, mutually exclusive options read them:
+    - `allow_unverified_normalization=True` keeps the stored values and the stored label, with a warning.
+    - `assume_bin_rms_amplitude=True` divides the stored values by `sqrt(df)` (`df` is the stored bin width) and labels the result `<unit>/sqrt(Hz)`. It assumes the stored values are RMS amplitudes per frequency bin (ASD × √df). That was confirmed numerically on one sample (see below) but not from the dataDisplay or Frv source, so a warning is issued. The original label, the assumption and the factor are kept in the provenance (`_gwexpy_io["conversion"]`). Plots not labelled `/Hz` are read unchanged.
+  - No PSD conversion is ever applied. dB and median-normalized plots are refused.
+  - The `FFTTIME` value label is always `<unit>/sqrt(Hz)` in dataDisplay, even when its `hertz` option changes the computation, and the file does not record that option. The normalization of `FFTTIME` values therefore cannot be confirmed from the file: every `FFTTIME` read issues a `UserWarning` and marks the provenance `label_only_hertz_option_unrecorded`. The stored values are returned unchanged.
   - Plots sharing a channel raise `ValueError`; use `key="name"` to key by histogram name.
   - Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it.
+  - What was checked on the two sample files (spectra recomputed from the `TIME` plot of the same file; one sample each from ROOT 6 and ROOT 5):
+    - `Pa/sqrt(Hz)` spectra (ROOT 6 sample) are Hann-window one-sided ASDs: the `FFTTIME` columns match the recomputed ASD (median ratio 1.01–1.04, log-spectrum correlation 0.99, for a Hann window and two averaged segments), and the `FFT` and `FFTTIME` agree within about 1 % at different resolutions.
+    - The ROOT 5 sample's `nT/Hz` `FFT` equals the ASD recomputed from `TIME` at the same resolution multiplied by √df (ratio 0.123–0.128 on the 50 and 100 Hz lines, √df = 0.125). This is the basis of `assume_bin_rms_amplitude`; it is one sample only.
+    - The ROOT 5 sample's `FFTTIME` is not reproduced. Its frequency axis (df = 0.1 Hz, 0.1–128.2 Hz, top bin at the Nyquist frequency of `TIME`) and (time, frequency) layout are consistent, but the columns overlapping `TIME` agree with the recomputed ASD only band by band (median ratio about 0.4 at 1–10 Hz, 1.2 at 10–45 Hz, 0.4 at 55–120 Hz), the 50 Hz line (steady across `TIME`) is about 450 times lower than recomputed, and the last column is an exact copy of the previous one. The cause is unresolved, which is why `FFTTIME` is returned as stored with a warning.
+    - In that sample the `FFT` epoch lies exactly at the middle of the 64 s `TIME` window, so the file does not record how the data ranges of the three plots relate.
 
 ```python
 from gwexpy.frequencyseries import FrequencySeriesDict

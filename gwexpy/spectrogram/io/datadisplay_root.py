@@ -37,6 +37,14 @@ def read_spectrogramdict_datadisplay(source, **kwargs) -> SpectrogramDict:
     frequencies are the stored bin centers. Median-normalized spectrograms
     (label ``Normalized by median``) are refused.
 
+    dataDisplay writes the label ``<unit>/sqrt(Hz)`` on FFTTIME values whatever
+    its ``hertz`` option is, and the file does not record that option, so the
+    normalization cannot be confirmed from the file. Every read therefore
+    issues a ``UserWarning`` and records
+    ``normalization="label_only_hertz_option_unrecorded"`` in the provenance;
+    the stored values are returned unchanged. ``assume_bin_rms_amplitude`` is
+    not accepted here.
+
     """
     return read_collection(
         source,

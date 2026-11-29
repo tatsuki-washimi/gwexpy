@@ -29,7 +29,18 @@ def read_frequencyseriesdict_datadisplay(source, **kwargs) -> FrequencySeriesDic
         Spectra labelled ``<unit>/Hz`` are refused by default because the
         normalization of dataDisplay's ``hertz`` mode is not confirmed. With
         ``True`` the stored values and label are kept unchanged and a warning
-        is issued. No ASD/PSD conversion is ever applied.
+        is issued.
+    assume_bin_rms_amplitude : bool, optional
+        Explicit conversion of ``<unit>/Hz``-labelled spectra to an ASD in
+        ``<unit>/sqrt(Hz)``. The stored values are assumed to be RMS
+        amplitudes per frequency bin and are divided by ``sqrt(df)``, with
+        ``df`` the stored bin width. The assumption comes from a numerical
+        comparison with the TIME plot of one real sample; it is not confirmed
+        from the dataDisplay or Frv source, so a warning is issued. The
+        original label, assumption and factor are kept in the provenance
+        (``_gwexpy_io["conversion"]``). Mutually exclusive with
+        ``allow_unverified_normalization``; plots not labelled ``/Hz`` are
+        read unchanged. No PSD conversion or other correction is applied.
     **kwargs
         Only the keywords above are accepted; ``start``/``end`` raise and any
         other keyword raises ``TypeError``.
