@@ -422,7 +422,7 @@ On a fixed 16 s interval with a physically longer decay, the peak $|c_k|$ is 0.0
 - DC ($k=0$): $c_0=X_0/N$, the mean of the block, **not** doubled.
   A constant signal of 1 gives $c_0=1$ (test `test_fft_transient_nyquist_even`).
 - Nyquist ($k=N/2$, even $N$): not doubled; its mirror image coincides with itself.
-  The same test shows that a constant signal has Nyquist coefficient 0 and that the DC value is unchanged.
+  The DC and Nyquist coefficients are both preserved by the transient inverse (test `test_even_transient_ifft_restores_dc_interior_and_nonzero_nyquist`).
 - Odd $N$: there is no Nyquist bin, and every bin except DC is doubled (test `test_fft_transient_nyquist_odd`).
 
 ### 5.7 Time origin and metadata
@@ -445,11 +445,9 @@ To refer the phase to another instant $t_r$ (for example a merger time), multipl
 ### 5.9 Inverse transform
 
 `FrequencySeries.ifft()` uses the transient inverse automatically for spectra created by the transient mode (`mode="auto"`).
-It divides every bin except DC by 2, multiplies by $N$, applies `numpy.fft.irfft`, and trims the padding using the stored padding and original length **[Source]**.
-This restores the original samples exactly for odd $N$ and for even $N$ when the Nyquist coefficient is zero.
-For even $N$ the inverse also halves the Nyquist bin, which the forward transform did not double, so a nonzero Nyquist component comes back at half its amplitude; the docstring of `FrequencySeries.ifft` describes this as existing behavior.
-**[Run]**: the round-trip maximum error for random data is $1.4\times10^{-15}$ at $N=1001$ and $1.4\times10^{-2}$ at $N=1000$; a pure Nyquist tone of amplitude 1 returns with amplitude 0.5; the padded damped oscillation (4024-point transform) returns to its original length of 1024 samples with a maximum error of $9.6\times10^{-6}$ V, which is consistent with the halved Nyquist bin of that even-length transform (not isolated separately).
-This page documents the behavior and does not change it.
+Using the effective transform length $N$, including zero padding, it divides interior positive-frequency bins by 2, leaves DC and the Nyquist bin of an even-length transform unchanged, multiplies by $N$, applies `numpy.fft.irfft`, and trims the padding using the stored padding and original length **[Source]**.
+Thus the inverse undoes the forward factors $m_k$ for both even and odd $N$, including the last one-sided bin when $N$ is odd.
+**[Run]**: the examples script round-trips random records of lengths 1000 and 1001, a unit-amplitude Nyquist tone, and a damped oscillation padded to 4024 points; each returns to the original samples with a maximum absolute error below $10^{-12}$, and the Nyquist tone returns with amplitude 1.
 
 (spectral-conventions-en-tools)=
 ## 6. Names and normalizations in each tool

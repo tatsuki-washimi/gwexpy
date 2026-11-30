@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.2.10</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/07266c1d34dccf21b7a73ef4c915457329d14070">07266c1d</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd">fceb1b9b</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -1066,10 +1066,10 @@ spectrum gives a relative time series, not GPS 0).</p>
 <p>Normalization: <code class="docutils literal notranslate"><span class="pre">&quot;gwpy&quot;</span></code> mode inverts <code class="docutils literal notranslate"><span class="pre">TimeSeries.fft</span></code> (GWpy
 convention, <code class="docutils literal notranslate"><span class="pre">rfft(x)</span> <span class="pre">/</span> <span class="pre">n</span></code> with every bin except DC doubled).
 <code class="docutils literal notranslate"><span class="pre">&quot;transient&quot;</span></code> mode inverts the transient amplitude spectrum
-(<code class="docutils literal notranslate"><span class="pre">rfft(x)</span> <span class="pre">/</span> <span class="pre">n</span></code> with the bins strictly between DC and Nyquist
-doubled); it undoes the doubling for every bin but DC, so the
-Nyquist bin of an even-length transform comes back at half its
-amplitude (existing behavior; odd lengths round-trip exactly).</p>
+(<code class="docutils literal notranslate"><span class="pre">rfft(x)</span> <span class="pre">/</span> <span class="pre">n</span></code>, with interior positive bins doubled for even lengths
+and all positive bins doubled for odd lengths). The inverse halves
+interior bins only; DC and even-length Nyquist stay unchanged. Parity
+includes zero padding in the effective transform length.</p>
 </div>
 </dd></dl>
 

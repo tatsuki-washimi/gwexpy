@@ -457,7 +457,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.2.10</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/07266c1d34dccf21b7a73ef4c915457329d14070">07266c1d</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd">fceb1b9b</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -956,7 +956,7 @@ m_k=\begin{cases}
 <span id="56-dc-and-nyquist-components"></span><h3>5.6 DC 成分と Nyquist 成分の扱い<a class="headerlink" href="#dc-and-nyquist-components" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>DC（<span class="math notranslate nohighlight">\(k=0\)</span>）: <span class="math notranslate nohighlight">\(c_0=X_0/N\)</span> でブロックの平均値そのものであり、2 倍<strong>しません</strong>。定数 1 の信号では <span class="math notranslate nohighlight">\(c_0=1\)</span> になります（テスト <code class="docutils literal notranslate"><span class="pre">test_fft_transient_nyquist_even</span></code>）。</p></li>
-<li><p>Nyquist（<span class="math notranslate nohighlight">\(k=N/2\)</span>、偶数 <span class="math notranslate nohighlight">\(N\)</span>）: 自分自身が鏡像と重なるため 2 倍しません。同テストでは定数信号の Nyquist 係数が 0 になることが確認されています。</p></li>
+<li><p>Nyquist（<span class="math notranslate nohighlight">\(k=N/2\)</span>、偶数 <span class="math notranslate nohighlight">\(N\)</span>）: 自分自身が鏡像と重なるため 2 倍しません。DC 係数と Nyquist 係数はどちらも transient 逆変換で保持されます（テスト <code class="docutils literal notranslate"><span class="pre">test_even_transient_ifft_restores_dc_interior_and_nonzero_nyquist</span></code>）。</p></li>
 <li><p>奇数 <span class="math notranslate nohighlight">\(N\)</span>: Nyquist ビンが存在しないため、DC 以外の全ビンが 2 倍されます（テスト <code class="docutils literal notranslate"><span class="pre">test_fft_transient_nyquist_odd</span></code>）。</p></li>
 </ul>
 </section>
@@ -975,7 +975,7 @@ m_k=\begin{cases}
 </section>
 <section id="inverse-transform">
 <span id="59-inverse-transform"></span><h3>5.9 逆変換との関係<a class="headerlink" href="#inverse-transform" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft()</span></code> は、transient mode で生成されたスペクトルに対して自動的に transient 逆変換を選択します（<code class="docutils literal notranslate"><span class="pre">mode=&quot;auto&quot;</span></code>）。DC を除く全ビンを 2 で割り、<span class="math notranslate nohighlight">\(N\)</span> を掛けて <code class="docutils literal notranslate"><span class="pre">numpy.fft.irfft</span></code> を実行し、記録されていたパディング幅と元の長さを用いてトリミングを行います <strong>[Source]</strong>。奇数長 <span class="math notranslate nohighlight">\(N\)</span>、および Nyquist 成分が 0 の偶数長 <span class="math notranslate nohighlight">\(N\)</span> では元のサンプルが厳密に復元されます。一方、偶数長 <span class="math notranslate nohighlight">\(N\)</span> の逆変換では順変換で 2 倍されなかった Nyquist ビンも 2 で割られるため、非零の Nyquist 成分は半分の振幅で復元されます（<code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft</span></code> の docstring にも既存挙動として記載されています）。<strong>[Run]</strong>: 乱数データのラウンドトリップ最大誤差は <span class="math notranslate nohighlight">\(N=1001\)</span> で <span class="math notranslate nohighlight">\(1.4\times10^{-15}\)</span>、<span class="math notranslate nohighlight">\(N=1000\)</span> で <span class="math notranslate nohighlight">\(1.4\times10^{-2}\)</span>、振幅 1 の純粋な Nyquist 成分は振幅 0.5 で復元され、ゼロパディングした減衰振動（4024 点変換）は元の 1024 サンプル長に戻り最大誤差は <span class="math notranslate nohighlight">\(9.6\times10^{-6}\)</span> V（偶数長変換の Nyquist 半減と整合、個別切り分けは未実施）でした。本ページはこの既存挙動を文書化するものであり、変更しません。</p>
+<p><code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft()</span></code> は transient mode で生成されたスペクトルに対して自動的に transient 逆変換を選択します（<code class="docutils literal notranslate"><span class="pre">mode=&quot;auto&quot;</span></code>）。ゼロパディングを含む実効変換長 <span class="math notranslate nohighlight">\(N\)</span> を使い、内部の正周波数ビンを 2 で割り、DC と偶数長変換の Nyquist ビンはそのままにしてから <span class="math notranslate nohighlight">\(N\)</span> を掛け、<code class="docutils literal notranslate"><span class="pre">numpy.fft.irfft</span></code> を適用し、保存されたパディング幅と元の長さを使ってトリミングします <strong>[Source]</strong>。このため、奇数・偶数いずれの <span class="math notranslate nohighlight">\(N\)</span> でも順変換の係数 <span class="math notranslate nohighlight">\(m_k\)</span> が相殺され、奇数 <span class="math notranslate nohighlight">\(N\)</span> では最後の片側ビンも含めて復元されます。<strong>[Run]</strong>: examples スクリプトでは、長さ 1000 と 1001 の乱数データ、振幅 1 の Nyquist 信号、および 4024 点にゼロパディングした減衰振動を往復変換し、すべて元のサンプルに対して最大絶対誤差 <span class="math notranslate nohighlight">\(10^{-12}\)</span> 未満で復元されます。Nyquist 信号の振幅も 1 に戻ります。</p>
 </section>
 </section>
 <section id="spectral-conventions-en-tools">

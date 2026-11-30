@@ -456,7 +456,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.2.10</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/07266c1d34dccf21b7a73ef4c915457329d14070">07266c1d</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd">fceb1b9b</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -1044,7 +1044,7 @@ For a transient the physically stable quantity is <span class="math notranslate 
 <li><p>DC (<span class="math notranslate nohighlight">\(k=0\)</span>): <span class="math notranslate nohighlight">\(c_0=X_0/N\)</span>, the mean of the block, <strong>not</strong> doubled.
 A constant signal of 1 gives <span class="math notranslate nohighlight">\(c_0=1\)</span> (test <code class="docutils literal notranslate"><span class="pre">test_fft_transient_nyquist_even</span></code>).</p></li>
 <li><p>Nyquist (<span class="math notranslate nohighlight">\(k=N/2\)</span>, even <span class="math notranslate nohighlight">\(N\)</span>): not doubled; its mirror image coincides with itself.
-The same test shows that a constant signal has Nyquist coefficient 0 and that the DC value is unchanged.</p></li>
+The DC and Nyquist coefficients are both preserved by the transient inverse (test <code class="docutils literal notranslate"><span class="pre">test_even_transient_ifft_restores_dc_interior_and_nonzero_nyquist</span></code>).</p></li>
 <li><p>Odd <span class="math notranslate nohighlight">\(N\)</span>: there is no Nyquist bin, and every bin except DC is doubled (test <code class="docutils literal notranslate"><span class="pre">test_fft_transient_nyquist_odd</span></code>).</p></li>
 </ul>
 </section>
@@ -1070,11 +1070,9 @@ Without <code class="docutils literal notranslate"><span class="pre">nfft</span>
 <section id="inverse-transform">
 <span id="59-inverse-transform"></span><h3>5.9 Inverse transform<a class="headerlink" href="#inverse-transform" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft()</span></code> uses the transient inverse automatically for spectra created by the transient mode (<code class="docutils literal notranslate"><span class="pre">mode=&quot;auto&quot;</span></code>).
-It divides every bin except DC by 2, multiplies by <span class="math notranslate nohighlight">\(N\)</span>, applies <code class="docutils literal notranslate"><span class="pre">numpy.fft.irfft</span></code>, and trims the padding using the stored padding and original length <strong>[Source]</strong>.
-This restores the original samples exactly for odd <span class="math notranslate nohighlight">\(N\)</span> and for even <span class="math notranslate nohighlight">\(N\)</span> when the Nyquist coefficient is zero.
-For even <span class="math notranslate nohighlight">\(N\)</span> the inverse also halves the Nyquist bin, which the forward transform did not double, so a nonzero Nyquist component comes back at half its amplitude; the docstring of <code class="docutils literal notranslate"><span class="pre">FrequencySeries.ifft</span></code> describes this as existing behavior.
-<strong>[Run]</strong>: the round-trip maximum error for random data is <span class="math notranslate nohighlight">\(1.4\times10^{-15}\)</span> at <span class="math notranslate nohighlight">\(N=1001\)</span> and <span class="math notranslate nohighlight">\(1.4\times10^{-2}\)</span> at <span class="math notranslate nohighlight">\(N=1000\)</span>; a pure Nyquist tone of amplitude 1 returns with amplitude 0.5; the padded damped oscillation (4024-point transform) returns to its original length of 1024 samples with a maximum error of <span class="math notranslate nohighlight">\(9.6\times10^{-6}\)</span> V, which is consistent with the halved Nyquist bin of that even-length transform (not isolated separately).
-This page documents the behavior and does not change it.</p>
+Using the effective transform length <span class="math notranslate nohighlight">\(N\)</span>, including zero padding, it divides interior positive-frequency bins by 2, leaves DC and the Nyquist bin of an even-length transform unchanged, multiplies by <span class="math notranslate nohighlight">\(N\)</span>, applies <code class="docutils literal notranslate"><span class="pre">numpy.fft.irfft</span></code>, and trims the padding using the stored padding and original length <strong>[Source]</strong>.
+Thus the inverse undoes the forward factors <span class="math notranslate nohighlight">\(m_k\)</span> for both even and odd <span class="math notranslate nohighlight">\(N\)</span>, including the last one-sided bin when <span class="math notranslate nohighlight">\(N\)</span> is odd.
+<strong>[Run]</strong>: the examples script round-trips random records of lengths 1000 and 1001, a unit-amplitude Nyquist tone, and a damped oscillation padded to 4024 points; each returns to the original samples with a maximum absolute error below <span class="math notranslate nohighlight">\(10^{-12}\)</span>, and the Nyquist tone returns with amplitude 1.</p>
 </section>
 </section>
 <section id="spectral-conventions-en-tools">
