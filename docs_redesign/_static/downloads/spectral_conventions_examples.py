@@ -344,6 +344,7 @@ def transient_experiment() -> dict:
     res["nyquist_amp_transient"] = float(np.abs(fn.value[-1]))
     res["nyquist_amp_gwpy"] = float(np.abs(_ts(xn).fft(mode="gwpy").value[-1]))
     res["nyquist_roundtrip_amp"] = float(np.max(np.abs(fn.ifft().value)))
+    res["nyquist_roundtrip_max_abs_error"] = float(np.max(np.abs(fn.ifft().value - xn)))
     # Padded round trip is restored to the original length
     pad = 3000
     ts = _ts(make_damped(1.0))
