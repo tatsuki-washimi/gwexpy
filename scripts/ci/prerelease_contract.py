@@ -20,6 +20,7 @@ TAG_PATTERN = re.compile(
 EXPECTED_CONTRACT = {
     "schema": "gwexpy-prerelease-contract-v1",
     "payload_schema": "gwexpy-prerelease-payload-v1",
+    "versions": {},
     "channels": {"b": "beta", "rc": "release-candidate"},
     "publication": {
         "github_release": "prerelease",
@@ -88,8 +89,16 @@ def load_contract(path: Path = CONTRACT_PATH) -> dict[str, Any]:
         )
     except (OSError, json.JSONDecodeError) as exc:
         raise PrereleaseContractError("invalid pre-release contract") from exc
-    if not _same_typed_value(contract, EXPECTED_CONTRACT):
+    versions = contract.get("versions") if isinstance(contract, dict) else None
+    policy = {**contract, "versions": {}} if isinstance(contract, dict) else None
+    if not _same_typed_value(policy, EXPECTED_CONTRACT) or not isinstance(
+        versions, dict
+    ):
         raise PrereleaseContractError("unsupported or modified pre-release policy")
+    for version, channel in versions.items():
+        actual_version, actual_channel = validate_tag(f"v{version}")
+        if actual_version != version or channel != actual_channel:
+            raise PrereleaseContractError("invalid registered pre-release version")
     return contract
 
 
@@ -103,6 +112,13 @@ def validate_tag(tag: str) -> tuple[str, str]:
     version = match.group("version")
     channel = "beta" if match.group("pre").startswith("b") else "release-candidate"
     return version, channel
+
+
+def validate_registered_tag(tag: str, contract: dict[str, Any]) -> None:
+    """Reject pre-release versions that are absent from the reviewed registry."""
+    version, channel = validate_tag(tag)
+    if contract["versions"].get(version) != channel:
+        raise PrereleaseContractError("unregistered pre-release version")
 
 
 def validate_source(tag: str, source_root: Path) -> dict[str, str]:
@@ -199,6 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "policy":
             print(json.dumps(contract, sort_keys=True))
         else:
+            validate_registered_tag(args.tag, contract)
             result = validate_git_source(args.tag, args.source)
             print("".join(f"{key}={value}\n" for key, value in result.items()), end="")
     except PrereleaseContractError as exc:

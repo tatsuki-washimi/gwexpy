@@ -388,7 +388,8 @@ jobs:
   prerelease_github_release:
     name: Publish and verify GitHub Pre-release
     needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_formal_qualification]
-    if: ${{ !cancelled() && needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' && needs.prerelease_smoke.result == 'success' && (needs.prerelease_verify.outputs.channel != 'release-candidate' || needs.prerelease_formal_qualification.result == 'success') }}
+    # Disabled until candidate promotion and Release Owner approval are bound.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

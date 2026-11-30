@@ -1,5 +1,6 @@
 schema: gwexpy-agent-audit-v1
 task: reusable-prerelease-beta-rc
+status: "incomplete; publication disabled pending candidate promotion, Release Owner approval, and RC qualification"
 skills:
   - setup_plan
   - collaborative_design
@@ -31,14 +32,14 @@ verification:
     result: "5 failed, 65 passed; same 5 failures reproduced unchanged at base fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd"
     reason: "Historical v0.2.3/v0.2.4/v0.2.7 S-to-R ancestry checks reject the current main history; release_contracts.json and scripts/validate_release.py are unchanged by this PR."
   omitted:
-    - "Full PR CI is pending PR creation."
+    - "Candidate-only dispatch and cross-run promotion are not yet implemented."
     - "No pre-release tag, GitHub Release, PyPI upload, conda-forge publication, or Zenodo record was created."
-    - "A live RC qualification was not run; the workflow defines it for a future RC tag."
+    - "The existing PR-fast job is not the required RC qualification."
   release_policy:
     beta: "Build wheel/sdist; install-smoke both on Python 3.11/3.12; publish same-run files; verify exact PyPI hashes. No formal release qualification."
-    rc: "The same publication path plus exact-source PR-fast formal qualification. Scope freeze is documentation/policy only."
+    rc: "Formal qualification remains to be implemented. Scope freeze is documentation/policy only."
     stable: "Existing versioned contracts and publication jobs remain unchanged."
   human_review:
     required: true
     reason: "Release workflow and trusted-publishing behavior change; no package publication is authorized by this PR."
-  ci: "Pending PR creation; report required check results in the final response."
+  ci: "The previous PR head passed 25 checks; checks for these changes are pending."

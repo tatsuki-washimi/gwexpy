@@ -11,6 +11,7 @@ from scripts.ci.prerelease_contract import (
     PrereleaseContractError,
     load_contract,
     validate_git_source,
+    validate_registered_tag,
     validate_source,
     validate_tag,
 )
@@ -90,6 +91,23 @@ def test_prerelease_policy_rejects_unapproved_changes(tmp_path: Path) -> None:
     path.write_text(json.dumps(altered), encoding="utf-8")
 
     with pytest.raises(PrereleaseContractError, match="unsupported or modified"):
+        load_contract(path)
+
+
+def test_prerelease_registry_accepts_only_matching_canonical_entries(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "contract.json"
+    contract = json.loads(json.dumps(EXPECTED_CONTRACT))
+    contract["versions"] = {"0.3.0b1": "beta", "0.3.0rc1": "release-candidate"}
+    path.write_text(json.dumps(contract), encoding="utf-8")
+    assert load_contract(path)["versions"] == contract["versions"]
+    validate_registered_tag("v0.3.0b1", load_contract(path))
+    with pytest.raises(PrereleaseContractError, match="unregistered"):
+        validate_registered_tag("v0.3.0b2", load_contract(path))
+    contract["versions"]["0.3.0b1"] = "release-candidate"
+    path.write_text(json.dumps(contract), encoding="utf-8")
+    with pytest.raises(PrereleaseContractError, match="invalid registered"):
         load_contract(path)
 
 
