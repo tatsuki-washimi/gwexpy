@@ -115,7 +115,18 @@ def test_prerelease_rc_contract_requires_registered_rc(
     source = Path(module.__file__).parent
     shutil.copy(source / "prerelease_contract.py", tmp_path / "prerelease_contract.py")
     contract = json.loads((source / "prerelease_contract.json").read_text())
-    contract["versions"] = {"0.3.0rc1": "release-candidate", "0.3.0b1": "beta"}
+    contract["versions"] = {
+        "0.3.0rc1": {
+            "channel": "release-candidate",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        },
+        "0.3.0b1": {
+            "channel": "beta",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        },
+    }
     (tmp_path / "prerelease_contract.json").write_text(json.dumps(contract))
     monkeypatch.setattr(module, "__file__", str(tmp_path / "release_promotion.py"))
     assert (

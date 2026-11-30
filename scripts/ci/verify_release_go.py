@@ -145,8 +145,9 @@ def verify_prerelease_go(
 ) -> dict[str, str]:
     """Validate the existing release GO format against a pre-release candidate."""
     if (
-        isinstance(comment_id, bool)
+        type(comment_id) is not int
         or comment_id <= 0
+        or type(comment.get("id")) is not int
         or comment.get("id") != comment_id
     ):
         raise ReleaseGoError("GO comment ID mismatch")

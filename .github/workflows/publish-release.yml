@@ -869,11 +869,95 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  prerelease_promotion_manifest:
+    name: Finalize immutable Beta/RC candidate manifest
+    needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_formal_qualification, prerelease_qualification_evidence, prerelease_diaggui_qualification, prerelease_diaggui_qualification_evidence, prerelease_cross_format_io, prerelease_cross_format_io_evidence]
+    if: ${{ !cancelled() && needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' && needs.prerelease_smoke.result == 'success' && (needs.prerelease_verify.outputs.channel == 'beta' || (needs.prerelease_formal_qualification.result == 'success' && needs.prerelease_qualification_evidence.result == 'success' && needs.prerelease_diaggui_qualification.result == 'success' && needs.prerelease_diaggui_qualification_evidence.result == 'success' && needs.prerelease_cross_format_io.result == 'success' && needs.prerelease_cross_format_io_evidence.result == 'success')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.11'
+      - name: Finalize candidate artifact identity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
+          GATE_RESULTS: ${{ toJSON(needs) }}
+          SOURCE: ${{ needs.prerelease_verify.outputs.source_sha }}
+          TAG: ${{ needs.prerelease_verify.outputs.tag }}
+        run: python scripts/ci/prerelease_promotion.py --source "$SOURCE" --tag "$TAG" --output "$RUNNER_TEMP/promotion/promotion-manifest.json"
+      - name: Upload immutable candidate manifest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-promotion-manifest-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/promotion/promotion-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_promotion_verify:
+    name: Verify Beta/RC candidate and Release Owner GO
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && (contains(github.ref_name, 'b') || contains(github.ref_name, 'rc')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    outputs:
+      source_sha: ${{ steps.source.outputs.source_sha }}
+      tag_object_sha: ${{ steps.source.outputs.tag_object_sha }}
+      version: ${{ steps.source.outputs.version }}
+      tag: ${{ steps.source.outputs.tag }}
+    steps:
+      - name: Check out tagged source and history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.11'
+      - name: Validate annotated source tag
+        id: source
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          python scripts/ci/prerelease_contract.py validate --tag "$TAG" --source . >> "$GITHUB_OUTPUT"
+          git cat-file tag "refs/tags/$TAG" | sed '1,/^$/d' > "$RUNNER_TEMP/prerelease-tag-body"
+      - name: Verify completed candidate and Owner GO
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOURCE: ${{ steps.source.outputs.source_sha }}
+          TAG: ${{ steps.source.outputs.tag }}
+        run: python scripts/ci/prerelease_promotion.py --verify --source "$SOURCE" --tag "$TAG" --tag-body "$RUNNER_TEMP/prerelease-tag-body" --output "$RUNNER_TEMP/verified-prerelease"
+      - name: Transfer verified payload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verified-prerelease-payload-${{ github.run_id }}
+          path: ${{ runner.temp }}/verified-prerelease/payload
+          if-no-files-found: error
+      - name: Transfer verified sidecars
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verified-prerelease-sidecars-${{ github.run_id }}
+          path: ${{ runner.temp }}/verified-prerelease/sidecars
+          if-no-files-found: error
+
   prerelease_github_release:
     name: Publish and verify GitHub Pre-release
-    needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_formal_qualification]
-    # Disabled until candidate promotion and Release Owner approval are bound.
-    if: ${{ needs.prerelease_verify.outputs.channel == 'publication-disabled' }}
+    needs: [prerelease_promotion_verify]
+    if: ${{ needs.prerelease_promotion_verify.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -883,7 +967,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          ref: ${{ needs.prerelease_promotion_verify.outputs.source_sha }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -894,28 +978,31 @@ jobs:
       - name: Download same-run assets
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          name: verified-prerelease-payload-${{ github.run_id }}
           path: ${{ runner.temp }}/payload
 
       - name: Download same-run sidecars
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          name: verified-prerelease-sidecars-${{ github.run_id }}
           path: ${{ runner.temp }}/sidecars
 
       - name: Generate notes and create pre-release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.prerelease_verify.outputs.tag }}
-          VERSION: ${{ needs.prerelease_verify.outputs.version }}
-          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
-          TAG_OBJECT_SHA: ${{ needs.prerelease_verify.outputs.tag_object_sha }}
+          TAG: ${{ needs.prerelease_promotion_verify.outputs.tag }}
+          VERSION: ${{ needs.prerelease_promotion_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_promotion_verify.outputs.source_sha }}
+          TAG_OBJECT_SHA: ${{ needs.prerelease_promotion_verify.outputs.tag_object_sha }}
           PAYLOAD: ${{ runner.temp }}/payload
           SIDECARS: ${{ runner.temp }}/sidecars
         run: |
           test "$(git cat-file -t "refs/tags/$TAG")" = tag
           test "$(git rev-parse "refs/tags/$TAG")" = "$TAG_OBJECT_SHA"
           test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$SOURCE_SHA"
+          git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" > "$RUNNER_TEMP/prerelease-remote-tag"
+          test "$(awk -v ref="refs/tags/$TAG" '$2 == ref {print $1}' "$RUNNER_TEMP/prerelease-remote-tag")" = "$TAG_OBJECT_SHA"
+          test "$(awk -v ref="refs/tags/$TAG^{}" '$2 == ref {print $1}' "$RUNNER_TEMP/prerelease-remote-tag")" = "$SOURCE_SHA"
           python scripts/ci/validate_release_payload.py \
             --payload-dir "$PAYLOAD" \
             --manifest "$SIDECARS/distribution-sha256.json" \
@@ -938,7 +1025,7 @@ jobs:
 
   prerelease_publish_pypi:
     name: Publish verified Beta/RC distributions to PyPI
-    needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_github_release]
+    needs: [prerelease_promotion_verify, prerelease_github_release]
     if: ${{ !cancelled() && needs.prerelease_github_release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -952,7 +1039,7 @@ jobs:
       - name: Download verified same-run distributions
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          name: verified-prerelease-payload-${{ github.run_id }}
           path: ${{ runner.temp }}/payload
 
       - name: Publish distributions to PyPI
@@ -962,7 +1049,7 @@ jobs:
 
   prerelease_pypi_readback:
     name: Verify public PyPI Beta/RC hashes
-    needs: [prerelease_verify, prerelease_build, prerelease_publish_pypi]
+    needs: [prerelease_promotion_verify, prerelease_publish_pypi]
     if: ${{ !cancelled() && needs.prerelease_publish_pypi.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -975,19 +1062,19 @@ jobs:
       - name: Download expected distributions
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          name: verified-prerelease-payload-${{ github.run_id }}
           path: ${{ runner.temp }}/payload
 
       - name: Check out readback validator
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          ref: ${{ needs.prerelease_promotion_verify.outputs.source_sha }}
           path: source
 
       - name: Read back and hash public PyPI files
         env:
-          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          VERSION: ${{ needs.prerelease_promotion_verify.outputs.version }}
           PAYLOAD: ${{ runner.temp }}/payload
         working-directory: source
         run: python scripts/ci/validate_prerelease_pypi_readback.py --version "$VERSION" --payload-dir "$PAYLOAD"

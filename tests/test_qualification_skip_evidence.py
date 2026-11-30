@@ -299,7 +299,13 @@ def test_registered_rc_uses_prerelease_payload_contract(tmp_path, monkeypatch) -
     shutil.copy(source, tmp_path / source.name)
     registry = ROOT / "scripts" / "ci" / "prerelease_contract.json"
     contract = json.loads(registry.read_text())
-    contract["versions"] = {"0.3.0rc1": "release-candidate"}
+    contract["versions"] = {
+        "0.3.0rc1": {
+            "channel": "release-candidate",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        }
+    }
     (tmp_path / registry.name).write_text(json.dumps(contract))
     monkeypatch.setattr(
         evidence, "__file__", str(tmp_path / "qualification_evidence.py")

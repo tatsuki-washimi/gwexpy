@@ -100,13 +100,24 @@ def test_prerelease_registry_accepts_only_matching_canonical_entries(
 ) -> None:
     path = tmp_path / "contract.json"
     contract = json.loads(json.dumps(EXPECTED_CONTRACT))
-    contract["versions"] = {"0.3.0b1": "beta", "0.3.0rc1": "release-candidate"}
+    contract["versions"] = {
+        "0.3.0b1": {
+            "channel": "beta",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        },
+        "0.3.0rc1": {
+            "channel": "release-candidate",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        },
+    }
     path.write_text(json.dumps(contract), encoding="utf-8")
     assert load_contract(path)["versions"] == contract["versions"]
     validate_registered_tag("v0.3.0b1", load_contract(path))
     with pytest.raises(PrereleaseContractError, match="unregistered"):
         validate_registered_tag("v0.3.0b2", load_contract(path))
-    contract["versions"]["0.3.0b1"] = "release-candidate"
+    contract["versions"]["0.3.0b1"]["channel"] = "release-candidate"
     path.write_text(json.dumps(contract), encoding="utf-8")
     with pytest.raises(PrereleaseContractError, match="invalid registered"):
         load_contract(path)

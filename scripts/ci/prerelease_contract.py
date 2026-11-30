@@ -95,9 +95,21 @@ def load_contract(path: Path = CONTRACT_PATH) -> dict[str, Any]:
         versions, dict
     ):
         raise PrereleaseContractError("unsupported or modified pre-release policy")
-    for version, channel in versions.items():
+    for version, entry in versions.items():
         actual_version, actual_channel = validate_tag(f"v{version}")
-        if actual_version != version or channel != actual_channel:
+        if (
+            actual_version != version
+            or not isinstance(entry, dict)
+            or set(entry) != {"channel", "issue_number", "owner_login"}
+            or entry["channel"] != actual_channel
+            or type(entry["issue_number"]) is not int
+            or entry["issue_number"] <= 0
+            or not isinstance(entry["owner_login"], str)
+            or re.fullmatch(
+                r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", entry["owner_login"]
+            )
+            is None
+        ):
             raise PrereleaseContractError("invalid registered pre-release version")
     return contract
 
@@ -117,7 +129,8 @@ def validate_tag(tag: str) -> tuple[str, str]:
 def validate_registered_tag(tag: str, contract: dict[str, Any]) -> None:
     """Reject pre-release versions that are absent from the reviewed registry."""
     version, channel = validate_tag(tag)
-    if contract["versions"].get(version) != channel:
+    entry = contract["versions"].get(version)
+    if not isinstance(entry, dict) or entry.get("channel") != channel:
         raise PrereleaseContractError("unregistered pre-release version")
 
 

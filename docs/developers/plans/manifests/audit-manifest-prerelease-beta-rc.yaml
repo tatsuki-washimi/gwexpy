@@ -1,6 +1,6 @@
 schema: gwexpy-agent-audit-v1
 task: reusable-prerelease-beta-rc
-status: "incomplete; publication disabled pending candidate promotion, Release Owner approval, and RC qualification"
+status: "in progress; candidate promotion is implemented and requires final validation and review"
 skills:
   - setup_plan
   - collaborative_design
@@ -27,17 +27,19 @@ verification:
       result: passed
     - command: "git diff --check"
       result: passed
+    - command: "conda run -n gwexpy python -m pytest -q tests/test_prerelease_promotion.py tests/test_prerelease_contract.py tests/test_release_go.py tests/test_publish_release_workflow.py tests/test_release_payload.py"
+      result: "127 passed"
   stable_release_contract_suite:
     command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/test_release_contracts.py -q"
     result: "5 failed, 65 passed; same 5 failures reproduced unchanged at base fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd"
     reason: "Historical v0.2.3/v0.2.4/v0.2.7 S-to-R ancestry checks reject the current main history; release_contracts.json and scripts/validate_release.py are unchanged by this PR."
   omitted:
-    - "Beta candidate dispatch builds without publication; cross-run promotion is not yet implemented."
+    - "No live candidate promotion or PyPI upload has been performed."
     - "No pre-release tag, GitHub Release, PyPI upload, conda-forge publication, or Zenodo record was created."
-    - "RC candidate matrices are wired; cross-run promotion and final verification are not yet connected."
+    - "RC candidate matrices and cross-run promotion require workflow-level validation."
   release_policy:
     beta: "Build wheel/sdist; install-smoke both on Python 3.11/3.12; publish same-run files; verify exact PyPI hashes. No formal release qualification."
-    rc: "The installed-package, DiagGUI, and cross-format matrices are wired; promotion is incomplete. Scope freeze is documentation/policy only."
+    rc: "Installed-package, DiagGUI, and cross-format matrices are required before candidate promotion. Scope freeze is documentation/policy only."
     stable: "Existing versioned contracts and publication jobs remain unchanged."
   human_review:
     required: true
