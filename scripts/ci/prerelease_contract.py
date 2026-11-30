@@ -202,6 +202,37 @@ def validate_git_source(tag: str, source_root: Path) -> dict[str, str]:
     return result
 
 
+def validate_candidate_source(tag: str, source_root: Path) -> dict[str, str]:
+    """Validate a candidate commit in main without requiring a release tag."""
+    result = validate_source(tag, source_root)
+    try:
+        source_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=source_root,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        subprocess.run(
+            [
+                "git",
+                "merge-base",
+                "--is-ancestor",
+                source_sha,
+                "refs/remotes/origin/main",
+            ],
+            cwd=source_root,
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise PrereleaseContractError(
+            "candidate source must be a commit in main"
+        ) from exc
+    result["source_sha"] = source_sha
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -209,6 +240,9 @@ def main(argv: list[str] | None = None) -> int:
     validate = commands.add_parser("validate")
     validate.add_argument("--tag", required=True)
     validate.add_argument("--source", type=Path, default=ROOT)
+    candidate = commands.add_parser("candidate")
+    candidate.add_argument("--tag", required=True)
+    candidate.add_argument("--source", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     try:
         contract = load_contract()
@@ -216,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(contract, sort_keys=True))
         else:
             validate_registered_tag(args.tag, contract)
-            result = validate_git_source(args.tag, args.source)
+            result = (
+                validate_candidate_source
+                if args.command == "candidate"
+                else validate_git_source
+            )(args.tag, args.source)
             print("".join(f"{key}={value}\n" for key, value in result.items()), end="")
     except PrereleaseContractError as exc:
         print(f"pre-release contract failed: {exc}", file=sys.stderr)

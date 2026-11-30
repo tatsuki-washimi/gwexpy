@@ -2248,6 +2248,12 @@ def test_beta_rc_jobs_are_separate_and_keep_stable_release_route_intact():
     assert "prerelease_github_release" in jobs
     assert "prerelease_publish_pypi" in jobs
     assert "prerelease_pypi_readback" in jobs
+    assert "prerelease-candidate" in jobs["prerelease_verify"]["if"]
+    assert "refs/heads/main" in jobs["prerelease_verify"]["if"]
+    assert "publication-disabled" in jobs["prerelease_github_release"]["if"]
+    smoke = "\n".join(step.get("run", "") for step in jobs["prerelease_smoke"]["steps"])
+    assert "validate_release_payload.py --prerelease" in smoke
+    assert "pip install" in smoke
     assert "github_release" not in jobs["prerelease_github_release"]["needs"]
     assert "--prerelease" in jobs["prerelease_github_release"]["steps"][-1]["run"]
     prerelease_release_steps = jobs["prerelease_github_release"]["steps"][-1]["run"]

@@ -15,6 +15,7 @@ on:
         options:
           - candidate
           - recovery
+          - prerelease-candidate
       release_ref:
         description: Existing final-release tag or full 40-character candidate SHA
         required: true
@@ -50,7 +51,7 @@ concurrency:
 jobs:
   verify:
     name: Verify immutable release source
-    if: ${{ !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}
+    if: ${{ inputs.release_mode != 'prerelease-candidate' && !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -225,7 +226,7 @@ jobs:
 
   prerelease_verify:
     name: Verify Beta/RC source tag
-    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && (contains(github.ref_name, 'b') || contains(github.ref_name, 'rc')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_mode == 'prerelease-candidate' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -241,7 +242,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.release_ref }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -252,10 +253,13 @@ jobs:
       - name: Verify tag identity, main ancestry, and package version
         id: validate
         env:
-          EXPECTED_TAG: ${{ github.ref_name }}
+          EXPECTED_TAG: ${{ inputs.expected_tag }}
+          RELEASE_REF: ${{ inputs.release_ref }}
         run: |
+          [[ "$RELEASE_REF" =~ ^[0-9a-f]{40}$ ]] || { echo 'candidate requires a full source SHA' >&2; exit 1; }
+          [[ "$(git rev-parse HEAD)" == "$RELEASE_REF" ]] || { echo 'candidate checkout differs from requested SHA' >&2; exit 1; }
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          python scripts/ci/prerelease_contract.py validate --tag "$EXPECTED_TAG" --source . > "$RUNNER_TEMP/prerelease-source.txt"
+          python scripts/ci/prerelease_contract.py candidate --tag "$EXPECTED_TAG" --source . > "$RUNNER_TEMP/prerelease-source.txt"
           cat "$RUNNER_TEMP/prerelease-source.txt" >> "$GITHUB_OUTPUT"
 
   prerelease_build:
@@ -324,6 +328,12 @@ jobs:
         python: ["3.11", "3.12"]
         distribution: [wheel, sdist]
     steps:
+      - name: Check out verified validators
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
@@ -335,11 +345,21 @@ jobs:
           name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
           path: ${{ runner.temp }}/payload
 
+      - name: Download same-run hashes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/sidecars
+
       - name: Install and smoke-test exact distribution
         env:
           VERSION: ${{ needs.prerelease_verify.outputs.version }}
           DISTRIBUTION: ${{ matrix.distribution }}
         run: |
+          python scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "${{ runner.temp }}/payload" \
+            --manifest "${{ runner.temp }}/sidecars/distribution-sha256.json" \
+            --expected-version "$VERSION"
           if [[ "$DISTRIBUTION" == "wheel" ]]; then
             artifact=("${{ runner.temp }}"/payload/*.whl)
           else
@@ -357,7 +377,7 @@ jobs:
           PY
 
   prerelease_formal_qualification:
-    name: Formal RC qualification on the exact source
+    name: Hold RC until formal qualification is connected
     needs: prerelease_verify
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
     runs-on: ubuntu-latest
@@ -366,30 +386,16 @@ jobs:
       run:
         shell: bash -leo pipefail {0}
     steps:
-      - name: Check out verified RC source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
-
-      - name: Set up gwexpy environment
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: "3.11"
-
-      - name: Install formal qualification dependencies
+      - name: Prevent an incomplete qualification from passing
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]" babel lalsuite
-
-      - name: Run exact-source formal qualification
-        run: python scripts/ci/run_gate.py pr-fast
+          echo 'RC formal qualification is not yet connected' >&2
+          exit 1
 
   prerelease_github_release:
     name: Publish and verify GitHub Pre-release
     needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_formal_qualification]
     # Disabled until candidate promotion and Release Owner approval are bound.
-    if: ${{ false }}
+    if: ${{ needs.prerelease_verify.outputs.channel == 'publication-disabled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

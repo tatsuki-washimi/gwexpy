@@ -26,6 +26,11 @@ are canonical PEP 440 forms
 point to a source commit already on `main`, match `gwexpy/_version.py`, and be
 registered in `scripts/ci/prerelease_contract.json`.
 
+The candidate build is available through `workflow_dispatch` on `main` with
+`release_mode=prerelease-candidate`, `release_ref` set to the full source commit
+on main and `expected_tag` set to the registered Beta or RC tag. It only builds
+and tests; publication remains disabled.
+
 The intended workflow builds one wheel and one sdist, records their SHA-256 values,
 installs and smoke-tests both exact distributions on Python 3.11 and 3.12,
 creates a GitHub Pre-release from those same files, publishes those files to

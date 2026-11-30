@@ -10,6 +10,7 @@ from scripts.ci.prerelease_contract import (
     EXPECTED_CONTRACT,
     PrereleaseContractError,
     load_contract,
+    validate_candidate_source,
     validate_git_source,
     validate_registered_tag,
     validate_source,
@@ -130,7 +131,10 @@ def test_validate_git_source_requires_annotated_tag_on_main(tmp_path: Path) -> N
     git("add", "gwexpy/_version.py")
     git("commit", "-m", "test source")
     source_sha = git("rev-parse", "HEAD")
+    with pytest.raises(PrereleaseContractError, match="commit in main"):
+        validate_candidate_source("v0.3.0rc1", tmp_path)
     git("update-ref", "refs/remotes/origin/main", source_sha)
+    assert validate_candidate_source("v0.3.0rc1", tmp_path)["source_sha"] == source_sha
     git("tag", "-a", "v0.3.0rc1", "-m", "test rc")
 
     result = validate_git_source("v0.3.0rc1", tmp_path)
