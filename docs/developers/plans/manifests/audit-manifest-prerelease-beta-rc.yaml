@@ -1,0 +1,44 @@
+schema: gwexpy-agent-audit-v1
+task: reusable-prerelease-beta-rc
+skills:
+  - setup_plan
+  - collaborative_design
+  - prep_release
+  - gwexpy_conda_jobs
+  - suggest_next
+  - estimate_effort
+scope:
+  - Add a reusable Beta/RC pre-release policy separate from the 12 stable release contracts.
+  - Publish PEP 440 Beta/RC tags as GitHub Pre-releases and PyPI distributions through the existing trusted-publisher workflow.
+  - Keep stable release contracts and routing unchanged.
+  - Require exact-source formal qualification for RC; Beta uses distribution build, install-smoke and PyPI hash readback.
+  - Record RC scope freeze as policy text, without CI feature-freeze enforcement.
+  - Do not create tags or publish packages in this PR.
+verification:
+  commands:
+    - command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/test_prerelease_contract.py tests/test_prerelease_pypi_readback.py tests/test_release_payload.py tests/test_publish_release_workflow.py -q"
+      result: "90 passed"
+    - command: "conda run -n gwexpy ruff check <changed Python files>"
+      result: passed
+    - command: "conda run -n gwexpy ruff format --check <changed Python files>"
+      result: passed
+    - command: "jq empty scripts/ci/prerelease_contract.json"
+      result: passed
+    - command: "git diff --check"
+      result: passed
+  stable_release_contract_suite:
+    command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/test_release_contracts.py -q"
+    result: "5 failed, 65 passed; same 5 failures reproduced unchanged at base fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd"
+    reason: "Historical v0.2.3/v0.2.4/v0.2.7 S-to-R ancestry checks reject the current main history; release_contracts.json and scripts/validate_release.py are unchanged by this PR."
+  omitted:
+    - "Full PR CI is pending PR creation."
+    - "No pre-release tag, GitHub Release, PyPI upload, conda-forge publication, or Zenodo record was created."
+    - "A live RC qualification was not run; the workflow defines it for a future RC tag."
+  release_policy:
+    beta: "Build wheel/sdist; install-smoke both on Python 3.11/3.12; publish same-run files; verify exact PyPI hashes. No formal release qualification."
+    rc: "The same publication path plus exact-source PR-fast formal qualification. Scope freeze is documentation/policy only."
+    stable: "Existing versioned contracts and publication jobs remain unchanged."
+  human_review:
+    required: true
+    reason: "Release workflow and trusted-publishing behavior change; no package publication is authorized by this PR."
+  ci: "Pending PR creation; report required check results in the final response."

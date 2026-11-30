@@ -152,3 +152,31 @@ def test_payload_rejects_unconfigured_release_version(tmp_path: Path):
 
     with pytest.raises(validator.ReleasePayloadError, match="unsupported release tag"):
         validator.validate_payload(payload, manifest, "0.1.15")
+
+
+def test_prerelease_payload_uses_separate_shared_schema(tmp_path: Path):
+    validator = load_payload_validator()
+    payload, manifest = write_payload(
+        tmp_path,
+        version="0.3.0b1",
+        schema="gwexpy-prerelease-payload-v1",
+    )
+
+    result = validator.validate_payload(payload, manifest, "0.3.0b1", prerelease=True)
+
+    assert result.wheel.name == "gwexpy-0.3.0b1-py3-none-any.whl"
+    assert result.sdist.name == "gwexpy-0.3.0b1.tar.gz"
+
+
+def test_prerelease_manifest_writer_does_not_require_stable_contract(tmp_path: Path):
+    validator = load_payload_validator()
+    payload, _ = write_payload(tmp_path, version="0.3.0rc1")
+    manifest = tmp_path / "prerelease-manifest.json"
+
+    validator.write_manifest(payload, manifest, "0.3.0rc1", "a" * 40, prerelease=True)
+    result = validator.validate_payload(payload, manifest, "0.3.0rc1", prerelease=True)
+
+    assert result.version == "0.3.0rc1"
+    assert json.loads(manifest.read_text(encoding="utf-8"))["schema"] == (
+        "gwexpy-prerelease-payload-v1"
+    )

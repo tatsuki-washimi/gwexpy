@@ -17,6 +17,37 @@ contract uses the build-once promotion procedure below. Other versions use the
 historical path or build-once promotion only when their own contract selects
 that behavior. Historical contract entries remain unchanged.
 
+## Beta and RC pre-release path
+
+Beta and release-candidate tags use the shared pre-release path in
+`.github/workflows/publish-release.yml`; they do not add entries to the stable
+release contract registry. Supported tags are canonical PEP 440 forms
+`vMAJOR.MINOR.PATCHbN` and `vMAJOR.MINOR.PATCHrcN`. A tag must be annotated,
+point to a source commit already on `main`, and match `gwexpy/_version.py`.
+
+The workflow builds one wheel and one sdist, records their SHA-256 values,
+installs and smoke-tests both exact distributions on Python 3.11 and 3.12,
+creates a GitHub Pre-release from those same files, publishes those files to
+PyPI through the existing `pypi` environment and Trusted Publisher workflow,
+then downloads the public PyPI files and verifies their hashes against the
+build. A Beta uses these distribution and install checks without the formal
+release qualification gate. An RC additionally runs the exact-source
+`pr-fast` qualification gate before publication.
+
+Beta development may continue to add features, improve specifications, and
+fix defects. At RC, the stable release scope is frozen and changes are limited
+to release-blocking fixes as a release-management policy; CI does not enforce
+a feature freeze. The RC qualification is the formal qualification for the
+subsequent stable release. Conda-forge remains on stable releases, and Zenodo
+is deferred until stable publication. Stable tags continue through the
+existing version-specific contract and publication path without modification.
+
+Pre-release publication is triggered by an annotated version tag and is not
+run by candidate qualification dispatches. PyPI versions are immutable; if a
+publication partially uploads a version, do not retry different bytes under
+that version. Use the next Beta/RC serial after reviewing the failed run.
+Implementing this mechanism does not publish a package or create a tag.
+
 ## v0.2.6 source review evidence v2
 
 The v0.2.6 source review uses three separate AI reviewer executions for

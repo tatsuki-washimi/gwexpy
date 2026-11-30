@@ -50,6 +50,7 @@ concurrency:
 jobs:
   verify:
     name: Verify immutable release source
+    if: ${{ !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -221,6 +222,290 @@ jobs:
             --evidence "$REVIEW_EVIDENCE" \
             --expected-tag "$EXPECTED_TAG" \
             --repository "$GITHUB_REPOSITORY"
+
+  prerelease_verify:
+    name: Verify Beta/RC source tag
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && (contains(github.ref_name, 'b') || contains(github.ref_name, 'rc')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.validate.outputs.source_sha }}
+      tag_object_sha: ${{ steps.validate.outputs.tag_object_sha }}
+      version: ${{ steps.validate.outputs.version }}
+      channel: ${{ steps.validate.outputs.channel }}
+      tag: ${{ steps.validate.outputs.tag }}
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Verify tag identity, main ancestry, and package version
+        id: validate
+        env:
+          EXPECTED_TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          python scripts/ci/prerelease_contract.py validate --tag "$EXPECTED_TAG" --source . > "$RUNNER_TEMP/prerelease-source.txt"
+          cat "$RUNNER_TEMP/prerelease-source.txt" >> "$GITHUB_OUTPUT"
+
+  prerelease_build:
+    name: Build and hash Beta/RC distributions
+    needs: prerelease_verify
+    if: ${{ needs.prerelease_verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out verified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Build and verify exact wheel/sdist payload
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+        run: |
+          python scripts/ci/bootstrap_trusted_pip.py
+          python -m pip install --require-hashes -r requirements/release-build.txt
+          mkdir release-payload release-sidecars
+          python -m build --no-isolation --sdist --wheel --outdir release-payload
+          python scripts/ci/validate_release_payload.py \
+            --payload-dir release-payload \
+            --manifest release-sidecars/distribution-sha256.json \
+            --expected-version "$VERSION" --source-sha "$SOURCE_SHA" \
+            --write-manifest --prerelease
+          python scripts/ci/validate_release_payload.py \
+            --payload-dir release-payload \
+            --manifest release-sidecars/distribution-sha256.json \
+            --expected-version "$VERSION" --prerelease
+          sha256sum LICENSE.txt | awk '{print $1}' > release-sidecars/LICENSE.sha256
+
+      - name: Upload same-run distributions
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: release-payload/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload same-run distribution hashes
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: release-sidecars/
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_smoke:
+    name: Smoke-test ${{ matrix.distribution }} on Python ${{ matrix.python }}
+    needs: [prerelease_verify, prerelease_build]
+    if: ${{ needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+        distribution: [wheel, sdist]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Download same-run distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Install and smoke-test exact distribution
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          if [[ "$DISTRIBUTION" == "wheel" ]]; then
+            artifact=("${{ runner.temp }}"/payload/*.whl)
+          else
+            artifact=("${{ runner.temp }}"/payload/*.tar.gz)
+          fi
+          test "${#artifact[@]}" -eq 1
+          python -m pip install "${artifact[0]}"
+          python - <<'PY'
+          import os
+          import gwexpy
+          from gwexpy import TimeSeries
+
+          assert gwexpy.__version__ == os.environ["VERSION"]
+          assert len(TimeSeries([0.0, 1.0], t0=0, dt=1)) == 2
+          PY
+
+  prerelease_formal_qualification:
+    name: Formal RC qualification on the exact source
+    needs: prerelease_verify
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash -leo pipefail {0}
+    steps:
+      - name: Check out verified RC source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+
+      - name: Set up gwexpy environment
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Install formal qualification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" babel lalsuite
+
+      - name: Run exact-source formal qualification
+        run: python scripts/ci/run_gate.py pr-fast
+
+  prerelease_github_release:
+    name: Publish and verify GitHub Pre-release
+    needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_formal_qualification]
+    if: ${{ !cancelled() && needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' && needs.prerelease_smoke.result == 'success' && (needs.prerelease_verify.outputs.channel != 'release-candidate' || needs.prerelease_formal_qualification.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out verified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Download same-run assets
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Download same-run sidecars
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/sidecars
+
+      - name: Generate notes and create pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prerelease_verify.outputs.tag }}
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          TAG_OBJECT_SHA: ${{ needs.prerelease_verify.outputs.tag_object_sha }}
+          PAYLOAD: ${{ runner.temp }}/payload
+          SIDECARS: ${{ runner.temp }}/sidecars
+        run: |
+          test "$(git cat-file -t "refs/tags/$TAG")" = tag
+          test "$(git rev-parse "refs/tags/$TAG")" = "$TAG_OBJECT_SHA"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$SOURCE_SHA"
+          python scripts/ci/validate_release_payload.py \
+            --payload-dir "$PAYLOAD" \
+            --manifest "$SIDECARS/distribution-sha256.json" \
+            --expected-version "$VERSION" --prerelease
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$TAG" -f target_commitish="$SOURCE_SHA" \
+            --jq .body > "$RUNNER_TEMP/prerelease-notes.md"
+          gh release create "$TAG" "$PAYLOAD"/*.whl "$PAYLOAD"/*.tar.gz \
+            "$SIDECARS/distribution-sha256.json" "$SIDECARS/LICENSE.sha256" \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/prerelease-notes.md" --target "$SOURCE_SHA" \
+            --verify-tag --prerelease
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/downloaded"
+          python scripts/ci/validate_github_release_readback.py \
+            --readback "$RUNNER_TEMP/release.json" --tag "$TAG" \
+            --source-sha "$SOURCE_SHA" --notes "$RUNNER_TEMP/prerelease-notes.md" \
+            --payload-dir "$PAYLOAD" --sidecars-dir "$SIDECARS" \
+            --downloaded-dir "$RUNNER_TEMP/downloaded" --prerelease
+
+  prerelease_publish_pypi:
+    name: Publish verified Beta/RC distributions to PyPI
+    needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_github_release]
+    if: ${{ !cancelled() && needs.prerelease_github_release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/gwexpy/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download verified same-run distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33
+        with:
+          packages-dir: ${{ runner.temp }}/payload
+
+  prerelease_pypi_readback:
+    name: Verify public PyPI Beta/RC hashes
+    needs: [prerelease_verify, prerelease_build, prerelease_publish_pypi]
+    if: ${{ !cancelled() && needs.prerelease_publish_pypi.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Download expected distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Check out readback validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          path: source
+
+      - name: Read back and hash public PyPI files
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          PAYLOAD: ${{ runner.temp }}/payload
+        working-directory: source
+        run: python scripts/ci/validate_prerelease_pypi_readback.py --version "$VERSION" --payload-dir "$PAYLOAD"
 
   build:
     name: Build and check release artifacts
