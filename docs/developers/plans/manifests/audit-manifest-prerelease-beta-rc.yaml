@@ -29,6 +29,8 @@ verification:
       result: passed
     - command: "conda run -n gwexpy python -m pytest -q tests/test_prerelease_promotion.py tests/test_prerelease_contract.py tests/test_release_go.py tests/test_publish_release_workflow.py tests/test_release_payload.py"
       result: "127 passed"
+    - command: "python -m build --no-isolation --sdist --wheel; validate_release_payload.py --write-manifest --prerelease; install and smoke both distributions"
+      result: "passed using Python 3.11; temporary source version changed to 0.3.0b1, synthetic source SHA, venvs reused system site packages; no publication"
   stable_release_contract_suite:
     command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/test_release_contracts.py -q"
     result: "5 failed, 65 passed; same 5 failures reproduced unchanged at base fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd"

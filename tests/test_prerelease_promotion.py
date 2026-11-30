@@ -102,6 +102,80 @@ def test_finalize_requires_successful_candidate_gates(helper, monkeypatch, tmp_p
     assert not (tmp_path / "manifest.json").exists()
 
 
+def test_finalize_records_exact_beta_artifacts(helper, monkeypatch, tmp_path):
+    source = "a" * 40
+    monkeypatch.setattr(
+        helper.prerelease_contract,
+        "load_contract",
+        lambda: {"versions": {"0.3.0b1": {"channel": "beta"}}},
+    )
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setenv("GITHUB_WORKFLOW_SHA", "b" * 40)
+    monkeypatch.setenv(
+        "GATE_RESULTS",
+        json.dumps(
+            {
+                name: {"result": "success"}
+                for name in (
+                    "prerelease_verify",
+                    "prerelease_build",
+                    "prerelease_smoke",
+                )
+            }
+        ),
+    )
+    names = helper._names(source, "beta")
+    payload = {
+        "gwexpy-0.3.0b1-py3-none-any.whl": b"wheel",
+        "gwexpy-0.3.0b1.tar.gz": b"sdist",
+    }
+    manifest = {
+        "schema": "gwexpy-prerelease-payload-v1",
+        "version": "0.3.0b1",
+        "source_sha": source,
+        "files": {
+            "wheel": {
+                "name": "gwexpy-0.3.0b1-py3-none-any.whl",
+                "sha256": helper.promotion.sha256(b"wheel"),
+            },
+            "sdist": {
+                "name": "gwexpy-0.3.0b1.tar.gz",
+                "sha256": helper.promotion.sha256(b"sdist"),
+            },
+        },
+    }
+    artifacts = {
+        names["payload"]: payload,
+        names["sidecars"]: {
+            "distribution-sha256.json": json.dumps(manifest).encode(),
+            "LICENSE.sha256": b"c" * 64,
+        },
+    }
+    monkeypatch.setattr(
+        helper,
+        "_artifact",
+        lambda repo, token, run, name: (
+            {"artifact_id": 10, "name": name, "digest": "sha256:" + "d" * 64},
+            artifacts[name],
+        ),
+    )
+    output = tmp_path / "promotion-manifest.json"
+    helper.finalize(
+        repository="tatsuki-washimi/gwexpy",
+        token="token",
+        run_id=987,
+        source=source,
+        tag="v0.3.0b1",
+        output=output,
+    )
+    actual = helper.promotion.load_manifest(output.read_bytes())
+    assert actual["source_sha"] == source
+    assert (
+        actual["artifacts"]["payload"]["files"]["gwexpy-0.3.0b1.tar.gz"]
+        == manifest["files"]["sdist"]["sha256"]
+    )
+
+
 def test_verify_binds_go_to_completed_candidate_bytes(helper, monkeypatch, tmp_path):
     source, tag, repo = "a" * 40, "v0.3.0b1", "tatsuki-washimi/gwexpy"
     run_id, comment_id = 987, 123
