@@ -2267,6 +2267,12 @@ def test_beta_rc_jobs_are_separate_and_keep_stable_release_route_intact():
     assert "prerelease-candidate" in jobs["prerelease_verify"]["if"]
     assert "refs/heads/main" in jobs["prerelease_verify"]["if"]
     assert "prerelease_promotion_verify" in jobs["prerelease_github_release"]["needs"]
+    source_tag = next(
+        step
+        for step in jobs["prerelease_promotion_verify"]["steps"]
+        if step.get("id") == "source"
+    )
+    assert "grep -Fx 'type commit'" in source_tag["run"]
     assert (
         "prerelease_promotion_verify.result == 'success'"
         in jobs["prerelease_github_release"]["if"]
