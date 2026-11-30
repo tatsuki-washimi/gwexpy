@@ -37,8 +37,9 @@ creates a GitHub Pre-release from those same files, publishes those files to
 PyPI through the existing `pypi` environment and Trusted Publisher workflow,
 then downloads the public PyPI files and verifies their hashes against the
 build. A Beta uses these distribution and install checks without the formal
-release qualification gate. RC qualification and candidate promotion are not
-yet implemented.
+release qualification gate. RC candidates run the standard 19-cell installed
+package qualification and aggregate the resulting source- and payload-bound
+evidence. The remaining RC gates and candidate promotion are not yet connected.
 
 Beta development may continue to add features, improve specifications, and
 fix defects. At RC, the stable release scope is frozen and changes are limited

@@ -34,10 +34,10 @@ verification:
   omitted:
     - "Beta candidate dispatch builds without publication; cross-run promotion is not yet implemented."
     - "No pre-release tag, GitHub Release, PyPI upload, conda-forge publication, or Zenodo record was created."
-    - "RC qualification is explicitly held until formal qualification is connected."
+    - "The 19-cell RC installed-package qualification is implemented; other formal qualification gates and promotion are not yet connected."
   release_policy:
     beta: "Build wheel/sdist; install-smoke both on Python 3.11/3.12; publish same-run files; verify exact PyPI hashes. No formal release qualification."
-    rc: "Formal qualification remains to be implemented. Scope freeze is documentation/policy only."
+    rc: "The 19-cell installed-package qualification is implemented; remaining formal qualification gates and promotion are incomplete. Scope freeze is documentation/policy only."
     stable: "Existing versioned contracts and publication jobs remain unchanged."
   human_review:
     required: true

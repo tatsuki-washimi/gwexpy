@@ -377,19 +377,190 @@ jobs:
           PY
 
   prerelease_formal_qualification:
-    name: Hold RC until formal qualification is connected
-    needs: prerelease_verify
+    name: Qualify ${{ matrix.cell }}
+    needs: [prerelease_verify, prerelease_build]
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    defaults:
-      run:
-        shell: bash -leo pipefail {0}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cell: install-ubuntu-3.11-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.11-sdist, os: ubuntu-latest, python: "3.11", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.12-wheel, os: ubuntu-latest, python: "3.12", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.12-sdist, os: ubuntu-latest, python: "3.12", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.13-wheel, os: ubuntu-latest, python: "3.13", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.13-sdist, os: ubuntu-latest, python: "3.13", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.14-wheel, os: ubuntu-latest, python: "3.14", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.14-sdist, os: ubuntu-latest, python: "3.14", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-macos-3.11-wheel, os: macos-latest, python: "3.11", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-macos-3.14-wheel, os: macos-latest, python: "3.14", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-windows-3.11-wheel, os: windows-latest, python: "3.11", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-windows-3.14-wheel, os: windows-latest, python: "3.14", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: gwpy-4.0.1-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest gwpy==4.0.1"}
+          - {cell: gwpy-4.0.2-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest gwpy==4.0.2"}
+          - {cell: sdist-3.12-claims, os: ubuntu-latest, python: "3.12", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: conda-3.11, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: conda, extras: pytest}
+          - {cell: conda-3.14, os: ubuntu-latest, python: "3.14", distribution: wheel, runtime: conda, extras: pytest}
+          - {cell: scientific-3.11-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest mne lalsuite"}
+          - {cell: docs-en-ja-3.11-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest matplotlib"}
     steps:
-      - name: Prevent an incomplete qualification from passing
+      - name: Enable long paths for Windows checkout
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+
+      - name: Check out verified qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 1
+          path: source
+
+      - name: Set up Python
+        if: matrix.runtime == 'pip'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Set up conda runtime
+        if: matrix.runtime == 'conda'
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
+        with:
+          environment-name: qualification
+          create-args: python=${{ matrix.python }} pip
+          init-shell: bash
+          generate-run-shell: false
+
+      - name: Download PyPI payload
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-payload
+
+      - name: Download detached sidecars
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+
+      - name: Verify qualification payload digest
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          DISTRIBUTION: ${{ matrix.distribution }}
         run: |
-          echo 'RC formal qualification is not yet connected' >&2
-          exit 1
+          python source/scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "${{ runner.temp }}/release-payload" \
+            --manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" \
+            --expected-version "$EXPECTED_VERSION" \
+            --kind "$DISTRIBUTION"
+
+      - name: Install digest-checked distribution and qualification dependencies
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          artifact_name="$(python source/scripts/ci/validate_release_payload.py --prerelease --payload-dir "${{ runner.temp }}/release-payload" --manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" --expected-version "$EXPECTED_VERSION" --kind "$DISTRIBUTION")"
+          artifact="${{ runner.temp }}/release-payload/$artifact_name"
+          if [[ "${{ matrix.runtime }}" == "conda" ]]; then
+            micromamba run -n qualification python source/scripts/ci/bootstrap_trusted_pip.py --python python
+            micromamba run -n qualification python -m pip install --disable-pip-version-check --no-cache-dir "$artifact" ${{ matrix.extras }}
+            micromamba run -n qualification python -m pip check
+          else
+            python source/scripts/ci/bootstrap_trusted_pip.py
+            python -m pip install --disable-pip-version-check --no-cache-dir "$artifact" ${{ matrix.extras }}
+            python -m pip check
+          fi
+
+      - name: Run installed candidate compatibility contracts
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          JUNIT: ${{ runner.temp }}/qualification-report/pytest.xml
+        run: |
+          runner=(python)
+          if [[ "${{ matrix.runtime }}" == "conda" ]]; then runner=(micromamba run -n qualification python); fi
+          cp -R source/tests "${{ runner.temp }}/qualification-tests"
+          "${runner[@]}" -c "import gwexpy; assert gwexpy.__version__ == '$EXPECTED_VERSION'; assert 'site-packages' in gwexpy.__file__; print(gwexpy.__file__)"
+          tests=(
+            "${{ runner.temp }}/qualification-tests/test_import_order.py"
+            "${{ runner.temp }}/qualification-tests/io/test_frequencyseries_registration.py"
+            "${{ runner.temp }}/qualification-tests/timeseries/test_exact_gps_epoch.py"
+            "${{ runner.temp }}/qualification-tests/timeseries/test_hdf5_exact_epoch_codec.py"
+            "${{ runner.temp }}/qualification-tests/timeseries/test_gwpy_behavioral_compatibility.py"
+          )
+          python -c 'import os; from pathlib import Path; Path(os.environ["JUNIT"]).parent.mkdir(parents=True, exist_ok=True)'
+          "${runner[@]}" -m pytest --junitxml="$JUNIT" --import-mode=importlib -q "${tests[@]}"
+
+      - name: Record exact-payload qualification evidence
+        shell: bash
+        env:
+          CELL: ${{ matrix.cell }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          REPORT: ${{ runner.temp }}/qualification-report/qualification.json
+          JUNIT: ${{ runner.temp }}/qualification-report/pytest.xml
+          PAYLOAD_MANIFEST: ${{ runner.temp }}/release-sidecars/distribution-sha256.json
+        run: |
+          python source/scripts/ci/qualification_evidence.py record \
+            --version "$VERSION" --cell "$CELL" --source-sha "$SOURCE_SHA" \
+            --payload-manifest "$PAYLOAD_MANIFEST" --report "$REPORT" --junit "$JUNIT"
+
+      - name: Upload qualification cell evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-qualification-${{ needs.prerelease_verify.outputs.source_sha }}-${{ matrix.cell }}
+          path: ${{ runner.temp }}/qualification-report/qualification.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_qualification_evidence:
+    name: Aggregate nineteen RC qualification cells
+    needs: [prerelease_verify, prerelease_formal_qualification]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' && needs.prerelease_formal_qualification.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out verified qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          path: source
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+      - name: Download qualification cell evidence
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: prerelease-qualification-${{ needs.prerelease_verify.outputs.source_sha }}-*
+          path: ${{ runner.temp }}/qualification-cells
+      - name: Download distribution hashes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+      - name: Aggregate exact-payload evidence
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+        run: |
+          python source/scripts/ci/qualification_evidence.py aggregate \
+            --version "$VERSION" --source-sha "$SOURCE_SHA" \
+            --payload-manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" \
+            --reports-dir "${{ runner.temp }}/qualification-cells" \
+            --output "${{ runner.temp }}/qualification-manifest.json"
+      - name: Upload RC qualification aggregate
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gwexpy-prerelease-qualification-evidence-v1-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/qualification-manifest.json
+          if-no-files-found: error
+          retention-days: 90
 
   prerelease_github_release:
     name: Publish and verify GitHub Pre-release

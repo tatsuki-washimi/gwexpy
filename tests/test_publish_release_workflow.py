@@ -2245,6 +2245,15 @@ def test_beta_rc_jobs_are_separate_and_keep_stable_release_route_intact():
     assert "prerelease_build" in jobs
     assert "prerelease_smoke" in jobs
     assert "prerelease_formal_qualification" in jobs
+    assert "prerelease_qualification_evidence" in jobs
+    assert (
+        jobs["prerelease_formal_qualification"]["strategy"]["matrix"]["include"]
+        == jobs["qualify"]["strategy"]["matrix"]["include"]
+    )
+    assert (
+        "prerelease_formal_qualification"
+        in jobs["prerelease_qualification_evidence"]["needs"]
+    )
     assert "prerelease_github_release" in jobs
     assert "prerelease_publish_pypi" in jobs
     assert "prerelease_pypi_readback" in jobs

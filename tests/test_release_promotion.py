@@ -132,6 +132,14 @@ def test_release_go_and_tag_records_are_canonical(promotion) -> None:
         ]
     )
     assert module.parse_release_go(go)["source_sha"] == "a" * 40
+    pre_go = go.replace("v0.2.6", "v0.3.0b1")
+    assert module.parse_release_go(pre_go, prerelease=True)["version"] == "v0.3.0b1"
+    with pytest.raises(module.PromotionManifestError):
+        module.parse_release_go(pre_go)
+    pre_tag = tag.replace("v0.2.6", "v0.3.0rc1")
+    assert module.parse_promotion_tag(pre_tag, prerelease=True)["tag"] == "v0.3.0rc1"
+    with pytest.raises(module.PromotionManifestError):
+        module.parse_promotion_tag(pre_tag)
     parsed = module.parse_promotion_tag(tag)
     module.validate_promotion_tag(
         parsed,

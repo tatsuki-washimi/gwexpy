@@ -293,6 +293,57 @@ def test_version_contract_preserves_v022_v023_and_adds_v024() -> None:
         evidence.qualification_contract("99.88.77")
 
 
+def test_registered_rc_uses_prerelease_payload_contract(tmp_path, monkeypatch) -> None:
+    evidence = load_module()
+    source = ROOT / "scripts" / "ci" / "prerelease_contract.py"
+    shutil.copy(source, tmp_path / source.name)
+    registry = ROOT / "scripts" / "ci" / "prerelease_contract.json"
+    contract = json.loads(registry.read_text())
+    contract["versions"] = {"0.3.0rc1": "release-candidate"}
+    (tmp_path / registry.name).write_text(json.dumps(contract))
+    monkeypatch.setattr(
+        evidence, "__file__", str(tmp_path / "qualification_evidence.py")
+    )
+    result = evidence.qualification_contract("0.3.0rc1")
+    assert result["evidence_schema"] == "gwexpy-prerelease-qualification-evidence-v1"
+    assert evidence._PAYLOAD_SCHEMAS["0.3.0rc1"] == contract["payload_schema"]
+    payload = tmp_path / "payload.json"
+    payload.write_bytes(
+        canonical_json(
+            {
+                "schema": contract["payload_schema"],
+                "source_sha": SOURCE_SHA,
+                "version": "0.3.0rc1",
+                "files": files_for("0.3.0rc1"),
+            }
+        )
+    )
+    junit = write_junit(tmp_path / "junit.xml", [])
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    for cell in EXPECTED_CELLS:
+        cell_dir = reports / cell
+        cell_dir.mkdir()
+        evidence.record_cell(
+            version="0.3.0rc1",
+            cell=cell,
+            source_sha=SOURCE_SHA,
+            payload_manifest=payload,
+            report_path=cell_dir / "qualification.json",
+            junit_path=junit,
+        )
+    aggregate = evidence.aggregate_reports(
+        version="0.3.0rc1",
+        source_sha=SOURCE_SHA,
+        payload_manifest=payload,
+        reports_dir=reports,
+        output_path=tmp_path / "aggregate.json",
+    )
+    assert len(aggregate["cells"]) == 19
+    with pytest.raises(evidence.QualificationEvidenceError, match="unregistered"):
+        evidence.qualification_contract("0.3.0rc2")
+
+
 def test_v024_baseline_is_version_bound_and_has_a_distinct_identity() -> None:
     evidence = load_module()
     raw = BASELINE_V024.read_bytes()

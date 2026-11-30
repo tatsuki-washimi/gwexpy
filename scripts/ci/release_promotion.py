@@ -135,7 +135,7 @@ def _record_value(
         raise PromotionManifestError(f"invalid {key} in record")
 
 
-def parse_release_go(body: str) -> dict[str, str]:
+def parse_release_go(body: str, *, prerelease: bool = False) -> dict[str, str]:
     """Parse the canonical release-owner GO body."""
     fields = (
         "version",
@@ -147,7 +147,10 @@ def parse_release_go(body: str) -> dict[str, str]:
         "decision",
     )
     record = _parse_fixed_record(body, "GWEXPY-RELEASE-GO-v1", fields)
-    if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", record["version"]) is None:
+    pattern = r"v[0-9]+\.[0-9]+\.[0-9]+"
+    if prerelease:
+        pattern = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:b|rc)[1-9][0-9]*"
+    if re.fullmatch(pattern, record["version"]) is None:
         raise PromotionManifestError("invalid GO version")
     _record_value(record, "source_sha", SHA40)
     _record_value(record, "candidate_run_id", re.compile(r"[1-9][0-9]*"))
@@ -158,7 +161,9 @@ def parse_release_go(body: str) -> dict[str, str]:
     return record
 
 
-def parse_promotion_tag(body: str | bytes) -> dict[str, str]:
+def parse_promotion_tag(
+    body: str | bytes, *, prerelease: bool = False
+) -> dict[str, str]:
     """Parse the canonical annotated promotion tag body."""
     fields = (
         "repository",
@@ -171,7 +176,10 @@ def parse_promotion_tag(body: str | bytes) -> dict[str, str]:
     record = _parse_fixed_record(body, "GWEXPY-PROMOTION-v1", fields)
     if record["repository"] != "tatsuki-washimi/gwexpy":
         raise PromotionManifestError("promotion tag repository mismatch")
-    if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", record["tag"]) is None:
+    pattern = r"v[0-9]+\.[0-9]+\.[0-9]+"
+    if prerelease:
+        pattern = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:b|rc)[1-9][0-9]*"
+    if re.fullmatch(pattern, record["tag"]) is None:
         raise PromotionManifestError("invalid promotion tag name")
     _record_value(record, "source_sha", SHA40)
     _record_value(record, "candidate_run_id", re.compile(r"[1-9][0-9]*"))
