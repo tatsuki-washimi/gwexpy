@@ -253,6 +253,10 @@ def main(argv: list[str] | None = None) -> int:
             args.expected_version,
             prerelease=args.prerelease,
         )
+        if args.source_sha is not None and result.source_sha != args.source_sha:
+            raise ReleasePayloadError(
+                "payload manifest source_sha does not match expected source"
+            )
     except ReleasePayloadError as exc:
         parser.error(str(exc))
     if args.kind:

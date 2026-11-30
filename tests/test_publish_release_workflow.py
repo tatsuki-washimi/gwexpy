@@ -2250,6 +2250,13 @@ def test_beta_rc_jobs_are_separate_and_keep_stable_release_route_intact():
         jobs["prerelease_formal_qualification"]["strategy"]["matrix"]["include"]
         == jobs["qualify"]["strategy"]["matrix"]["include"]
     )
+    for job in ("diaggui_qualification", "cross_format_io"):
+        assert (
+            jobs[f"prerelease_{job}"]["strategy"]["matrix"]
+            == jobs[job]["strategy"]["matrix"]
+        )
+        assert "release-candidate" in jobs[f"prerelease_{job}"]["if"]
+        assert f"prerelease_{job}" in jobs[f"prerelease_{job}_evidence"]["needs"]
     assert (
         "prerelease_formal_qualification"
         in jobs["prerelease_qualification_evidence"]["needs"]

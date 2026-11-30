@@ -55,6 +55,21 @@ def test_v025_schema_selection_preserves_v024_nodes_and_semantics() -> None:
         evidence._select_version("99.88.77")
 
 
+def test_rc_selects_registered_prerelease_payload(monkeypatch):
+    from types import SimpleNamespace
+
+    evidence = load_module()
+    helper = SimpleNamespace(
+        prerelease_rc_contract=lambda version: {
+            "payload_schema": "gwexpy-prerelease-payload-v1"
+        }
+    )
+    monkeypatch.setattr(evidence, "_promotion_module", lambda: helper)
+    evidence._select_version("0.3.0rc1")
+    assert evidence.PAYLOAD_SCHEMA == "gwexpy-prerelease-payload-v1"
+    assert evidence.AGGREGATE_SCHEMA == "gwexpy-diaggui-qualification-evidence-v1"
+
+
 def canonical_json(data: object) -> bytes:
     return (
         json.dumps(data, ensure_ascii=True, separators=(",", ":"), sort_keys=True)

@@ -39,7 +39,8 @@ then downloads the public PyPI files and verifies their hashes against the
 build. A Beta uses these distribution and install checks without the formal
 release qualification gate. RC candidates run the standard 19-cell installed
 package qualification and aggregate the resulting source- and payload-bound
-evidence. The remaining RC gates and candidate promotion are not yet connected.
+evidence. The DiagGUI and cross-format I/O matrices also run for RC candidates;
+candidate promotion and final verification are not yet connected.
 
 Beta development may continue to add features, improve specifications, and
 fix defects. At RC, the stable release scope is frozen and changes are limited

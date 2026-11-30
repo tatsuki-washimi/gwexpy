@@ -24,6 +24,16 @@ AGGREGATE_SCHEMA = "gwexpy-v024-diaggui-qualification-evidence-v1"
 def _select_version(version: str) -> None:
     """Select the release-specific evidence schema while preserving v0.2.4 defaults."""
     global VERSION, PAYLOAD_SCHEMA, CELL_SCHEMA, AGGREGATE_SCHEMA
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+rc[1-9][0-9]*", version):
+        try:
+            contract = _promotion_module().prerelease_rc_contract(version)
+        except ValueError as exc:
+            raise DiagGUIQualificationError(str(exc)) from exc
+        VERSION = version
+        PAYLOAD_SCHEMA = contract["payload_schema"]
+        CELL_SCHEMA = "gwexpy-diaggui-qualification-cell-v1"
+        AGGREGATE_SCHEMA = "gwexpy-diaggui-qualification-evidence-v1"
+        return
     if version not in {"0.2.4", "0.2.5"}:
         try:
             module = _promotion_module()

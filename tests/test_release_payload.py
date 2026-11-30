@@ -84,6 +84,25 @@ def test_payload_accepts_versioned_schema_and_exact_distributions(
     assert result.sdist.name.endswith(".tar.gz")
 
 
+def test_cli_rejects_mismatched_expected_source(tmp_path: Path, capsys):
+    validator = load_payload_validator()
+    payload, manifest = write_payload(tmp_path)
+    args = [
+        "--payload-dir",
+        str(payload),
+        "--manifest",
+        str(manifest),
+        "--expected-version",
+        "0.1.13",
+        "--source-sha",
+        "b" * 40,
+    ]
+    with pytest.raises(SystemExit) as exc:
+        validator.main(args)
+    assert exc.value.code == 2
+    assert "source_sha does not match" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("kind", ["missing", "extra", "symlink", "hash"])
 def test_payload_rejects_invalid_files_fail_closed(tmp_path: Path, kind: str):
     validator = load_payload_validator()

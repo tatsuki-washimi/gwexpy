@@ -131,6 +131,59 @@ def _distribution_hashes(manifest: Mapping[str, Any]) -> tuple[str, str]:
     return sdist[0], wheel[0]
 
 
+def verify_prerelease_go(
+    *,
+    comment: Mapping[str, Any],
+    comment_id: int,
+    owner: str,
+    issue_number: int,
+    repository: str,
+    candidate_run: Mapping[str, Any],
+    manifest_created_at: str,
+    expected: Mapping[str, str],
+    api_url: str = "https://api.github.com",
+) -> dict[str, str]:
+    """Validate the existing release GO format against a pre-release candidate."""
+    if (
+        isinstance(comment_id, bool)
+        or comment_id <= 0
+        or comment.get("id") != comment_id
+    ):
+        raise ReleaseGoError("GO comment ID mismatch")
+    _validate_issue_identity(
+        comment, repository=repository, api_url=api_url, expected_number=issue_number
+    )
+    user = comment.get("user")
+    if not isinstance(user, Mapping) or user.get("login") != owner:
+        raise ReleaseGoError("GO comment author does not match release owner")
+    created = _time(comment.get("created_at"), "comment created_at")
+    if _time(comment.get("updated_at"), "comment updated_at") != created:
+        raise ReleaseGoError("GO comment was edited after creation")
+    if (
+        candidate_run.get("status") != "completed"
+        or candidate_run.get("conclusion") != "success"
+        or type(candidate_run.get("run_attempt")) is not int
+        or candidate_run.get("run_attempt") != 1
+    ):
+        raise ReleaseGoError("candidate must succeed on attempt 1")
+    if created <= _time(
+        candidate_run.get("updated_at"), "candidate updated_at"
+    ) or created <= _time(manifest_created_at, "manifest artifact created_at"):
+        raise ReleaseGoError("GO must follow candidate completion and manifest upload")
+    try:
+        record = _promotion_module().parse_release_go(
+            comment.get("body"), prerelease=True
+        )
+    except (ValueError, TypeError) as exc:
+        raise ReleaseGoError("invalid pre-release GO record") from exc
+    if (
+        record != {**expected, "decision": "GO"}
+        or str(candidate_run.get("id")) != record["candidate_run_id"]
+    ):
+        raise ReleaseGoError("GO does not match the candidate and artifact hashes")
+    return record
+
+
 def verify_release_go(
     *,
     contract: Mapping[str, Any],

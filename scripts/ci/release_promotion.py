@@ -1022,6 +1022,19 @@ def configured_contract(version: str) -> dict[str, Any]:
         raise PromotionManifestError(str(exc)) from exc
 
 
+def prerelease_rc_contract(version: str) -> dict[str, Any]:
+    """Resolve a registered RC policy for the existing qualification validators."""
+    try:
+        registry = _local_module("prerelease_contract")
+        contract = registry.load_contract()
+        registry.validate_registered_tag("v" + version, contract)
+        if registry.validate_tag("v" + version)[1] != "release-candidate":
+            raise PromotionManifestError("formal qualification requires an RC")
+        return contract
+    except ValueError as exc:
+        raise PromotionManifestError(str(exc)) from exc
+
+
 def candidate_profile(contract: Mapping[str, Any]) -> dict[str, Any]:
     """Resolve the complete supported future profile; unknown lanes fail closed."""
     registry = _local_module("release_contract")

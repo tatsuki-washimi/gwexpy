@@ -334,6 +334,16 @@ def _promotion_module() -> Any:
 
 def _select_version(version: str) -> None:
     global VERSION, CELL_SCHEMA, AGGREGATE_SCHEMA, PAYLOAD_SCHEMA
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+rc[1-9][0-9]*", version):
+        try:
+            contract = _promotion_module().prerelease_rc_contract(version)
+        except ValueError as exc:
+            raise CrossFormatEvidenceError(str(exc)) from exc
+        VERSION = version
+        PAYLOAD_SCHEMA = contract["payload_schema"]
+        CELL_SCHEMA = "gwexpy-cross-format-io-cell-v1"
+        AGGREGATE_SCHEMA = "gwexpy-cross-format-io-evidence-v1"
+        return
     if version == "0.2.5":
         VERSION = version
         CELL_SCHEMA = "gwexpy-v025-cross-format-io-cell-v1"
