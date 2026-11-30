@@ -416,6 +416,9 @@ def test_workflow_has_read_only_observation_and_daily_trusted_resume():
     )
     resolve = workflow["jobs"]["resolve"]["steps"]
     assert any("post_release.py observe" in step.get("run", "") for step in resolve)
+    classify = next(step for step in resolve if step.get("id") == "classify")
+    assert "prerelease-payload-" in classify["run"]
+    assert "is_prerelease_candidate != 'true'" in workflow["jobs"]["persist"]["if"]
     assert workflow["jobs"]["resolve"]["permissions"]["contents"] == "read"
     assert (
         "github.workflow_sha" in workflow["jobs"]["resume"]["steps"][0]["with"]["ref"]
