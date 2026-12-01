@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [0.3.0b1] - 2026-12-01
+
+> Beta preview. This release is for evaluation; it does not define the final
+> v0.3.0 scope. Features and compatibility may change before a stable release.
+
 ### Changed
 
 - FrequencySeries collection fallback I/O now uses the GWpy default registry.
