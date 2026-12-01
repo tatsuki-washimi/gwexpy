@@ -2277,9 +2277,26 @@ def test_beta_rc_jobs_are_separate_and_keep_stable_release_route_intact():
         "prerelease_promotion_verify.result == 'success'"
         in jobs["prerelease_github_release"]["if"]
     )
-    smoke = "\n".join(step.get("run", "") for step in jobs["prerelease_smoke"]["steps"])
+    smoke_steps = jobs["prerelease_smoke"]["steps"]
+    checkout = next(
+        step
+        for step in smoke_steps
+        if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert checkout["with"]["path"] == "control"
+    smoke = "\n".join(step.get("run", "") for step in smoke_steps)
     assert "validate_release_payload.py --prerelease" in smoke
-    assert "pip install" in smoke
+    assert 'python -m venv "$smoke_dir/venv"' in smoke
+    assert (
+        'control/scripts/ci/bootstrap_trusted_pip.py --python "$smoke_dir/venv/bin/python"'
+        in smoke
+    )
+    assert '"$smoke_dir/venv/bin/python" -m pip install "${artifact[0]}"' in smoke
+    assert "\"$smoke_dir/venv/bin/python\" - <<'PY'" in smoke
+    assert (
+        "Path(gwexpy.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())"
+        in smoke
+    )
     assert "github_release" not in jobs["prerelease_github_release"]["needs"]
     assert "--prerelease" in jobs["prerelease_github_release"]["steps"][-1]["run"]
     prerelease_release_steps = jobs["prerelease_github_release"]["steps"][-1]["run"]

@@ -33,6 +33,12 @@ verification:
       result: "457 passed"
     - command: "python -m build --no-isolation --sdist --wheel; validate_release_payload.py --write-manifest --prerelease; install and smoke both distributions"
       result: "passed using Python 3.11; temporary source version changed to 0.3.0b1, synthetic source SHA, venvs reused system site packages; no publication"
+    - command: "memcap -- conda run -n gwexpy python -m pytest tests/test_publish_release_workflow.py -q"
+      result: "58 passed; prerelease smoke checkout, venv, and import-origin checks covered"
+    - command: "conda run -n gwexpy ruff check and ruff format --check tests/test_publish_release_workflow.py"
+      result: passed
+    - command: "Run import-origin assertion and TimeSeries smoke against previously installed wheel and sdist"
+      result: "passed on Python 3.11; both imports resolved under their respective venv site-packages; the venvs reuse system site packages"
   stable_release_contract_suite:
     command: "conda run -n gwexpy rtk proxy python3 -m pytest tests/test_release_contracts.py -q"
     result: "5 failed, 65 passed; same 5 failures reproduced unchanged at base fceb1b9bf3716b1c7f1acf3b2b25b4663f0a97cd"
