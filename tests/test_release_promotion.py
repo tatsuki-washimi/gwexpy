@@ -106,6 +106,39 @@ def test_canonical_json_is_sorted_utf8_and_has_one_final_newline(promotion) -> N
     assert module.load_manifest(raw) == {"a": 1, "z": "é"}
 
 
+def test_prerelease_rc_contract_requires_registered_rc(
+    promotion, tmp_path, monkeypatch
+):
+    import shutil
+
+    module, _, _ = promotion
+    source = Path(module.__file__).parent
+    shutil.copy(source / "prerelease_contract.py", tmp_path / "prerelease_contract.py")
+    contract = json.loads((source / "prerelease_contract.json").read_text())
+    contract["versions"] = {
+        "0.3.0rc1": {
+            "channel": "release-candidate",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        },
+        "0.3.0b1": {
+            "channel": "beta",
+            "issue_number": 42,
+            "owner_login": "tatsuki-washimi",
+        },
+    }
+    (tmp_path / "prerelease_contract.json").write_text(json.dumps(contract))
+    monkeypatch.setattr(module, "__file__", str(tmp_path / "release_promotion.py"))
+    assert (
+        module.prerelease_rc_contract("0.3.0rc1")["payload_schema"]
+        == "gwexpy-prerelease-payload-v1"
+    )
+    with pytest.raises(module.PromotionManifestError):
+        module.prerelease_rc_contract("0.3.0rc2")
+    with pytest.raises(module.PromotionManifestError):
+        module.prerelease_rc_contract("0.3.0b1")
+
+
 def test_release_go_and_tag_records_are_canonical(promotion) -> None:
     module, _, _ = promotion
     go = "\n".join(
@@ -132,6 +165,14 @@ def test_release_go_and_tag_records_are_canonical(promotion) -> None:
         ]
     )
     assert module.parse_release_go(go)["source_sha"] == "a" * 40
+    pre_go = go.replace("v0.2.6", "v0.3.0b1")
+    assert module.parse_release_go(pre_go, prerelease=True)["version"] == "v0.3.0b1"
+    with pytest.raises(module.PromotionManifestError):
+        module.parse_release_go(pre_go)
+    pre_tag = tag.replace("v0.2.6", "v0.3.0rc1")
+    assert module.parse_promotion_tag(pre_tag, prerelease=True)["tag"] == "v0.3.0rc1"
+    with pytest.raises(module.PromotionManifestError):
+        module.parse_promotion_tag(pre_tag)
     parsed = module.parse_promotion_tag(tag)
     module.validate_promotion_tag(
         parsed,

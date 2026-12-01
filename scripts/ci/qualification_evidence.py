@@ -238,6 +238,32 @@ def _sorted_skip_lists(values: set[SkipCase] | tuple[SkipCase, ...]) -> list[lis
 
 def qualification_contract(version: str) -> dict[str, str | None]:
     """Return the exact evidence contract for an allowed release version."""
+    if re.fullmatch(
+        r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)rc[1-9][0-9]*", version
+    ):
+        import importlib.util
+
+        path = Path(__file__).with_name("prerelease_contract.py")
+        spec = importlib.util.spec_from_file_location(
+            "prerelease_contract_for_qualification", path
+        )
+        if spec is None or spec.loader is None:
+            raise QualificationEvidenceError("pre-release contract loader unavailable")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        try:
+            contract = module.load_contract()
+            module.validate_registered_tag("v" + version, contract)
+        except ValueError as exc:
+            raise QualificationEvidenceError(str(exc)) from exc
+        _PAYLOAD_SCHEMAS[version] = contract["payload_schema"]
+        result = {
+            "artifact_prefix": "gwexpy-prerelease-qualification-evidence-v1",
+            "evidence_schema": "gwexpy-prerelease-qualification-evidence-v1",
+            "expected_skips_schema": None,
+        }
+        _CONTRACTS[version] = result
+        return dict(result)
     if version in _CONTRACTS:
         return dict(_CONTRACTS[version])
     try:

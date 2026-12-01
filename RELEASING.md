@@ -17,6 +17,67 @@ contract uses the build-once promotion procedure below. Other versions use the
 historical path or build-once promotion only when their own contract selects
 that behavior. Historical contract entries remain unchanged.
 
+## Beta and RC pre-release path
+
+The Beta and RC publication path accepts canonical PEP 440 tags
+`vMAJOR.MINOR.PATCHbN` and `vMAJOR.MINOR.PATCHrcN`. A tag must be annotated,
+point to a source commit already on `main`, match `gwexpy/_version.py`, and be
+registered in `scripts/ci/prerelease_contract.json`. Each version entry has
+`channel` (`beta` or `release-candidate`), a positive `issue_number` for the
+Release Owner GO, and the `owner_login` authorized to issue that GO.
+For example, the `versions` object can contain
+`"0.3.0b1": {"channel": "beta", "issue_number": 123, "owner_login": "tatsuki-washimi"}`,
+with the actual tracking issue number selected for that release.
+
+The candidate build is available through `workflow_dispatch` on `main` with
+`release_mode=prerelease-candidate`, `release_ref` set to the full source commit
+on main and `expected_tag` set to the registered Beta or RC tag. The required
+`review_evidence` dispatch input is unused for this path; set it to the
+repository-relative prerelease contract path. This dispatch only builds and
+tests and produces a candidate promotion manifest.
+
+The intended workflow builds one wheel and one sdist, records their SHA-256 values,
+installs and smoke-tests both exact distributions on Python 3.11 and 3.12,
+creates a GitHub Pre-release from those same files, publishes those files to
+PyPI through the existing `pypi` environment and Trusted Publisher workflow,
+then downloads the public PyPI files and verifies their hashes against the
+build. A Beta uses these distribution and install checks without the formal
+release qualification gate. RC candidates run the standard 19-cell installed
+package qualification and aggregate the resulting source- and payload-bound
+evidence. The DiagGUI and cross-format I/O matrices also run for RC candidates.
+
+After the candidate run completes successfully on its first attempt, download
+the `prerelease-promotion-manifest-<source SHA>` artifact and calculate the
+SHA-256 of `promotion-manifest.json`. The Release Owner posts the existing
+`GWEXPY-RELEASE-GO-v1` record shown below in the configured tracking issue,
+using the candidate run ID and the wheel and sdist hashes in the candidate's
+`distribution-sha256.json` artifact. The comment must be unedited and newer
+than the candidate run and manifest artifact.
+
+Create the annotated release tag on that exact candidate source commit using
+the existing `GWEXPY-PROMOTION-v1` tag body documented below, including the GO
+comment ID and promotion-manifest hash, then push the tag. The publication job
+verifies the registered version, tag, candidate run, artifact archive digests,
+distribution hashes, and Owner GO before creating the GitHub Pre-release.
+It publishes the verified wheel and sdist to PyPI and compares the public files
+with those bytes. A failed or missing GO does not reach either publication job.
+
+Beta development may continue to add features, improve specifications, and
+fix defects. At RC, the stable release scope is frozen and changes are limited
+to release-blocking fixes as a release-management policy; CI does not enforce
+a feature freeze. RC qualification is required for the subsequent stable
+release. Conda-forge remains on stable releases, and Zenodo
+is deferred until stable publication. Stable tags continue through the
+existing version-specific contract and publication path without modification.
+
+PyPI versions are immutable; if a
+publication partially uploads a version, do not retry different bytes under
+that version. Use the next Beta/RC serial after reviewing the failed run.
+Implementing this mechanism does not publish a package or create a tag.
+
+Install a specific Beta with `pip install gwexpy==0.3.0b1`, or request the
+latest available pre-release with `pip install --upgrade --pre gwexpy`.
+
 ## v0.2.6 source review evidence v2
 
 The v0.2.6 source review uses three separate AI reviewer executions for

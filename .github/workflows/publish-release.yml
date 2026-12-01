@@ -15,6 +15,7 @@ on:
         options:
           - candidate
           - recovery
+          - prerelease-candidate
       release_ref:
         description: Existing final-release tag or full 40-character candidate SHA
         required: true
@@ -50,6 +51,7 @@ concurrency:
 jobs:
   verify:
     name: Verify immutable release source
+    if: ${{ inputs.release_mode != 'prerelease-candidate' && !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -221,6 +223,873 @@ jobs:
             --evidence "$REVIEW_EVIDENCE" \
             --expected-tag "$EXPECTED_TAG" \
             --repository "$GITHUB_REPOSITORY"
+
+  prerelease_verify:
+    name: Verify Beta/RC source tag
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_mode == 'prerelease-candidate' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.validate.outputs.source_sha }}
+      tag_object_sha: ${{ steps.validate.outputs.tag_object_sha }}
+      version: ${{ steps.validate.outputs.version }}
+      channel: ${{ steps.validate.outputs.channel }}
+      tag: ${{ steps.validate.outputs.tag }}
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.release_ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Verify tag identity, main ancestry, and package version
+        id: validate
+        env:
+          EXPECTED_TAG: ${{ inputs.expected_tag }}
+          RELEASE_REF: ${{ inputs.release_ref }}
+        run: |
+          [[ "$RELEASE_REF" =~ ^[0-9a-f]{40}$ ]] || { echo 'candidate requires a full source SHA' >&2; exit 1; }
+          [[ "$(git rev-parse HEAD)" == "$RELEASE_REF" ]] || { echo 'candidate checkout differs from requested SHA' >&2; exit 1; }
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          python scripts/ci/prerelease_contract.py candidate --tag "$EXPECTED_TAG" --source . > "$RUNNER_TEMP/prerelease-source.txt"
+          cat "$RUNNER_TEMP/prerelease-source.txt" >> "$GITHUB_OUTPUT"
+
+  prerelease_build:
+    name: Build and hash Beta/RC distributions
+    needs: prerelease_verify
+    if: ${{ needs.prerelease_verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out verified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Build and verify exact wheel/sdist payload
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+        run: |
+          python scripts/ci/bootstrap_trusted_pip.py
+          python -m pip install --require-hashes -r requirements/release-build.txt
+          mkdir release-payload release-sidecars
+          python -m build --no-isolation --sdist --wheel --outdir release-payload
+          python scripts/ci/validate_release_payload.py \
+            --payload-dir release-payload \
+            --manifest release-sidecars/distribution-sha256.json \
+            --expected-version "$VERSION" --source-sha "$SOURCE_SHA" \
+            --write-manifest --prerelease
+          python scripts/ci/validate_release_payload.py \
+            --payload-dir release-payload \
+            --manifest release-sidecars/distribution-sha256.json \
+            --expected-version "$VERSION" --prerelease
+          sha256sum LICENSE.txt | awk '{print $1}' > release-sidecars/LICENSE.sha256
+
+      - name: Upload same-run distributions
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: release-payload/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload same-run distribution hashes
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: release-sidecars/
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_smoke:
+    name: Smoke-test ${{ matrix.distribution }} on Python ${{ matrix.python }}
+    needs: [prerelease_verify, prerelease_build]
+    if: ${{ needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+        distribution: [wheel, sdist]
+    steps:
+      - name: Check out verified validators
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          path: control
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Download same-run distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Download same-run hashes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/sidecars
+
+      - name: Install and smoke-test exact distribution
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          python control/scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "${{ runner.temp }}/payload" \
+            --manifest "${{ runner.temp }}/sidecars/distribution-sha256.json" \
+            --expected-version "$VERSION" --source-sha "$SOURCE_SHA"
+          if [[ "$DISTRIBUTION" == "wheel" ]]; then
+            artifact=("${{ runner.temp }}"/payload/*.whl)
+          else
+            artifact=("${{ runner.temp }}"/payload/*.tar.gz)
+          fi
+          test "${#artifact[@]}" -eq 1
+          smoke_dir="$(mktemp -d)"
+          python -m venv "$smoke_dir/venv"
+          python control/scripts/ci/bootstrap_trusted_pip.py --python "$smoke_dir/venv/bin/python"
+          "$smoke_dir/venv/bin/python" -m pip install "${artifact[0]}"
+          "$smoke_dir/venv/bin/python" - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          import gwexpy
+          from gwexpy import TimeSeries
+
+          assert gwexpy.__version__ == os.environ["VERSION"]
+          assert Path(gwexpy.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+          assert len(TimeSeries([0.0, 1.0], t0=0, dt=1)) == 2
+          PY
+
+  prerelease_formal_qualification:
+    name: Qualify ${{ matrix.cell }}
+    needs: [prerelease_verify, prerelease_build]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cell: install-ubuntu-3.11-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.11-sdist, os: ubuntu-latest, python: "3.11", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.12-wheel, os: ubuntu-latest, python: "3.12", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.12-sdist, os: ubuntu-latest, python: "3.12", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.13-wheel, os: ubuntu-latest, python: "3.13", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.13-sdist, os: ubuntu-latest, python: "3.13", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.14-wheel, os: ubuntu-latest, python: "3.14", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-ubuntu-3.14-sdist, os: ubuntu-latest, python: "3.14", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: install-macos-3.11-wheel, os: macos-latest, python: "3.11", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-macos-3.14-wheel, os: macos-latest, python: "3.14", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-windows-3.11-wheel, os: windows-latest, python: "3.11", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: install-windows-3.14-wheel, os: windows-latest, python: "3.14", distribution: wheel, runtime: pip, extras: pytest}
+          - {cell: gwpy-4.0.1-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest gwpy==4.0.1"}
+          - {cell: gwpy-4.0.2-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest gwpy==4.0.2"}
+          - {cell: sdist-3.12-claims, os: ubuntu-latest, python: "3.12", distribution: sdist, runtime: pip, extras: pytest}
+          - {cell: conda-3.11, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: conda, extras: pytest}
+          - {cell: conda-3.14, os: ubuntu-latest, python: "3.14", distribution: wheel, runtime: conda, extras: pytest}
+          - {cell: scientific-3.11-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest mne lalsuite"}
+          - {cell: docs-en-ja-3.11-wheel, os: ubuntu-latest, python: "3.11", distribution: wheel, runtime: pip, extras: "pytest matplotlib"}
+    steps:
+      - name: Enable long paths for Windows checkout
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+
+      - name: Check out verified qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 1
+          path: source
+
+      - name: Set up Python
+        if: matrix.runtime == 'pip'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Set up conda runtime
+        if: matrix.runtime == 'conda'
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
+        with:
+          environment-name: qualification
+          create-args: python=${{ matrix.python }} pip
+          init-shell: bash
+          generate-run-shell: false
+
+      - name: Download PyPI payload
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-payload
+
+      - name: Download detached sidecars
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+
+      - name: Verify qualification payload digest
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          python source/scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "${{ runner.temp }}/release-payload" \
+            --manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" \
+            --expected-version "$EXPECTED_VERSION" --source-sha "$SOURCE_SHA" \
+            --kind "$DISTRIBUTION"
+
+      - name: Install digest-checked distribution and qualification dependencies
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          artifact_name="$(python source/scripts/ci/validate_release_payload.py --prerelease --payload-dir "${{ runner.temp }}/release-payload" --manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" --expected-version "$EXPECTED_VERSION" --kind "$DISTRIBUTION")"
+          artifact="${{ runner.temp }}/release-payload/$artifact_name"
+          if [[ "${{ matrix.runtime }}" == "conda" ]]; then
+            micromamba run -n qualification python source/scripts/ci/bootstrap_trusted_pip.py --python python
+            micromamba run -n qualification python -m pip install --disable-pip-version-check --no-cache-dir "$artifact" ${{ matrix.extras }}
+            micromamba run -n qualification python -m pip check
+          else
+            python source/scripts/ci/bootstrap_trusted_pip.py
+            python -m pip install --disable-pip-version-check --no-cache-dir "$artifact" ${{ matrix.extras }}
+            python -m pip check
+          fi
+
+      - name: Run installed candidate compatibility contracts
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          JUNIT: ${{ runner.temp }}/qualification-report/pytest.xml
+        run: |
+          runner=(python)
+          if [[ "${{ matrix.runtime }}" == "conda" ]]; then runner=(micromamba run -n qualification python); fi
+          cp -R source/tests "${{ runner.temp }}/qualification-tests"
+          "${runner[@]}" -c "import gwexpy; assert gwexpy.__version__ == '$EXPECTED_VERSION'; assert 'site-packages' in gwexpy.__file__; print(gwexpy.__file__)"
+          tests=(
+            "${{ runner.temp }}/qualification-tests/test_import_order.py"
+            "${{ runner.temp }}/qualification-tests/io/test_frequencyseries_registration.py"
+            "${{ runner.temp }}/qualification-tests/timeseries/test_exact_gps_epoch.py"
+            "${{ runner.temp }}/qualification-tests/timeseries/test_hdf5_exact_epoch_codec.py"
+            "${{ runner.temp }}/qualification-tests/timeseries/test_gwpy_behavioral_compatibility.py"
+          )
+          python -c 'import os; from pathlib import Path; Path(os.environ["JUNIT"]).parent.mkdir(parents=True, exist_ok=True)'
+          "${runner[@]}" -m pytest --junitxml="$JUNIT" --import-mode=importlib -q "${tests[@]}"
+
+      - name: Record exact-payload qualification evidence
+        shell: bash
+        env:
+          CELL: ${{ matrix.cell }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          REPORT: ${{ runner.temp }}/qualification-report/qualification.json
+          JUNIT: ${{ runner.temp }}/qualification-report/pytest.xml
+          PAYLOAD_MANIFEST: ${{ runner.temp }}/release-sidecars/distribution-sha256.json
+        run: |
+          python source/scripts/ci/qualification_evidence.py record \
+            --version "$VERSION" --cell "$CELL" --source-sha "$SOURCE_SHA" \
+            --payload-manifest "$PAYLOAD_MANIFEST" --report "$REPORT" --junit "$JUNIT"
+
+      - name: Upload qualification cell evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-qualification-${{ needs.prerelease_verify.outputs.source_sha }}-${{ matrix.cell }}
+          path: ${{ runner.temp }}/qualification-report/qualification.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_qualification_evidence:
+    name: Aggregate nineteen RC qualification cells
+    needs: [prerelease_verify, prerelease_formal_qualification]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' && needs.prerelease_formal_qualification.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out verified qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          path: source
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+      - name: Download qualification cell evidence
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: prerelease-qualification-${{ needs.prerelease_verify.outputs.source_sha }}-*
+          path: ${{ runner.temp }}/qualification-cells
+      - name: Download distribution hashes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+      - name: Aggregate exact-payload evidence
+        env:
+          VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+        run: |
+          python source/scripts/ci/qualification_evidence.py aggregate \
+            --version "$VERSION" --source-sha "$SOURCE_SHA" \
+            --payload-manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" \
+            --reports-dir "${{ runner.temp }}/qualification-cells" \
+            --output "${{ runner.temp }}/qualification-manifest.json"
+      - name: Upload RC qualification aggregate
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gwexpy-prerelease-qualification-evidence-v1-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/qualification-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_diaggui_qualification:
+    name: Qualify installed DiagGUI routes (${{ matrix.cell }})
+    needs: [prerelease_verify, prerelease_build]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cell: base-wheel, mode: base, distribution: wheel}
+          - {cell: base-sdist, mode: base, distribution: sdist}
+          - {cell: dttxml-wheel, mode: dttxml, distribution: wheel}
+          - {cell: dttxml-sdist, mode: dttxml, distribution: sdist}
+    steps:
+      - name: Check out verified DiagGUI qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 1
+          path: source
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Download the candidate payload and sidecars
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-payload
+
+      - name: Download detached candidate manifest
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+
+      - name: Create an isolated candidate environment
+        env:
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          python -m venv "${{ runner.temp }}/diaggui-venv"
+          python="${{ runner.temp }}/diaggui-venv/bin/python"
+          python source/scripts/ci/bootstrap_trusted_pip.py --python "$python"
+          artifact_name="$(python source/scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "${{ runner.temp }}/release-payload" \
+            --manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" \
+            --expected-version "$EXPECTED_VERSION" \
+            --source-sha "$SOURCE_SHA" \
+            --kind "$DISTRIBUTION")"
+          artifact="${{ runner.temp }}/release-payload/$artifact_name"
+          "$python" -m pip install --disable-pip-version-check --no-cache-dir "$artifact" pytest
+          if [[ "$MODE" == "dttxml" ]]; then
+            "$python" -m pip install --disable-pip-version-check --no-cache-dir dttxml==1.1.8
+          fi
+          "$python" -m pip check
+          "$python" -c "import importlib.util, gwexpy; assert gwexpy.__version__ == '$EXPECTED_VERSION'; assert 'site-packages' in gwexpy.__file__; expected = '$MODE' == 'dttxml'; present = importlib.util.find_spec('dttxml') is not None; assert present is expected; print(gwexpy.__file__)"
+
+      - name: Run explicit installed DiagGUI qualification node list
+        env:
+          MODE: ${{ matrix.mode }}
+          JUNIT: ${{ runner.temp }}/diaggui-report/pytest.xml
+        run: |
+          python="${{ runner.temp }}/diaggui-venv/bin/python"
+          tests_dir="${{ runner.temp }}/diaggui-tests"
+          mkdir -p "$tests_dir/io" "$(dirname "$JUNIT")"
+          cp source/tests/io/test_dttxml_issue730.py "$tests_dir/io/"
+          cp source/tests/io/test_dttxml_issue731.py "$tests_dir/io/"
+          cp source/tests/io/test_dttxml_issue726.py "$tests_dir/io/"
+          cp source/tests/io/test_dttxml_issue732.py "$tests_dir/io/"
+          cp source/tests/io/test_dttxml_issue733.py "$tests_dir/io/"
+          cp source/tests/io/test_dttxml_issue734.py "$tests_dir/io/"
+          cp source/tests/io/test_dttxml_common.py "$tests_dir/io/"
+          mapfile -t tests < <(python source/scripts/ci/diaggui_qualification_evidence.py test-nodes --mode "$MODE" | sed "s#^#diaggui-tests/#")
+          cd "${{ runner.temp }}"
+          "$python" -m pytest --import-mode=importlib --junitxml="$JUNIT" -q "${tests[@]}"
+
+      - name: Record installed DiagGUI facts and skip set
+        env:
+          CELL: ${{ matrix.cell }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          EXPECTED_VERSION: ${{ needs.prerelease_verify.outputs.version }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+          PAYLOAD_DIR: ${{ runner.temp }}/release-payload
+          PAYLOAD_MANIFEST: ${{ runner.temp }}/release-sidecars/distribution-sha256.json
+          JUNIT: ${{ runner.temp }}/diaggui-report/pytest.xml
+          REPORT: ${{ runner.temp }}/diaggui-report/diaggui-qualification.json
+        run: |
+          python="${{ runner.temp }}/diaggui-venv/bin/python"
+          artifact_name="$(python source/scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "$PAYLOAD_DIR" \
+            --manifest "$PAYLOAD_MANIFEST" \
+            --expected-version "$EXPECTED_VERSION" \
+            --source-sha "$SOURCE_SHA" \
+            --kind "$DISTRIBUTION")"
+          artifact="$PAYLOAD_DIR/$artifact_name"
+          "$python" source/scripts/ci/diaggui_qualification_evidence.py record \
+            --version "$EXPECTED_VERSION" \
+            --cell "$CELL" \
+            --source-sha "$SOURCE_SHA" \
+            --payload-manifest "$PAYLOAD_MANIFEST" \
+            --artifact "$artifact" \
+            --junit "$JUNIT" \
+            --report "$REPORT"
+
+      - name: Upload DiagGUI cell evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-diaggui-qualification-${{ needs.prerelease_verify.outputs.source_sha }}-${{ matrix.cell }}
+          path: ${{ runner.temp }}/diaggui-report/diaggui-qualification.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_diaggui_qualification_evidence:
+    name: Aggregate four DiagGUI qualification cells
+    needs: [prerelease_verify, prerelease_build, prerelease_diaggui_qualification]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out verified DiagGUI aggregate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 1
+          path: source
+
+      - name: Set up Python for DiagGUI aggregate
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Download all DiagGUI cell evidence
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: prerelease-diaggui-qualification-${{ needs.prerelease_verify.outputs.source_sha }}-*
+          path: ${{ runner.temp }}/diaggui-cells
+
+      - name: Download detached DiagGUI candidate manifest
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+
+      - name: Assert four candidate-bound DiagGUI reports
+        env:
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          PAYLOAD_MANIFEST: ${{ runner.temp }}/release-sidecars/distribution-sha256.json
+          REPORTS_DIR: ${{ runner.temp }}/diaggui-cells
+          OUTPUT: ${{ runner.temp }}/diaggui-qualification-manifest.json
+        run: |
+          python source/scripts/ci/diaggui_qualification_evidence.py aggregate \
+            --version "${{ needs.prerelease_verify.outputs.version }}" \
+            --source-sha "$SOURCE_SHA" \
+            --payload-manifest "$PAYLOAD_MANIFEST" \
+            --reports-dir "$REPORTS_DIR" \
+            --output "$OUTPUT"
+
+      - name: Upload DiagGUI qualification manifest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-diaggui-qualification-evidence-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/diaggui-qualification-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_cross_format_io:
+    name: Qualify installed cross-format I/O (${{ matrix.cell }})
+    needs: [prerelease_verify, prerelease_build]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cell: base-3.11-wheel, mode: base, python: '3.11', distribution: wheel}
+          - {cell: base-3.11-sdist, mode: base, python: '3.11', distribution: sdist}
+          - {cell: base-3.12-wheel, mode: base, python: '3.12', distribution: wheel}
+          - {cell: base-3.12-sdist, mode: base, python: '3.12', distribution: sdist}
+          - {cell: optional-3.11-wheel, mode: optional, python: '3.11', distribution: wheel}
+          - {cell: optional-3.11-sdist, mode: optional, python: '3.11', distribution: sdist}
+          - {cell: optional-3.12-wheel, mode: optional, python: '3.12', distribution: wheel}
+          - {cell: optional-3.12-sdist, mode: optional, python: '3.12', distribution: sdist}
+    steps:
+      - name: Check out verified I/O source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 1
+          path: source
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Download same-run candidate payload
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-payload-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-payload
+
+      - name: Download detached candidate manifest
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+
+      - name: Install digest-checked candidate and run selected public regressions
+        env:
+          CELL: ${{ matrix.cell }}
+          MODE: ${{ matrix.mode }}
+          DISTRIBUTION: ${{ matrix.distribution }}
+          SOURCE_SHA: ${{ needs.prerelease_verify.outputs.source_sha }}
+          PAYLOAD_DIR: ${{ runner.temp }}/release-payload
+          PAYLOAD_MANIFEST: ${{ runner.temp }}/release-sidecars/distribution-sha256.json
+          JUNIT: ${{ runner.temp }}/cross-format-io-report/pytest.xml
+          REPORT: ${{ runner.temp }}/cross-format-io-report/cross-format-io.json
+        run: |
+          python -m venv "${{ runner.temp }}/cross-format-io-venv"
+          python="${{ runner.temp }}/cross-format-io-venv/bin/python"
+          python source/scripts/ci/bootstrap_trusted_pip.py --python "$python"
+          artifact_name="$(python source/scripts/ci/validate_release_payload.py --prerelease \
+            --payload-dir "$PAYLOAD_DIR" --manifest "$PAYLOAD_MANIFEST" \
+            --expected-version "${{ needs.prerelease_verify.outputs.version }}" --source-sha "$SOURCE_SHA" --kind "$DISTRIBUTION")"
+          artifact="$PAYLOAD_DIR/$artifact_name"
+          if [[ "$MODE" == optional ]]; then
+            "$python" -m pip install --disable-pip-version-check --no-cache-dir "${artifact}[io,netcdf4,zarr]" pytest
+          else
+            "$python" -m pip install --disable-pip-version-check --no-cache-dir "$artifact" pytest
+          fi
+          "$python" -m pip check
+          mkdir -p "${{ runner.temp }}/cross-format-io-tests/io" "$(dirname "$JUNIT")"
+          cp source/tests/io/test_optional_deps.py source/tests/io/test_hdf5_manifest_collection_integrity.py \
+            source/tests/io/test_gbd_gl500_header_validation.py \
+            source/tests/io/test_netcdf4_matrix_validation.py source/tests/io/test_zarr_reader.py \
+            source/tests/io/test_tdms_invalid_increment_contract.py \
+            "${{ runner.temp }}/cross-format-io-tests/io/"
+          mapfile -t tests < <(python source/scripts/ci/v025_cross_format_io_evidence.py --version "${{ needs.prerelease_verify.outputs.version }}" test-nodes --mode "$MODE" | sed "s#^#cross-format-io-tests/#")
+          cd "${{ runner.temp }}"
+          GWEXPY_ALLOW_ZARR=1 "$python" -m pytest --import-mode=importlib --junitxml="$JUNIT" -q "${tests[@]}"
+          "$python" "$GITHUB_WORKSPACE/source/scripts/ci/v025_cross_format_io_evidence.py" --version "${{ needs.prerelease_verify.outputs.version }}" record \
+            --cell "$CELL" --source-sha "$SOURCE_SHA" --payload-manifest "$PAYLOAD_MANIFEST" \
+            --artifact "$artifact" --junit "$JUNIT" --report "$REPORT"
+
+      - name: Upload cross-format I/O cell evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-cross-format-io-${{ needs.prerelease_verify.outputs.source_sha }}-${{ matrix.cell }}
+          path: ${{ runner.temp }}/cross-format-io-report/cross-format-io.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_cross_format_io_evidence:
+    name: Aggregate eight cross-format I/O cells
+    needs: [prerelease_verify, prerelease_build, prerelease_cross_format_io]
+    if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out verified I/O aggregate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          fetch-depth: 1
+          path: source
+
+      - name: Download all I/O cell reports
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: prerelease-cross-format-io-${{ needs.prerelease_verify.outputs.source_sha }}-*
+          path: ${{ runner.temp }}/cross-format-io-cells
+
+      - name: Download detached candidate manifest
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: prerelease-sidecars-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/release-sidecars
+
+      - name: Assert eight candidate-bound I/O reports
+        run: |
+          python source/scripts/ci/v025_cross_format_io_evidence.py --version "${{ needs.prerelease_verify.outputs.version }}" aggregate \
+            --source-sha "${{ needs.prerelease_verify.outputs.source_sha }}" \
+            --payload-manifest "${{ runner.temp }}/release-sidecars/distribution-sha256.json" \
+            --reports-dir "${{ runner.temp }}/cross-format-io-cells" \
+            --output "${{ runner.temp }}/cross-format-io-manifest.json"
+
+      - name: Upload I/O qualification manifest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-cross-format-io-evidence-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/cross-format-io-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_promotion_manifest:
+    name: Finalize immutable Beta/RC candidate manifest
+    needs: [prerelease_verify, prerelease_build, prerelease_smoke, prerelease_formal_qualification, prerelease_qualification_evidence, prerelease_diaggui_qualification, prerelease_diaggui_qualification_evidence, prerelease_cross_format_io, prerelease_cross_format_io_evidence]
+    if: ${{ !cancelled() && needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' && needs.prerelease_smoke.result == 'success' && (needs.prerelease_verify.outputs.channel == 'beta' || (needs.prerelease_formal_qualification.result == 'success' && needs.prerelease_qualification_evidence.result == 'success' && needs.prerelease_diaggui_qualification.result == 'success' && needs.prerelease_diaggui_qualification_evidence.result == 'success' && needs.prerelease_cross_format_io.result == 'success' && needs.prerelease_cross_format_io_evidence.result == 'success')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prerelease_verify.outputs.source_sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.11'
+      - name: Finalize candidate artifact identity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
+          GATE_RESULTS: ${{ toJSON(needs) }}
+          SOURCE: ${{ needs.prerelease_verify.outputs.source_sha }}
+          TAG: ${{ needs.prerelease_verify.outputs.tag }}
+        run: python scripts/ci/prerelease_promotion.py --source "$SOURCE" --tag "$TAG" --output "$RUNNER_TEMP/promotion/promotion-manifest.json"
+      - name: Upload immutable candidate manifest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prerelease-promotion-manifest-${{ needs.prerelease_verify.outputs.source_sha }}
+          path: ${{ runner.temp }}/promotion/promotion-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  prerelease_promotion_verify:
+    name: Verify Beta/RC candidate and Release Owner GO
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && (contains(github.ref_name, 'b') || contains(github.ref_name, 'rc')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    outputs:
+      source_sha: ${{ steps.source.outputs.source_sha }}
+      tag_object_sha: ${{ steps.source.outputs.tag_object_sha }}
+      version: ${{ steps.source.outputs.version }}
+      tag: ${{ steps.source.outputs.tag }}
+    steps:
+      - name: Check out tagged source and history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.11'
+      - name: Validate annotated source tag
+        id: source
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          python scripts/ci/prerelease_contract.py validate --tag "$TAG" --source . >> "$GITHUB_OUTPUT"
+          git cat-file tag "refs/tags/$TAG" > "$RUNNER_TEMP/prerelease-tag-object"
+          sed '/^$/q' "$RUNNER_TEMP/prerelease-tag-object" > "$RUNNER_TEMP/prerelease-tag-header"
+          grep -Fx "object $(git rev-parse HEAD)" "$RUNNER_TEMP/prerelease-tag-header"
+          grep -Fx 'type commit' "$RUNNER_TEMP/prerelease-tag-header"
+          grep -Fx "tag $TAG" "$RUNNER_TEMP/prerelease-tag-header"
+          sed '1,/^$/d' "$RUNNER_TEMP/prerelease-tag-object" > "$RUNNER_TEMP/prerelease-tag-body"
+      - name: Verify completed candidate and Owner GO
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOURCE: ${{ steps.source.outputs.source_sha }}
+          TAG: ${{ steps.source.outputs.tag }}
+        run: python scripts/ci/prerelease_promotion.py --verify --source "$SOURCE" --tag "$TAG" --tag-body "$RUNNER_TEMP/prerelease-tag-body" --output "$RUNNER_TEMP/verified-prerelease"
+      - name: Transfer verified payload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verified-prerelease-payload-${{ github.run_id }}
+          path: ${{ runner.temp }}/verified-prerelease/payload
+          if-no-files-found: error
+      - name: Transfer verified sidecars
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verified-prerelease-sidecars-${{ github.run_id }}
+          path: ${{ runner.temp }}/verified-prerelease/sidecars
+          if-no-files-found: error
+
+  prerelease_github_release:
+    name: Publish and verify GitHub Pre-release
+    needs: [prerelease_promotion_verify]
+    if: ${{ needs.prerelease_promotion_verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out verified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_promotion_verify.outputs.source_sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Download same-run assets
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: verified-prerelease-payload-${{ github.run_id }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Download same-run sidecars
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: verified-prerelease-sidecars-${{ github.run_id }}
+          path: ${{ runner.temp }}/sidecars
+
+      - name: Generate notes and create pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prerelease_promotion_verify.outputs.tag }}
+          VERSION: ${{ needs.prerelease_promotion_verify.outputs.version }}
+          SOURCE_SHA: ${{ needs.prerelease_promotion_verify.outputs.source_sha }}
+          TAG_OBJECT_SHA: ${{ needs.prerelease_promotion_verify.outputs.tag_object_sha }}
+          PAYLOAD: ${{ runner.temp }}/payload
+          SIDECARS: ${{ runner.temp }}/sidecars
+        run: |
+          test "$(git cat-file -t "refs/tags/$TAG")" = tag
+          test "$(git rev-parse "refs/tags/$TAG")" = "$TAG_OBJECT_SHA"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$SOURCE_SHA"
+          git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" > "$RUNNER_TEMP/prerelease-remote-tag"
+          test "$(awk -v ref="refs/tags/$TAG" '$2 == ref {print $1}' "$RUNNER_TEMP/prerelease-remote-tag")" = "$TAG_OBJECT_SHA"
+          test "$(awk -v ref="refs/tags/$TAG^{}" '$2 == ref {print $1}' "$RUNNER_TEMP/prerelease-remote-tag")" = "$SOURCE_SHA"
+          python scripts/ci/validate_release_payload.py \
+            --payload-dir "$PAYLOAD" \
+            --manifest "$SIDECARS/distribution-sha256.json" \
+            --expected-version "$VERSION" --prerelease
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$TAG" -f target_commitish="$SOURCE_SHA" \
+            --jq .body > "$RUNNER_TEMP/prerelease-notes.md"
+          gh release create "$TAG" "$PAYLOAD"/*.whl "$PAYLOAD"/*.tar.gz \
+            "$SIDECARS/distribution-sha256.json" "$SIDECARS/LICENSE.sha256" \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/prerelease-notes.md" --target "$SOURCE_SHA" \
+            --verify-tag --prerelease
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/downloaded"
+          python scripts/ci/validate_github_release_readback.py \
+            --readback "$RUNNER_TEMP/release.json" --tag "$TAG" \
+            --source-sha "$SOURCE_SHA" --notes "$RUNNER_TEMP/prerelease-notes.md" \
+            --payload-dir "$PAYLOAD" --sidecars-dir "$SIDECARS" \
+            --downloaded-dir "$RUNNER_TEMP/downloaded" --prerelease
+
+  prerelease_publish_pypi:
+    name: Publish verified Beta/RC distributions to PyPI
+    needs: [prerelease_promotion_verify, prerelease_github_release]
+    if: ${{ !cancelled() && needs.prerelease_github_release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/gwexpy/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download verified same-run distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: verified-prerelease-payload-${{ github.run_id }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33
+        with:
+          packages-dir: ${{ runner.temp }}/payload
+
+  prerelease_pypi_readback:
+    name: Verify public PyPI Beta/RC hashes
+    needs: [prerelease_promotion_verify, prerelease_publish_pypi]
+    if: ${{ !cancelled() && needs.prerelease_publish_pypi.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+
+      - name: Download expected distributions
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: verified-prerelease-payload-${{ github.run_id }}
+          path: ${{ runner.temp }}/payload
+
+      - name: Check out readback validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prerelease_promotion_verify.outputs.source_sha }}
+          path: source
+
+      - name: Read back and hash public PyPI files
+        env:
+          VERSION: ${{ needs.prerelease_promotion_verify.outputs.version }}
+          PAYLOAD: ${{ runner.temp }}/payload
+        working-directory: source
+        run: python scripts/ci/validate_prerelease_pypi_readback.py --version "$VERSION" --payload-dir "$PAYLOAD"
 
   build:
     name: Build and check release artifacts

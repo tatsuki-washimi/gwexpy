@@ -111,6 +111,7 @@ def validate_release_readback(
     sidecars_dir: Path,
     downloaded_dir: Path,
     existing_release: bool = False,
+    expected_prerelease: bool = False,
 ) -> list[str]:
     """Check final Release metadata and the exact historical or promoted asset set."""
     if not isinstance(release, dict):
@@ -126,7 +127,7 @@ def validate_release_readback(
         release.get("tag_name") != expected_tag
         or release.get("name") != expected_tag
         or release.get("draft") is not False
-        or release.get("prerelease") is not False
+        or release.get("prerelease") is not expected_prerelease
         or release.get("body") != notes
     ):
         raise ReleaseReadbackError(
@@ -153,7 +154,9 @@ def validate_release_readback(
         raise ReleaseReadbackError("local same-run payload or sidecars are incomplete")
     if not FULL_SHA.fullmatch(expected_source_sha):
         raise ReleaseReadbackError("expected source SHA is malformed")
-    if promotion_enabled and release.get("target_commitish") != expected_source_sha:
+    if (promotion_enabled or expected_prerelease) and release.get(
+        "target_commitish"
+    ) != expected_source_sha:
         raise ReleaseReadbackError(
             "GitHub Release target does not match candidate source"
         )
@@ -232,6 +235,11 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="allow a verified subset and print the exact missing assets",
     )
+    parser.add_argument(
+        "--prerelease",
+        action="store_true",
+        help="require GitHub to report this Release as a pre-release",
+    )
     return parser.parse_args()
 
 
@@ -248,6 +256,7 @@ def main() -> int:
             sidecars_dir=args.sidecars_dir,
             downloaded_dir=args.downloaded_dir,
             existing_release=args.existing_release,
+            expected_prerelease=args.prerelease,
         )
     except (OSError, json.JSONDecodeError, ReleaseReadbackError) as exc:
         print(f"release readback rejected: {exc}", file=sys.stderr)

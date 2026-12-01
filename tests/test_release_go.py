@@ -33,6 +33,34 @@ def manifest_zip(raw: bytes) -> bytes:
     return stream.getvalue()
 
 
+def test_prerelease_go_binds_owner_run_and_hashes(inputs):
+    module = load_module()
+    _, _, original_comment, run, _, _, _, _ = inputs
+    comment = dict(original_comment)
+    comment["body"] = comment["body"].replace("v0.2.6", "v0.3.0b1")
+    expected = module._promotion_module().parse_release_go(
+        comment["body"], prerelease=True
+    )
+    expected.pop("decision")
+    args = dict(
+        comment=comment,
+        comment_id=12345,
+        owner="release-owner",
+        issue_number=42,
+        repository="tatsuki-washimi/gwexpy",
+        candidate_run=run,
+        manifest_created_at="2026-10-05T10:03:00Z",
+        expected=expected,
+    )
+    assert module.verify_prerelease_go(**args)["decision"] == "GO"
+    with pytest.raises(module.ReleaseGoError, match="hashes"):
+        module.verify_prerelease_go(
+            **{**args, "expected": {**expected, "wheel_sha256": "f" * 64}}
+        )
+    with pytest.raises(module.ReleaseGoError, match="author"):
+        module.verify_prerelease_go(**{**args, "owner": "someone-else"})
+
+
 @pytest.fixture
 def inputs():
     release_sha = "a" * 40

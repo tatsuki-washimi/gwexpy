@@ -1,0 +1,35 @@
+{
+  "schema": "gwexpy-prerelease-contract-v1",
+  "payload_schema": "gwexpy-prerelease-payload-v1",
+  "versions": {},
+  "channels": {
+    "b": "beta",
+    "rc": "release-candidate"
+  },
+  "publication": {
+    "github_release": "prerelease",
+    "pypi": true,
+    "conda_forge": false,
+    "zenodo": false
+  },
+  "qualification": {
+    "beta": {
+      "required": [
+        "build-sdist-wheel",
+        "install-smoke-wheel-sdist",
+        "pypi-hash-readback"
+      ],
+      "formal_release_qualification": false
+    },
+    "rc": {
+      "required": [
+        "formal-release-qualification",
+        "build-sdist-wheel",
+        "install-smoke-wheel-sdist",
+        "pypi-hash-readback"
+      ],
+      "formal_release_qualification": true
+    }
+  },
+  "rc_policy": "Freeze the stable release scope; limit changes to release-blocking fixes. This is a release-management policy, not a CI-enforced feature freeze."
+}
