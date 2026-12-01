@@ -74,7 +74,15 @@ def test_validate_source_rejects_version_mismatch(tmp_path: Path) -> None:
 def test_prerelease_policy_is_separate_from_stable_release_contracts() -> None:
     contract = load_contract()
 
-    assert contract == EXPECTED_CONTRACT
+    expected = json.loads(json.dumps(EXPECTED_CONTRACT))
+    expected["versions"] = {
+        "0.3.0b1": {
+            "channel": "beta",
+            "issue_number": 959,
+            "owner_login": "tatsuki-washimi",
+        }
+    }
+    assert contract == expected
     assert contract["publication"] == {
         "github_release": "prerelease",
         "pypi": True,
