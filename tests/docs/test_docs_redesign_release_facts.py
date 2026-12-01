@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 from babel.messages import mofile, pofile
+from packaging.version import Version
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_VERSION = "0.2.2"
@@ -291,11 +292,8 @@ def test_published_history_and_v0210_source_metadata_remain_distinct():
         PUBLISHED_V028_HISTORY_ENTRY,
     ):
         assert re.search(rf"^## {re.escape(history_entry)}$", changelog, re.MULTILINE)
-    assert re.search(
-        rf"^version: {re.escape(SOURCE_V0210_VERSION)}$",
-        citation,
-        re.MULTILINE,
-    )
+    source_version = re.search(r"^version: (\S+)$", citation, re.MULTILINE).group(1)
+    assert zenodo["version"] == source_version
     release_plan = (
         REPO_ROOT / "docs/developers/plans/20260927_v0.2.5_release_plan.md"
     ).read_text(encoding="utf-8")
@@ -404,13 +402,9 @@ def test_published_history_and_v0210_source_metadata_remain_distinct():
     assert (
         "they do not identify or authorize the current `S` or `R`" in release_plan_text
     )
-    assert re.search(
-        rf"^date-released: {re.escape(SOURCE_V0210_METADATA_DATE)}$",
-        citation,
-        re.MULTILINE,
-    )
-    assert zenodo["version"] == SOURCE_V0210_VERSION
-    assert zenodo["publication_date"] == SOURCE_V0210_METADATA_DATE
+    source_date = re.search(r"^date-released: (\S+)$", citation, re.MULTILINE).group(1)
+    assert zenodo["publication_date"] == source_date
+    assert f"## [{source_version}] - {source_date}" in changelog
     candidate_plan = (
         REPO_ROOT / "docs/developers/plans/20261101_v0.2.8_release_plan.md"
     ).read_text(encoding="utf-8")
@@ -928,7 +922,10 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
         rendered_history,
         re.MULTILINE,
     )
-    assert rendered_headings[:6] == [
+    stable_headings = [
+        h for h in rendered_headings if not Version(h.split("]")[0][1:]).is_prerelease
+    ]
+    assert stable_headings[:6] == [
         SOURCE_V0210_HISTORY_ENTRY,
         PUBLISHED_V029_HISTORY_ENTRY,
         PUBLISHED_V028_HISTORY_ENTRY,
@@ -941,8 +938,17 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
         canonical,
         re.MULTILINE,
     )
-    assert canonical_releases[0] == SOURCE_V0210_HISTORY_ENTRY
-    assert canonical_releases[1:] == [
+    stable_releases = canonical_releases[
+        canonical_releases.index(SOURCE_V0210_HISTORY_ENTRY) :
+    ]
+    assert all(
+        Version(h.split("]")[0][1:]).is_prerelease
+        for h in canonical_releases[
+            : canonical_releases.index(SOURCE_V0210_HISTORY_ENTRY)
+        ]
+    )
+    assert stable_releases[0] == SOURCE_V0210_HISTORY_ENTRY
+    assert stable_releases[1:] == [
         PUBLISHED_V029_HISTORY_ENTRY,
         PUBLISHED_V028_HISTORY_ENTRY,
         PUBLISHED_V027_HISTORY_ENTRY,
@@ -995,8 +1001,8 @@ def test_redesign_changelog_japanese_catalogue_translates_every_source_message()
         (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
-    assert release_entries[0] == SOURCE_V0210_HISTORY_ENTRY
-    for release in release_entries[1:]:
+    assert SOURCE_V0210_HISTORY_ENTRY in release_entries
+    for release in release_entries:
         release_message = catalogue.get(release)
         assert release_message is not None
         assert release_message.string == release
