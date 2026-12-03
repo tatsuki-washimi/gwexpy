@@ -4,12 +4,16 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 from packaging.version import Version
 
-from scripts.ci.audit_gwosc_timeseries import _validate_candidate_cases
+from scripts.ci.audit_gwosc_timeseries import (
+    CollectionAudit,
+    _validate_candidate_cases,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/test-compat-gwpy.yml"
@@ -188,6 +192,11 @@ def test_gwosc_live_gate_is_limited_to_audited_upstream_node_ids() -> None:
     # The audit keeps the 84 ids it covered. 80 of them read the bundled
     # GW150914 samples now, so they are no longer inventory candidates (#964).
     assert category_c < set(phase_a2_cases) <= inherited_test_ids
+    assert category_c == {
+        nodeid
+        for nodeid, case in phase_a2_cases.items()
+        if case["fixtures"] != ["gw150914"]
+    }
     assert len(phase_a2_cases) == 84
     assert (
         hashlib.sha256("\n".join(sorted(phase_a2_cases)).encode()).hexdigest()
@@ -220,6 +229,36 @@ def test_gwosc_live_gate_is_limited_to_audited_upstream_node_ids() -> None:
     assert "test_timeseries_spectrogram_multiprocessing_matches_serial" in (
         ROOT / "tests/timeseries/test_gwpy_override_terminal_compat.py"
     ).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("file", "class_name", "test_name", "fixtures"),
+    [
+        ("test_timeseries.py", "TestTimeSeries", "test_fft", ["gw150914"]),
+        ("test_other.py", None, "test_other", []),
+    ],
+)
+def test_gwosc_audit_sees_the_live_marker_on_every_test(
+    file: str, class_name: str | None, test_name: str, fixtures: list[str]
+) -> None:
+    """A marked test leaves the required gate, so the inventory must list it."""
+    nodeid = f"tests/timeseries/{file}::{test_name}"
+
+    def item(name: str, markers: set[str]) -> SimpleNamespace:
+        return SimpleNamespace(
+            nodeid=name,
+            fspath=ROOT / "tests/timeseries" / file,
+            cls=None if class_name is None else type(class_name, (), {}),
+            originalname=test_name,
+            fixturenames=fixtures,
+            get_closest_marker=lambda marker: marker if marker in markers else None,
+        )
+
+    collector = CollectionAudit()
+    collector.pytest_collection_modifyitems(
+        [item(nodeid, {"upstream_gwosc_live"}), item(f"{nodeid}_plain", set())]
+    )
+    assert collector.live_marker_ids == [nodeid]
 
 
 def test_gwosc_audit_rejects_fixture_and_classification_metadata_drift() -> None:
