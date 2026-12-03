@@ -390,3 +390,65 @@ def test_finished_channel_releases_intermediate_input_parts(monkeypatch):
 
     assert observed and all(observed)
     np.testing.assert_array_equal(result["first"].value, [0, 1, 2])
+
+
+@pytest.mark.parametrize("gap", ["pad", "raise", "ignore"])
+def test_randomized_multi_source_matches_append(gap):
+    rng = np.random.default_rng(582)
+    for case in range(50):
+        count = int(rng.choice([1, 2, 10, 100]))
+        dt = float(rng.choice([0.125, 0.25, 1]))
+        dtype = rng.choice([np.dtype("float32"), np.dtype("float64")])
+        files = [TimeSeriesDict() for _ in range(count)]
+        pad = float(rng.integers(-10, 0)) if case % 2 else np.nan
+        for channel in ("H1:FIRST", "H1:SECOND"):
+            start = 1_000_000_000.0
+            for index, file in enumerate(files):
+                if index and rng.random() < 0.25:
+                    continue
+                size = int(rng.integers(1, 12))
+                file[channel] = TimeSeries(
+                    rng.normal(size=size).astype(dtype),
+                    t0=start,
+                    dt=dt,
+                    unit="m",
+                    name=f"segment {index}",
+                    channel=channel,
+                )
+                missing = int(rng.integers(0, 4)) if gap != "raise" else 0
+                start += (size + missing) * dt
+
+        sources = rng.permutation(count).tolist()
+        for index, file in enumerate(files):
+            file.attrs = {"source": index}
+        actual = _multi.read_multi_dict(_read(files), sources, "test", gap=gap, pad=pad)
+
+        assert list(actual) == list(
+            dict.fromkeys(key for i in sources for key in files[i])
+        )
+        assert actual._gwexpy_io == {"source": sources[0], "n_sources": count}
+        for key, merged in actual.items():
+            parts = [file[key] for file in files if key in file]
+            expected = parts[0]
+            for part in parts[1:]:
+                expected = expected.append(part, inplace=False, gap=gap, pad=pad)
+
+            np.testing.assert_array_equal(merged.value, expected.value)
+            for attr in ("dtype", "t0", "dt", "unit", "name", "channel"):
+                assert getattr(merged, attr) == getattr(expected, attr)
+            if len(parts) == 1:
+                assert merged is parts[0]
+
+
+def test_unsigned_nan_padding_matches_append_for_wide_cast():
+    first = _series([1], dtype=np.uint32)
+    second = _series([2], t0=8, dtype=np.uint32)
+    files = [TimeSeriesDict({"ch": ts}) for ts in (first, second)]
+
+    with pytest.warns(RuntimeWarning, match="invalid value encountered in cast"):
+        expected = first.append(second, inplace=False, gap="pad", pad=np.nan)
+    with pytest.warns(RuntimeWarning, match="invalid value encountered in cast"):
+        actual = _multi.read_multi_dict(_read(files), range(2), "test")["ch"]
+
+    np.testing.assert_array_equal(actual.value, expected.value)
+    assert actual.dtype == expected.dtype
