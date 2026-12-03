@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import tracemalloc
 import warnings
 import weakref
 from collections import Counter
@@ -452,3 +453,20 @@ def test_unsigned_nan_padding_matches_append_for_wide_cast():
 
     np.testing.assert_array_equal(actual.value, expected.value)
     assert actual.dtype == expected.dtype
+
+
+@pytest.mark.parametrize("dtype", [np.float64, np.complex128])
+def test_large_float_gap_does_not_allocate_gap_sized_temporaries(dtype):
+    gap = 1_000_000
+    first = _series([1], dtype=dtype)
+    second = _series([2], t0=gap + 1, dtype=dtype)
+
+    tracemalloc.start()
+    try:
+        merged = _multi._merge_series([first, second], "pad", np.nan)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert len(merged) == gap + 2
+    assert peak < 1.5 * merged.value.nbytes
