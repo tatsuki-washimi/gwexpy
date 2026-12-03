@@ -170,14 +170,15 @@ def _open_without_samples(TdmsFile, source):
 @contextmanager
 def _open_plain(TdmsFile, stream):
     """Open a raw file, or put it back where it was and give None."""
-    try:
+    plain = False
+    # Otherwise leave it alone; the full read raises its own error. Moving a
+    # write-only file would make the caller's next write overwrite earlier bytes.
+    if not stream.closed and stream.readable() and stream.seekable():
         position = stream.tell()
-        plain = _has_plain_segments(stream)
-        stream.seek(position)
-    except (OSError, ValueError):
-        # Closed or not seekable; the full read raises its own error.
-        yield None
-        return
+        try:
+            plain = _has_plain_segments(stream)
+        finally:
+            stream.seek(position)
     if not plain:
         yield None
         return
@@ -192,7 +193,8 @@ def _open_plain(TdmsFile, stream):
     finally:
         opened.close()
         # A full read stops at the end of the file.
-        stream.seek(0, os.SEEK_END)
+        if not stream.closed:
+            stream.seek(0, os.SEEK_END)
 
 
 def read_timeseriesdict_tdms(

@@ -174,7 +174,7 @@ def test_generator_selector_returns_the_same_channel_as_before(path):
 @pytest.mark.parametrize("as_stream", [False, True])
 def test_unreadable_sample_type_falls_back_to_the_full_read(path, as_stream):
     """npTDMS rejects such types only while loading, so nothing is skipped."""
-    source = io.BytesIO(path.read_bytes()) if as_stream else path
+    source = io.FileIO(path) if as_stream else path
     expected = NotImplementedError("Unsupported data type to read")
     with (
         mock.patch.object(
@@ -191,6 +191,7 @@ def test_unreadable_sample_type_falls_back_to_the_full_read(path, as_stream):
     read.assert_called_once_with(source)
     if as_stream:
         assert source.tell() == 0
+        source.close()
 
 
 def test_missing_channel_is_an_error(path):
@@ -425,6 +426,33 @@ def test_stream_position_after_the_read_matches_the_full_read(tmp_path, raw_file
     assert position_after(read_timeseries_tdms) == position_after(
         read_timeseriesdict_tdms
     )
+
+
+@pytest.mark.parametrize("mode", ["wb", "ab"])
+def test_write_only_file_keeps_its_position(path, mode):
+    """Moving it would make the caller's next write overwrite earlier bytes."""
+    raw = path.read_bytes()
+    with io.FileIO(path, mode) as stream:
+        if mode == "wb":
+            stream.write(raw)
+        with pytest.raises(io.UnsupportedOperation):
+            read_timeseries_tdms(stream)
+        assert stream.tell() == len(raw)
+    assert path.read_bytes() == raw
+
+
+def test_error_while_reading_a_file_that_gets_closed_is_not_replaced(path):
+    with io.FileIO(path) as stream:
+
+        def fail(*args, **kwargs):
+            stream.close()
+            raise OSError("device disconnected")
+
+        with (
+            mock.patch.object(nptdms.TdmsChannel, "read_data", fail),
+            pytest.raises(OSError, match="device disconnected"),
+        ):
+            read_timeseries_tdms(stream)
 
 
 def test_mixed_versions_are_reported_once(tmp_path, caplog):
