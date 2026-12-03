@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import io
 import os
 import struct
 from collections.abc import Iterable
@@ -106,6 +107,7 @@ def _has_plain_segments(stream):
     """
     size = stream.seek(0, os.SEEK_END)
     start = 0
+    versions = set()
     while start < size:
         stream.seek(start)
         header = stream.read(_LEAD_IN_SIZE)
@@ -114,7 +116,10 @@ def _has_plain_segments(stream):
         (flags,) = struct.unpack("<L", header[4:8])
         order = ">" if flags & _FLAG_BIG_ENDIAN else "<"
         version, length = struct.unpack(order + "LQ", header[8:20])
-        if version not in _KNOWN_VERSIONS or flags & _FLAGS_NOT_PLAIN:
+        versions.add(version)
+        if len(versions) > 1 or version not in _KNOWN_VERSIONS:
+            return False
+        if flags & _FLAGS_NOT_PLAIN:
             return False
         start += _LEAD_IN_SIZE + length
     return start == size and size > 0
@@ -153,7 +158,9 @@ def _open_without_samples(TdmsFile, source):
         # npTDMS does not close a path it opened when the file is malformed.
         with open(path, "rb") as stream, _open_plain(TdmsFile, stream) as opened:
             yield opened
-    elif hasattr(source, "read"):
+    elif type(source) is io.FileIO:
+        # What the registry passes for a path. Other file objects may behave
+        # differently when searched, so they get the full read.
         with _open_plain(TdmsFile, source) as opened:
             yield opened
     else:
@@ -162,29 +169,30 @@ def _open_without_samples(TdmsFile, source):
 
 @contextmanager
 def _open_plain(TdmsFile, stream):
-    """Open a file object, or put it back where it was and give None."""
-    opened = None
+    """Open a raw file, or put it back where it was and give None."""
     try:
         position = stream.tell()
-    except (AttributeError, OSError, ValueError):
+        plain = _has_plain_segments(stream)
+        stream.seek(position)
+    except (OSError, ValueError):
+        # Closed or not seekable; the full read raises its own error.
+        yield None
+        return
+    if not plain:
+        yield None
+        return
+    opened = TdmsFile.open(stream)
+    if not _has_plain_numbers(opened):
+        opened.close()
+        stream.seek(position)
         yield None
         return
     try:
-        plain = _has_plain_segments(stream)
-    except (AttributeError, OSError, TypeError, ValueError, struct.error):
-        plain = False
-    stream.seek(position)
-    if plain:
-        opened = TdmsFile.open(stream)
-        if not _has_plain_numbers(opened):
-            opened.close()
-            opened = None
-            stream.seek(position)
-    try:
         yield opened
     finally:
-        if opened is not None:
-            opened.close()
+        opened.close()
+        # A full read stops at the end of the file.
+        stream.seek(0, os.SEEK_END)
 
 
 def read_timeseriesdict_tdms(

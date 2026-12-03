@@ -392,6 +392,53 @@ def test_bad_stream_gives_the_full_read_error(kind, raw):
     assert single == full
 
 
+class _BrokenTell(_Stream):
+    def tell(self):
+        raise RuntimeError("unexpected tell error")
+
+
+class _NoneTell(_Stream):
+    def tell(self):
+        return None
+
+
+@pytest.mark.parametrize("kind", [_BrokenTell, _NoneTell])
+def test_unusual_stream_gives_the_full_read_error(kind):
+    single = _outcome(read_timeseries_tdms, kind(b"NOT_A_TDMS_FILE"))
+    assert single == _outcome(read_timeseriesdict_tdms, kind(b"NOT_A_TDMS_FILE"))
+
+
+@pytest.mark.parametrize("raw_file", [False, True], ids=["BytesIO", "FileIO"])
+def test_stream_position_after_the_read_matches_the_full_read(tmp_path, raw_file):
+    target = tmp_path / "two.tdms"
+    _write(str(target), [("G", "a", _FLOATS, _GOOD)])
+    other = tmp_path / "other.tdms"
+    _write(str(other), [("G", "b", _FLOATS, _GOOD)])
+    target.write_bytes(target.read_bytes() + other.read_bytes())
+
+    def position_after(reader):
+        stream = io.FileIO(target) if raw_file else io.BytesIO(target.read_bytes())
+        with stream:
+            reader(stream)
+            return stream.tell()
+
+    assert position_after(read_timeseries_tdms) == position_after(
+        read_timeseriesdict_tdms
+    )
+
+
+def test_mixed_versions_are_reported_once(tmp_path, caplog):
+    target = tmp_path / "mixed.tdms"
+    flags = np.array([True, False])
+    _write(str(target), [("G", "a", _FLOATS, _GOOD), ("G", "b", flags, _GOOD)])
+    second = bytearray(target.read_bytes())
+    version = int.from_bytes(second[8:12], "little")
+    second[8:12] = (4712 if version == 4713 else 4713).to_bytes(4, "little")
+    target.write_bytes(target.read_bytes() + second)
+    read_timeseries_tdms(target)
+    assert caplog.text.count("Segment version mismatch") == 1
+
+
 @pytest.mark.parametrize("source", [b"/no/such.tdms", 12345, None, "/no/such.tdms"])
 def test_bad_source_gives_the_full_read_error(source):
     _assert_same_as_full_read(source)
