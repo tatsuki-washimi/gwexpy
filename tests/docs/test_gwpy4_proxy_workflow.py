@@ -1,5 +1,6 @@
 """Keep the exact-GWpy compatibility matrix wired to proxy contracts."""
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -142,25 +143,25 @@ def test_gwosc_live_gate_is_limited_to_audited_upstream_node_ids() -> None:
     assert inventory["gwpy_versions"] == ["4.0.1", "4.0.2"]
     cases = {entry["nodeid"]: entry for entry in inventory["candidate_cases"]}
     live_ids = set(inventory["live_marker_ids"])
-    assert len(cases) == 92
-    assert len(live_ids) == 89
+    assert len(cases) == 12
+    assert len(live_ids) == 9
     inherited_test_ids = set(inventory["inherited_upstream_test_ids"])
     assert len(inherited_test_ids) == 256
     assert set(cases) <= inherited_test_ids
     assert {case["category"] for case in cases.values()} == {"A", "C"}
     assert sum(case["category"] == "A" for case in cases.values()) == 8
-    assert sum(case["category"] == "C" for case in cases.values()) == 84
+    assert sum(case["category"] == "C" for case in cases.values()) == 4
     assert live_ids <= set(cases)
     expected_live_ids = {
         nodeid
         for nodeid, case in cases.items()
         if case["category"] == "A"
-        or (
-            case["category"] == "C"
-            and set(case["fixtures"]).intersection({"gw150914", "gw150914_16384"})
-        )
+        or (case["category"] == "C" and "gw150914_16384" in case["fixtures"])
     }
     assert live_ids == expected_live_ids
+    assert {
+        nodeid for nodeid, case in cases.items() if "gw150914" in case["fixtures"]
+    } == {"tests/timeseries/test_timeseries.py::TestTimeSeries::test_get_gwosc_kwargs"}
 
     retained_h1_l1 = {
         nodeid
@@ -184,8 +185,14 @@ def test_gwosc_live_gate_is_limited_to_audited_upstream_node_ids() -> None:
     assert phase_a2["gwpy_versions"] == ["4.0.1", "4.0.2"]
     category_c = {nodeid for nodeid, case in cases.items() if case["category"] == "C"}
     phase_a2_cases = {case["nodeid"]: case for case in phase_a2["cases"]}
-    assert set(phase_a2_cases) == category_c
+    # The audit keeps the 84 ids it covered. 80 of them read the bundled
+    # GW150914 samples now, so they are no longer inventory candidates (#964).
+    assert category_c < set(phase_a2_cases) <= inherited_test_ids
     assert len(phase_a2_cases) == 84
+    assert (
+        hashlib.sha256("\n".join(sorted(phase_a2_cases)).encode()).hexdigest()
+        == "0c10d23084768f943266a48534bd8ea2b8c43105c589a67b501c2c86a0bc208b"
+    )
     assert {case["phase_a2_classification"] for case in phase_a2_cases.values()} == {
         "upstream-only",
         "gwexpy-influenced",

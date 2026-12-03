@@ -17,11 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tests" / "docs" / "gwosc_timeseries_inventory.json"
 UPSTREAM_CLASS = "TestTimeSeries"
 UPSTREAM_TEST_PATH = "tests/timeseries/test_timeseries.py"
-LIVE_FIXTURES = frozenset(
-    {"gw150914", "gw150914_16384", "gw150914_h1_32", "gw150914_l1_32"}
-)
-MARKED_LIVE_FIXTURES = frozenset({"gw150914", "gw150914_16384"})
-KNOWN_GWOSC_FIXTURES = LIVE_FIXTURES
+LIVE_FIXTURES = frozenset({"gw150914_16384", "gw150914_h1_32", "gw150914_l1_32"})
+KNOWN_GWOSC_FIXTURES = LIVE_FIXTURES | {"gw150914"}
 DIRECT_LIVE_TESTS = frozenset(
     {
         "test_fetch_open_data",
