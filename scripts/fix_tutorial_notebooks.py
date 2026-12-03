@@ -359,106 +359,9 @@ def _fix_advanced_hht(lang: str) -> None:
     _save(path, nb)
 
 
-def _fix_segment_visualization_setup(lang: str) -> None:
-    path = (
-        ROOT
-        / "docs"
-        / "web"
-        / lang
-        / "user_guide"
-        / "tutorials"
-        / "segment_visualization.ipynb"
-    )
-    nb = _load(path)
-    cell = nb["cells"][2]
-    plot_line = "    plot\n"
-    if lang == "en":
-        comment = "    # 1. Overlay spectra graded by start time (default)\n"
-    else:
-        comment = "    # 1. 開始時間 (t0) でグラデーションをつけて重ね描き\n"
-    _set_source(
-        cell,
-        "".join(
-            [
-                "import warnings\n",
-                'warnings.filterwarnings("ignore", category=UserWarning)\n',
-                'warnings.filterwarnings("ignore", category=DeprecationWarning)\n',
-                "\n",
-                "import warnings\n",
-                "with warnings.catch_warnings():\n",
-                "    warnings.simplefilter('ignore')\n",
-                "\n",
-                "    import numpy as np\n",
-                "    from gwpy.segments import Segment\n",
-                "    from gwexpy.table import SegmentTable\n",
-                "    from gwpy.frequencyseries import FrequencySeries\n",
-                "\n",
-                "    def make_fs(i):\n",
-                "        f = np.linspace(1, 32, 256)\n",
-                "        data = (1.0/(f**1.5)) * (1.0 + i*0.1)\n",
-                "        return FrequencySeries(data, frequencies=f)\n",
-                "\n",
-                "    segs = [Segment(i*100, i*100+100) for i in range(10)]\n",
-                "    st = SegmentTable.from_segments(segs, snr=np.random.uniform(5, 20, 10))\n",
-                '    st.add_series_column("asd", data=[make_fs(i) for i in range(10)], kind="frequencyseries")\n',
-                "\n",
-                comment,
-                '    plot = st.overlay_spectra("asd", color_by="t0")\n',
-                plot_line,
-            ]
-        ),
-    )
-    _sanitize_outputs(nb, lang=lang)
-    _save(path, nb)
-
-
-def _fix_segment_asd_pipeline_setup(lang: str) -> None:
-    path = (
-        ROOT
-        / "docs"
-        / "web"
-        / lang
-        / "user_guide"
-        / "tutorials"
-        / "segment_asd_pipeline.ipynb"
-    )
-    nb = _load(path)
-    cell = nb["cells"][2]
-    _set_source(
-        cell,
-        "".join(
-            [
-                "import warnings\n",
-                'warnings.filterwarnings("ignore", category=UserWarning)\n',
-                'warnings.filterwarnings("ignore", category=DeprecationWarning)\n',
-                "\n",
-                "import warnings\n",
-                "with warnings.catch_warnings():\n",
-                "    warnings.simplefilter('ignore')\n",
-                "\n",
-                "    import numpy as np\n",
-                "    from gwpy.segments import Segment\n",
-                "    from gwexpy.table import SegmentTable\n",
-                "    from gwpy.timeseries import TimeSeries\n",
-                "\n",
-                "    def get_synthetic_data(t0):\n",
-                "        return TimeSeries(np.random.randn(1024), sample_rate=64, t0=t0)\n",
-                "\n",
-                "    segs = [Segment(i*16, i*16+16) for i in range(4)]\n",
-                "    st = SegmentTable.from_segments(segs)\n",
-                '    st.add_series_column("raw", data=[get_synthetic_data(seg[0]) for seg in segs], kind="timeseries")\n',
-                "    st\n",
-            ]
-        ),
-    )
-    _sanitize_outputs(nb, lang=lang)
-    _save(path, nb)
-
-
 def _fix_swiglal_and_segment_examples(lang: str) -> None:
     files = [
         ("case_segment_analysis.ipynb", 1, None),
-        ("intro_segment_table.ipynb", 1, None),
         ("intro_interop.ipynb", 3, None),
         ("intro_interop.ipynb", 55, None),
     ]
@@ -467,35 +370,10 @@ def _fix_swiglal_and_segment_examples(lang: str) -> None:
         nb = _load(path)
         cell = nb["cells"][index]
         src = _cell_source(cell)
-        if (
-            name
-            in {
-                "case_segment_analysis.ipynb",
-                "intro_segment_table.ipynb",
-                "segment_visualization.ipynb",
-                "segment_asd_pipeline.ipynb",
-            }
-            and index == 1
-        ):
-            if (
-                'import warnings\nwarnings.filterwarnings("ignore", "Wswiglal-redir-stdio")\n'
-                not in src
-            ):
-                src = (
-                    'import warnings\nwarnings.filterwarnings("ignore", "Wswiglal-redir-stdio")\n'
-                    + src
-                )
-            if name == "segment_visualization.ipynb":
-                src = src.replace(
-                    "plot.show() # NOTE: Normally use plot in notebooks\n", "plot\n"
-                )
-        if name == "segment_asd_pipeline.ipynb" and index == 1:
-            src = src.replace(
-                'def get_synthetic_data():\n    return TimeSeries(np.random.randn(1024), sample_rate=64)\n\nsegs = [Segment(i*16, i*16+16) for i in range(4)]\nst = SegmentTable.from_segments(segs)\nst.add_series_column("raw", data=[get_synthetic_data()]*len(st), kind="timeseries")\n',
-                'def get_synthetic_data(t0):\n    return TimeSeries(np.random.randn(1024), sample_rate=64, t0=t0)\n\nsegs = [Segment(i*16, i*16+16) for i in range(4)]\nst = SegmentTable.from_segments(segs)\nst.add_series_column("raw", data=[get_synthetic_data(seg[0]) for seg in segs], kind="timeseries")\n',
-            )
-        if name == "segment_asd_pipeline.ipynb" and index == 3:
-            src = src.replace("st_asd.display()\n", "st_asd.display()\n")
+        if name == "case_segment_analysis.ipynb":
+            warning_filter = 'import warnings\nwarnings.filterwarnings("ignore", "Wswiglal-redir-stdio")\n'
+            if warning_filter not in src:
+                src = warning_filter + src
         if name == "intro_interop.ipynb" and index == 3:
             src = src.replace(
                 'import warnings\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom astropy import units as u\nfrom gwpy.time import LIGOTimeGPS\n\nfrom gwexpy.timeseries import TimeSeries\n\nwarnings.filterwarnings("ignore", "Wswiglal-redir-stdio")\nwarnings.filterwarnings("ignore", category=UserWarning)\n',
@@ -952,8 +830,6 @@ def main() -> None:
         _fix_case_bruco_ica(lang)
         _fix_case_glitch(lang)
         _fix_intro_frequencyseries(lang)
-        _fix_segment_visualization_setup(lang)
-        _fix_segment_asd_pipeline_setup(lang)
         _fix_swiglal_and_segment_examples(lang)
         _fix_case_hdf5(lang)
         _fix_case_dttxml_and_gbd(lang)
