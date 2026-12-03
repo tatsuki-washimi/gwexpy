@@ -552,7 +552,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/1e52bdd5f0b9a3645c89d9b0db6ce380ebedf937">1e52bdd5</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/76993928010e9bafd1d1abfc32ab008d105591ac">76993928</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -574,193 +574,120 @@
 <h2>GWpy base classes and gwexpy extensions<a class="headerlink" href="#gwpy-base-classes-and-gwexpy-extensions" title="Link to this heading">#</a></h2>
 <p>Segment analysis builds on GWpy types. Each row span is still represented by <code class="docutils literal notranslate"><span class="pre">gwpy.segments.Segment</span></code>, and payload columns can hold GWpy <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> or <code class="docutils literal notranslate"><span class="pre">FrequencySeries</span></code> objects directly.</p>
 <p>On top of that, gwexpy adds <code class="docutils literal notranslate"><span class="pre">SegmentTable</span></code> as an extension of <code class="docutils literal notranslate"><span class="pre">gwpy.table.Table</span></code>, plus lazy payload handling via <code class="docutils literal notranslate"><span class="pre">SegmentCell</span></code>, and table-oriented batch helpers such as <code class="docutils literal notranslate"><span class="pre">apply()</span></code>, <code class="docutils literal notranslate"><span class="pre">map()</span></code>, <code class="docutils literal notranslate"><span class="pre">crop()</span></code>, and <code class="docutils literal notranslate"><span class="pre">asd()</span></code>. In practice, you keep GWpy base classes for the actual data objects while gwexpy adds the workflow layer for processing many segments together.</p>
+<p>Each bar spans the start and end of one segment. The three segments cover 0–12 s continuously, with boundaries at 3 s and 7 s.</p>
+<div class="cell tag_remove-input docutils container">
+</div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.segments</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">SegmentTable</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">segs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Segment</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">Segment</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">Segment</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">12</span><span class="p">)]</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">SegmentTable</span><span class="o">.</span><span class="n">from_segments</span><span class="p">(</span><span class="n">segs</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="s2">&quot;C&quot;</span><span class="p">])</span>
 
-<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
-
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.segments</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segment</span>
-
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">SegmentTable</span>
-
-    <span class="c1"># 1. Create simple segments</span>
-    <span class="n">segs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Segment</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">Segment</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">Segment</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">)]</span>
-    <span class="n">st</span> <span class="o">=</span> <span class="n">SegmentTable</span><span class="o">.</span><span class="n">from_segments</span><span class="p">(</span><span class="n">segs</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="s2">&quot;C&quot;</span><span class="p">])</span>
-    <span class="n">st</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">segments</span><span class="p">()</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Segment&quot;</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">st</span><span class="p">)),</span> <span class="n">st</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/micromamba/envs/gwexpy/lib/python3.11/site-packages/gwpy/time/_ligotimegps.py:42: UserWarning: Wswiglal-redir-stdio:
-----------------------------------------------------------------
-SWIGLAL standard output/error redirection is enabled in IPython.
-This may lead to performance penalties. To disable locally, use:
-
-with lal.no_swig_redirect_standard_output_error():
-    ...
-
-To disable globally, use:
-
-lal.swig_redirect_standard_output_error(False)
-
-Note however that this will likely lead to error messages from
-LAL functions being either misdirected or lost when called from
-Jupyter notebooks.
-
-To suppress this warning, use:
-
-import warnings
-warnings.filterwarnings(&quot;ignore&quot;, &quot;Wswiglal-redir-stdio&quot;)
-import lal
-----------------------------------------------------------------
-
-  from lal import LIGOTimeGPS
-</pre></div>
-</div>
+<img alt="../../_images/0ac60782cd3cebd37cec9a3aebb81004ab4ba07a5f33cd86ad5b356daa2c0f14.png" src="../../_images/0ac60782cd3cebd37cec9a3aebb81004ab4ba07a5f33cd86ad5b356daa2c0f14.png" />
 </div>
 </div>
 </section>
 <section id="delayed-loading-with-segmentcell">
 <h2>Delayed Loading with SegmentCell<a class="headerlink" href="#delayed-loading-with-segmentcell" title="Link to this heading">#</a></h2>
 <p>You can add payload columns that are only loaded when needed. This is useful for handling large datasets.</p>
+<p>Registering the loaders leaves the payloads unloaded. Plotting row A calls only its loader and shows its 3 s voltage trace sampled at 32 Hz.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">my_loader</span><span class="p">():</span>
-    <span class="c1"># Simulate loading data</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Loading series...&quot;</span><span class="p">)</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
-    <span class="k">return</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">128</span><span class="p">),</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">make_loader</span><span class="p">(</span><span class="n">segment</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a loader bound to a segment&#39;s time span.&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loading segment starting at </span><span class="si">{</span><span class="n">segment</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="n">segment</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">segment</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">TimeSeries</span><span class="p">(</span>
+            <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)),</span>
+            <span class="n">sample_rate</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+            <span class="n">t0</span><span class="o">=</span><span class="n">segment</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;V&quot;</span><span class="p">,</span>
+        <span class="p">)</span>
 
-<span class="c1"># Add a payload column with a loader (sequence of callables)</span>
-<span class="n">st</span><span class="o">.</span><span class="n">add_series_column</span><span class="p">(</span><span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="p">[</span><span class="n">my_loader</span><span class="p">]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">st</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;timeseries&quot;</span><span class="p">)</span>
-<span class="n">st</span>
+    <span class="k">return</span> <span class="n">load</span>
+
+
+<span class="n">st</span><span class="o">.</span><span class="n">add_series_column</span><span class="p">(</span>
+    <span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="p">[</span><span class="n">make_loader</span><span class="p">(</span><span class="n">seg</span><span class="p">)</span> <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;timeseries&quot;</span>
+<span class="p">)</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;linear&quot;</span><span class="p">)</span>
+<span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Voltage [V]&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Segment A&quot;</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>span</th>
-      <th>label</th>
-      <th>raw</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>(0, 4)</td>
-      <td>A</td>
-      <td>&lt;lazy: timeseries&gt;</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>(4, 8)</td>
-      <td>B</td>
-      <td>&lt;lazy: timeseries&gt;</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>(8, 12)</td>
-      <td>C</td>
-      <td>&lt;lazy: timeseries&gt;</td>
-    </tr>
-  </tbody>
-</table></div></div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Loading segment starting at 0 s
+</pre></div>
+</div>
+<img alt="../../_images/741563f96ae4ce95b7d762f15136348c1ae71a02920d7675422181b1fa515095.png" src="../../_images/741563f96ae4ce95b7d762f15136348c1ae71a02920d7675422181b1fa515095.png" />
+</div>
 </div>
 </section>
 <section id="row-wise-processing">
 <h2>Row-wise Processing<a class="headerlink" href="#row-wise-processing" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">SegmentTable</span></code> provides an <code class="docutils literal notranslate"><span class="pre">apply()</span></code> method to process each row and collect results into new columns.</p>
+<p>The points show the durations computed with <code class="docutils literal notranslate"><span class="pre">apply()</span></code>. Segment C is longest at 5 s, followed by B at 4 s and A at 3 s.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">process_row</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the segment duration and set a validity flag.&quot;&quot;&quot;</span>
     <span class="n">span</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;span&quot;</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;duration&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">span</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">span</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">&quot;valid&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
 
+
 <span class="n">st2</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">process_row</span><span class="p">)</span>
-<span class="n">st2</span><span class="o">.</span><span class="n">display</span><span class="p">()</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st2</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">)</span>
+<span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Segment&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Duration [s]&quot;</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>span</th>
-      <th>label</th>
-      <th>duration</th>
-      <th>valid</th>
-      <th>raw</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>(0, 4)</td>
-      <td>A</td>
-      <td>4.0</td>
-      <td>True</td>
-      <td>&lt;lazy: timeseries&gt;</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>(4, 8)</td>
-      <td>B</td>
-      <td>4.0</td>
-      <td>True</td>
-      <td>&lt;lazy: timeseries&gt;</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>(8, 12)</td>
-      <td>C</td>
-      <td>4.0</td>
-      <td>True</td>
-      <td>&lt;lazy: timeseries&gt;</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
+<img alt="../../_images/1cdfa7ea279a3afcb22f81ca3c2d378a08409b912c935243c9675eb6ef476615.png" src="../../_images/1cdfa7ea279a3afcb22f81ca3c2d378a08409b912c935243c9675eb6ef476615.png" />
+</div>
 </div>
 </section>
 <section id="fetch-and-conversion">
 <h2>Fetch and Conversion<a class="headerlink" href="#fetch-and-conversion" title="Link to this heading">#</a></h2>
 <p>You can explicitly load lazy cells with <code class="docutils literal notranslate"><span class="pre">fetch()</span></code> or <code class="docutils literal notranslate"><span class="pre">materialize()</span></code>. Converting to pandas gives you a standard DataFrame for meta columns.</p>
+<p>The time series cover the three consecutive spans. The line colors in the legend identify the segment for each voltage trace.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">st2</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">st2</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
-<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<span class="n">display</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="s2">&quot;label&quot;</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">,</span> <span class="s2">&quot;valid&quot;</span><span class="p">]])</span>
+
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;linear&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Segment A&quot;</span><span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">st2</span><span class="o">.</span><span class="n">row</span><span class="p">(</span><span class="n">i</span><span class="p">)[</span><span class="s2">&quot;raw&quot;</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Segment </span><span class="si">{</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;label&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Voltage [V]&quot;</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Loading series...
-Loading series...
-Loading series...
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Loading segment starting at 3 s
+Loading segment starting at 7 s
 </pre></div>
 </div>
 <div class="output text_html"><div>
@@ -781,7 +708,6 @@ Loading series...
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>span</th>
       <th>label</th>
       <th>duration</th>
       <th>valid</th>
@@ -790,28 +716,26 @@ Loading series...
   <tbody>
     <tr>
       <th>0</th>
-      <td>(0, 4)</td>
       <td>A</td>
-      <td>4.0</td>
+      <td>3.0</td>
       <td>True</td>
     </tr>
     <tr>
       <th>1</th>
-      <td>(4, 8)</td>
       <td>B</td>
       <td>4.0</td>
       <td>True</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>(8, 12)</td>
       <td>C</td>
-      <td>4.0</td>
+      <td>5.0</td>
       <td>True</td>
     </tr>
   </tbody>
 </table>
-</div></div></div>
+</div></div><img alt="../../_images/09aadb03e3f55468c90f541ad706844ddfd3e635a81d82e55deac8bf90ff402e.png" src="../../_images/09aadb03e3f55468c90f541ad706844ddfd3e635a81d82e55deac8bf90ff402e.png" />
+</div>
 </div>
 </section>
 </section>

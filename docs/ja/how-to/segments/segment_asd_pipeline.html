@@ -553,7 +553,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/1e52bdd5f0b9a3645c89d9b0db6ce380ebedf937">1e52bdd5</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/76993928010e9bafd1d1abfc32ab008d105591ac">76993928</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -569,208 +569,128 @@
 <h1>ASD 解析: パイプライン<a class="headerlink" href="#asd-analysis-pipeline" title="Link to this heading">#</a></h1>
 <p>このチュートリアルでは、<code class="docutils literal notranslate"><span class="pre">SegmentTable</span></code> を使用して、複数セグメントにわたる一括 ASD（振幅スペクトル密度）解析パイプラインを構築する方法を学びます。各セグメントの切り出し（crop）、ASD計算、可視化までを流れるように実行します。</p>
 <p>ここで使う区間は <code class="docutils literal notranslate"><span class="pre">gwpy.segments.Segment</span></code>、各行の波形データは GWpy の <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> です。gwexpy はそれらの GWpy 基盤クラスを <code class="docutils literal notranslate"><span class="pre">SegmentTable</span></code> に載せ、<code class="docutils literal notranslate"><span class="pre">crop()</span></code> / <code class="docutils literal notranslate"><span class="pre">asd()</span></code> で表単位の一括処理を行う部分を拡張しています。セグメント解析の基礎関係は <a class="reference internal" href="intro_segment_table.html"><span class="std std-doc">SegmentTable: 基本</span></a> を参照してください。</p>
+<p>4 本の 16 秒区間に、分散が 1 V² の独立な電圧ノイズを 64 Hz でサンプリングして用います。図は 4 行に共通する構成を先頭行で示します。背景色を付けた 0–16 秒の区間の前後に、生データが 2 秒ずつあります。</p>
+<div class="cell tag_remove-input docutils container">
+</div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span> <span class="k">as</span> <span class="n">u</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.segments</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">SegmentTable</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">sample_rate</span> <span class="o">=</span> <span class="mi">64</span>
+<span class="n">padding</span> <span class="o">=</span> <span class="mi">2</span>
 
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_synthetic_data</span><span class="p">(</span><span class="n">span</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Generate voltage noise covering a segment and its padding.&quot;&quot;&quot;</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">span</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">padding</span><span class="p">)</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">TimeSeries</span><span class="p">(</span>
+        <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">),</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="n">start</span> <span class="o">-</span> <span class="n">padding</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;V&quot;</span>
+    <span class="p">)</span>
 
-<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
 
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.segments</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segment</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="n">segs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Segment</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="mi">16</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">SegmentTable</span><span class="o">.</span><span class="n">from_segments</span><span class="p">(</span>
+    <span class="n">segs</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">span</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">span</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">st</span><span class="o">.</span><span class="n">add_series_column</span><span class="p">(</span>
+    <span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">[</span><span class="n">get_synthetic_data</span><span class="p">(</span><span class="n">seg</span><span class="p">)</span> <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;timeseries&quot;</span>
+<span class="p">)</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">SegmentTable</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_synthetic_data</span><span class="p">(</span><span class="n">t0</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1024</span><span class="p">),</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="n">t0</span><span class="p">)</span>
-
-    <span class="n">segs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Segment</span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="mi">16</span><span class="p">,</span> <span class="n">i</span><span class="o">*</span><span class="mi">16</span><span class="o">+</span><span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
-    <span class="n">st</span> <span class="o">=</span> <span class="n">SegmentTable</span><span class="o">.</span><span class="n">from_segments</span><span class="p">(</span><span class="n">segs</span><span class="p">)</span>
-    <span class="n">st</span><span class="o">.</span><span class="n">add_series_column</span><span class="p">(</span><span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">[</span><span class="n">get_synthetic_data</span><span class="p">(</span><span class="n">seg</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;timeseries&quot;</span><span class="p">)</span>
-    <span class="n">st</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;linear&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Raw voltage&quot;</span><span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="o">*</span><span class="n">segs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.18</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Segment window&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Voltage [V]&quot;</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/micromamba/envs/gwexpy/lib/python3.11/site-packages/gwpy/time/_ligotimegps.py:42: UserWarning: Wswiglal-redir-stdio:
-----------------------------------------------------------------
-SWIGLAL standard output/error redirection is enabled in IPython.
-This may lead to performance penalties. To disable locally, use:
-
-with lal.no_swig_redirect_standard_output_error():
-    ...
-
-To disable globally, use:
-
-lal.swig_redirect_standard_output_error(False)
-
-Note however that this will likely lead to error messages from
-LAL functions being either misdirected or lost when called from
-Jupyter notebooks.
-
-To suppress this warning, use:
-
-import warnings
-warnings.filterwarnings(&quot;ignore&quot;, &quot;Wswiglal-redir-stdio&quot;)
-import lal
-----------------------------------------------------------------
-
-  from lal import LIGOTimeGPS
-</pre></div>
-</div>
+<img alt="../../_images/fc1d598a076630857304be9f031cc53a9a73c43f2440264577c4c711d0f2516c.png" src="../../_images/fc1d598a076630857304be9f031cc53a9a73c43f2440264577c4c711d0f2516c.png" />
 </div>
 </div>
 <section id="crop-and-asd">
 <h2>切り出し (Crop) と ASD 計算<a class="headerlink" href="#crop-and-asd" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">crop()</span></code> と <code class="docutils literal notranslate"><span class="pre">asd()</span></code> という便利な Sugar API を使って、全セグメントを一括処理できます。</p>
+<p>前後の余分なデータを切り落とし、FFT 長を 2 秒にそろえて 4 本の ASD を比較します。表示した 0.5–32 Hz の大部分では、曲線は破線で示した片側白色ノイズの理論値 sqrt(2/64) ≈ 0.177 V/√Hz の周りで変動します。この理論値は、直流とナイキスト周波数を除く周波数ビンに適用されます。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Cut the data to each segment span so every ASD is computed from intervals that share the same operating state.</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Crop each row to its segment, then use the same FFT duration.</span>
 <span class="n">st_cropped</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">crop</span><span class="p">(</span><span class="s2">&quot;raw&quot;</span><span class="p">,</span> <span class="n">out_col</span><span class="o">=</span><span class="s2">&quot;cropped&quot;</span><span class="p">)</span>
-<span class="c1"># Estimate ASD per segment to compare stationary noise floors without smearing glitches or state changes across the whole run.</span>
 <span class="n">st_asd</span> <span class="o">=</span> <span class="n">st_cropped</span><span class="o">.</span><span class="n">asd</span><span class="p">(</span><span class="s2">&quot;cropped&quot;</span><span class="p">,</span> <span class="n">out_col</span><span class="o">=</span><span class="s2">&quot;asd&quot;</span><span class="p">,</span> <span class="n">fftlength</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
-<span class="n">st_asd</span><span class="o">.</span><span class="n">display</span><span class="p">()</span>
+
+<span class="n">colorbar_label</span> <span class="o">=</span> <span class="s2">&quot;Segment start [s]&quot;</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st_asd</span><span class="o">.</span><span class="n">overlay_spectra</span><span class="p">(</span>
+    <span class="s2">&quot;asd&quot;</span><span class="p">,</span>
+    <span class="n">color_by</span><span class="o">=</span><span class="s2">&quot;t0&quot;</span><span class="p">,</span>
+    <span class="n">colorbar_label</span><span class="o">=</span><span class="n">colorbar_label</span><span class="p">,</span>
+    <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">32</span><span class="p">),</span>
+    <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e-2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># GWpy can attach a colorbar to the figure or as an inset on the plot axes.</span>
+<span class="p">(</span><span class="n">colorbar_ax</span><span class="p">,)</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">axis</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">plot</span><span class="o">.</span><span class="n">axes</span> <span class="o">+</span> <span class="n">ax</span><span class="o">.</span><span class="n">child_axes</span> <span class="k">if</span> <span class="n">axis</span><span class="o">.</span><span class="n">get_ylabel</span><span class="p">()</span> <span class="o">==</span> <span class="n">colorbar_label</span>
+<span class="p">)</span>
+<span class="n">colorbar_ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">st_asd</span><span class="p">[</span><span class="s2">&quot;start&quot;</span><span class="p">])</span>
+
+<span class="n">white_noise_asd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">/</span> <span class="n">sample_rate</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">white_noise_asd</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;White-noise reference&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower left&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;Voltage ASD [V/$\sqrt{\mathrm</span><span class="si">{Hz}</span><span class="s2">}$]&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>span</th>
-      <th>raw</th>
-      <th>cropped</th>
-      <th>asd</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>(0, 16)</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>(16, 32)</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>(32, 48)</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>(48, 64)</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
+<img alt="../../_images/f1b07d327ba34be1d51dc33aecd4a973d3aee9023929155f28ca7559abba4b8b.png" src="../../_images/f1b07d327ba34be1d51dc33aecd4a973d3aee9023929155f28ca7559abba4b8b.png" />
+</div>
 </div>
 </section>
-<section id="multi-channel-summary">
-<h2>解析結果の集計<a class="headerlink" href="#multi-channel-summary" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">map()</span></code> を使うことで、独自関数（例：特定の周波数帯域の RMS 計算）を適用してテーブルに結果を統合できます。</p>
+<section id="band-rms">
+<h2>帯域 RMS<a class="headerlink" href="#band-rms" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">map()</span></code> を使い、4 ≤ f &lt; 16 Hz の帯域で電圧の RMS を推定します。ASD の二乗を対象の周波数ビンにわたって積分すると、RMS を V 単位で求められます。各点は、破線で示した白色ノイズの理論値 sqrt(12/32) ≈ 0.612 V の近くにあります。この値は、片側パワースペクトル密度を幅 12 Hz の帯域で積分して求めます。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">calc_rms</span><span class="p">(</span><span class="n">fs</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">value</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>  <span class="c1"># Simplified band-integrated amplitude proxy for comparing segment-to-segment loudness.</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">band_start</span><span class="p">,</span> <span class="n">band_stop</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">16</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calc_rms</span><span class="p">(</span><span class="n">fs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Estimate the RMS voltage in the 4–16 Hz band.&quot;&quot;&quot;</span>
+    <span class="c1"># Sum the one-sided PSD bins in the half-open band [4, 16) Hz.</span>
+    <span class="n">frequencies</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">frequencies</span>
+    <span class="n">band</span> <span class="o">=</span> <span class="p">(</span><span class="n">frequencies</span> <span class="o">&gt;=</span> <span class="n">band_start</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">frequencies</span> <span class="o">&lt;</span> <span class="n">band_stop</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Quantity</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="n">band</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">fs</span><span class="o">.</span><span class="n">df</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rms</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="s2">&quot;V&quot;</span><span class="p">)</span>
+
 
 <span class="n">st_asd</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">&quot;asd&quot;</span><span class="p">,</span> <span class="n">calc_rms</span><span class="p">,</span> <span class="n">out_col</span><span class="o">=</span><span class="s2">&quot;band_rms&quot;</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">st_asd</span><span class="o">.</span><span class="n">display</span><span class="p">()</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">st_asd</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="s2">&quot;start&quot;</span><span class="p">,</span> <span class="s2">&quot;band_rms&quot;</span><span class="p">)</span>
+<span class="n">white_noise_rms</span> <span class="o">=</span> <span class="n">white_noise_asd</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">band_stop</span> <span class="o">-</span> <span class="n">band_start</span><span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span>
+    <span class="n">white_noise_rms</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;White-noise reference&quot;</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower right&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+    <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Segment start [s]&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Band RMS [V]&quot;</span><span class="p">,</span> <span class="n">xticks</span><span class="o">=</span><span class="n">st_asd</span><span class="p">[</span><span class="s2">&quot;start&quot;</span><span class="p">],</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>span</th>
-      <th>band_rms</th>
-      <th>raw</th>
-      <th>cropped</th>
-      <th>asd</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>(0, 16)</td>
-      <td>1.410130</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>(16, 32)</td>
-      <td>1.391752</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>(32, 48)</td>
-      <td>1.404694</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>(48, 64)</td>
-      <td>1.458929</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;timeseries: 1024 samples&gt;</td>
-      <td>&lt;frequencyseries: 65 bins&gt;</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
+<img alt="../../_images/ac00aa50226b2a7861291fff356acf5ca606302f4ca40e78fce4ceddd900c438.png" src="../../_images/ac00aa50226b2a7861291fff356acf5ca606302f4ca40e78fce4ceddd900c438.png" />
+</div>
 </div>
 </section>
 </section>
@@ -824,7 +744,7 @@ import lal
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crop-and-asd">切り出し (Crop) と ASD 計算</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-channel-summary">解析結果の集計</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#band-rms">帯域 RMS</a></li>
 </ul>
   </nav></div>
 
