@@ -189,7 +189,9 @@ def _try_parse_unit(unit_str: str) -> Any:
         from astropy import units as u  # noqa: PLC0415
 
         return u.Unit(unit_str)
-    except Exception:
+    except (ValueError, TypeError, OverflowError):
+        # astropy signals an unusable unit with ValueError (including UnitsError
+        # and UnicodeDecodeError), TypeError, or OverflowError.
         warnings.warn(
             f"Could not parse unit string {unit_str!r} as an astropy Unit. "
             "Unit will be set to None.",

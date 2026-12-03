@@ -203,9 +203,7 @@ def pytest_collection_modifyitems(config, items):
             and item.cls is not None
             and item.cls.__name__ == "TestTimeSeries"
         ):
-            live_fixture_dependency = bool(
-                set(item.fixturenames).intersection({"gw150914", "gw150914_16384"})
-            )
+            live_fixture_dependency = "gw150914_16384" in item.fixturenames
             live_api_case = item.originalname in {
                 "test_fetch_open_data",
                 "test_fetch_open_data_error",

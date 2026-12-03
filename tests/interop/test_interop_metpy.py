@@ -6,10 +6,12 @@ MetPy to be installed.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import numpy as np
 import pytest
+from astropy import units as u
 
 xr = pytest.importorskip("xarray")
 
@@ -121,3 +123,48 @@ def test_dequantify_failure_is_not_suppressed(monkeypatch):
     monkeypatch.setattr(module, "from_xarray_field", lambda *args, **kwargs: object())
     with pytest.raises(RuntimeError, match="dequantify failed"):
         from_metpy_dataarray(ScalarField, data)
+
+
+class TestPintUnitConversionFallback:
+    """Pint failures fall back to the astropy parser without hiding bugs (#792)."""
+
+    @pytest.mark.parametrize(
+        ("units", "expected"),
+        [
+            ("m s-1", u.m / u.s),
+            ("kg m-2 s-1", u.kg / u.m**2 / u.s),
+            ("/m", u.m**-1),
+        ],
+    )
+    def test_astropy_parses_unit_rejected_by_pint(self, units, expected, caplog):
+        pytest.importorskip("pint")
+        with caplog.at_level(logging.DEBUG, logger="gwexpy.interop.metpy_"):
+            sf = from_metpy_dataarray(
+                ScalarField, _make_metpy_da(units=units), dequantify=False
+            )
+        assert sf.unit == expected
+        records = [r for r in caplog.records if r.name == "gwexpy.interop.metpy_"]
+        assert len(records) == 1
+        assert units in records[0].getMessage()
+        assert records[0].exc_info is not None
+
+    @pytest.mark.parametrize(
+        "units", ["not_a_unit_xyz", "m^^2", "m(", "m/", "1/0", "degF"]
+    )
+    def test_unparseable_unit_still_warns_and_returns_a_field(self, units):
+        pytest.importorskip("pint")
+        with pytest.warns(UserWarning, match="Could not parse unit string"):
+            sf = from_metpy_dataarray(
+                ScalarField, _make_metpy_da(units=units), dequantify=False
+            )
+        assert isinstance(sf, ScalarField)
+
+    def test_unexpected_converter_error_propagates(self, monkeypatch):
+        pytest.importorskip("pint")
+
+        def broken(_unit):
+            raise RuntimeError("converter bug")
+
+        monkeypatch.setattr("gwexpy.utils.units.pint_unit_to_astropy_unit", broken)
+        with pytest.raises(RuntimeError, match="converter bug"):
+            from_metpy_dataarray(ScalarField, _make_metpy_da(), dequantify=False)

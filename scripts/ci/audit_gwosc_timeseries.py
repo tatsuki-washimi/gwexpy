@@ -17,11 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tests" / "docs" / "gwosc_timeseries_inventory.json"
 UPSTREAM_CLASS = "TestTimeSeries"
 UPSTREAM_TEST_PATH = "tests/timeseries/test_timeseries.py"
-LIVE_FIXTURES = frozenset(
-    {"gw150914", "gw150914_16384", "gw150914_h1_32", "gw150914_l1_32"}
-)
-MARKED_LIVE_FIXTURES = frozenset({"gw150914", "gw150914_16384"})
-KNOWN_GWOSC_FIXTURES = LIVE_FIXTURES
+LIVE_FIXTURES = frozenset({"gw150914_16384", "gw150914_h1_32", "gw150914_l1_32"})
+KNOWN_GWOSC_FIXTURES = LIVE_FIXTURES | {"gw150914"}
 DIRECT_LIVE_TESTS = frozenset(
     {
         "test_fetch_open_data",
@@ -68,6 +65,7 @@ class CollectionAudit:
         self.total_collected = 0
         self.all_ids: list[str] = []
         self.inherited_test_ids: list[str] = []
+        self.live_marker_ids: list[str] = []
         self.items: list[dict[str, object]] = []
         self.unknown_fixture_ids: list[str] = []
         self.unknown_network_ids: list[str] = []
@@ -75,6 +73,12 @@ class CollectionAudit:
     def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
         self.total_collected = len(items)
         self.all_ids = sorted(item.nodeid for item in items)
+        # Every marked test leaves the required gate, candidate or not.
+        self.live_marker_ids = sorted(
+            item.nodeid
+            for item in items
+            if item.get_closest_marker("upstream_gwosc_live") is not None
+        )
         for item in items:
             if (
                 str(item.fspath).endswith(".py")
@@ -147,9 +151,7 @@ def audit(output: Path, write_baseline: bool = False) -> int:
         raise SystemExit(f"pytest collection failed with exit code {result}")
 
     gwpy_version = version("gwpy")
-    live_marker_ids = sorted(
-        entry["nodeid"] for entry in collector.items if entry["upstream_gwosc_live"]
-    )
+    live_marker_ids = collector.live_marker_ids
     live_marker_set = set(live_marker_ids)
     source_sha = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
