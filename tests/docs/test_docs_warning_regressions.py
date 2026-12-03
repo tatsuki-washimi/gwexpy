@@ -1,6 +1,10 @@
+import ast
 import json
 import re
 from pathlib import Path
+from textwrap import indent
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DOC_SUFFIXES = {".ipynb", ".md", ".rst"}
@@ -226,6 +230,47 @@ def test_time_frequency_comparison_notebook_has_no_transition_only_markdown_cell
     )
 
 
+def _segment_setup_operation(node: ast.AST) -> str | None:
+    match node:
+        case ast.Assign(targets=[ast.Name(id="segs")]):
+            return "segs"
+        case ast.Assign(
+            targets=[ast.Name(id="st")],
+            value=ast.Call(
+                func=ast.Attribute(
+                    value=ast.Name(id="SegmentTable"), attr="from_segments"
+                )
+            ),
+        ):
+            return "st"
+        case ast.Expr(
+            value=ast.Call(
+                func=ast.Attribute(value=ast.Name(id="st"), attr="add_series_column")
+            )
+        ):
+            return "st.add_series_column"
+    return None
+
+
+def _assert_segment_setup(cell: ast.Module) -> None:
+    # The legacy warning context runs at cell scope. Unwrap only that level
+    # of nesting, leaving function bodies and control flow outside the check.
+    allowed = set(cell.body)
+    for statement in cell.body:
+        if isinstance(statement, ast.With):
+            allowed.update(statement.body)
+
+    operations = set()
+    for node in ast.walk(cell):
+        operation = _segment_setup_operation(node)
+        if operation is not None:
+            assert node in allowed, f"{operation} is nested at line {node.lineno}"
+            operations.add(operation)
+
+    missing = {"segs", "st", "st.add_series_column"} - operations
+    assert not missing, f"Missing segment setup: {', '.join(sorted(missing))}"
+
+
 def test_segment_tutorial_setup_cells_define_segment_table_at_top_level():
     for rel in (
         "docs/web/en/user_guide/tutorials/segment_visualization.ipynb",
@@ -234,17 +279,66 @@ def test_segment_tutorial_setup_cells_define_segment_table_at_top_level():
         "docs/web/ja/user_guide/tutorials/segment_asd_pipeline.ipynb",
     ):
         nb = _read_notebook(rel)
-        setup_cells = [
-            _cell_source(cell)
-            for cell in nb["cells"]
-            if cell.get("cell_type") == "code"
-            and "SegmentTable.from_segments(" in _cell_source(cell)
-        ]
-        assert len(setup_cells) == 1
-        source = setup_cells[0]
-        assert "\n    segs =" in source
-        assert "\n    st = SegmentTable.from_segments(" in source
-        assert "\n    st.add_series_column(" in source
-        assert "\n        segs =" not in source
-        assert "\n        st = SegmentTable.from_segments(" not in source
-        assert "\n        st.add_series_column(" not in source
+        setup_cells = []
+        for cell in nb["cells"]:
+            source = _cell_source(cell)
+            # Unrelated cells can contain IPython syntax such as %pip.
+            if cell.get("cell_type") != "code" or "from_segments" not in source:
+                continue
+            tree = ast.parse(source, filename=rel)
+            if any(
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "SegmentTable"
+                and node.func.attr == "from_segments"
+                for node in ast.walk(tree)
+            ):
+                setup_cells.append(tree)
+        assert len(setup_cells) == 1, rel
+        _assert_segment_setup(setup_cells[0])
+
+
+_SEGMENT_SETUP = (
+    "segs = []\nst = SegmentTable.from_segments(segs)\nst.add_series_column('raw')\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        pytest.param(
+            "def setup():\n" + indent(_SEGMENT_SETUP, "    "),
+            "is nested",
+            id="function",
+        ),
+        pytest.param(
+            "if enabled:\n" + indent(_SEGMENT_SETUP, "    "),
+            "is nested",
+            id="if",
+        ),
+        pytest.param(
+            "try:\n" + indent(_SEGMENT_SETUP, "    ") + "except Exception:\n    pass\n",
+            "is nested",
+            id="try",
+        ),
+        pytest.param(
+            _SEGMENT_SETUP.replace("segs = []\n", ""),
+            "Missing segment setup: segs",
+            id="missing-segs",
+        ),
+        pytest.param(
+            _SEGMENT_SETUP.replace("st = SegmentTable", "table = SegmentTable"),
+            r"(?m)^Missing segment setup: st$",
+            id="missing-st",
+        ),
+        pytest.param(
+            _SEGMENT_SETUP.replace("st.add_series_column('raw')\n", ""),
+            r"Missing segment setup: st\.add_series_column",
+            id="missing-add-series-column",
+        ),
+    ],
+)
+def test_segment_setup_rejects_nested_or_missing_operations(source, message):
+    with pytest.raises(AssertionError, match=message):
+        _assert_segment_setup(ast.parse(source))
