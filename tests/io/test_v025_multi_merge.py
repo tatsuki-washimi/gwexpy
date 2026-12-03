@@ -461,12 +461,17 @@ def test_large_float_gap_does_not_allocate_gap_sized_temporaries(dtype):
     first = _series([1], dtype=dtype)
     second = _series([2], t0=gap + 1, dtype=dtype)
 
-    tracemalloc.start()
+    was_tracing = tracemalloc.is_tracing()
+    if not was_tracing:
+        tracemalloc.start()
     try:
+        before, _ = tracemalloc.get_traced_memory()
+        tracemalloc.reset_peak()
         merged = _multi._merge_series([first, second], "pad", np.nan)
         _, peak = tracemalloc.get_traced_memory()
     finally:
-        tracemalloc.stop()
+        if not was_tracing:
+            tracemalloc.stop()
 
     assert len(merged) == gap + 2
-    assert peak < 1.5 * merged.value.nbytes
+    assert peak - before < 1.5 * merged.value.nbytes
