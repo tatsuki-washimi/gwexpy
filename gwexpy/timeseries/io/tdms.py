@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import datetime
+import os
+import struct
 from collections.abc import Iterable
+from contextlib import contextmanager, nullcontext
 from os import PathLike
 
 import numpy as np
@@ -26,6 +29,12 @@ from gwexpy.io.utils import (
 from .. import TimeSeries, TimeSeriesDict, TimeSeriesMatrix
 from ._multi import expand_multi_source, read_multi_dict
 from ._registration import register_timeseries_format
+
+# Header of one TDMS segment: tag, flags, version, two 8-byte lengths.
+_LEAD_IN_SIZE = 28
+_KNOWN_VERSIONS = (4712, 4713)
+_FLAG_BIG_ENDIAN = 1 << 6
+_FLAGS_NOT_PLAIN = (1 << 5) | (1 << 7)  # interleaved, DAQmx
 
 
 def _import_nptdms():
@@ -89,23 +98,93 @@ def _channel_timing(full_name, props, root_properties, epoch, epoch_timezone):
     return dt, t0
 
 
-def _open_without_samples(TdmsFile, source):
-    """Open a TDMS source reading properties only, or return None to read it all.
+def _has_plain_segments(stream):
+    """Whether every segment is complete and holds one block per channel.
 
-    npTDMS reports sample types it cannot read (dtype kind ``V``) only when it
-    loads the samples, so a file with such a channel is left to the full read.
+    Only the segment headers are read. Cut, interleaved and DAQmx segments are
+    not plain: reading one channel from them can differ from a full read.
     """
-    is_path = isinstance(source, (str, PathLike))
-    position = None if is_path else source.tell()
-    tdms_file = TdmsFile.open(source)
+    size = stream.seek(0, os.SEEK_END)
+    start = 0
+    while start < size:
+        stream.seek(start)
+        header = stream.read(_LEAD_IN_SIZE)
+        if len(header) != _LEAD_IN_SIZE or header[:4] != b"TDSm":
+            return False
+        (flags,) = struct.unpack("<L", header[4:8])
+        order = ">" if flags & _FLAG_BIG_ENDIAN else "<"
+        version, length = struct.unpack(order + "LQ", header[8:20])
+        if version not in _KNOWN_VERSIONS or flags & _FLAGS_NOT_PLAIN:
+            return False
+        start += _LEAD_IN_SIZE + length
+    return start == size and size > 0
+
+
+def _has_plain_numbers(tdms_file):
+    """Whether every channel holds numbers stored without any scaling."""
+    owners = [tdms_file]
     for group in tdms_file.groups():
+        owners.extend([group, *group.channels()])
         for channel in group.channels():
-            if channel.dtype.kind == "V":
-                tdms_file.close()
-                if not is_path:
-                    source.seek(position)
-                return None
-    return tdms_file
+            numpy_type = getattr(channel.data_type, "nptype", None)
+            if numpy_type is None or numpy_type.kind not in "iufc":
+                return False
+    return not any(
+        name.startswith(("NI_Scale", "NI_Number_Of_Scales"))
+        for owner in owners
+        for name in owner.properties
+    )
+
+
+@contextmanager
+def _open_without_samples(TdmsFile, source):
+    """Open a TDMS source reading properties only, or give None to read it all.
+
+    A full read also checks the samples of the channels it does not return. Only
+    files where that check cannot fail are opened here; see the helpers above.
+    """
+    if isinstance(source, (str, PathLike)):
+        path = str(source)
+        # npTDMS prefers an index file, which may not match the data.
+        usable = os.path.isfile(path) and not os.path.isfile(path + "_index")
+        if not usable or path.endswith(".tdms_index"):
+            yield None
+            return
+        # npTDMS does not close a path it opened when the file is malformed.
+        with open(path, "rb") as stream, _open_plain(TdmsFile, stream) as opened:
+            yield opened
+    elif hasattr(source, "read"):
+        with _open_plain(TdmsFile, source) as opened:
+            yield opened
+    else:
+        yield None
+
+
+@contextmanager
+def _open_plain(TdmsFile, stream):
+    """Open a file object, or put it back where it was and give None."""
+    opened = None
+    try:
+        position = stream.tell()
+    except (AttributeError, OSError, ValueError):
+        yield None
+        return
+    try:
+        plain = _has_plain_segments(stream)
+    except (AttributeError, OSError, TypeError, ValueError, struct.error):
+        plain = False
+    stream.seek(position)
+    if plain:
+        opened = TdmsFile.open(stream)
+        if not _has_plain_numbers(opened):
+            opened.close()
+            opened = None
+            stream.seek(position)
+    try:
+        yield opened
+    finally:
+        if opened is not None:
+            opened.close()
 
 
 def read_timeseriesdict_tdms(
@@ -173,10 +252,12 @@ def read_timeseriesdict_tdms(
     TdmsFile = _import_nptdms()
     # Only for one channel: reading many channels from a file opened without
     # samples rescans the file once per channel.
-    opened = _open_without_samples(TdmsFile, source) if first_only else None
-    tdms_file = TdmsFile.read(source) if opened is None else opened
+    maybe_opened = (
+        _open_without_samples(TdmsFile, source) if first_only else nullcontext()
+    )
     tsd = TimeSeriesDict()
-    try:
+    with maybe_opened as opened:
+        tdms_file = TdmsFile.read(source) if opened is None else opened
         for group in tdms_file.groups():
             for channel in group.channels():
                 full_name = f"{group.name}/{channel.name}"
@@ -201,7 +282,6 @@ def read_timeseriesdict_tdms(
                     opened is not None
                     and tsd
                     and full_name not in tsd
-                    and channel.dtype.kind in "biufc"
                     and isinstance(t0, (int, float, np.number))
                     and np.isfinite(t0)
                 ):
@@ -215,9 +295,6 @@ def read_timeseriesdict_tdms(
                     channel=full_name,
                 )
                 tsd[full_name] = apply_unit(ts, unit)
-    finally:
-        if opened is not None:
-            opened.close()
 
     set_provenance(
         tsd,
@@ -235,8 +312,10 @@ def read_timeseriesdict_tdms(
 def read_timeseries_tdms(*args, channels=None, **kwargs) -> TimeSeries:
     """Read a TDMS source and return the first selected channel.
 
-    For a single file, samples of other numeric channels are not loaded. The
-    timing properties of every selected channel are still checked.
+    In a file that holds only plain numbers (no text, scaling, interleaved or
+    cut data, and no index file), samples of other channels are not loaded. Any
+    other file is loaded in full. The timing properties of every selected
+    channel are checked either way.
     """
     tsd = read_timeseriesdict_tdms(*args, channels=channels, _first_only=True, **kwargs)
     if not tsd:

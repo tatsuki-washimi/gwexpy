@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import gc
 import io
+import warnings
 from unittest import mock
 
 import numpy as np
 import pytest
 
 from gwexpy.timeseries import TimeSeries, TimeSeriesDict, TimeSeriesMatrix
-from gwexpy.timeseries.io.tdms import read_timeseries_tdms
+from gwexpy.timeseries.io.tdms import (
+    read_timeseries_tdms,
+    read_timeseriesdict_tdms,
+)
 
 nptdms = pytest.importorskip("nptdms")
 
@@ -174,9 +179,10 @@ def test_unreadable_sample_type_falls_back_to_the_full_read(path, as_stream):
     with (
         mock.patch.object(
             nptdms.TdmsChannel,
-            "dtype",
+            "data_type",
+            create=True,
             new_callable=mock.PropertyMock,
-            return_value=np.dtype("V8"),
+            return_value=nptdms.types.Void,
         ),
         mock.patch.object(nptdms.TdmsFile, "read", side_effect=expected) as read,
         pytest.raises(NotImplementedError, match="Unsupported data type"),
@@ -207,3 +213,216 @@ def test_file_list_still_joins_the_first_channel(tmp_path):
 
     result = TimeSeries.read([str(first), str(second)], format="tdms")
     np.testing.assert_array_equal(result.value, np.arange(8.0))
+
+
+# -- Files the short path must leave to the full read
+
+
+_FLOATS = np.arange(4.0)
+_STAMPS = np.array(["2024-01-01"] * 4, dtype="datetime64[us]")
+_ONE_SCALE = {**_GOOD, "NI_Number_Of_Scales": np.uint32(1)}
+
+
+def _scaled(kind, **extra):
+    return {
+        **_ONE_SCALE,
+        "NI_Scale[0]_Scale_Type": kind,
+        **{f"NI_Scale[0]_{key}": value for key, value in extra.items()},
+    }
+
+
+_LINEAR = _scaled("Linear", Linear_Slope=2.0, Linear_Y_Intercept=1.0)
+_ODD_SECOND_CHANNEL = {
+    "advanced-api-timestamp": (_STAMPS, _scaled("AdvancedAPI")),
+    "advanced-api-text": (["x", "y"], _scaled("AdvancedAPI")),
+    "linear-without-intercept": (_FLOATS, _scaled("Linear", Linear_Slope=2.0)),
+    "scale-without-type": (_FLOATS, _ONE_SCALE),
+    "unknown-scale": (_FLOATS, _scaled("CustomUnknownScale")),
+    "linear-on-text": (["x", "y"], _LINEAR),
+    "linear": (_FLOATS, _LINEAR),
+    "strain-bad-configuration": (
+        _FLOATS,
+        _scaled("Strain", Strain_Configuration=np.uint32(99999)),
+    ),
+    "text": (["x", "y"], _GOOD),
+    "timestamp": (_STAMPS, _GOOD),
+    "boolean": (np.array([True, False]), _GOOD),
+    "empty": (np.array([], dtype=float), _GOOD),
+}
+
+
+def _outcome(reader, source):
+    """Everything a caller can see: the values, or the error."""
+    try:
+        result = reader(source)
+    except Exception as error:  # noqa: BLE001 - the error itself is compared
+        return type(error), str(error)
+    if not isinstance(result, TimeSeries):
+        if not result:
+            return ValueError, "No channels found in TDMS file"
+        result = next(iter(result.values()))
+    return (
+        result.value.dtype,
+        result.value.tolist(),
+        result.name,
+        result.unit,
+        result.t0,
+        result.dt,
+    )
+
+
+def _assert_same_as_full_read(source, **kwargs):
+    """The dictionary reader always loads the whole file."""
+    single = _outcome(lambda s: read_timeseries_tdms(s, **kwargs), source)
+    full = _outcome(lambda s: read_timeseriesdict_tdms(s, **kwargs), source)
+    assert single == full
+
+
+@pytest.mark.parametrize("as_stream", [False, True])
+@pytest.mark.parametrize("selector", [{}, {"channels": ["G/a"]}])
+@pytest.mark.parametrize("case", sorted(_ODD_SECOND_CHANNEL))
+def test_odd_second_channel_gives_the_full_read_result(
+    tmp_path, case, selector, as_stream
+):
+    data, props = _ODD_SECOND_CHANNEL[case]
+    target = tmp_path / "odd.tdms"
+    _write(str(target), [("G", "a", _FLOATS, _GOOD), ("G", "b", data, props)])
+    if not as_stream:
+        _assert_same_as_full_read(target, **selector)
+        return
+    raw = target.read_bytes()
+    single = _outcome(lambda s: read_timeseries_tdms(s, **selector), io.BytesIO(raw))
+    full = _outcome(lambda s: read_timeseriesdict_tdms(s, **selector), io.BytesIO(raw))
+    assert single == full
+
+
+@pytest.mark.parametrize("owner", ["file", "group"])
+def test_scaling_inherited_by_a_channel_is_still_applied(tmp_path, owner):
+    from nptdms import ChannelObject, GroupObject, RootObject, TdmsWriter
+
+    target = tmp_path / "inherited.tdms"
+    scale = {key: value for key, value in _LINEAR.items() if key.startswith("NI_")}
+    with TdmsWriter(str(target)) as writer:
+        writer.write_segment(
+            [
+                RootObject(scale if owner == "file" else {}),
+                GroupObject("G", scale if owner == "group" else {}),
+                ChannelObject("G", "a", _FLOATS, properties=_GOOD),
+            ]
+        )
+    _assert_same_as_full_read(target)
+    np.testing.assert_array_equal(
+        read_timeseries_tdms(target).value, _FLOATS * 2.0 + 1.0
+    )
+
+
+def _patch(raw, *, toc=0, unknown_length=False, tail=b""):
+    """Edit the first segment's lead-in: extra flag bits, or no known length."""
+    edited = bytearray(raw)
+    edited[4:8] = (int.from_bytes(edited[4:8], "little") | toc).to_bytes(4, "little")
+    if unknown_length:
+        edited[12:20] = b"\xff" * 8
+    return bytes(edited) + tail
+
+
+@pytest.mark.parametrize(
+    ("second", "patch"),
+    [
+        (["ab"], {"unknown_length": True, "tail": b"\0" * 10}),
+        (_FLOATS, {"unknown_length": True, "tail": b"\0" * 12}),
+        (_FLOATS, {"tail": b"XXXX" * 8}),
+        (_FLOATS, {"tail": b"TDSm"}),
+        (np.arange(3.0), {"toc": 1 << 5}),
+        (_FLOATS, {"toc": 1 << 5}),
+        (_FLOATS, {"toc": 1 << 7}),
+    ],
+    ids=[
+        "cut-after-text",
+        "cut-after-numbers",
+        "bad-second-segment",
+        "partial-second-segment",
+        "interleaved-unequal",
+        "interleaved",
+        "daqmx-flag",
+    ],
+)
+@pytest.mark.parametrize("selector", [{}, {"channels": ["G/a"]}])
+def test_unusual_layout_gives_the_full_read_result(tmp_path, second, patch, selector):
+    target = tmp_path / "layout.tdms"
+    _write(str(target), [("G", "b", second, _GOOD), ("G", "a", _FLOATS, _GOOD)])
+    target.write_bytes(_patch(target.read_bytes(), **patch))
+    _assert_same_as_full_read(target, **selector)
+
+
+def test_index_file_beside_the_data_gives_the_full_read_result(tmp_path):
+    from nptdms import ChannelObject, TdmsWriter
+
+    target = tmp_path / "indexed.tdms"
+    with TdmsWriter(str(target), index_file=True) as writer:
+        for name in "ab":
+            writer.write_segment([ChannelObject("G", name, _FLOATS, properties=_GOOD)])
+    raw = bytearray(target.read_bytes())
+    second = raw.index(b"TDSm", 4)
+    raw[second : second + 4] = b"XXXX"
+    target.write_bytes(raw)
+    _assert_same_as_full_read(target)
+    _assert_same_as_full_read(tmp_path / "indexed.tdms_index")
+
+
+class _Stream:
+    """A file object with only the methods npTDMS needs to check the first bytes."""
+
+    def __init__(self, raw):
+        inner = io.BytesIO(raw)
+        self.read = inner.read
+        self.seek = inner.seek
+
+
+class _NoTell(_Stream):
+    def tell(self):
+        raise io.UnsupportedOperation("tell")
+
+
+@pytest.mark.parametrize("kind", [_Stream, _NoTell, io.BytesIO])
+@pytest.mark.parametrize("raw", [b"NOT_A_TDMS_FILE", b"", b"TDSh"])
+def test_bad_stream_gives_the_full_read_error(kind, raw):
+    single = _outcome(read_timeseries_tdms, kind(raw))
+    full = _outcome(read_timeseriesdict_tdms, kind(raw))
+    assert isinstance(single[0], type)
+    assert single == full
+
+
+@pytest.mark.parametrize("source", [b"/no/such.tdms", 12345, None, "/no/such.tdms"])
+def test_bad_source_gives_the_full_read_error(source):
+    _assert_same_as_full_read(source)
+
+
+@pytest.mark.parametrize("as_path", [str, lambda p: p], ids=["str", "Path"])
+def test_path_is_closed_after_success_and_after_errors(tmp_path, path, as_path):
+    cut = tmp_path / "cut.tdms"
+    cut.write_bytes(path.read_bytes()[:200])
+    second = tmp_path / "second.tdms"
+    second.write_bytes(path.read_bytes() + b"XXXX" * 8)
+    increment = tmp_path / "increment.tdms"
+    _write(str(increment), [("G", "a", _FLOATS, {"wf_increment": -1.0})])
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ResourceWarning)
+        for target in (path, cut, second, increment):
+            _outcome(read_timeseries_tdms, as_path(target))
+        gc.collect()
+    assert [w for w in caught if issubclass(w.category, ResourceWarning)] == []
+
+
+def test_direct_path_reads_one_channel(path, loaded):
+    result = read_timeseries_tdms(path)
+    assert loaded == ["G/b"]
+    np.testing.assert_array_equal(result.value, np.tile(np.arange(8), 2))
+
+
+def test_file_list_reads_one_channel_per_file(path, tmp_path, loaded):
+    """The registry calls the single reader once for each file of a list."""
+    later = tmp_path / "later.tdms"
+    start = {**_GOOD, "wf_start_time": _START + np.timedelta64(4, "s")}
+    _write(str(later), [("G", n, np.arange(4, dtype=np.int16), start) for n in "bc"])
+    TimeSeries.read([str(path), str(later)], format="tdms")
+    assert loaded == ["G/b", "G/b"]
