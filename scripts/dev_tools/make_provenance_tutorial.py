@@ -61,6 +61,7 @@ import platform
 import tempfile
 
 import h5py
+import matplotlib.pyplot as plt
 import numpy as np
 
 import gwexpy
@@ -93,7 +94,28 @@ inj   = 5.0 * np.sin(2*np.pi * 50.0 * t)
 ts = TimeSeries(noise + inj, t0=t0, sample_rate=fs,
                 name="K1:LSC-DARM_OUT_DQ", unit="ct")
 print(f"TimeSeries: {len(ts)} samples @ {fs} Hz, t0={t0}")
+
+# Inspect the known 50 Hz injection before archiving it. The broadband
+# coloured noise has a large low-frequency drift, so isolate this component.
+window = int(0.25 * fs)
+fig, ax = plt.subplots(figsize=(9, 3))
+ax.plot(t[:window], inj[:window], label="50 Hz injected component")
+ax.set(
+    xlabel="Time from start [s]",
+    ylabel="Injected amplitude [ct]",
+    title="Synthetic 50 Hz injection (first 0.25 s)",
+    xlim=(0, 0.25),
+)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, alpha=0.3)
+fig.tight_layout()
+fig.subplots_adjust(bottom=0.32)
+plt.show()
 """),
+    md(
+        "The plot isolates the known 50 Hz injection from the coloured-noise "
+        "background, so its 5 ct amplitude and period are directly visible."
+    ),
     md("""\
 ## 2. Writing to HDF5 with Provenance Metadata
 
@@ -181,6 +203,23 @@ with h5py.File(hdf5_path, "a") as f:
 
     print("HDF5 file structure:")
     f.visititems(print_tree)
+
+# Plot the derived ASD with its frequency range and units before saving it.
+freq_hz = asd.frequencies.value
+valid = (freq_hz >= 10) & (freq_hz <= 2000)
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.loglog(freq_hz[valid], asd.value[valid], label="DARM ASD")
+ax.set(
+    xlabel="Frequency [Hz]",
+    ylabel=f"ASD [{asd.unit}]",
+    title="Derived DARM amplitude spectral density",
+    xlim=(10, 2000),
+)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, which="both", alpha=0.3)
+fig.tight_layout()
+fig.subplots_adjust(bottom=0.32)
+plt.show()
 """),
     md("""\
 ## 4. Reading Back and Verifying Provenance
@@ -370,6 +409,7 @@ import platform
 import tempfile
 
 import h5py
+import matplotlib.pyplot as plt
 import numpy as np
 
 import gwexpy
@@ -396,7 +436,26 @@ inj   = 5.0 * np.sin(2*np.pi * 50.0 * t)
 ts = TimeSeries(noise + inj, t0=t0, sample_rate=fs,
                 name="K1:LSC-DARM_OUT_DQ", unit="ct")
 print(f"TimeSeries: {len(ts)} サンプル @ {fs} Hz, t0={t0}")
+
+# 有色雑音には大きな低周波ドリフトがあるため、既知の 50 Hz 注入成分を表示します。
+window = int(0.25 * fs)
+fig, ax = plt.subplots(figsize=(9, 3))
+ax.plot(t[:window], inj[:window], label="50 Hz 注入成分")
+ax.set(
+    xlabel="開始からの時刻 [s]",
+    ylabel="注入振幅 [ct]",
+    title="合成 50 Hz 注入（先頭 0.25 秒）",
+    xlim=(0, 0.25),
+)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, alpha=0.3)
+fig.tight_layout()
+plt.show()
 """),
+    md(
+        "有色雑音から既知の 50 Hz 注入を分けて表示することで、 "
+        "振幅 5 ct と周期を読み取れます。"
+    ),
     md("""\
 ## 2. プロバナンス属性付きで HDF5 に書き込む
 
@@ -478,7 +537,27 @@ with h5py.File(hdf5_path, "a") as f:
 
     print("HDF5 ファイル構造:")
     f.visititems(print_tree)
+
+# 派生 ASD を周波数範囲と単位を明示して表示します。
+freq_hz = asd.frequencies.value
+valid = (freq_hz >= 10) & (freq_hz <= 2000)
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.loglog(freq_hz[valid], asd.value[valid], label="DARM ASD")
+ax.set(
+    xlabel="周波数 [Hz]",
+    ylabel=f"ASD [{asd.unit}]",
+    title="DARM の振幅スペクトル密度",
+    xlim=(10, 2000),
+)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, which="both", alpha=0.3)
+fig.tight_layout()
+plt.show()
 """),
+    md(
+        "ASD は合成信号の振幅が 10〜2000 Hz にどう分布するかを示します。 "
+        "単位は時系列の単位を √Hz で割ったものです。"
+    ),
     md("## 4. 読み戻してプロバナンスを検証する"),
     code("""\
 with h5py.File(hdf5_path, "r") as f:
