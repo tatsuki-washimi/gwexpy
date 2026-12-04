@@ -28,6 +28,12 @@ Browse the [figure index](figure_index.md) for documented figures with their
 scientific context and links to the source explanations. Related notebooks are
 linked from the API pages by domain.
 
+```{toctree}
+:hidden:
+
+figure_index
+```
+
 ## API by domain
 
 ::::{grid} 1 2 2 3
