@@ -24,3 +24,10 @@ Functions
    to_gps
    from_gps
    tconvert
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`TimeSeries basics <../../tutorials/intro_timeseries>`

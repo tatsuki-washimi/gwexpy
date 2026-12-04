@@ -22,3 +22,11 @@ Fields
 .. autoclass:: gwexpy.fields.TensorField
    :members:
    :show-inheritance:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`ScalarField basics <../../how-to/containers/field_scalar_intro>`
+* :doc:`Advanced field analysis <../../how-to/coupling/advanced_field_analysis>`
