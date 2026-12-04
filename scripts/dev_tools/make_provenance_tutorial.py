@@ -709,7 +709,7 @@ def _find_cell(cells, marker, cell_type):
 
 def _as_lines(source):
     lines = source.splitlines(keepends=True)
-    if source and not source.endswith("\n") and lines:
+    if source.endswith("\n") and lines:
         lines[-1] = lines[-1].rstrip("\n")
     return lines
 
@@ -762,7 +762,7 @@ def _sync_tracked_notebook(path, *, tagged_ja=False):
         code_cell = _find_cell(existing, code_marker, "code")
         if plot_marker not in _source(code_cell):
             code_cell["source"] = _as_lines(
-                _source(code_cell).rstrip() + "\n\n" + plot_code
+                _source(code_cell).rstrip() + "\n\n\n" + plot_code
             )
             changed = True
 
@@ -818,14 +818,15 @@ def _sync_translation(path):
         ),
     )
     content = path.read_text()
-    updated = content.rstrip()
+    additions = []
     for msgid, msgstr in entries:
-        if f'msgid "{msgid}"' not in updated:
-            updated += (
-                "\n\n#: ../../how-to/case-studies/case_hdf5_provenance.ipynb\n"
-                f'msgid "{msgid}"\nmsgstr "{msgstr}"\n'
+        if f'msgid "{msgid}"' not in content:
+            additions.append(
+                "#: ../../how-to/case-studies/case_hdf5_provenance.ipynb\n"
+                f'msgid "{msgid}"\nmsgstr "{msgstr}"'
             )
-    if updated != content.rstrip():
+    if additions:
+        updated = content.rstrip() + "\n\n" + "\n\n".join(additions) + "\n"
         path.write_text(updated)
 
 
