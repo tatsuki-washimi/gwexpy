@@ -7,7 +7,7 @@ import pytest
 
 
 @pytest.fixture
-def mock_sklearn_decomposition(monkeypatch):
+def mock_sklearn_decomposition():
     """sklearn.decomposition を MagicMock で差し替え、テスト後に自動復元"""
     mock_sklearn = MagicMock()
     mock_pca = MagicMock()
@@ -86,12 +86,9 @@ def mock_sklearn_decomposition(monkeypatch):
     ):
         import gwexpy.timeseries.decomposition as decomposition
 
+        # The reload alone points PCA and FastICA at the mocks. Do not set them with
+        # monkeypatch: it is undone after the reload below and puts the mocks back.
         importlib.reload(decomposition)
-
-        # decomposition モジュール内の参照を強制的にモックに向ける
-        monkeypatch.setattr(decomposition, "SKLEARN_AVAILABLE", True)
-        monkeypatch.setattr(decomposition, "PCA", mock_pca)
-        monkeypatch.setattr(decomposition, "FastICA", mock_ica)
 
         yield (mock_pca, mock_ica)
 
