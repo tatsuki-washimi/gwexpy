@@ -96,17 +96,13 @@ ts = TimeSeries(noise + inj, t0=t0, sample_rate=fs,
                 name="K1:LSC-DARM_OUT_DQ", unit="ct")
 print(f"TimeSeries: {len(ts)} samples @ {fs} Hz, t0={t0}")
 
-# Inspect the known 50 Hz injection before archiving it. The broadband
-# coloured noise has a large low-frequency drift, so isolate this component.
+import matplotlib.pyplot as plt
+
+# Isolate the known 50 Hz injection from the coloured-noise background.
 window = int(0.25 * fs)
 fig, ax = plt.subplots(figsize=(9, 3))
 ax.plot(t[:window], inj[:window], label="50 Hz injected component")
-ax.set(
-    xlabel="Time from start [s]",
-    ylabel="Injected amplitude [ct]",
-    title="Synthetic 50 Hz injection (first 0.25 s)",
-    xlim=(0, 0.25),
-)
+ax.set(xlabel="Time from start [s]", ylabel="Injected amplitude [ct]", title="Synthetic 50 Hz injection (first 0.25 s)", xlim=(0, 0.25))
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
 ax.grid(True, alpha=0.3)
 fig.tight_layout()
@@ -205,21 +201,15 @@ with h5py.File(hdf5_path, "a") as f:
     print("HDF5 file structure:")
     f.visititems(print_tree)
 
-# Plot the saved derived ASD with its frequency range and units.
+# Visualize the derived ASD with physical frequency and amplitude units.
 freq_hz = asd.frequencies.value
 valid = (freq_hz >= 10) & (freq_hz <= 2000)
 fig, ax = plt.subplots(figsize=(9, 4))
 ax.loglog(freq_hz[valid], asd.value[valid], label="DARM ASD")
-ax.set(
-    xlabel="Frequency [Hz]",
-    ylabel=f"ASD [{asd.unit}]",
-    title="Derived DARM amplitude spectral density",
-    xlim=(10, 2000),
-)
-ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.set(xlabel="Frequency [Hz]", ylabel=f"ASD [{asd.unit}]", title="Derived DARM amplitude spectral density", xlim=(10, 2000))
+ax.legend()
 ax.grid(True, which="both", alpha=0.3)
 fig.tight_layout()
-fig.subplots_adjust(bottom=0.32)
 plt.show()
 """),
     md(
@@ -742,17 +732,19 @@ def _sync_tracked_notebook(path, *, tagged_ja=False):
             "raw",
             "fs   = 4096.0",
             "50 Hz injected component",
-            "# Inspect the known 50 Hz injection",
+            "import matplotlib.pyplot as plt",
             "The plot isolates the known 50 Hz injection",
             "有色雑音から既知の 50 Hz 注入を分けて表示",
+            "md-plot-raw",
         ),
         (
             "asd",
             "# Compute ASD",
             "Derived DARM amplitude spectral density",
-            "# Plot the saved derived ASD",
+            "# Visualize the derived ASD",
             "The ASD shows how the synthetic signal amplitude",
             "ASD は合成信号の振幅が 10〜2000 Hz",
+            "md-plot-asd",
         ),
     )
     for (
@@ -762,6 +754,7 @@ def _sync_tracked_notebook(path, *, tagged_ja=False):
         plot_start,
         en_marker,
         ja_marker,
+        cell_id_prefix,
     ) in stage_specs:
         existing = notebook["cells"]
         template_code = _source(_find_cell(EN_CELLS, plot_marker, "code"))
@@ -782,22 +775,30 @@ def _sync_tracked_notebook(path, *, tagged_ja=False):
             )
         ]
         if tagged_ja:
+            ja_sources = {
+                "raw": "有色雑音から既知の 50 Hz 注入を分けて表示することで、振幅 5 ct と周期を読み取れます。",
+                "asd": "ASD は合成信号の振幅が 10〜2000 Hz にどう分布するかを示します。単位は時系列の単位を √Hz で割ったものです。",
+            }
             markdown_spec.append(
                 (
                     "ja",
-                    _source(_find_cell(JA_CELLS, ja_marker, "markdown")),
+                    ja_sources[stage],
                     ja_marker,
                 )
             )
+        current_code = _find_cell(existing, plot_marker, "code")
+        insert_at = existing.index(current_code) + 1
         for language, markdown, marker in markdown_spec:
             if not any(marker in _source(cell) for cell in existing):
-                current_code = _find_cell(existing, plot_marker, "code")
-                index = existing.index(current_code)
-                cell_id = f"task07-provenance-{stage}-{language}"
                 existing.insert(
-                    index + 1,
-                    _markdown_cell(markdown, cell_id, language if tagged_ja else None),
+                    insert_at,
+                    _markdown_cell(
+                        markdown,
+                        f"{cell_id_prefix}-{language}",
+                        language if tagged_ja else None,
+                    ),
                 )
+                insert_at += 1
                 changed = True
 
     if changed:
@@ -817,14 +818,14 @@ def _sync_translation(path):
         ),
     )
     content = path.read_text()
-    updated = content
+    updated = content.rstrip()
     for msgid, msgstr in entries:
         if f'msgid "{msgid}"' not in updated:
             updated += (
                 "\n\n#: ../../how-to/case-studies/case_hdf5_provenance.ipynb\n"
                 f'msgid "{msgid}"\nmsgstr "{msgstr}"\n'
             )
-    if updated != content:
+    if updated != content.rstrip():
         path.write_text(updated)
 
 
