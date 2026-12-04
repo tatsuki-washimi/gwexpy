@@ -1,5 +1,6 @@
-"""Generate HDF5 provenance / reproducible metadata tutorial notebooks (EN + JA)."""
+"""Update tracked provenance lessons and optionally emit standalone notebooks."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -204,7 +205,7 @@ with h5py.File(hdf5_path, "a") as f:
     print("HDF5 file structure:")
     f.visititems(print_tree)
 
-# Plot the derived ASD with its frequency range and units before saving it.
+# Plot the saved derived ASD with its frequency range and units.
 freq_hz = asd.frequencies.value
 valid = (freq_hz >= 10) & (freq_hz <= 2000)
 fig, ax = plt.subplots(figsize=(9, 4))
@@ -221,6 +222,10 @@ fig.tight_layout()
 fig.subplots_adjust(bottom=0.32)
 plt.show()
 """),
+    md(
+        "The ASD shows how the synthetic signal amplitude is distributed "
+        "from 10 to 2000 Hz, in the time-series unit per square-root hertz."
+    ),
     md("""\
 ## 4. Reading Back and Verifying Provenance
 
@@ -699,12 +704,164 @@ def write_nb(cells, path):
     print(f"Written: {path}")
 
 
-if __name__ == "__main__":
+def _source(cell):
+    source = cell.get("source", "")
+    return "".join(source) if isinstance(source, list) else source
+
+
+def _find_cell(cells, marker, cell_type):
+    return next(
+        cell
+        for cell in cells
+        if cell["cell_type"] == cell_type and marker in _source(cell)
+    )
+
+
+def _as_lines(source):
+    lines = source.splitlines(keepends=True)
+    if source and not source.endswith("\n") and lines:
+        lines[-1] = lines[-1].rstrip("\n")
+    return lines
+
+
+def _markdown_cell(source, cell_id, language=None):
+    metadata = {"tags": [f"lang-{language}"]} if language else {}
+    return {
+        "cell_type": "markdown",
+        "id": cell_id,
+        "metadata": metadata,
+        "source": _as_lines(source),
+    }
+
+
+def _sync_tracked_notebook(path, *, tagged_ja=False):
+    notebook = json.loads(path.read_text())
+    changed = False
+    stage_specs = (
+        (
+            "raw",
+            "fs   = 4096.0",
+            "50 Hz injected component",
+            "# Inspect the known 50 Hz injection",
+            "The plot isolates the known 50 Hz injection",
+            "有色雑音から既知の 50 Hz 注入を分けて表示",
+        ),
+        (
+            "asd",
+            "# Compute ASD",
+            "Derived DARM amplitude spectral density",
+            "# Plot the saved derived ASD",
+            "The ASD shows how the synthetic signal amplitude",
+            "ASD は合成信号の振幅が 10〜2000 Hz",
+        ),
+    )
+    for (
+        stage,
+        code_marker,
+        plot_marker,
+        plot_start,
+        en_marker,
+        ja_marker,
+    ) in stage_specs:
+        existing = notebook["cells"]
+        template_code = _source(_find_cell(EN_CELLS, plot_marker, "code"))
+        plot_code = template_code[template_code.index(plot_start) :].lstrip()
+        code_cell = _find_cell(existing, code_marker, "code")
+        if plot_marker not in _source(code_cell):
+            code_cell["source"] = _as_lines(
+                _source(code_cell).rstrip() + "\n\n" + plot_code
+            )
+            changed = True
+
+        existing = notebook["cells"]
+        markdown_spec = [
+            (
+                "en",
+                _source(_find_cell(EN_CELLS, en_marker, "markdown")),
+                en_marker,
+            )
+        ]
+        if tagged_ja:
+            markdown_spec.append(
+                (
+                    "ja",
+                    _source(_find_cell(JA_CELLS, ja_marker, "markdown")),
+                    ja_marker,
+                )
+            )
+        for language, markdown, marker in markdown_spec:
+            if not any(marker in _source(cell) for cell in existing):
+                current_code = _find_cell(existing, plot_marker, "code")
+                index = existing.index(current_code)
+                cell_id = f"task07-provenance-{stage}-{language}"
+                existing.insert(
+                    index + 1,
+                    _markdown_cell(markdown, cell_id, language if tagged_ja else None),
+                )
+                changed = True
+
+    if changed:
+        path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + "\n")
+    return changed
+
+
+def _sync_translation(path):
+    entries = (
+        (
+            "The plot isolates the known 50 Hz injection from the coloured-noise background, so its 5 ct amplitude and period are directly visible.",
+            "有色雑音から既知の 50 Hz 注入を分けて表示することで、振幅 5 ct と周期を読み取れます。",
+        ),
+        (
+            "The ASD shows how the synthetic signal amplitude is distributed from 10 to 2000 Hz, in the time-series unit per square-root hertz.",
+            "ASD は合成信号の振幅が 10〜2000 Hz にどう分布するかを示します。単位は時系列の単位を √Hz で割ったものです。",
+        ),
+    )
+    content = path.read_text()
+    updated = content
+    for msgid, msgstr in entries:
+        if f'msgid "{msgid}"' not in updated:
+            updated += (
+                "\n\n#: ../../how-to/case-studies/case_hdf5_provenance.ipynb\n"
+                f'msgid "{msgid}"\nmsgstr "{msgstr}"\n'
+            )
+    if updated != content:
+        path.write_text(updated)
+
+
+def sync_tracked(root):
+    legacy = root / "docs/web/en/user_guide/tutorials/case_hdf5_provenance.ipynb"
+    redesign = root / "docs_redesign/how-to/case-studies/case_hdf5_provenance.ipynb"
+    translation = (
+        root
+        / "docs_redesign/locales/ja/LC_MESSAGES/how-to/case-studies/case_hdf5_provenance.po"
+    )
+    changes = (
+        _sync_tracked_notebook(legacy, tagged_ja=True),
+        _sync_tracked_notebook(redesign),
+    )
+    before = translation.read_text()
+    _sync_translation(translation)
+    changes += (before != translation.read_text(),)
+    print(f"Tracked notebook sync changed files: {sum(changes)}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--standalone-output-dir",
+        type=Path,
+        help="optional directory for separate EN/JA notebooks; never writes to tracked paths",
+    )
+    args = parser.parse_args()
     root = Path(__file__).parents[2]
-    write_nb(
-        EN_CELLS, root / "docs/web/en/user_guide/tutorials/case_hdf5_provenance.ipynb"
-    )
-    write_nb(
-        JA_CELLS, root / "docs/web/ja/user_guide/tutorials/case_hdf5_provenance.ipynb"
-    )
-    print("Done.")
+    if args.standalone_output_dir:
+        output = args.standalone_output_dir
+        output.mkdir(parents=True, exist_ok=True)
+        write_nb(EN_CELLS, output / "case_hdf5_provenance_en.ipynb")
+        write_nb(JA_CELLS, output / "case_hdf5_provenance_ja.ipynb")
+    else:
+        sync_tracked(root)
+
+
+if __name__ == "__main__":
+    main()
