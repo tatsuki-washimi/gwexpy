@@ -399,6 +399,8 @@
 <li class="toctree-l1"><a class="reference internal" href="intro_plotting.html">Plotting: Basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro_fitting.html">Fitting: Basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro_noise.html">Noise Generation: Basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="coherence_shared_signal.html">Shared Signal: ASD and Coherence</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transfer_function_known_response.html">Transfer Function Estimation: Compare with a Known Response</a></li>
 <li class="toctree-l1"><a class="reference internal" href="matrix_timeseries.html">TimeSeriesMatrix: Matrix Basics</a></li>
 </ul>
 </div>
@@ -457,7 +459,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fe8dff666ca24ecf176a511348aaf42b31742ee5">fe8dff66</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/a79a9c37a2e49b4db48750c4e983128e1a620982">a79a9c37</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -526,8 +528,8 @@ Here, we generate a test signal with specific frequency components.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>TimeSeries([ 0.25172608, -0.0105266 , -0.20283997, ...,
-             0.89930776,  0.50233811,  1.14238161],
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>TimeSeries([-0.22395919, -0.33915313,  0.16939025, ...,
+             0.94383268,  0.92586329,  1.05039992],
            unit: um,
            t0: 0.0 s,
            dt: 0.0009765625 s,
@@ -535,7 +537,7 @@ Here, we generate a test signal with specific frequency components.</p>
            channel: None)
 </pre></div>
 </div>
-<img alt="../_images/2b78e531dc2e45d966e0192f913d133e56b3b485e4d455b15b153a3a6dd80a8d.png" src="../_images/2b78e531dc2e45d966e0192f913d133e56b3b485e4d455b15b153a3a6dd80a8d.png" />
+<img alt="../_images/733ba5e1dd7dff7198eb04e7d3b440d2a1a5bd931a8443073ca2597f1086e2a7.png" src="../_images/733ba5e1dd7dff7198eb04e7d3b440d2a1a5bd931a8443073ca2597f1086e2a7.png" />
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Type: &lt;class &#39;gwexpy.frequencyseries.frequencyseries.FrequencySeries&#39;&gt;
 Length: 3073
 df: 0.16666666666666666 Hz
@@ -571,7 +573,7 @@ df: 0.16666666666666666 Hz
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/c794ac8354827f0a9421f7e0ae42f183ff23f63784204e5c41cf0d3cdd2440bd.png" src="../_images/c794ac8354827f0a9421f7e0ae42f183ff23f63784204e5c41cf0d3cdd2440bd.png" />
+<img alt="../_images/1b9f8070bc819a6ad1e43034c1df413d6f78556054368db319262a3c5040fbde.png" src="../_images/1b9f8070bc819a6ad1e43034c1df413d6f78556054368db319262a3c5040fbde.png" />
 </div>
 </div>
 </section>
@@ -608,7 +610,7 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/dedeedb97d48182f52457627d809fcc0d3b1c90494be27ec39b84ed1fde4f182.png" src="../_images/dedeedb97d48182f52457627d809fcc0d3b1c90494be27ec39b84ed1fde4f182.png" />
+<img alt="../_images/3ab235424693e3ed03bf177f033a7da019ad0d227b5a7e011fe13fc8a2b72de3.png" src="../_images/3ab235424693e3ed03bf177f033a7da019ad0d227b5a7e011fe13fc8a2b72de3.png" />
 </div>
 </div>
 </section>
@@ -636,7 +638,7 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/fcf1f49b042ac4a03aee2bf8d2ec77b6300df187ebbb82274c25e045b6977257.png" src="../_images/fcf1f49b042ac4a03aee2bf8d2ec77b6300df187ebbb82274c25e045b6977257.png" />
+<img alt="../_images/ff3ea66308d51c7f0e4db1f6e4b7a1ee6729f41ab3573e32e41d2713436d40de.png" src="../_images/ff3ea66308d51c7f0e4db1f6e4b7a1ee6729f41ab3573e32e41d2713436d40de.png" />
 </div>
 </div>
 </section>
@@ -663,7 +665,7 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/a6edbcc03b24f1acc12c448438b0c00a6efe63009323fb63e154ff693398d244.png" src="../_images/a6edbcc03b24f1acc12c448438b0c00a6efe63009323fb63e154ff693398d244.png" />
+<img alt="../_images/8d3ad2a9bc58c2d1cd08492c8ee4c12edf93a4e56368948db18b059804c158ff.png" src="../_images/8d3ad2a9bc58c2d1cd08492c8ee4c12edf93a4e56368948db18b059804c158ff.png" />
 </div>
 </div>
 </section>
@@ -688,7 +690,7 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/881596a2a22ddec9bf4fd9dee392f8a42eadaf59f07d2c65fa914590513153e1.png" src="../_images/881596a2a22ddec9bf4fd9dee392f8a42eadaf59f07d2c65fa914590513153e1.png" />
+<img alt="../_images/74c3bfd86c541626cc43c610a66f39585f71b6dc0fe2642a067471807ded2a55.png" src="../_images/74c3bfd86c541626cc43c610a66f39585f71b6dc0fe2642a067471807ded2a55.png" />
 </div>
 </div>
 </section>
@@ -721,7 +723,7 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/d0062f9cf32600a3612b24c4ddb9ea5e9659e54fd41b769f8f49442d9fe8cfb0.png" src="../_images/d0062f9cf32600a3612b24c4ddb9ea5e9659e54fd41b769f8f49442d9fe8cfb0.png" />
+<img alt="../_images/cbb8f0823dd3e6c00c3dd1b88c6a2b9effb6003c7611d89b7015e3b07536ab42.png" src="../_images/cbb8f0823dd3e6c00c3dd1b88c6a2b9effb6003c7611d89b7015e3b07536ab42.png" />
 </div>
 </div>
 </section>
@@ -762,17 +764,17 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </pre></div>
 </div>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>frequency
-0.000000      0.005039+0.000000j
-0.166667      0.005392-0.002061j
-0.333333     -0.006878-0.000122j
-0.500000     -0.009212-0.001411j
-0.666667     -0.001877+0.001405j
+0.000000      0.003817+0.000000j
+0.166667      0.001846-0.000495j
+0.333333      0.001030+0.000085j
+0.500000     -0.010912+0.001961j
+0.666667     -0.003386-0.000100j
                      ...        
-511.333333   -0.001807-0.001565j
-511.500000   -0.005566+0.005173j
-511.666667    0.010408-0.000155j
-511.833333    0.000192-0.004306j
-512.000000   -0.004888+0.000000j
+511.333333   -0.001172+0.004311j
+511.500000    0.003542-0.005127j
+511.666667   -0.008372-0.001717j
+511.833333    0.012759+0.007554j
+512.000000   -0.007068+0.000000j
 Name: Test Signal, Length: 3073, dtype: complex128
 </pre></div>
 </div>
@@ -1322,26 +1324,28 @@ dl.xr-attrs {
   stroke-width: 0.8px;
 }
 </style><pre class='xr-text-repr-fallback'>&lt;xarray.DataArray &#x27;Test Signal&#x27; (frequency: 3073)&gt; Size: 49kB
-array([ 0.00503853+0.j        ,  0.00539244-0.00206113j,
-       -0.00687825-0.00012213j, ...,  0.01040778-0.00015499j,
-        0.00019207-0.00430562j, -0.00488802+0.j        ],
-      shape=(3073,))
+array([ 0.00381665+0.00000000e+00j,  0.00184615-4.94666642e-04j,
+        0.00103002+8.48975554e-05j, ...,
+       -0.00837151-1.71722476e-03j,  0.01275859+7.55447619e-03j,
+       -0.00706752+0.00000000e+00j], shape=(3073,))
 Coordinates:
   * frequency  (frequency) float64 25kB 0.0 0.1667 0.3333 ... 511.7 511.8 512.0
 Attributes:
     unit:     um
-    epoch:    0.0</pre><div class='xr-wrap' style='display:none'><div class='xr-header'><div class='xr-obj-type'>xarray.DataArray</div><div class='xr-obj-name'>&#x27;Test Signal&#x27;</div><ul class='xr-dim-list'><li><span class='xr-has-index'>frequency</span>: 3073</li></ul></div><ul class='xr-sections'><li class='xr-section-item'><div class='xr-array-wrap'><input id='section-2c8c50a0-ebd8-4b49-8e8d-159380abec97' class='xr-array-in' type='checkbox' checked><label for='section-2c8c50a0-ebd8-4b49-8e8d-159380abec97' title='Show/hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-array-preview xr-preview'><span>(0.0050385346505635135+0j) ... (-0.004888015499958275+0j)</span></div><div class='xr-array-data'><pre>array([ 0.00503853+0.j        ,  0.00539244-0.00206113j,
-       -0.00687825-0.00012213j, ...,  0.01040778-0.00015499j,
-        0.00019207-0.00430562j, -0.00488802+0.j        ],
-      shape=(3073,))</pre></div></div></li><li class='xr-section-item'><input id='section-0b9668e4-ad96-425d-a942-f5bee3649b41' class='xr-section-summary-in' type='checkbox' checked /><label for='section-0b9668e4-ad96-425d-a942-f5bee3649b41' class='xr-section-summary' title='Expand/collapse section'>Coordinates: <span>(1)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><ul class='xr-var-list'><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>frequency</span></div><div class='xr-var-dims'>(frequency)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.0 0.1667 0.3333 ... 511.8 512.0</div><input id='attrs-af94e284-601d-46a8-8ff6-aa9b950fbbc8' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-af94e284-601d-46a8-8ff6-aa9b950fbbc8' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-56e9e790-36cb-4e5d-a714-93bf57cdef1a' class='xr-var-data-in' type='checkbox'><label for='data-56e9e790-36cb-4e5d-a714-93bf57cdef1a' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([0.000000e+00, 1.666667e-01, 3.333333e-01, ..., 5.116667e+02,
-       5.118333e+02, 5.120000e+02], shape=(3073,))</pre></div></li></ul></div></li><li class='xr-section-item'><input id='section-a0d2f10b-3dad-452a-8653-7a0b7e9b54eb' class='xr-section-summary-in' type='checkbox' checked /><label for='section-a0d2f10b-3dad-452a-8653-7a0b7e9b54eb' class='xr-section-summary' title='Expand/collapse section'>Attributes: <span>(2)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><dl class='xr-attrs'><dt><span>unit :</span></dt><dd>um</dd><dt><span>epoch :</span></dt><dd>0.0</dd></dl></div></li></ul></div></div></div><div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Successfully converted to control.FRD
+    epoch:    0.0</pre><div class='xr-wrap' style='display:none'><div class='xr-header'><div class='xr-obj-type'>xarray.DataArray</div><div class='xr-obj-name'>&#x27;Test Signal&#x27;</div><ul class='xr-dim-list'><li><span class='xr-has-index'>frequency</span>: 3073</li></ul></div><ul class='xr-sections'><li class='xr-section-item'><div class='xr-array-wrap'><input id='section-349276d3-e918-42bb-85b7-4dec81a61969' class='xr-array-in' type='checkbox' checked><label for='section-349276d3-e918-42bb-85b7-4dec81a61969' title='Show/hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-array-preview xr-preview'><span>(0.003816652730449261+0j) ... (-0.00706752093097626+0j)</span></div><div class='xr-array-data'><pre>array([ 0.00381665+0.00000000e+00j,  0.00184615-4.94666642e-04j,
+        0.00103002+8.48975554e-05j, ...,
+       -0.00837151-1.71722476e-03j,  0.01275859+7.55447619e-03j,
+       -0.00706752+0.00000000e+00j], shape=(3073,))</pre></div></div></li><li class='xr-section-item'><input id='section-f58d9d55-7a78-41f2-99c2-b401de981784' class='xr-section-summary-in' type='checkbox' checked /><label for='section-f58d9d55-7a78-41f2-99c2-b401de981784' class='xr-section-summary' title='Expand/collapse section'>Coordinates: <span>(1)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><ul class='xr-var-list'><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>frequency</span></div><div class='xr-var-dims'>(frequency)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.0 0.1667 0.3333 ... 511.8 512.0</div><input id='attrs-7b549c63-66fe-484c-8449-fd0d2a5671be' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-7b549c63-66fe-484c-8449-fd0d2a5671be' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-bfb686f2-54cd-45f5-b576-07b7fa439b7a' class='xr-var-data-in' type='checkbox'><label for='data-bfb686f2-54cd-45f5-b576-07b7fa439b7a' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([0.000000e+00, 1.666667e-01, 3.333333e-01, ..., 5.116667e+02,
+       5.118333e+02, 5.120000e+02], shape=(3073,))</pre></div></li></ul></div></li><li class='xr-section-item'><input id='section-5c1d05d9-8143-44ae-933c-69b90ca52e67' class='xr-section-summary-in' type='checkbox' checked /><label for='section-5c1d05d9-8143-44ae-933c-69b90ca52e67' class='xr-section-summary' title='Expand/collapse section'>Attributes: <span>(2)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><dl class='xr-attrs'><dt><span>unit :</span></dt><dd>um</dd><dt><span>epoch :</span></dt><dd>0.0</dd></dl></div></li></ul></div></div></div><div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Successfully converted to control.FRD
 </pre></div>
 </div>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>FrequencyResponseData(
-array([[[ 0.00503853+0.j        ,  0.00539244-0.00206113j,
-         -0.00687825-0.00012213j, ...,
-          0.01040778-0.00015499j,  0.00019207-0.00430562j,
-         -0.00488802+0.j        ]]], shape=(1, 1, 3073)),
+array([[[ 0.00381665+0.00000000e+00j,
+          0.00184615-4.94666642e-04j,
+          0.00103002+8.48975554e-05j, ...,
+         -0.00837151-1.71722476e-03j,
+          0.01275859+7.55447619e-03j,
+         -0.00706752+0.00000000e+00j]]], shape=(1, 1, 3073)),
 array([0.00000000e+00, 1.66666667e-01, 3.33333333e-01, ...,
        5.11666667e+02, 5.11833333e+02, 5.12000000e+02],
       shape=(3073,)),
@@ -1389,41 +1393,41 @@ Outputs (1): [&#39;y[0]&#39;]
 
 Freq [rad/s]  Response
 ------------  ---------------------
-       0.000    0.005039        +0j
-       0.167    0.005392 -0.002061j
-       0.333   -0.006878-0.0001221j
-       0.500   -0.009212 -0.001411j
-       0.667   -0.001877 +0.001405j
-       0.833    0.004344 +0.002572j
-       1.000    0.003923+0.0008685j
-       1.167    0.008622 -0.003369j
-       1.333  -0.0009275 -0.002404j
-       1.500    -0.01513+9.182e-05j
-       1.667   -0.001027 +0.005425j
-       1.833   0.0008041 +0.001163j
-       2.000     0.01115 -0.004325j
-       2.167    0.004381-0.0008528j
-       2.333  -0.0003205 -0.001798j
-       2.500    -0.01199 +0.004126j
-       2.667    -0.00772 +0.001298j
-       2.833     0.00344-0.0004654j
-       3.000     0.01401 -0.004193j
-       3.167    0.003439 +0.005051j
-       3.333  -0.0003515 -0.007598j
-       3.500    -0.01308 +0.006208j
-       3.667    -0.01086+0.0006413j
-       3.833    0.008861 -0.001141j
+       0.000    0.003817        +0j
+       0.167    0.001846-0.0004947j
+       0.333     0.00103 +8.49e-05j
+       0.500    -0.01091 +0.001961j
+       0.667   -0.003386-0.0001002j
+       0.833    0.001549 -0.002433j
+       1.000     0.01057 -0.000843j
+       1.167    0.004071 -0.001965j
+       1.333    -0.00593  +0.01249j
+       1.500   -0.002561 -0.009169j
+       1.667   -0.008897 -0.005641j
+       1.833   5.567e-05 +0.007379j
+       2.000     0.01329 +0.002409j
+       2.167    0.005786 -0.006067j
+       2.333   -0.004472 +0.004063j
+       2.500   -0.008187 -0.003749j
+       2.667    -0.01064 +0.002136j
+       2.833     0.00656+0.0006943j
+       3.000     0.01257 +0.002483j
+       3.167    0.007568 -0.004918j
+       3.333    -0.01335 -0.003469j
+       3.500   -0.004801 +0.008169j
+       3.667   -0.003238 -0.001931j
+       3.833   0.0007772 +0.004867j
  
 ... (truncated) ...
 </pre></div>
 </div>
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>--- Restored FrequencySeries ---
-FrequencySeries([ 0.00503853+0.j        ,
-                  0.00539244-0.00206113j,
-                 -0.00687825-0.00012213j, ...,
-                  0.01040778-0.00015499j,
-                  0.00019207-0.00430562j,
-                 -0.00488802+0.j        ],
+FrequencySeries([ 0.00381665+0.00000000e+00j,
+                  0.00184615-4.94666642e-04j,
+                  0.00103002+8.48975554e-05j, ...,
+                 -0.00837151-1.71722476e-03j,
+                  0.01275859+7.55447619e-03j,
+                 -0.00706752+0.00000000e+00j],
                 unit: dimensionless,
                 f0: 0.0 Hz,
                 df: 0.02652582384864922 Hz,
@@ -1432,7 +1436,7 @@ FrequencySeries([ 0.00503853+0.j        ,
                 channel: None)
 </pre></div>
 </div>
-<img alt="../_images/a773e93650919dcef92da2487ea06d98944b829643a7356c67e0f63a1adc64ec.png" src="../_images/a773e93650919dcef92da2487ea06d98944b829643a7356c67e0f63a1adc64ec.png" />
+<img alt="../_images/c611afb61e67f7277779d357fe61fe9453b52fd8b021b87f6e6e3e22242f1f02.png" src="../_images/c611afb61e67f7277779d357fe61fe9453b52fd8b021b87f6e6e3e22242f1f02.png" />
 </div>
 </div>
 </section>

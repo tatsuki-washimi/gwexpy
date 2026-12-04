@@ -398,6 +398,8 @@
 <li class="toctree-l1"><a class="reference internal" href="intro_plotting.html">Plotting: 基本</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro_fitting.html">フィッティング: 基本</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro_noise.html">ノイズ生成: 基本</a></li>
+<li class="toctree-l1"><a class="reference internal" href="coherence_shared_signal.html">共有信号の解析: ASD とコヒーレンス</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transfer_function_known_response.html">伝達関数の推定: 既知の応答との比較</a></li>
 <li class="toctree-l1"><a class="reference internal" href="matrix_timeseries.html">TimeSeriesMatrix: 行列処理の基本</a></li>
 </ul>
 </div>
@@ -453,7 +455,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fe8dff666ca24ecf176a511348aaf42b31742ee5">fe8dff66</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/a79a9c37a2e49b4db48750c4e983128e1a620982">a79a9c37</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -549,6 +551,14 @@ Jupyter でノートブックを開き、セルを上から順に実行してく
 <tr class="row-odd"><td><p><a class="reference internal" href="intro_noise.html"><span class="std std-doc">ノイズ生成の基礎</span></a></p></td>
 <td><p>TimeSeries と ASD</p></td>
 <td><p>指定したパラメータでの合成波形とノイズの生成</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="coherence_shared_signal.html"><span class="std std-doc">ASD とコヒーレンス: 共有信号</span></a></p></td>
+<td><p>TimeSeries とノイズ生成</p></td>
+<td><p>チャンネルの ASD を比較し、共有成分によってコヒーレンスが高まる帯域を確認する</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="transfer_function_known_response.html"><span class="std std-doc">伝達関数の推定: 既知の応答との比較</span></a></p></td>
+<td><p>TimeSeries と周波数応答</p></td>
+<td><p>ローパス応答を推定し、振幅と位相を解析モデルと比較する</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="matrix_timeseries.html"><span class="std std-doc">TimeSeriesMatrix の基礎</span></a></p></td>
 <td><p>TimeSeriesDict と複数チャンネル解析</p></td>
