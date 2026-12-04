@@ -837,13 +837,13 @@ def sync_tracked(root):
         root
         / "docs_redesign/locales/ja/LC_MESSAGES/how-to/case-studies/case_hdf5_provenance.po"
     )
-    changes = (
+    changes = [
         _sync_tracked_notebook(legacy, tagged_ja=True),
         _sync_tracked_notebook(redesign),
-    )
+    ]
     before = translation.read_text()
     _sync_translation(translation)
-    changes += (before != translation.read_text(),)
+    changes.append(before != translation.read_text())
     print(f"Tracked notebook sync changed files: {sum(changes)}")
 
 
