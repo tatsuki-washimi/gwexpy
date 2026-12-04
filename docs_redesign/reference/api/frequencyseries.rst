@@ -48,3 +48,11 @@ Module Contents
    :undoc-members:
    :show-inheritance:
    :exclude-members: FrequencySeries
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`FrequencySeries basics <../../tutorials/intro_frequencyseries>`
+* :doc:`ASD pipeline <../../how-to/segments/segment_asd_pipeline>`

@@ -39,3 +39,11 @@ Fast coherence scanning (Bruco)
    :undoc-members:
    :show-inheritance:
    :no-index:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`Bruco coherence analysis <../../how-to/coupling/advanced_bruco>`
+* :doc:`Coupling analysis across channels <../../how-to/coupling/advanced_coupling>`
