@@ -45,10 +45,6 @@ runs:
         python -m pip uninstall -y pytest-qt pytest-xvfb || true
         python -m pip install -e . --no-deps
         python -m pip install iminuit
-        # pytest-xdist runs the main pr-fast pytest job in parallel
-        # (scripts/ci/run_gate.py). It is inert unless `-n` is passed, so the
-        # other gates are unaffected. Pinned like the rest of the test stack.
-        python -m pip install "pytest-xdist==3.8.0" "execnet==2.1.2"
 
     - name: Install extras
       if: ${{ inputs.extras != '' }}
