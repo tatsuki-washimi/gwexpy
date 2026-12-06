@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [
     "tests/docs/test_v023_release_closure.py",
@@ -59,6 +61,88 @@ def test_gate_commands_select_pr_fast_and_historical_replay(monkeypatch):
     commands.clear()
     module.run_gate("historical-audit-replay", with_fixtures=False)
     assert commands == [["pytest", "-q", "-m", "historical_audit", *FILES]]
+
+
+def _load_run_gate():
+    import importlib.util
+
+    script = ROOT / "scripts/ci/run_gate.py"
+    spec = importlib.util.spec_from_file_location("run_gate_parallel", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _pr_fast_pytest_command(monkeypatch, env_value: str | None = None) -> list[str]:
+    module = _load_run_gate()
+    if env_value is None:
+        monkeypatch.delenv("GWEXPY_PYTEST_WORKERS", raising=False)
+    else:
+        monkeypatch.setenv("GWEXPY_PYTEST_WORKERS", env_value)
+    commands: list[list[str]] = []
+    monkeypatch.setattr(
+        module, "run_cmd", lambda command, **kwargs: commands.append(command)
+    )
+    module.run_gate("pr-fast", with_fixtures=False)
+    return next(command for command in commands if command[0] == "pytest")
+
+
+def test_pr_fast_pytest_runs_in_parallel_with_file_granularity(monkeypatch):
+    command = _pr_fast_pytest_command(monkeypatch)
+
+    assert command[command.index("-n") + 1] == "4"
+    assert command[command.index("--dist") + 1] == "loadfile"
+
+
+def test_pr_fast_worker_count_can_be_overridden_for_small_machines(monkeypatch):
+    command = _pr_fast_pytest_command(monkeypatch, "2")
+
+    assert command[command.index("-n") + 1] == "2"
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "auto", "four", ""])
+def test_pr_fast_rejects_invalid_worker_count(monkeypatch, bad):
+    with pytest.raises(SystemExit, match="GWEXPY_PYTEST_WORKERS"):
+        _pr_fast_pytest_command(monkeypatch, bad)
+
+
+def test_pr_fast_parallelism_does_not_change_the_selected_tests(monkeypatch):
+    command = _pr_fast_pytest_command(monkeypatch)
+    stripped = list(command)
+    for option in ("-n", "--dist"):
+        index = stripped.index(option)
+        del stripped[index : index + 2]
+
+    assert stripped == [
+        "pytest",
+        "-q",
+        "-m",
+        NORMAL_SELECTOR,
+        "--ignore=tests/docs/test_docs_notebooks.py",
+        "--ignore=tests/io/",
+        "--ignore=tests/io_conformance/",
+        "--ignore=tests/segments/",
+        "--ignore=tests/table/",
+        "--ignore=tests/test_geomap.py",
+        "--ignore=tests/time/test_time.py",
+        "--ignore=tests/test_fitting_highlevel.py",
+        "--ignore=tests/timeseries/test_matrix_analysis.py",
+        "--ignore=tests/types/test_series_matrix_io.py",
+        "tests/",
+    ]
+
+
+def test_only_pr_fast_uses_xdist(monkeypatch):
+    module = _load_run_gate()
+    commands: list[list[str]] = []
+    monkeypatch.setattr(
+        module, "run_cmd", lambda command, **kwargs: commands.append(command)
+    )
+    for gate in ("historical-audit-replay", "io-contract", "io-optional"):
+        module.run_gate(gate, with_fixtures=False)
+    assert commands
+    assert all("-n" not in command for command in commands)
 
 
 def test_historical_markers_are_confined_to_replay_files():

@@ -33,6 +33,35 @@ def run_cmd(cmd: list[str], *, cwd: Path | None = None) -> None:
         raise SystemExit(completed.returncode)
 
 
+#: Environment variable that overrides the pytest-xdist worker count of the
+#: ``pr-fast`` gate (positive integer).
+PYTEST_WORKERS_ENV = "GWEXPY_PYTEST_WORKERS"
+
+#: GitHub-hosted standard Linux runners for public repositories have 4 vCPUs.
+#: A fixed count (instead of ``-n auto``) keeps memory bounded on large local
+#: machines, where each worker needs roughly 1.5-2 GiB.
+DEFAULT_PYTEST_WORKERS = 4
+
+
+def _pytest_xdist_args() -> list[str]:
+    """Return the pytest-xdist options for the main ``pr-fast`` pytest run.
+
+    ``--dist loadfile`` keeps every test file on one worker, so module-scoped
+    fixtures and per-file state behave as in a serial run. The worker count
+    comes from ``GWEXPY_PYTEST_WORKERS`` (default ``4``).
+    """
+    raw = os.environ.get(PYTEST_WORKERS_ENV, str(DEFAULT_PYTEST_WORKERS))
+    try:
+        workers = int(raw)
+    except ValueError:
+        workers = 0
+    if workers < 1:
+        raise SystemExit(
+            f"{PYTEST_WORKERS_ENV} must be a positive integer, got {raw!r}"
+        )
+    return ["-n", str(workers), "--dist", "loadfile"]
+
+
 def _aggregate_junit_counts(paths: Iterable[Path]) -> dict[str, int]:
     """Aggregate counters from leaf ``testsuite`` elements in JUnit reports."""
     totals = {name: 0 for name in ("tests", "skipped", "errors", "failures")}
@@ -147,6 +176,7 @@ def run_gate(gate: str, with_fixtures: bool) -> None:
             [
                 "pytest",
                 "-q",
+                *_pytest_xdist_args(),
                 "-m",
                 "not network and not nds and not root and not historical_audit and not release_candidate_state",
                 "--ignore=tests/docs/test_docs_notebooks.py",
