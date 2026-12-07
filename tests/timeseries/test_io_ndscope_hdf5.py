@@ -926,7 +926,10 @@ class TestRangeRead:
                 read_timeseriesdict_ndscope_hdf5(p, start=start, end=end), want
             )
 
-    @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int16, np.int32])
+    @pytest.mark.parametrize(
+        "dtype",
+        [np.float32, np.float64, np.int16, np.int32, np.bool_, np.complex128],
+    )
     def test_dtype_preserved(self, tmp_path, dtype):
         p = tmp_path / "range.hdf5"
         _make_range_file(p, dtype=dtype)
@@ -1065,6 +1068,56 @@ class TestRangeRead:
             read_timeseriesdict_ndscope_hdf5(
                 p, start=_RANGE_T0 + 2.0, end=_RANGE_T0 + 2.5
             )
+
+    def test_corrupt_chunk_outside_window_is_not_read(self, tmp_path):
+        # Accepted change (#584): only the hyperslab crop() selects is read, so
+        # damage elsewhere in the dataset no longer raises.  The result must
+        # still equal the pre-#584 full read, span clamp and crop() on a file
+        # that is intact.
+        intact = tmp_path / "intact.hdf5"
+        broken = tmp_path / "broken.hdf5"
+        _make_range_file(intact)
+        _make_range_file(broken)
+        with h5py.File(str(broken), "r+") as f:
+            node = f["K1:RANGE_A/raw"]
+            node.id.write_direct_chunk((512,), b"invalid gzip chunk", filter_mask=0)
+        start, end = _RANGE_T0 + 4.0, _RANGE_T0 + 4.5
+
+        got = read_timeseriesdict_ndscope_hdf5(broken, start=start, end=end)
+
+        assert len(got["K1:RANGE_A"]) == 128
+        _assert_dicts_identical(got, _legacy_range_read(intact, start, end))
+        with pytest.raises(OSError):
+            read_timeseriesdict_ndscope_hdf5(broken)
+
+    @pytest.mark.parametrize(
+        ("start", "end"),
+        [
+            (_RANGE_T0 + 2.0, _RANGE_T0 + 3.0),
+            (None, _RANGE_T0 + 3.0),
+            (_RANGE_T0 + 3.0, None),
+            (_RANGE_T0 + 100.0, _RANGE_T0 + 101.0),
+            (_RANGE_T0 - 5.0, _RANGE_T0 - 4.0),
+        ],
+    )
+    def test_non_numeric_dataset_with_bounds_keeps_type_error(
+        self, tmp_path, start, end
+    ):
+        p = tmp_path / "strings.hdf5"
+        with h5py.File(str(p), "w") as f:
+            grp = f.create_group("K1:TEXT")
+            grp.attrs["rate_hz"] = 256.0
+            grp.attrs["gps_start"] = _RANGE_T0
+            grp.create_dataset(
+                "raw",
+                data=np.array([f"s{i}" for i in range(1024)], dtype=object),
+                dtype=h5py.string_dtype(),
+            )
+
+        with pytest.raises(TypeError, match="must be a valid Python or Numpy numeric"):
+            read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+        with pytest.raises(TypeError, match="must be a valid Python or Numpy numeric"):
+            read_timeseriesdict_ndscope_hdf5(p)
 
 
 class _CountingBytesIO(io.BytesIO):
