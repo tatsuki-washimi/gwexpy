@@ -237,8 +237,18 @@ preserving those errors requires reading the damaged out-of-range chunks,
 which conflicts with the predeclared backend-fetched-bytes bound to selected
 chunks. A full scan using bounded memory also fails that fetched-byte gate.
 Neither #589 nor #611 authorizes a broader exception. This baseline does not
-authorize F1 runtime work. Use the exact frozen `benchmarks/io/*.py` bytes
-from the F1 baseline commit for any later comparison.
+authorize F1 runtime work, apart from the one exception below. Use the exact
+frozen `benchmarks/io/*.py` bytes from the F1 baseline commit for any later
+comparison.
+
+The maintainer decision on #584 (2026-12-07) accepts one behavior change,
+limited to `hdf.ndscope`. Its range read now reads only the selected hyperslab.
+A corrupt chunk outside the requested window therefore no longer raises, while
+a corrupt chunk inside the window still raises as in B1. The other F1
+`hdf.ndscope` cases match B1 in both result and error (24 of 25 match; the
+one accepted change is the out-of-range corrupt chunk). The HOLD for plain
+HDF5, NetCDF4, and Zarr is unchanged. The measurement is
+`benchmarks/io/ndscope_hdf5_range.py` (PR #984).
 
 ## F5 WIN decoder baseline
 
