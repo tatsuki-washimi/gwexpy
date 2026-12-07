@@ -244,9 +244,11 @@ comparison.
 The maintainer decision on #584 (2026-12-07) accepts one behavior change,
 limited to `hdf.ndscope`. Its range read now reads only the selected hyperslab.
 A corrupt chunk outside the requested window therefore no longer raises, while
-a corrupt chunk inside the window still raises as in B1. The other F1
-`hdf.ndscope` cases match B1 in both result and error (24 of 25 match; the
-one accepted change is the out-of-range corrupt chunk). The HOLD for plain
+a corrupt chunk inside the window still raises, as before. Compared with a
+wheel built from the pre-change main `1dd3971e9`, the other 24 of the 25 F1
+`hdf.ndscope` cases give the same result and error; the one accepted change
+is the out-of-range corrupt chunk. This comparison used the public
+`TimeSeriesDict.read` and was not run against the B1 wheel. The HOLD for plain
 HDF5, NetCDF4, and Zarr is unchanged. The measurement is
 `benchmarks/io/ndscope_hdf5_range.py` (PR #984).
 
