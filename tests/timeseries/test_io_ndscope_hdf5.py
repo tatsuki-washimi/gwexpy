@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import io
+import math
 from pathlib import Path
 
 import h5py
 import numpy as np
 import pytest
+from astropy import units as u
+from gwpy.time import LIGOTimeGPS
 
 from gwexpy.timeseries import TimeSeries, TimeSeriesDict, TimeSeriesMatrix
 from gwexpy.timeseries.io.ndscope_hdf5 import (
@@ -643,6 +647,514 @@ class TestRegressions:
         assert "K1:CH.max" in tsd
         # raw must NOT appear with a .raw suffix
         assert "K1:CH.raw" not in tsd, "raw must not be renamed to 'K1:CH.raw'"
+
+
+# ---------------------------------------------------------------------------
+# Bounded range reads (#584): only the requested samples leave the file
+# ---------------------------------------------------------------------------
+
+_RANGE_T0 = 1_000_000_000.0
+_RANGE_N = 4096
+
+
+def _make_range_file(
+    path,
+    *,
+    rate_hz=256.0,
+    n=_RANGE_N,
+    dtype=np.float32,
+    channels=("K1:RANGE_A",),
+    datasets=("raw",),
+    chunk=128,
+    t0=_RANGE_T0,
+    compression="gzip",
+):
+    """Write a chunked ndscope file with distinct samples (gzip by default)."""
+    with h5py.File(str(path), "w") as f:
+        for c_index, channel in enumerate(channels):
+            grp = f.create_group(channel)
+            grp.attrs["rate_hz"] = rate_hz
+            grp.attrs["gps_start"] = t0
+            grp.attrs["unit"] = "m"
+            for d_index, ds_name in enumerate(datasets):
+                values = (np.arange(n) % 251 + 1000 * c_index + 10 * d_index).astype(
+                    dtype
+                )
+                grp.create_dataset(
+                    ds_name,
+                    data=values,
+                    chunks=(min(chunk, n),),
+                    compression=compression,
+                    compression_opts=1 if compression else None,
+                )
+
+
+def _legacy_range_read(path, start, end, **kwargs):
+    """The pre-#584 behaviour: read every sample, clamp, then ``crop()``."""
+    out = {}
+    for key, ts in read_timeseriesdict_ndscope_hdf5(path, **kwargs).items():
+        if start is not None or end is not None:
+            s = max(start, ts.span[0]) if start is not None else ts.span[0]
+            e = min(end, ts.span[1]) if end is not None else ts.span[1]
+            if not s < e:
+                continue
+            ts = ts.crop(s, e)
+        out[key] = ts
+    return out
+
+
+def _assert_series_identical(got, want):
+    assert type(got) is type(want)
+    assert got.dtype == want.dtype
+    np.testing.assert_array_equal(got.value, want.value)
+    assert got.shape == want.shape
+    assert got.unit == want.unit
+    assert got.name == want.name
+    assert str(got.channel) == str(want.channel)
+    # Exact axis: bit-identical origin and spacing, not approximately equal.
+    assert got.x0.unit == want.x0.unit
+    assert float(got.x0.value).hex() == float(want.x0.value).hex()
+    assert got.dx.unit == want.dx.unit
+    assert float(got.dx.value).hex() == float(want.dx.value).hex()
+    assert got.span == want.span
+    assert hasattr(got, "_xindex") == hasattr(want, "_xindex")
+    assert sorted(got.__dict__) == sorted(want.__dict__)
+
+
+def _assert_dicts_identical(got, want):
+    assert list(got.keys()) == list(want.keys())
+    for key in want:
+        _assert_series_identical(got[key], want[key])
+
+
+def _boundary_windows(t0, dt, n):
+    """Windows exercising sample grid, off-grid, edge and out-of-span cases."""
+
+    def at(index):
+        return t0 + index * dt
+
+    lo, hi = at(0), at(n)
+    up, down = math.inf, -math.inf
+    return {
+        "middle": (at(512), at(1024)),
+        "short_10_samples": (at(512), at(522)),
+        "one_sample": (at(512), at(513)),
+        "start_on_grid_minus_ulp": (math.nextafter(at(512), down), at(520)),
+        "start_on_grid_plus_ulp": (math.nextafter(at(512), up), at(520)),
+        "end_on_grid_minus_ulp": (at(512), math.nextafter(at(520), down)),
+        "end_on_grid_plus_ulp": (at(512), math.nextafter(at(520), up)),
+        "half_sample_both": (at(512) + dt / 2, at(520) + dt / 2),
+        "sub_sample_window": (at(512) + dt / 4, at(512) + 3 * dt / 4),
+        "start_only": (at(3000), None),
+        "end_only": (None, at(100)),
+        "first_samples": (lo, at(8)),
+        "last_samples": (at(n - 8), hi),
+        "span_start_minus_ulp": (math.nextafter(lo, down), at(2)),
+        "span_end_plus_ulp": (at(n - 2), math.nextafter(hi, up)),
+        "span_end_minus_ulp": (at(n - 2), math.nextafter(hi, down)),
+        "start_before_span": (lo - 10 * dt, at(4)),
+        "end_after_span": (at(n - 4), hi + 10 * dt),
+        "covers_whole_file": (lo - 10 * dt, hi + 10 * dt),
+        "exact_span": (lo, hi),
+        "entirely_before": (lo - 10 * dt, lo - 2 * dt),
+        "entirely_after": (hi + 2 * dt, hi + 10 * dt),
+        "end_at_span_start": (lo - 4 * dt, lo),
+        "start_at_span_end": (hi, hi + 4 * dt),
+        "inverted": (at(1024), at(512)),
+        "empty_equal_bounds": (at(512), at(512)),
+    }
+
+
+_RANGE_RATES = (256.0, 100.0, 4096.0 / 3.0)
+_RANGE_WINDOW_IDS = tuple(_boundary_windows(_RANGE_T0, 1 / 256.0, _RANGE_N))
+
+
+class TestRangeRead:
+    """A bounded read equals the full read cropped, without loading it all."""
+
+    @pytest.mark.parametrize("rate_hz", _RANGE_RATES)
+    @pytest.mark.parametrize("window", _RANGE_WINDOW_IDS)
+    def test_matches_full_read_then_crop(self, tmp_path, rate_hz, window):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p, rate_hz=rate_hz)
+        start, end = _boundary_windows(_RANGE_T0, 1.0 / rate_hz, _RANGE_N)[window]
+
+        got = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+        _assert_dicts_identical(got, _legacy_range_read(p, start, end))
+
+    @pytest.mark.parametrize("rate_hz", _RANGE_RATES)
+    def test_many_random_windows_match_full_read_then_crop(self, tmp_path, rate_hz):
+        p = tmp_path / "random.hdf5"
+        _make_range_file(p, rate_hz=rate_hz, n=1500, chunk=64)
+        dt = 1.0 / rate_hz
+        rng = np.random.default_rng(584)
+        # Mix on-grid, off-grid and out-of-span bounds, all as plain floats.
+        for _ in range(300):
+            i0 = rng.integers(-40, 1540)
+            i1 = rng.integers(-40, 1540)
+            frac0, frac1 = rng.choice([0.0, 0.5, rng.random()], size=2)
+            start = _RANGE_T0 + (i0 + frac0) * dt
+            end = _RANGE_T0 + (i1 + frac1) * dt
+            _assert_dicts_identical(
+                read_timeseriesdict_ndscope_hdf5(p, start=start, end=end),
+                _legacy_range_read(p, start, end),
+            )
+
+    def test_full_range_unchanged(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+
+        got = read_timeseriesdict_ndscope_hdf5(p)
+
+        ts = got["K1:RANGE_A"]
+        assert len(ts) == _RANGE_N
+        assert ts.dtype == np.float32
+        assert float(ts.t0.value) == _RANGE_T0
+
+    def test_both_none_equals_full_range_bounds(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+        span_end = _RANGE_T0 + _RANGE_N / 256.0
+
+        _assert_dicts_identical(
+            read_timeseriesdict_ndscope_hdf5(p, start=_RANGE_T0, end=span_end),
+            read_timeseriesdict_ndscope_hdf5(p),
+        )
+
+    def test_middle_window_values_and_axis(self, tmp_path):
+        """Pin concrete numbers so the oracle itself cannot drift."""
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+        start = _RANGE_T0 + 2.0  # sample 512
+        end = _RANGE_T0 + 3.0  # sample 768, exclusive
+
+        ts = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)["K1:RANGE_A"]
+
+        np.testing.assert_array_equal(
+            ts.value, (np.arange(512, 768) % 251 + 1000 * 0).astype(np.float32)
+        )
+        assert float(ts.t0.value) == start
+        assert float(ts.dt.value) == 1.0 / 256.0
+        assert ts.unit == u.m
+        assert ts.name == "K1:RANGE_A"
+        assert str(ts.channel) == "K1:RANGE_A"
+
+    def test_window_outside_span_drops_channel(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+
+        got = read_timeseriesdict_ndscope_hdf5(
+            p, start=_RANGE_T0 + 1e6, end=_RANGE_T0 + 1e6 + 1.0
+        )
+
+        assert list(got.keys()) == []
+
+    def test_sub_sample_window_keeps_empty_series(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+        dt = 1.0 / 256.0
+        start = _RANGE_T0 + 512 * dt + dt / 4
+        end = _RANGE_T0 + 512 * dt + 3 * dt / 4
+
+        got = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+        assert len(got["K1:RANGE_A"]) == 0
+        _assert_dicts_identical(got, _legacy_range_read(p, start, end))
+
+    @pytest.mark.parametrize(
+        "make_bound",
+        [
+            pytest.param(float, id="float"),
+            pytest.param(int, id="int"),
+            pytest.param(np.float64, id="np.float64"),
+            pytest.param(np.int64, id="np.int64"),
+            pytest.param(np.float32, id="np.float32"),
+            pytest.param(LIGOTimeGPS, id="LIGOTimeGPS"),
+        ],
+    )
+    def test_accepted_bound_types(self, tmp_path, make_bound):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+        # Whole seconds, so every type represents the instant exactly.
+        # (float32 cannot hold a GPS second; compare against the same value.)
+        start = make_bound(int(_RANGE_T0) + 2)
+        end = make_bound(int(_RANGE_T0) + 3)
+
+        got = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+        _assert_dicts_identical(got, _legacy_range_read(p, start, end))
+        if make_bound is not np.float32:
+            assert len(got["K1:RANGE_A"]) == 256
+
+    def test_ligotimegps_with_fractional_part(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+        start = LIGOTimeGPS(int(_RANGE_T0) + 2, 5_000_000)
+        end = LIGOTimeGPS(int(_RANGE_T0) + 2, 505_000_000)
+
+        got = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+        _assert_dicts_identical(got, _legacy_range_read(p, start, end))
+
+    @pytest.mark.parametrize(
+        ("start", "end"),
+        [
+            pytest.param(
+                u.Quantity(_RANGE_T0 + 2.0, "s"),
+                u.Quantity(_RANGE_T0 + 3.0, "s"),
+                id="Quantity",
+            ),
+            pytest.param(str(_RANGE_T0 + 2.0), str(_RANGE_T0 + 3.0), id="str"),
+            pytest.param((2011, 9, 14), (2011, 9, 15), id="tuple"),
+            pytest.param([_RANGE_T0 + 2.0], [_RANGE_T0 + 3.0], id="list"),
+            pytest.param(True, False, id="bool"),
+        ],
+    )
+    def test_unusual_bound_types_behave_as_before(self, tmp_path, start, end):
+        """Bounds the fast path does not understand keep the legacy outcome."""
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+
+        try:
+            want = _legacy_range_read(p, start, end)
+        except Exception as exc:  # noqa: BLE001 - the oracle records any outcome
+            with pytest.raises(type(exc)):
+                read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+        else:
+            _assert_dicts_identical(
+                read_timeseriesdict_ndscope_hdf5(p, start=start, end=end), want
+            )
+
+    @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int16, np.int32])
+    def test_dtype_preserved(self, tmp_path, dtype):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p, dtype=dtype)
+
+        got = read_timeseriesdict_ndscope_hdf5(
+            p, start=_RANGE_T0 + 2.0, end=_RANGE_T0 + 3.0
+        )
+
+        assert got["K1:RANGE_A"].dtype == np.dtype(dtype)
+        _assert_dicts_identical(
+            got, _legacy_range_read(p, _RANGE_T0 + 2.0, _RANGE_T0 + 3.0)
+        )
+
+    def test_window_propagates_to_every_channel_and_dataset(self, tmp_path):
+        p = tmp_path / "multi.hdf5"
+        _make_range_file(
+            p,
+            channels=("K1:CH_A", "K1:CH_B", "K1:CH_C"),
+            datasets=("raw", "mean", "min", "max"),
+        )
+        start, end = _RANGE_T0 + 2.0, _RANGE_T0 + 2.5
+
+        got = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+        assert len(got) == 12
+        for ts in got.values():
+            assert len(ts) == 128
+            assert float(ts.t0.value) == start
+        _assert_dicts_identical(got, _legacy_range_read(p, start, end))
+
+    def test_window_with_channel_filter(self, tmp_path):
+        p = tmp_path / "multi.hdf5"
+        _make_range_file(p, channels=("K1:CH_A", "K1:CH_B"))
+        start, end = _RANGE_T0 + 2.0, _RANGE_T0 + 2.5
+
+        got = read_timeseriesdict_ndscope_hdf5(
+            p, channels=["K1:CH_B"], start=start, end=end
+        )
+
+        assert list(got.keys()) == ["K1:CH_B"]
+        _assert_dicts_identical(
+            got, _legacy_range_read(p, start, end, channels=["K1:CH_B"])
+        )
+
+    def test_datasets_of_different_lengths_use_their_own_span(self, tmp_path):
+        p = tmp_path / "ragged.hdf5"
+        with h5py.File(str(p), "w") as f:
+            grp = f.create_group("K1:RAGGED")
+            grp.attrs["rate_hz"] = 256.0
+            grp.attrs["gps_start"] = _RANGE_T0
+            grp.attrs["unit"] = "ct"
+            grp.create_dataset("raw", data=np.arange(2048, dtype=np.float64))
+            grp.create_dataset("mean", data=np.arange(1024, dtype=np.float64))
+        # 6 s lies inside raw (8 s) but beyond mean (4 s).
+        windows = [
+            (_RANGE_T0 + 1.0, _RANGE_T0 + 2.0),
+            (_RANGE_T0 + 5.0, _RANGE_T0 + 6.0),
+            (_RANGE_T0 + 3.0, _RANGE_T0 + 6.0),
+        ]
+        for start, end in windows:
+            _assert_dicts_identical(
+                read_timeseriesdict_ndscope_hdf5(p, start=start, end=end),
+                _legacy_range_read(p, start, end),
+            )
+
+    def test_single_sample_dataset(self, tmp_path):
+        p = tmp_path / "one.hdf5"
+        _make_range_file(p, n=1)
+        for start, end in [
+            (_RANGE_T0, _RANGE_T0 + 1.0),
+            (_RANGE_T0 - 1.0, _RANGE_T0 + 1.0),
+            (_RANGE_T0, None),
+            (None, _RANGE_T0 + 1.0 / 256.0),
+        ]:
+            _assert_dicts_identical(
+                read_timeseriesdict_ndscope_hdf5(p, start=start, end=end),
+                _legacy_range_read(p, start, end),
+            )
+
+    def test_empty_dataset_with_bounds_matches_legacy(self, tmp_path):
+        p = tmp_path / "empty.hdf5"
+        with h5py.File(str(p), "w") as f:
+            grp = f.create_group("K1:EMPTY")
+            grp.attrs["rate_hz"] = 256.0
+            grp.attrs["gps_start"] = _RANGE_T0
+            grp.create_dataset("raw", data=np.empty(0, dtype=np.float64))
+
+        for start, end in [(_RANGE_T0, _RANGE_T0 + 1.0), (None, _RANGE_T0 + 1.0)]:
+            _assert_dicts_identical(
+                read_timeseriesdict_ndscope_hdf5(p, start=start, end=end),
+                _legacy_range_read(p, start, end),
+            )
+
+    def test_caller_owned_file_is_not_closed(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p)
+        with h5py.File(str(p), "r") as f:
+            got = read_timeseriesdict_ndscope_hdf5(
+                f, start=_RANGE_T0 + 2.0, end=_RANGE_T0 + 3.0
+            )
+            assert bool(f.id)
+        assert len(got["K1:RANGE_A"]) == 256
+
+    @pytest.mark.parametrize("fmt", ["hdf.ndscope", "ndscope-hdf5"])
+    def test_public_read_matches_full_read_then_crop(self, tmp_path, fmt):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p, channels=("K1:CH_A", "K1:CH_B"))
+        start, end = _RANGE_T0 + 2.0, _RANGE_T0 + 2.5
+
+        got = TimeSeriesDict.read(p, format=fmt, start=start, end=end)
+        want = TimeSeriesDict.read(p, format=fmt).crop(start, end)
+
+        _assert_dicts_identical(got, want)
+
+    def test_public_read_pad_and_gap_semantics_unchanged(self, tmp_path):
+        p = tmp_path / "range.hdf5"
+        _make_range_file(p, n=256)
+        start, end = _RANGE_T0 - 0.5, _RANGE_T0 + 1.5
+
+        with pytest.raises(ValueError):
+            TimeSeriesDict.read(p, format="hdf.ndscope", start=start, end=end)
+        padded = TimeSeriesDict.read(
+            p, format="hdf.ndscope", start=start, end=end, pad=0.0
+        )
+        assert len(padded["K1:RANGE_A"]) == 512
+        assert padded["K1:RANGE_A"].span == (start, end)
+
+    def test_selected_corrupt_chunk_still_raises(self, tmp_path):
+        p = tmp_path / "corrupt.hdf5"
+        _make_range_file(p)
+        with h5py.File(str(p), "r+") as f:
+            node = f["K1:RANGE_A/raw"]
+            node.id.write_direct_chunk((512,), b"invalid gzip chunk", filter_mask=0)
+
+        with pytest.raises(OSError):
+            read_timeseriesdict_ndscope_hdf5(
+                p, start=_RANGE_T0 + 2.0, end=_RANGE_T0 + 2.5
+            )
+
+
+class _CountingBytesIO(io.BytesIO):
+    """In-memory file recording how many bytes HDF5 asked it to supply."""
+
+    def __init__(self, data):
+        super().__init__(data)
+        self.bytes_read = 0
+
+    def readinto(self, buffer):
+        count = super().readinto(buffer)
+        self.bytes_read += count or 0
+        return count
+
+    def read(self, size=-1):
+        data = super().read(size)
+        self.bytes_read += len(data)
+        return data
+
+
+class TestRangeReadDoesNotLoadWholeDataset:
+    """Acceptance for #584: a short window must not read the whole dataset."""
+
+    N = 1 << 20  # 1,048,576 samples = 4096 s at 256 Hz
+    WINDOW = 256  # one second
+
+    @pytest.fixture
+    def big_file(self, tmp_path):
+        # Uncompressed, so file size ~ payload size and byte counts are
+        # directly comparable to the dataset size.
+        p = tmp_path / "big.hdf5"
+        _make_range_file(
+            p,
+            n=self.N,
+            dtype=np.float64,
+            chunk=4096,
+            channels=("K1:BIG_A", "K1:BIG_B"),
+            compression=None,
+        )
+        return p
+
+    def test_dataset_reads_are_bounded_to_the_window(self, big_file, monkeypatch):
+        elements = []
+        original_get = h5py.Dataset.__getitem__
+        original_array = h5py.Dataset.__array__
+
+        def spy_get(self, key, *args, **kwargs):
+            value = original_get(self, key, *args, **kwargs)
+            elements.append(int(np.size(value)))
+            return value
+
+        def spy_array(self, *args, **kwargs):
+            value = original_array(self, *args, **kwargs)
+            elements.append(int(np.size(value)))
+            return value
+
+        monkeypatch.setattr(h5py.Dataset, "__getitem__", spy_get)
+        monkeypatch.setattr(h5py.Dataset, "__array__", spy_array)
+
+        got = read_timeseriesdict_ndscope_hdf5(
+            big_file, start=_RANGE_T0 + 1000.0, end=_RANGE_T0 + 1001.0
+        )
+
+        assert sorted(got) == ["K1:BIG_A", "K1:BIG_B"]
+        assert all(len(ts) == self.WINDOW for ts in got.values())
+        assert elements, "the spy never observed a dataset read"
+        assert max(elements) < self.N
+        # Two channels, one window each; allow no more than the window itself.
+        assert sum(elements) <= 2 * self.WINDOW
+
+    def test_storage_bytes_read_scale_with_window_not_dataset(self, big_file):
+        payload = self.N * 8 * 2  # float64, two channels
+        counting = _CountingBytesIO(big_file.read_bytes())
+        with h5py.File(counting, "r") as f:
+            got = read_timeseriesdict_ndscope_hdf5(
+                f, start=_RANGE_T0 + 1000.0, end=_RANGE_T0 + 1001.0
+            )
+        assert all(len(ts) == self.WINDOW for ts in got.values())
+        # One-second windows cover two 4096-sample (32 KiB) chunks at most per
+        # channel; the full payload is 16 MiB. Leave room for HDF5 metadata.
+        assert counting.bytes_read < payload // 20
+
+    def test_full_read_still_reads_everything(self, big_file):
+        """Control: without bounds the byte counter does see the payload."""
+        payload = self.N * 8 * 2
+        counting = _CountingBytesIO(big_file.read_bytes())
+        with h5py.File(counting, "r") as f:
+            got = read_timeseriesdict_ndscope_hdf5(f)
+        assert all(len(ts) == self.N for ts in got.values())
+        assert counting.bytes_read >= payload
 
 
 # ---------------------------------------------------------------------------
