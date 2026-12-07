@@ -22,11 +22,14 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from contextlib import nullcontext
+from math import floor
 from pathlib import Path
 from typing import Any
 
 import h5py
 import numpy as np
+from gwpy.segments import Segment
+from gwpy.time import LIGOTimeGPS
 
 from gwexpy.io.utils import _reject_timezone_reinterpretation
 
@@ -183,6 +186,113 @@ def _resolve_source(source: Any) -> str:
     return str(source)
 
 
+def _is_plain_time_bound(value: Any) -> bool:
+    """Return whether *value* is a bound the windowed read understands.
+
+    Only real scalars that compare with a float sample time qualify.  Anything
+    else (``Quantity``, strings, tuples, lists, ``bool`` ...) keeps the
+    full-read-then-``crop()`` route so its outcome, including an exception,
+    stays exactly what it always was.
+    """
+    if isinstance(value, bool):
+        return False
+    return isinstance(value, (int, float, np.integer, np.floating, LIGOTimeGPS))
+
+
+def _make_series(
+    data: Any,
+    *,
+    sample_rate: float,
+    gps_start: float,
+    name: str,
+    unit: str,
+) -> TimeSeries:
+    return TimeSeries(
+        data,
+        sample_rate=sample_rate,
+        t0=gps_start,
+        name=name,
+        channel=name,
+        unit=unit or None,
+    )
+
+
+def _window_bounds(start: Any, end: Any, span: Segment) -> tuple[Any, Any] | None:
+    """Clamp ``[start, end)`` to *span*; ``None`` if nothing remains."""
+    s = max(start, span[0]) if start is not None else span[0]
+    e = min(end, span[1]) if end is not None else span[1]
+    return (s, e) if s < e else None
+
+
+def _read_ndscope_series(
+    dataset: h5py.Dataset,
+    *,
+    sample_rate: float,
+    gps_start: float,
+    name: str,
+    unit: str,
+    start: Any,
+    end: Any,
+) -> TimeSeries | None:
+    """Read one dataset as a `TimeSeries`, restricted to ``[start, end)``.
+
+    The result equals reading the whole dataset and calling
+    ``TimeSeries.crop()`` on the span-clamped bounds, which is what this
+    reader historically did.  For plain numeric bounds the sample indices that
+    ``crop()`` would select are computed from the axis alone (the same
+    arithmetic as :meth:`gwpy.types.Series.crop`), and only that hyperslab of
+    the dataset is read.  Returns ``None`` when the window does not overlap the
+    data, so the caller can drop the channel.
+    """
+
+    def make(data: Any) -> TimeSeries:
+        return _make_series(
+            data, sample_rate=sample_rate, gps_start=gps_start, name=name, unit=unit
+        )
+
+    if start is None and end is None:
+        return make(np.asarray(dataset))
+
+    windowed = (
+        dataset.ndim == 1
+        and (start is None or _is_plain_time_bound(start))
+        and (end is None or _is_plain_time_bound(end))
+    )
+    if not windowed:
+        ts = make(np.asarray(dataset))
+        bounds = _window_bounds(start, end, ts.span)
+        return None if bounds is None else ts.crop(*bounds)
+
+    n = int(dataset.shape[0])
+    # An empty series carries exactly the axis (x0, dx, units) the full-length
+    # series would have; neither depends on the number of samples.
+    axis = make(np.empty(0, dtype=dataset.dtype))
+    xunit = axis.xunit
+    x0_q, dx_q = axis.x0, axis.dx
+    origin = x0_q.to(xunit).value
+    delta = dx_q.to(xunit).value
+    x0, x1 = Segment(origin, origin + n * delta)
+
+    bounds = _window_bounds(start, end, Segment(x0, x1))
+    if bounds is None:
+        return None
+    s, e = bounds
+
+    # Series.crop(): a bound equal to the span edge selects that edge; any
+    # other bound selects floor((bound - x0) / dx).  The clamp above already
+    # guarantees x0 <= s and e <= x1, so no out-of-span warning applies.
+    xtype = type(x0)
+    idx0 = None if s == x0 else floor((xtype(s) - x0) / dx_q.value)
+    idx1 = None if e == x1 else floor((xtype(e) - x0) / dx_q.value)
+    first, last, _ = slice(idx0, idx1).indices(n)
+
+    ts = make(np.asarray(dataset[first:last]))
+    if first:
+        # Slicing a Series moves its origin by ``offset * dx``; do the same.
+        ts.x0 = ts.x0 + first * ts.dx
+    return ts
+
+
 def read_timeseriesdict_ndscope_hdf5(
     source: str | Path | h5py.File | list[str | Path] | tuple[str | Path, ...],
     *,
@@ -203,9 +313,12 @@ def read_timeseriesdict_ndscope_hdf5(
     channels : iterable of str, optional
         Channel names to read.  If ``None``, all channels are read.
     start : float, optional
-        GPS start time for cropping.
+        GPS start time.  The result equals a full read followed by
+        ``TimeSeries.crop(start, end)`` (bounds are clamped to each dataset's
+        span, ``end`` is exclusive and an off-grid bound snaps down to the
+        sample grid), but only the requested samples are read from the file.
     end : float, optional
-        GPS end time for cropping.
+        GPS end time, applied the same way as ``start``.
     **kwargs
         No dataset creation options are supported in v0.1.13.  Unknown
         keywords raise before the target is opened.
@@ -266,7 +379,6 @@ def read_timeseriesdict_ndscope_hdf5(
             unit = str(attrs.get("unit", ""))
 
             for ds_name in ds_names:
-                data = np.asarray(item[ds_name])
                 # "raw" always maps to the bare channel name (grp_name).
                 # Trend datasets (mean/min/max) are always suffixed so they
                 # are unambiguous regardless of what other datasets are present.
@@ -275,23 +387,17 @@ def read_timeseriesdict_ndscope_hdf5(
                 else:
                     ch_key = f"{grp_name}.{ds_name}"
 
-                ts = TimeSeries(
-                    data,
+                ts = _read_ndscope_series(
+                    item[ds_name],
                     sample_rate=sample_rate,
-                    t0=gps_start,
+                    gps_start=gps_start,
                     name=ch_key,
-                    channel=ch_key,
-                    unit=unit or None,
+                    unit=unit,
+                    start=start,
+                    end=end,
                 )
-
-                # Crop to [start, end] if requested.
-                if start is not None or end is not None:
-                    s = max(start, ts.span[0]) if start is not None else ts.span[0]
-                    e = min(end, ts.span[1]) if end is not None else ts.span[1]
-                    if s < e:
-                        ts = ts.crop(s, e)
-                    else:
-                        continue
+                if ts is None:
+                    continue
 
                 out[ch_key] = ts
 
