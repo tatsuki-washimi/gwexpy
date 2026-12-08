@@ -96,14 +96,22 @@ def _coerce_dy(dy: Any, unit: Any, n: int) -> npt.NDArray[np.float64]:
 def _as_regular_grid(
     freq: npt.NDArray[np.float64],
 ) -> tuple[float, float] | None:
-    """Return ``(f0, df)`` if ``freq`` is an increasing equally spaced grid."""
-    if freq.size < 2:
+    """Return ``(f0, df)`` if ``freq`` is an increasing equally spaced grid.
+
+    The grid is accepted only if ``f0 + df * arange(n)`` reproduces every input
+    frequency to within ``1e-9 * df``, so the stored axis cannot drift away
+    from the frequencies the periodogram was evaluated at.
+    """
+    n = freq.size
+    if n < 2:
         return None
-    steps = np.diff(freq)
-    df = float(steps[0])
-    if df <= 0 or not np.allclose(steps, df, rtol=1e-9, atol=0):
+    f0 = float(freq[0])
+    df = (float(freq[-1]) - f0) / (n - 1)
+    if not df > 0:
         return None
-    return float(freq[0]), df
+    if np.max(np.abs(f0 + df * np.arange(n) - freq)) > 1e-9 * df:
+        return None
+    return f0, df
 
 
 class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):

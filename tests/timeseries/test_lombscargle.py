@@ -315,3 +315,86 @@ def test_complex_input_raises_type_error_without_warning():
     # the message points to explicit real-valued alternatives
     with pytest.raises(TypeError, match=r"\.real"):
         cts.lombscargle()
+
+
+# 11. Frequency axis fidelity (#986 review) -----------------------------------
+
+
+def _assert_axis_matches(res, expected):
+    """Result axis equals the frequencies used, within representation error."""
+    got = res.frequencies.value
+    assert got.shape == expected.shape
+    if res.size > 1:
+        df = (expected[-1] - expected[0]) / (expected.size - 1)
+        tol = 1e-9 * abs(df)
+    else:
+        tol = 0.0
+    assert np.max(np.abs(got - expected)) <= tol
+
+
+def test_slightly_nonuniform_grid_gets_explicit_axis():
+    ts, _, _ = _irregular_series()
+    freqs = np.linspace(1.0, 10.0, 1001)
+    df = freqs[1] - freqs[0]
+    freqs[500] += 1e-6 * df
+    res = ts.lombscargle(freqs)
+    np.testing.assert_array_equal(res.frequencies.value, freqs)
+
+
+def test_linspace_grid_gets_f0_df_axis():
+    ts, _, _ = _irregular_series()
+    freqs = np.linspace(1.0, 10.0, 1001)
+    res = ts.lombscargle(freqs)
+    assert res.f0.value == pytest.approx(1.0)
+    assert res.df.value == pytest.approx(freqs[1] - freqs[0], rel=1e-12)
+    np.testing.assert_allclose(res.frequencies.value, freqs, rtol=1e-12, atol=0)
+    _assert_axis_matches(res, freqs)
+
+
+def test_accumulating_step_error_does_not_drift_the_axis():
+    """Every step is within 1e-9 of the first, yet the grid drifts overall."""
+    ts, _, _ = _irregular_series()
+    n = 5000
+    df = 1e-3
+    steps = np.full(n - 1, df * (1.0 + 5e-10))
+    steps[0] = df
+    freqs = 1.0 + np.concatenate([[0.0], np.cumsum(steps)])
+    res = ts.lombscargle(freqs)
+    _assert_axis_matches(res, freqs)
+
+
+@pytest.mark.parametrize("kind", ["auto", "explicit"])
+def test_result_axis_always_matches_frequencies_used(kind):
+    ts, t, y = _irregular_series()
+    if kind == "auto":
+        res = ts.lombscargle(samples_per_peak=10)
+        expected = LombScargle(t, y).autofrequency(samples_per_peak=10)
+    else:
+        expected = np.geomspace(0.5, 20.0, 700)  # not equally spaced
+        res = ts.lombscargle(expected)
+    _assert_axis_matches(res, np.asarray(expected))
+
+
+# 12. Explicit, equally spaced times with a nonzero origin --------------------
+# Characterization test: passes before and after the review; it pins that the
+# time origin (here 100 s) does not change the result.
+
+
+@pytest.mark.parametrize("nterms", [1, 2])
+def test_explicit_regular_times_with_nonzero_origin_match_astropy(nterms):
+    n, dt = 500, 0.02  # 50 Hz sampling, Nyquist 25 Hz
+    times = 100.0 + np.arange(n) * dt
+    rng = np.random.default_rng(11)
+    y = np.sin(2 * np.pi * 3.1 * times) + 0.2 * rng.standard_normal(n)
+    ts = TimeSeries(y, times=times, unit="m")
+    # The grid avoids 12.5 Hz, whose second harmonic sits exactly at Nyquist
+    # where the nterms=2 design matrix is singular and not shift invariant.
+    freqs = np.linspace(0.53, 19.9, 300)
+    # Exact (non-FFT) methods: 'fast' is approximate and only shift invariant
+    # to its own tolerance.
+    method = "chi2" if nterms > 1 else "cython"
+    res = ts.lombscargle(freqs, nterms=nterms, method=method)
+    expected = LombScargle(times, y, nterms=nterms).power(freqs, method=method)
+    # Standard-normalized power is O(1); atol absorbs ~1e-11 cancellation
+    # error that astropy itself incurs on the unshifted times.
+    np.testing.assert_allclose(res.value, expected, rtol=1e-9, atol=1e-10)
