@@ -298,3 +298,20 @@ def test_input_not_modified():
     np.testing.assert_array_equal(freqs, freqs_before)
     assert ts.unit == u.m
     assert ts.name == "irr"
+
+
+# 10. Complex input ----------------------------------------------------------
+
+
+def test_complex_input_raises_type_error_without_warning():
+    import warnings
+
+    ts, t, y = _irregular_series()
+    cts = TimeSeries(y + 1j * y, times=t, unit="m")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(TypeError, match="complex"):
+            cts.lombscargle(np.linspace(1.0, 5.0, 10))
+    # the message points to explicit real-valued alternatives
+    with pytest.raises(TypeError, match=r"\.real"):
+        cts.lombscargle()

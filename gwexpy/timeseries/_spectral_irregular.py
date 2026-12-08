@@ -180,6 +180,10 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
 
         Raises
         ------
+        TypeError
+            If the series has a complex dtype. The imaginary part would be
+            discarded silently, so take the real part, imaginary part or
+            magnitude explicitly before calling.
         ValueError
             If ``frequencies``, ``dy`` or the frequency limits are invalid,
             if fewer than two valid samples remain, or if Astropy rejects the
@@ -245,6 +249,13 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         freq_user = None if frequencies is None else _coerce_frequencies(frequencies)
 
         t_all = _relative_seconds(self)
+        if np.iscomplexobj(self.value):
+            raise TypeError(
+                "lombscargle does not accept complex-valued data because "
+                "converting it to float would silently discard the imaginary "
+                "part. Take a real-valued quantity explicitly first, e.g. "
+                "ts.real, ts.imag or abs(ts), and call lombscargle on that."
+            )
         y_all = np.asarray(self.value, dtype=np.float64)
         dy_all = None if dy is None else _coerce_dy(dy, self.unit, n)
 
