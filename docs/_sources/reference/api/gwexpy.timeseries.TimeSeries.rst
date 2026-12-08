@@ -137,6 +137,7 @@
       ~TimeSeries.laplace
       ~TimeSeries.local_hurst
       ~TimeSeries.lock_in
+      ~TimeSeries.lombscargle
       ~TimeSeries.lowpass
       ~TimeSeries.ma
       ~TimeSeries.mask

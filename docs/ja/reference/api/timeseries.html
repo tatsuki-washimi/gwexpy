@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -36,10 +36,10 @@
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=27e7dca1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/documentation_options.js?v=fbfc0ccb"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/b9f7bfaf8e74e26abac19bae3ea546b285d15acd">b9f7bfaf</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/dd147546f1cc305a46415fa39bd8453a7fa43cc0">dd147546</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -4567,6 +4567,115 @@ precision for high frequencies or long durations.</p>
 </div>
 <p>Using LPF mode for higher time resolution:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">complex_ts</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">lock_in</span><span class="p">(</span><span class="n">f0</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s1">&#39;complex&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">lombscargle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalization</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'standard'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_mean</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nterms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maximum_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">samples_per_peak</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nyquist_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="gwexpy.frequencyseries.FrequencySeries.html#gwexpy.frequencyseries.FrequencySeries" title="gwexpy.frequencyseries.FrequencySeries"><span class="pre">FrequencySeries</span></a></span></span></dt>
+<dd><p>Compute the generalized Lomb-Scargle periodogram.</p>
+<p>This wraps <a class="reference external" href="https://docs.astropy.org/en/stable/api/astropy.timeseries.LombScargle.html#astropy.timeseries.LombScargle" title="(in Astropy v8.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">astropy.timeseries.LombScargle</span></code></a> and works for both
+regularly and irregularly sampled data, including series with gaps.</p>
+<dl class="field-list simple">
+<dt class="field-odd">パラメータ<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frequencies</strong> (<cite>~astropy.units.Quantity</cite> or array-like, optional) -- Frequencies at which to evaluate the periodogram. A Quantity must
+be convertible to Hz; plain numbers are taken as Hz. All values
+must be finite and strictly positive. If <cite>None</cite>, a grid is chosen
+with <a class="reference external" href="https://docs.astropy.org/en/stable/api/astropy.timeseries.LombScargle.html#astropy.timeseries.LombScargle.autofrequency" title="(in Astropy v8.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">astropy.timeseries.LombScargle.autofrequency()</span></code></a>.</p></li>
+<li><p><strong>normalization</strong> (<em>{'standard'</em><em>, </em><em>'model'</em><em>, </em><em>'log'</em><em>, </em><em>'psd'}</em><em>, </em><em>optional</em>) -- Astropy normalization of the power. Default <code class="docutils literal notranslate"><span class="pre">'standard'</span></code>.
+<code class="docutils literal notranslate"><span class="pre">'psd'</span></code> is Astropy's PSD-like normalization; it is <strong>not</strong> a
+calibrated physical one-sided power spectral density. Its unit
+is <code class="docutils literal notranslate"><span class="pre">self.unit**2</span></code> (<code class="docutils literal notranslate"><span class="pre">self.unit**2</span> <span class="pre">/</span> <span class="pre">Hz</span></code> would be a density,
+which this is not).</p></li>
+<li><p><strong>fit_mean</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) -- Fit a floating mean term (generalized Lomb-Scargle). Default <cite>True</cite>.</p></li>
+<li><p><strong>center_data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) -- Subtract the (weighted) mean before fitting. Default <cite>True</cite>.</p></li>
+<li><p><strong>dy</strong> (float, array-like or <cite>~astropy.units.Quantity</cite>, optional) -- Measurement uncertainty of each sample, a scalar or an array with
+one value per sample (same length as the series, before invalid
+samples are removed). A Quantity is converted to <code class="docutils literal notranslate"><span class="pre">self.unit</span></code>;
+plain numbers are taken in <code class="docutils literal notranslate"><span class="pre">self.unit</span></code>. Values must be strictly
+positive.</p></li>
+<li><p><strong>nterms</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) -- Number of Fourier terms (multi-harmonic fit). Default 1. The
+restrictions that Astropy places on <code class="docutils literal notranslate"><span class="pre">method</span></code> and
+<code class="docutils literal notranslate"><span class="pre">normalization</span></code> for <code class="docutils literal notranslate"><span class="pre">nterms</span> <span class="pre">&gt;</span> <span class="pre">1</span></code> apply unchanged and its
+exceptions are propagated.</p></li>
+<li><p><strong>minimum_frequency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>Quantity</em><em>, </em><em>optional</em>) -- Limits of the automatic grid (Hz for plain numbers). Only valid
+when <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> is <cite>None</cite>.</p></li>
+<li><p><strong>maximum_frequency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>Quantity</em><em>, </em><em>optional</em>) -- Limits of the automatic grid (Hz for plain numbers). Only valid
+when <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> is <cite>None</cite>.</p></li>
+<li><p><strong>samples_per_peak</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) -- Grid points per spectral peak for the automatic grid. Default 5.
+Ignored when <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> is given.</p></li>
+<li><p><strong>nyquist_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) -- The automatic grid extends to <code class="docutils literal notranslate"><span class="pre">nyquist_factor</span></code> times the
+average Nyquist frequency <code class="docutils literal notranslate"><span class="pre">0.5</span> <span class="pre">/</span> <span class="pre">mean</span> <span class="pre">sample</span> <span class="pre">spacing</span></code>. Default 5.
+Ignored when <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> is given.</p></li>
+<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) -- Astropy computation method. Default <code class="docutils literal notranslate"><span class="pre">'auto'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">戻り値<span class="colon">:</span></dt>
+<dd class="field-even"><p>Periodogram power versus frequency in Hz. The frequency axis is
+stored as <code class="docutils literal notranslate"><span class="pre">f0</span></code>/<code class="docutils literal notranslate"><span class="pre">df</span></code> when the frequencies form an increasing
+equally spaced grid and as an explicit axis otherwise (including
+when <code class="docutils literal notranslate"><span class="pre">f0</span> <span class="pre">+</span> <span class="pre">df</span> <span class="pre">*</span> <span class="pre">arange(n)</span></code> would not reproduce the frequencies
+within <code class="docutils literal notranslate"><span class="pre">1e-9</span> <span class="pre">*</span> <span class="pre">df</span></code>). <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">channel</span></code> are copied from
+the input. The unit is <code class="docutils literal notranslate"><span class="pre">self.unit**2</span></code> for
+<code class="docutils literal notranslate"><span class="pre">normalization='psd'</span></code> without <code class="docutils literal notranslate"><span class="pre">dy</span></code> (not <code class="docutils literal notranslate"><span class="pre">self.unit**2</span> <span class="pre">/</span> <span class="pre">Hz</span></code>;
+it is not a frequency density); otherwise it is dimensionless.</p>
+</dd>
+<dt class="field-odd">戻り値の型<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>~gwexpy.frequencyseries.FrequencySeries</cite></p>
+</dd>
+<dt class="field-even">例外<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> -- If the series has a complex dtype. The imaginary part would be
+    discarded silently, so take the real part, imaginary part or
+    magnitude explicitly before calling.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> -- If <code class="docutils literal notranslate"><span class="pre">frequencies</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> or the frequency limits are invalid,
+    if fewer than two valid samples remain, or if Astropy rejects the
+    option combination (for example <code class="docutils literal notranslate"><span class="pre">nterms</span> <span class="pre">&gt;</span> <span class="pre">1</span></code> with an
+    unsupported <code class="docutils literal notranslate"><span class="pre">method</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition- admonition">
+<p class="admonition-title">メモ</p>
+<p>Time origin: times are passed to Astropy in seconds relative to the
+first valid sample. The periodogram is shift invariant, so this origin
+does not change the result. Regular series are rebuilt from <code class="docutils literal notranslate"><span class="pre">dt</span></code>, so
+the size of <code class="docutils literal notranslate"><span class="pre">t0</span></code> does not affect them. Irregular series use their
+explicit time axis, so their precision is limited by that axis as
+stored (float64 GPS seconds): about 2e-7 s near GPS 1e9 s. Subtracting
+the first time afterwards does not recover precision already lost.</p>
+<p>Invalid samples (NaN or infinite values, or non-finite times or
+<code class="docutils literal notranslate"><span class="pre">dy</span></code>) are removed, and an array <code class="docutils literal notranslate"><span class="pre">dy</span></code> is masked identically.</p>
+<p>Aliasing: Lomb-Scargle suppresses, but does not remove, aliases caused
+by the sampling window. Gaps and periodic sampling produce spectral
+window sidelobes and alias peaks, so a large peak must be checked
+against the window function (the periodogram of a constant series
+sampled at the same times).</p>
+<p>Frequency limit: for irregular sampling there is no single Nyquist
+frequency. Information can exist above the Nyquist frequency of the
+average sample spacing, and the default <code class="docutils literal notranslate"><span class="pre">nyquist_factor=5</span></code> only
+sets a heuristic upper edge. Choose <code class="docutils literal notranslate"><span class="pre">maximum_frequency</span></code> from the
+physics and the smallest sampling intervals, not from this default.</p>
+<p>Difference from Welch/FFT: <code class="xref py py-meth docutils literal notranslate"><span class="pre">psd()</span></code> and <code class="xref py py-meth docutils literal notranslate"><span class="pre">fft()</span></code> need regular
+samples and use windowed, averaged DFT segments with a defined
+physical normalization. Lomb-Scargle is a least-squares sinusoid fit
+at each requested frequency over the entire record: it has no
+segment averaging, no window-based leakage control, and (with
+<code class="docutils literal notranslate"><span class="pre">'psd'</span></code>) no calibrated one-sided PSD. Do not compare its power with
+<code class="docutils literal notranslate"><span class="pre">psd()</span></code> values without rescaling.</p>
+<p>False-alarm probability and retrieval of the fitted model are not
+provided here; they are planned as follow-up work.</p>
+</div>
+<p class="rubric">サンプル</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">200</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">t</span><span class="p">),</span> <span class="n">times</span><span class="o">=</span><span class="n">t</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ls</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">lombscargle</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">500</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">ls</span><span class="o">.</span><span class="n">frequencies</span><span class="p">[</span><span class="n">ls</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">argmax</span><span class="p">()]</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -9478,8 +9587,8 @@ dimensional ambiguity.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -9512,7 +9621,7 @@ dimensional ambiguity.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0 で構築されています。
+  <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0 で構築されています。
 </p></div>
       
     </div>
