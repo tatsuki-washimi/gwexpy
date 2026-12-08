@@ -45,8 +45,14 @@ def _relative_seconds(series: Any) -> npt.NDArray[np.float64]:
     return t - t[finite][0]
 
 
-def _coerce_frequencies(frequencies: Any) -> npt.NDArray[np.float64]:
-    """Convert user frequencies (Hz Quantity or plain numbers) to a Hz array."""
+def _coerce_frequencies(
+    frequencies: Any, *, positive: bool = True
+) -> npt.NDArray[np.float64]:
+    """Convert user frequencies (Hz Quantity or plain numbers) to a Hz array.
+
+    With ``positive=False`` zero and negative frequencies are accepted (only
+    finiteness is required), as needed for sampling-window evaluation.
+    """
     if isinstance(frequencies, u.Quantity):
         try:
             values = frequencies.to("Hz").value
@@ -58,16 +64,21 @@ def _coerce_frequencies(frequencies: Any) -> npt.NDArray[np.float64]:
         freq = np.atleast_1d(np.asarray(values, dtype=np.float64))
     except (TypeError, ValueError) as exc:
         raise ValueError("frequencies must be a 1-D numeric array.") from exc
-    return _validate_frequencies(freq)
+    return _validate_frequencies(freq, positive=positive)
 
 
-def _validate_frequencies(freq: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+def _validate_frequencies(
+    freq: npt.NDArray[np.float64], *, positive: bool = True
+) -> npt.NDArray[np.float64]:
     if freq.ndim != 1:
         raise ValueError("frequencies must be one-dimensional.")
     if freq.size == 0:
         raise ValueError("frequencies must not be empty.")
-    if not np.all(np.isfinite(freq)) or np.any(freq <= 0):
-        raise ValueError("frequencies must be finite and strictly positive.")
+    if positive:
+        if not np.all(np.isfinite(freq)) or np.any(freq <= 0):
+            raise ValueError("frequencies must be finite and strictly positive.")
+    elif not np.all(np.isfinite(freq)):
+        raise ValueError("frequencies must be finite.")
     return freq
 
 
@@ -219,7 +230,8 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         by the sampling window. Gaps and periodic sampling produce spectral
         window sidelobes and alias peaks, so a large peak must be checked
         against the window function (the periodogram of a constant series
-        sampled at the same times).
+        sampled at the same times). :meth:`spectral_window` evaluates the
+        sampling window directly on a frequency grid for this check.
 
         Frequency limit: for irregular sampling there is no single Nyquist
         frequency. Information can exist above the Nyquist frequency of the
@@ -334,6 +346,200 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
             **axis_kwargs,
         )
         return cast("FrequencySeries", result)
+
+    def spectral_window(
+        self,
+        frequencies: Any,
+        *,
+        weights: Any = None,
+        output: str = "power",
+    ) -> FrequencySeries:
+        r"""Evaluate the sampling window of the valid samples on a frequency grid.
+
+        The (complex) spectral window is
+
+        .. math::
+
+            W(f) = \frac{\sum_k w_k \, e^{-2 \pi i f t_k}}{\sum_k w_k}
+
+        where :math:`t_k` are the times of the valid samples in seconds,
+        measured from the first valid sample, and :math:`w_k \ge 0` are
+        weights (all ones by default). The sign convention is that of
+        :meth:`fft` (NumPy's ``exp(-2j * pi * f * t)``). With positive
+        weights ``W(0) = 1``.
+
+        Parameters
+        ----------
+        frequencies : `~astropy.units.Quantity` or array-like
+            Frequencies at which to evaluate the window (required). A
+            Quantity must be convertible to Hz; plain numbers are taken as
+            Hz. Values must be finite and one-dimensional and non-empty; zero
+            and negative frequencies are allowed (``W(-f) = conj(W(f))``).
+        weights : array-like, optional
+            Non-negative finite weight per sample, with the same length as the
+            series (before invalid samples are removed). The same invalid
+            samples are removed from the weights. The sum of the weights over
+            the valid samples must be positive. Only the ratio of weights
+            matters, so scaling all weights leaves the result unchanged and a
+            sample with weight 0 is equivalent to a removed sample. Default
+            `None` means unit weights.
+        output : {'power', 'complex'}, optional
+            ``'power'`` returns :math:`|W(f)|^2`; ``'complex'`` returns
+            :math:`W(f)`. Both are dimensionless. Default ``'power'``.
+
+        Returns
+        -------
+        `~gwexpy.frequencyseries.FrequencySeries`
+            Dimensionless window versus frequency in Hz. The frequency axis
+            is stored as ``f0``/``df`` when the frequencies form an increasing
+            equally spaced grid and as an explicit axis otherwise (same rule
+            as :meth:`lombscargle`). The ``name`` is
+            ``"<name> spectral window"`` (``"spectral window"`` if the series
+            has no name) so that it cannot be mistaken for a spectrum of the
+            signal; ``channel`` is copied from the input.
+
+        Raises
+        ------
+        ValueError
+            If ``output`` is not ``'power'`` or ``'complex'``; if
+            ``frequencies`` is empty, not one-dimensional, non-finite or not
+            convertible to Hz; if ``weights`` has the wrong length or shape, or
+            is negative or non-finite, or sums to zero over the valid
+            samples; if the series is not one-dimensional; or if no valid
+            sample remains.
+
+        Notes
+        -----
+        What this is: ``W`` depends only on *when* the signal was observed
+        (and the weights), not on the data values. It is the Fourier
+        transform of the normalized sampling comb, not a power spectral
+        density of the signal, and it carries no PSD normalization or
+        physical unit. Use it to judge which features of a Lomb-Scargle
+        (:meth:`lombscargle`) or non-uniform Fourier spectrum are caused by
+        the sampling: the Fourier transform of the weighted samples equals
+        the true spectrum convolved with ``W``, so every spectral line
+        appears with the shape of ``W`` around it. Lomb-Scargle is a
+        least-squares fit and only approximately such a convolution, but it
+        shows the same sidelobes.
+
+        Valid samples: samples with a non-finite value (NaN or infinity; for
+        complex data either part) or a non-finite time are removed, because
+        that is how missing data are represented. The window is evaluated at
+        the actual sample times, not on the nominal ``dt`` grid.
+
+        Time origin: times are taken in seconds relative to the first valid
+        sample. ``'power'`` does not depend on the origin, but the phase of
+        ``'complex'`` does: shifting the origin by :math:`\tau` multiplies
+        ``W(f)`` by ``exp(-2j * pi * f * tau)``. Regular series are rebuilt
+        from ``dt`` so that a large GPS ``t0`` does not lose precision;
+        irregular series are limited by the precision of their stored times.
+
+        Periodic gaps: if observations are missing periodically with period
+        :math:`P` (for example a daily gap), ``W`` has sidelobes at multiples
+        of :math:`1/P`, around ``f = 0`` and, by convolution, around every
+        line of the spectrum. A spectral peak that sits at ``1/P`` from a
+        stronger line may therefore be a window artifact.
+
+        Regular sampling: for ``N`` valid samples at a constant spacing
+        ``dt`` (no gaps), ``W`` is periodic in ``f`` with period
+        ``1 / dt = fs``, so ``W = 1`` at every integer multiple of ``fs``
+        (aliasing), and ``|W|^2`` is the Fejer kernel
+        ``(sin(pi f N dt) / (N sin(pi f dt)))**2``.
+
+        Memory: frequencies are processed in blocks, so the cost is
+        ``O(len(frequencies) * n_valid)`` time but bounded memory.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from gwexpy.timeseries import TimeSeries
+        >>> # 40 s at 10 Hz in which every other 1 s block is missing (P = 2 s)
+        >>> y = np.where((np.arange(400) // 10) % 2 == 0, 1.0, np.nan)
+        >>> ts = TimeSeries(y, dt=0.1)
+        >>> win = ts.spectral_window([0.0, 0.5, 1.0])  # 0, 1/P, 2/P
+        >>> round(float(win.value[0]), 12)
+        1.0
+        >>> bool(win.value[1] > win.value[2])
+        True
+
+        """
+        if self.ndim != 1:
+            raise ValueError("spectral_window requires a one-dimensional TimeSeries.")
+        if output not in ("power", "complex"):
+            raise ValueError(f"output must be 'power' or 'complex'; got {output!r}.")
+        n = len(self)
+        freq = _coerce_frequencies(frequencies, positive=False)
+
+        if weights is None:
+            w_all = np.ones(n, dtype=np.float64)
+        else:
+            try:
+                w_all = np.asarray(weights, dtype=np.float64)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("weights must be a numeric array.") from exc
+            if w_all.shape != (n,):
+                raise ValueError(
+                    f"weights must have shape ({n},) like the series; "
+                    f"got {w_all.shape}."
+                )
+            if not np.all(np.isfinite(w_all)) or np.any(w_all < 0):
+                raise ValueError("weights must be finite and non-negative.")
+
+        t_all = _relative_seconds(self)
+        values = np.asarray(self.value)
+        valid = np.isfinite(values) & np.isfinite(t_all)
+        if not valid.any():
+            raise ValueError("spectral_window needs at least one valid sample.")
+        t = t_all[valid]
+        t = t - t[0]
+        w = w_all[valid]
+        w_sum = float(w.sum())
+        if not w_sum > 0:
+            raise ValueError("weights must have a positive sum over the valid samples.")
+        w = w / w_sum
+
+        win = _evaluate_window(t, w, freq)
+        data = np.abs(win) ** 2 if output == "power" else win
+
+        base = self.name
+        name = f"{base} spectral window" if base else "spectral window"
+        constructor = ConverterRegistry.get_constructor("FrequencySeries")
+        grid = _as_regular_grid(freq)
+        axis_kwargs: dict[str, Any]
+        if grid is not None:
+            axis_kwargs = {"f0": grid[0] * u.Hz, "df": grid[1] * u.Hz}
+        else:
+            axis_kwargs = {"frequencies": freq * u.Hz}
+        result = constructor(
+            data,
+            unit=u.dimensionless_unscaled,
+            name=name,
+            channel=self.channel,
+            **axis_kwargs,
+        )
+        return cast("FrequencySeries", result)
+
+
+_WINDOW_BLOCK_ELEMENTS = 2_000_000
+
+
+def _evaluate_window(
+    t: npt.NDArray[np.float64],
+    w: npt.NDArray[np.float64],
+    freq: npt.NDArray[np.float64],
+) -> npt.NDArray[np.complex128]:
+    """Return ``sum_k w_k exp(-2j pi f t_k)`` for each ``f`` (``w`` normalized).
+
+    Frequencies are processed in blocks so the temporary phase matrix stays
+    bounded in size.
+    """
+    out = np.empty(freq.size, dtype=np.complex128)
+    block = max(1, _WINDOW_BLOCK_ELEMENTS // max(t.size, 1))
+    for start in range(0, freq.size, block):
+        f_blk = freq[start : start + block]
+        phase = np.exp(-2j * np.pi * np.multiply.outer(f_blk, t))
+        out[start : start + block] = phase @ w
+    return out
 
 
 def _hz_or_none(value: Any) -> float | None:

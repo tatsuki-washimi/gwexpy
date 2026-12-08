@@ -7,6 +7,10 @@
 - `TimeSeries.lombscargle()` computes the generalized Lomb-Scargle
   periodogram of regularly or irregularly sampled data by wrapping
   `astropy.timeseries.LombScargle`, and returns a `FrequencySeries` (#986).
+- `TimeSeries.spectral_window()` evaluates the normalized sampling window
+  (power or complex, DC = 1) of the valid sample times of a regularly or
+  irregularly sampled series on a given frequency grid, to diagnose gaps,
+  periodic dropouts and aliasing in Lomb-Scargle spectra (#1001).
 
 ## [0.3.0b1] - 2026-12-01
 
