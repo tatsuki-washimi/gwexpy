@@ -249,6 +249,16 @@ def test_scale_invariance_standard():
     np.testing.assert_allclose(r2.value, r1.value, rtol=1e-8, atol=1e-12)
 
 
+def test_scale_covariance_psd_without_dy():
+    """'psd' power scales as the square of the data (1e-21 -> 1e-42)."""
+    freqs = np.linspace(1.0, 20.0, 200)
+    ts1, _, _ = _irregular_series(amp=1.0)
+    ts2, _, _ = _irregular_series(amp=1e-21)
+    r1 = ts1.lombscargle(freqs, normalization="psd")
+    r2 = ts2.lombscargle(freqs, normalization="psd")
+    np.testing.assert_allclose(r2.value, r1.value * 1e-42, rtol=1e-9, atol=0)
+
+
 # 8. Large GPS t0 ------------------------------------------------------------
 
 

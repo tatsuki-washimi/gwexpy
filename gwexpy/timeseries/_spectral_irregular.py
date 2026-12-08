@@ -147,7 +147,9 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         normalization : {'standard', 'model', 'log', 'psd'}, optional
             Astropy normalization of the power. Default ``'standard'``.
             ``'psd'`` is Astropy's PSD-like normalization; it is **not** a
-            calibrated physical one-sided power spectral density.
+            calibrated physical one-sided power spectral density. Its unit
+            is ``self.unit**2`` (``self.unit**2 / Hz`` would be a density,
+            which this is not).
         fit_mean : bool, optional
             Fit a floating mean term (generalized Lomb-Scargle). Default `True`.
         center_data : bool, optional
@@ -181,10 +183,12 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         `~gwexpy.frequencyseries.FrequencySeries`
             Periodogram power versus frequency in Hz. The frequency axis is
             stored as ``f0``/``df`` when the frequencies form an increasing
-            equally spaced grid and as an explicit axis otherwise. ``name``
-            and ``channel`` are copied from the input. The unit is
-            ``self.unit**2`` for ``normalization='psd'`` without ``dy``;
-            otherwise it is dimensionless.
+            equally spaced grid and as an explicit axis otherwise (including
+            when ``f0 + df * arange(n)`` would not reproduce the frequencies
+            within ``1e-9 * df``). ``name`` and ``channel`` are copied from
+            the input. The unit is ``self.unit**2`` for
+            ``normalization='psd'`` without ``dy`` (not ``self.unit**2 / Hz``;
+            it is not a frequency density); otherwise it is dimensionless.
 
         Raises
         ------
@@ -201,10 +205,12 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         Notes
         -----
         Time origin: times are passed to Astropy in seconds relative to the
-        first valid sample, so a large GPS ``t0`` does not cost floating point
-        precision. The periodogram is shift invariant, so this origin does not
-        change the result. Regular series are rebuilt from ``dt`` and
-        irregular ones from their explicit time axis.
+        first valid sample. The periodogram is shift invariant, so this origin
+        does not change the result. Regular series are rebuilt from ``dt``, so
+        the size of ``t0`` does not affect them. Irregular series use their
+        explicit time axis, so their precision is limited by that axis as
+        stored (float64 GPS seconds): about 2e-7 s near GPS 1e9 s. Subtracting
+        the first time afterwards does not recover precision already lost.
 
         Invalid samples (NaN or infinite values, or non-finite times or
         ``dy``) are removed, and an array ``dy`` is masked identically.
