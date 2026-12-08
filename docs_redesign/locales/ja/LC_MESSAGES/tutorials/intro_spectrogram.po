@@ -61,6 +61,10 @@ msgstr ""
 "まずはデモ用のスペクトログラムデータを作成します。 ここでは、異なる周波数のサイン波を含む時系列データを生成し、それを `spectrogram()` "
 "メソッドで変換して使用します。"
 
+#: ../../tutorials/intro_spectrogram.ipynb:30006
+msgid "**What to look at:** the spectrogram of the 10 Hz signal (`spec1`). The x axis is time in seconds (0-20 s, ten 2 s strides), the y axis is frequency in Hz on a log scale (1-64 Hz; the 0 Hz bin cannot be drawn on a log axis), and the color bar shows the power spectral density in strain²/Hz on a log scale from 1e-6 to 1. The 10 Hz sine appears as one bright horizontal band that stays at the same frequency in every stride, and its brightest bin reaches about 0.4 strain²/Hz. Everything else is the noise floor of the added white noise, at roughly 1e-4 strain²/Hz."
+msgstr "**図の見方：** 10 Hz 信号のスペクトログラム（`spec1`）です。横軸は時間（秒、0〜20 s、2 秒ごとの 10 区間）、縦軸は周波数（Hz、対数軸で 1〜64 Hz。0 Hz のビンは対数軸には描けません）で、カラーバーはパワースペクトル密度を strain²/Hz の対数スケール（1e-6〜1）で示しています。10 Hz の正弦波は、どの区間でも同じ周波数に現れる 1 本の明るい横帯になり、最も明るいビンは約 0.4 strain²/Hz に達します。それ以外は加えた白色ノイズによるノイズフロアで、約 1e-4 strain²/Hz です。"
+
 #: ../../tutorials/intro_spectrogram.ipynb:50002
 #: 4e6f85e232fb4b049b7e9b8277609ae6
 msgid "2. Basic Operations with SpectrogramList"
@@ -92,6 +96,10 @@ msgstr ""
 "リスト内のすべてのスペクトログラムに対して、一括で時間軸の切り出しを行います。 **注意:** "
 "スペクトログラムはデータ量が大きいため、クロップなどの操作は元のデータを変更せず、新しいオブジェクト（コピー）を返すことがあります。"
 
+#: ../../tutorials/intro_spectrogram.ipynb:70006
+msgid "**What to look at:** the first spectrogram before (top) and after (bottom) `spec_list.crop(5, 15)`, on shared axes and the same color scale (1e-6 to 1 strain²/Hz), so the only difference is which time bins exist. The cropped panel keeps five of the ten 2 s bins and leaves the rest blank, while the 10 Hz band and the noise floor in the kept bins are unchanged. The cut follows the 2 s bin grid, so its edges are the 'Cropped range' printed above and not exactly 5 s and 15 s. The frequency axis is not affected by `crop`."
+msgstr "**図の見方：** 最初のスペクトログラムを `spec_list.crop(5, 15)` の前（上）と後（下）で、軸を共有し同じカラースケール（1e-6〜1 strain²/Hz）で並べています。違いは時間ビンがどれだけ残るかだけです。切り出し後のパネルは 10 個ある 2 秒ビンのうち 5 個だけを残し、残りは空白になります。残したビンの 10 Hz の帯とノイズフロアは変わりません。切り出しは 2 秒のビン境界に沿って行われるため、端は上に表示された 'Cropped range' の値であり、ちょうど 5 s と 15 s にはなりません。周波数軸は `crop` では変わりません。"
+
 #: ../../tutorials/intro_spectrogram.ipynb:90002
 #: 916b6eb0053345d4bed080e72ceb56fd
 msgid "Batch Processing: Cropping Frequency Axis (`crop_frequencies`)"
@@ -103,6 +111,10 @@ msgid ""
 "If there's a compatible method in gwpy's `Spectrogram`, it will be used; "
 "otherwise, filtering is performed by specifying the frequency axis."
 msgstr "gwpyの `Spectrogram` に互換性のあるメソッドがあればそれを使用し、なければ周波数軸を指定してフィルタリングを行います。"
+
+#: ../../tutorials/intro_spectrogram.ipynb:90006
+msgid "**What to look at:** the third spectrogram (the 50 Hz signal) before (top) and after (bottom) `spec_list.crop_frequencies(0, 40)`, with a linear frequency axis (0-64 Hz), shared axes and the same color scale (1e-6 to 1 strain²/Hz). The original shows the 50 Hz band. The cropped panel keeps only the bins from 0 Hz up to the 40 Hz limit (the 'Cropped yspan' printed above); the region above 40 Hz is blank because the y axis is shared, and the 50 Hz band is gone because it lies outside the kept range. Only the noise floor remains, and the time axis is unchanged."
+msgstr "**図の見方：** 3 番目のスペクトログラム（50 Hz 信号）を `spec_list.crop_frequencies(0, 40)` の前（上）と後（下）で、周波数軸を線形（0〜64 Hz）にし、軸を共有し同じカラースケール（1e-6〜1 strain²/Hz）で並べています。元の図には 50 Hz の帯が見えます。切り出し後のパネルは 0 Hz から 40 Hz の上限まで（上に表示された 'Cropped yspan'）のビンだけを残します。縦軸を共有しているため 40 Hz より上は空白になり、50 Hz の帯は残す範囲の外にあるため消えます。残るのはノイズフロアだけで、時間軸は変わりません。"
 
 #: ../../tutorials/intro_spectrogram.ipynb:110002
 #: ae74981793024b49b74b131b361c877a
@@ -130,6 +142,14 @@ msgstr ""
 "リストや辞書の `.plot()` メソッドを呼ぶと、含まれるすべてのスペクトログラムをまとめてプロットできます。 内部では "
 "`gwpy.plot.Plot` を使用しています。"
 
+#: ../../tutorials/intro_spectrogram.ipynb:130006
+msgid "**What to look at:** this call draws all three spectrograms on a single pair of axes, not one panel per key: a `SpectrogramDict` is plotted without `separate=True` unless you pass it, so `sharex` / `sharey` have nothing to share here. The spectrograms are drawn on top of each other in key order, so the only band visible, at about 50 Hz, belongs to the last key, `high_freq`; the 10 Hz and 30 Hz bands of `low_freq` and `mid_freq` are hidden underneath. The color bar is in strain²/Hz. The next figure passes `separate=True` to show each key in its own panel."
+msgstr "**図の見方：** この呼び出しは 3 つのスペクトログラムをキーごとのパネルではなく、1 組の軸にまとめて描きます。`SpectrogramDict` は指定しない限り `separate=True` にならないため、ここでは `sharex` / `sharey` が共有する相手がありません。スペクトログラムはキーの順に重ねて描かれるので、見えている帯（約 50 Hz）は最後のキー `high_freq` のもので、`low_freq` と `mid_freq` の 10 Hz と 30 Hz の帯は下に隠れています。カラーバーの単位は strain²/Hz です。次の図では `separate=True` を指定して、キーごとに別のパネルで表示します。"
+
+#: ../../tutorials/intro_spectrogram.ipynb:130008
+msgid "**What to look at:** one panel per key of `spec_dict`, from top to bottom `low_freq`, `mid_freq` and `high_freq`, on a shared time axis (0-20 s), a shared log frequency axis (1-64 Hz) and the same color scale (1e-6 to 1 strain²/Hz). Each panel has one bright horizontal band at its own signal frequency (10 Hz, 30 Hz and 50 Hz respectively) that stays constant in time, above the same noise floor of roughly 1e-4 strain²/Hz, so the three spectrograms can be compared directly."
+msgstr "**図の見方：** `spec_dict` のキーごとに 1 パネルで、上から `low_freq`、`mid_freq`、`high_freq` の順に並べています。時間軸（0〜20 s）、対数周波数軸（1〜64 Hz）、カラースケール（1e-6〜1 strain²/Hz）は共通です。各パネルには、それぞれの信号周波数（順に 10 Hz、30 Hz、50 Hz）に時間によらず一定の明るい横帯が 1 本あり、その下に約 1e-4 strain²/Hz の同じノイズフロアが見えるため、3 つのスペクトログラムを直接比較できます。"
+
 #: ../../tutorials/intro_spectrogram.ipynb:150002
 #: e1d40c12e0ed4d50b5cc64ab89efe34c
 msgid "5. Conversion to Matrix Format and Deep Learning Integration"
@@ -150,6 +170,10 @@ msgid ""
 "This is very convenient when creating inputs for machine learning models "
 "(PyTorch, TensorFlow, etc.)."
 msgstr "これは機械学習モデル（PyTorch, TensorFlowなど）への入力を作成する際に非常に便利です。"
+
+#: ../../tutorials/intro_spectrogram.ipynb:150008
+msgid "**What to look at:** the time-averaged power spectral density of each channel in `matrix`, obtained with `matrix.value.mean(axis=1)`. The array is ordered `(Channels, Time, Frequency)`, so averaging over axis 1 removes the time axis and leaves one spectrum of 65 bins (0-64 Hz, 1 Hz spacing) per channel. The x axis is frequency in Hz (linear) and the y axis is the power spectral density in strain²/Hz (log). Channel 0, 1 and 2 peak at 10 Hz, 30 Hz and 50 Hz, which confirms that the channel order of the matrix follows `spec_list` and that axis 1 is time."
+msgstr "**図の見方：** `matrix` の各チャンネルについて、`matrix.value.mean(axis=1)` で求めた時間平均のパワースペクトル密度を示しています。配列は `(Channels, Time, Frequency)` の順なので、軸 1 で平均すると時間軸が消え、チャンネルごとに 65 ビン（0〜64 Hz、間隔 1 Hz）のスペクトルが 1 本ずつ残ります。横軸は周波数（Hz、線形）、縦軸はパワースペクトル密度（strain²/Hz、対数）です。チャンネル 0、1、2 はそれぞれ 10 Hz、30 Hz、50 Hz にピークを持ち、行列のチャンネル順が `spec_list` に従っていることと、軸 1 が時間であることを確認できます。"
 
 #: ../../tutorials/intro_spectrogram.ipynb:170002
 #: 6ab6755529824f4cb064ea55d7cbb585
