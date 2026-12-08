@@ -253,8 +253,13 @@ def _read_ndscope_series(
     if start is None and end is None:
         return make(np.asarray(dataset))
 
+    # Only bool/integer/float/complex datasets take the windowed route.  Any
+    # other dtype (variable-length strings, bytes, compound ...) keeps the
+    # full read so that it raises exactly what it always did, whether or not
+    # the window overlaps the data.
     windowed = (
         dataset.ndim == 1
+        and dataset.dtype.kind in "biufc"
         and (start is None or _is_plain_time_bound(start))
         and (end is None or _is_plain_time_bound(end))
     )
