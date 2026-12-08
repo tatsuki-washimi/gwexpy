@@ -109,6 +109,33 @@ msgstr ""
 "`TimeSeriesDict.read()` で `format='gbd'` を指定します。GBD "
 "内の時刻はローカルタイムで記録されているため、`timezone` パラメータが必要になります。"
 
+#: ../../how-to/case-studies/case_gbd_format.ipynb:50004
+msgid ""
+"**What to look at:** the first second of each channel read above, one "
+"panel per channel (all in volts, `V`). CH0 is a 10 Hz sine of about 2 V "
+"amplitude (10 cycles in the window) and CH1 is a 50 Hz sine of about 1.5 "
+"V amplitude (50 cycles), both with a little noise. CH2_LOGIC is the 0/1 "
+"digital trigger: it is high for the first 0.5 s and then switches to low "
+"(a 1 Hz square wave). Only the first second of the 10 s recording is "
+"shown so that the sine cycles are visible."
+msgstr ""
+"**図の見方：** 上で読み込んだ各チャネルの最初の 1 秒間を、チャネルごとのパネルに表示しています（単位はすべてボルト、`V`）。"
+"CH0 は振幅約 2 V の 10 Hz 正弦波（この区間に 10 周期）、CH1 は振幅約 1.5 V の 50 Hz 正弦波（50 周期）で、"
+"どちらも小さなノイズが重なっています。CH2_LOGIC は 0/1 のデジタルトリガーで、最初の 0.5 秒は High、"
+"その後 Low に切り替わります（1 Hz の矩形波）。正弦波の周期が見えるように、10 秒の記録のうち最初の 1 秒だけを表示しています。"
+
+#: ../../how-to/case-studies/case_gbd_format.ipynb:50004
+msgid ""
+"**What to look at:** the first 0.2 s of the subset read with "
+"`channels=['CH0', 'CH1']`. Only the two analog channels are present (the "
+"title lists the keys that were read) and `CH2_LOGIC` is absent. CH0 "
+"completes two cycles of its 10 Hz sine while CH1 completes about ten "
+"cycles of its 50 Hz sine, both in volts (`V`)."
+msgstr ""
+"**図の見方：** `channels=['CH0', 'CH1']` で読み込んだサブセットの最初の 0.2 秒間を表示しています。"
+"存在するのはアナログの 2 チャネルだけで（タイトルに読み込まれたキーを表示）、`CH2_LOGIC` は含まれません。"
+"この区間で CH0 は 10 Hz 正弦波を 2 周期、CH1 は 50 Hz 正弦波を約 10 周期描いており、どちらも単位はボルト（`V`）です。"
+
 #: ../../how-to/case-studies/case_gbd_format.ipynb:90002
 #: 8acc0086534a430f937288d113af8394
 msgid "3. Signal Analysis on GBD Data"
