@@ -552,7 +552,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/78ed3f49ff23cd19122dd13513b16fa1852d529e">78ed3f49</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/b9f7bfaf8e74e26abac19bae3ea546b285d15acd">b9f7bfaf</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -614,7 +614,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t5-y47u73wi
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t5-it7oefgq
 </pre></div>
 </div>
 </div>
@@ -1141,7 +1141,7 @@ Short dataset test: True, Empty dataset test: True
 <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;PSD [V$^2$/Hz]&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;CH1:RAW PSD: monolithic reference vs streaming (curves overlap)&quot;</span><span class="p">)</span>
-<span class="n">leg</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper right&quot;</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mf">2.6</span><span class="p">)</span>
+<span class="n">leg</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper left&quot;</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mf">2.6</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">handle</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">leg</span><span class="o">.</span><span class="n">legend_handles</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">lines</span><span class="p">):</span>
     <span class="n">handle</span><span class="o">.</span><span class="n">set_linewidth</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">get_linewidth</span><span class="p">())</span>
 <span class="n">plot</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mf">0.17</span><span class="p">)</span>
@@ -1173,11 +1173,11 @@ Short dataset test: True, Empty dataset test: True
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/760be6867db1ce58a4a4771d20f8de7bbbed61dcb269eb04ea219a7d5bb4f11f.png" src="../../_images/760be6867db1ce58a4a4771d20f8de7bbbed61dcb269eb04ea219a7d5bb4f11f.png" />
+<img alt="../../_images/a622fa730935b1cdbb4fa78d9a95b9a530384ec6d8ae12a3766f0105bf544570.png" src="../../_images/a622fa730935b1cdbb4fa78d9a95b9a530384ec6d8ae12a3766f0105bf544570.png" />
 <img alt="../../_images/c4dadec3e57f9903e16749315e3762da325a4fb5c4a752e8a83d201ad1eb9f9a.png" src="../../_images/c4dadec3e57f9903e16749315e3762da325a4fb5c4a752e8a83d201ad1eb9f9a.png" />
 </div>
 </div>
-<p>The three PSD curves overlap on the log-log axes—distinguished above only by line width and style—and the 12 Hz line of <code class="docutils literal notranslate"><span class="pre">CH1:RAW</span></code> appears identically in all of them. In the lower figure, the two chunked runs (20 s and 17.25 s) agree with each other identically, and their difference from the monolithic reference is only floating-point rounding error (about 1e-15 at most; exact zeros are clipped to 1e-18 so they remain visible on the log axis). Because the per-bin relative difference plotted here is stricter than the <code class="docutils literal notranslate"><span class="pre">chunk_psd_equals_reference</span></code> criterion (<code class="docutils literal notranslate"><span class="pre">max|Δ|</span> <span class="pre">/</span> <span class="pre">max(ref)</span> <span class="pre">&lt;</span> <span class="pre">1e-10</span></code>), staying many orders of magnitude below 1e-10 in every bin confirms that changing the chunk size (including a size that is not a multiple of the 512-sample hop) does not change the spectrum.</p>
+<p>The three PSD curves overlap on the log-log axes—distinguished above mainly by line width and style—and the 12 Hz line of <code class="docutils literal notranslate"><span class="pre">CH1:RAW</span></code> appears identically in all of them. In the lower figure, the two chunked runs (20 s and 17.25 s) agree with each other identically, and their difference from the monolithic reference is only floating-point rounding error (about 1e-15 at most; exact zeros are clipped to 1e-18 so they remain visible on the log axis). Because the per-bin relative difference plotted here is stricter than the <code class="docutils literal notranslate"><span class="pre">chunk_psd_equals_reference</span></code> criterion (<code class="docutils literal notranslate"><span class="pre">max|Δ|</span> <span class="pre">/</span> <span class="pre">max(ref)</span> <span class="pre">&lt;</span> <span class="pre">1e-10</span></code>), staying many orders of magnitude below 1e-10 in every bin confirms that changing the chunk size (including a size that is not a multiple of the 512-sample hop) does not change the spectrum.</p>
 </section>
 <section id="visualizing-streaming-summaries-and-spectra">
 <h2>Visualizing Streaming Summaries and Spectra<a class="headerlink" href="#visualizing-streaming-summaries-and-spectra" title="Link to this heading">#</a></h2>

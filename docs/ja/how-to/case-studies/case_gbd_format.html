@@ -553,7 +553,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/78ed3f49ff23cd19122dd13513b16fa1852d529e">78ed3f49</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/b9f7bfaf8e74e26abac19bae3ea546b285d15acd">b9f7bfaf</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -569,7 +569,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 9.3 s · GWexpy 0.3.0b1
+      成功 · 18.5 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -671,7 +671,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Written: /tmp/tmp27yvziqh/synthetic_pem.gbd  (118.2 KB)
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Written: /tmp/tmp3zxrpx5v/synthetic_pem.gbd  (118.2 KB)
 </pre></div>
 </div>
 </div>
@@ -706,6 +706,29 @@
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Plot the first second of every channel, one panel per channel.</span>
+<span class="c1"># `crop` returns a new dict here, so the full-length `tsd` used below is untouched.</span>
+<span class="n">t_start</span> <span class="o">=</span> <span class="n">tsd</span><span class="p">[</span><span class="s1">&#39;CH0&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span>
+<span class="n">tsd_view</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">ts</span><span class="o">.</span><span class="n">crop</span><span class="p">(</span><span class="n">t_start</span><span class="p">,</span> <span class="n">t_start</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">tsd</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+
+<span class="n">plot</span> <span class="o">=</span> <span class="n">tsd_view</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">separate</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">xscale</span><span class="o">=</span><span class="s1">&#39;seconds&#39;</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">ts</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">,</span> <span class="n">tsd_view</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1"> [</span><span class="si">{</span><span class="n">ts</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s1">]&#39;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper right&#39;</span><span class="p">)</span>
+<span class="n">plot</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Time [s] from start of recording&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s] from start of recording&#39;)
+</pre></div>
+</div>
+<img alt="../../_images/8231c280a7ca93abfe94d55c28c07e8a4fe5e7e548a957c2bad13c4610b48c9f.png" src="../../_images/8231c280a7ca93abfe94d55c28c07e8a4fe5e7e548a957c2bad13c4610b48c9f.png" />
+</div>
+</div>
+<p><strong>図の見方：</strong> 上で読み込んだ各チャネルの最初の 1 秒間を、チャネルごとのパネルに表示しています（単位はすべてボルト、<code class="docutils literal notranslate"><span class="pre">V</span></code>）。CH0 は振幅約 2 V の 10 Hz 正弦波（この区間に 10 周期）、CH1 は振幅約 1.5 V の 50 Hz 正弦波（50 周期）で、どちらも小さなノイズが重なっています。CH2_LOGIC は 0/1 のデジタルトリガーで、最初の 0.5 秒は High、その後 Low に切り替わります（1 Hz の矩形波）。正弦波の周期が見えるように、10 秒の記録のうち最初の 1 秒だけを表示しています。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Read only specific channels</span>
 <span class="n">tsd_subset</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="o">.</span><span class="n">read</span><span class="p">(</span>
     <span class="nb">str</span><span class="p">(</span><span class="n">gbd_path</span><span class="p">),</span>
@@ -724,6 +747,29 @@
 </div>
 </div>
 </div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Plot the subset on shared axes: only CH0 and CH1 were read, CH2_LOGIC is absent.</span>
+<span class="n">t_start</span> <span class="o">=</span> <span class="n">tsd_subset</span><span class="p">[</span><span class="s1">&#39;CH0&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span>
+<span class="n">subset_view</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">ts</span><span class="o">.</span><span class="n">crop</span><span class="p">(</span><span class="n">t_start</span><span class="p">,</span> <span class="n">t_start</span> <span class="o">+</span> <span class="mf">0.2</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">tsd_subset</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+
+<span class="n">plot</span> <span class="o">=</span> <span class="n">subset_view</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xscale</span><span class="o">=</span><span class="s1">&#39;seconds&#39;</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Amplitude [</span><span class="si">{</span><span class="n">subset_view</span><span class="p">[</span><span class="s2">&quot;CH0&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s1">]&#39;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Time [s] from start of recording&#39;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Subset read: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">tsd_subset</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper right&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x7cda2f115350&gt;
+</pre></div>
+</div>
+<img alt="../../_images/d2484c03f0db178d83ea10e21b153cd733cc778839376d01827717fee549c841.png" src="../../_images/d2484c03f0db178d83ea10e21b153cd733cc778839376d01827717fee549c841.png" />
+</div>
+</div>
+<p><strong>図の見方：</strong> <code class="docutils literal notranslate"><span class="pre">channels=['CH0',</span> <span class="pre">'CH1']</span></code> で読み込んだサブセットの最初の 0.2 秒間を表示しています。存在するのはアナログの 2 チャネルだけで（タイトルに読み込まれたキーを表示）、<code class="docutils literal notranslate"><span class="pre">CH2_LOGIC</span></code> は含まれません。この区間で CH0 は 10 Hz 正弦波を 2 周期、CH1 は 50 Hz 正弦波を約 10 周期描いており、どちらも単位はボルト（<code class="docutils literal notranslate"><span class="pre">V</span></code>）です。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Read a single TimeSeries</span>
@@ -871,9 +917,7 @@
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>TimeSeriesMatrix shape: (2, 1, 10000)
-</pre></div>
-</div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Per-channel ASD: {&#39;CH0&#39;: &#39;1.0000 Hz/bin&#39;, &#39;CH1&#39;: &#39;1.0000 Hz/bin&#39;}
+Per-channel ASD: {&#39;CH0&#39;: &#39;1.0000 Hz/bin&#39;, &#39;CH1&#39;: &#39;1.0000 Hz/bin&#39;}
 </pre></div>
 </div>
 </div>
