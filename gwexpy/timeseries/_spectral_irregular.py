@@ -1,0 +1,323 @@
+"""Spectral estimation for irregularly sampled `TimeSeries` (Lomb-Scargle)."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, cast
+
+import numpy as np
+import numpy.typing as npt
+from astropy import units as u
+from astropy.timeseries import LombScargle
+
+from gwexpy.interop._registry import ConverterRegistry
+
+from ._typing import TimeSeriesAttrs
+
+if TYPE_CHECKING:
+    from gwexpy.frequencyseries import FrequencySeries
+
+_PSD_LIKE = "psd"
+
+
+def _relative_seconds(series: Any) -> npt.NDArray[np.float64]:
+    """Return sample times in seconds measured from the series origin.
+
+    Regular series are rebuilt from ``dt`` so that a large GPS ``t0`` never
+    enters the float arithmetic. Irregular series use the explicit time axis
+    with its first element subtracted.
+    """
+    n = len(series)
+    if bool(series.is_regular) and series.dt is not None:
+        dt = u.Quantity(series.dt)
+        try:
+            dt_s = float(dt.to("s").value)
+        except u.UnitConversionError as exc:
+            raise ValueError("TimeSeries dt must be convertible to seconds.") from exc
+        return np.arange(n, dtype=np.float64) * dt_s
+    axis = u.Quantity(series.times)
+    try:
+        t = np.asarray(axis.to("s").value, dtype=np.float64)
+    except u.UnitConversionError as exc:
+        raise ValueError("TimeSeries times must be convertible to seconds.") from exc
+    finite = np.isfinite(t)
+    if not finite.any():
+        return t
+    return t - t[finite][0]
+
+
+def _coerce_frequencies(frequencies: Any) -> npt.NDArray[np.float64]:
+    """Convert user frequencies (Hz Quantity or plain numbers) to a Hz array."""
+    if isinstance(frequencies, u.Quantity):
+        try:
+            values = frequencies.to("Hz").value
+        except u.UnitConversionError as exc:
+            raise ValueError("frequencies must be convertible to Hz.") from exc
+    else:
+        values = frequencies
+    try:
+        freq = np.atleast_1d(np.asarray(values, dtype=np.float64))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("frequencies must be a 1-D numeric array.") from exc
+    return _validate_frequencies(freq)
+
+
+def _validate_frequencies(freq: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+    if freq.ndim != 1:
+        raise ValueError("frequencies must be one-dimensional.")
+    if freq.size == 0:
+        raise ValueError("frequencies must not be empty.")
+    if not np.all(np.isfinite(freq)) or np.any(freq <= 0):
+        raise ValueError("frequencies must be finite and strictly positive.")
+    return freq
+
+
+def _coerce_dy(dy: Any, unit: Any, n: int) -> npt.NDArray[np.float64]:
+    """Return ``dy`` as a float array of length ``n`` in units of ``unit``."""
+    if isinstance(dy, u.Quantity):
+        try:
+            values = dy.to(unit).value
+        except u.UnitConversionError as exc:
+            raise ValueError(
+                f"dy must be convertible to the series unit ({unit})."
+            ) from exc
+    else:
+        values = dy
+    try:
+        arr = np.asarray(values, dtype=np.float64)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("dy must be numeric.") from exc
+    if arr.ndim == 0:
+        return np.full(n, float(arr))
+    if arr.shape != (n,):
+        raise ValueError(f"dy must be a scalar or have length {n}; got {arr.shape}.")
+    return arr
+
+
+def _as_regular_grid(
+    freq: npt.NDArray[np.float64],
+) -> tuple[float, float] | None:
+    """Return ``(f0, df)`` if ``freq`` is an increasing equally spaced grid."""
+    if freq.size < 2:
+        return None
+    steps = np.diff(freq)
+    df = float(steps[0])
+    if df <= 0 or not np.allclose(steps, df, rtol=1e-9, atol=0):
+        return None
+    return float(freq[0]), df
+
+
+class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
+    """Provide spectral estimators that accept irregular sampling."""
+
+    def lombscargle(
+        self,
+        frequencies: Any = None,
+        *,
+        normalization: str = "standard",
+        fit_mean: bool = True,
+        center_data: bool = True,
+        dy: Any = None,
+        nterms: int = 1,
+        minimum_frequency: Any = None,
+        maximum_frequency: Any = None,
+        samples_per_peak: float = 5,
+        nyquist_factor: float = 5,
+        method: str = "auto",
+    ) -> FrequencySeries:
+        """Compute the generalized Lomb-Scargle periodogram.
+
+        This wraps :class:`astropy.timeseries.LombScargle` and works for both
+        regularly and irregularly sampled data, including series with gaps.
+
+        Parameters
+        ----------
+        frequencies : `~astropy.units.Quantity` or array-like, optional
+            Frequencies at which to evaluate the periodogram. A Quantity must
+            be convertible to Hz; plain numbers are taken as Hz. All values
+            must be finite and strictly positive. If `None`, a grid is chosen
+            with :meth:`astropy.timeseries.LombScargle.autofrequency`.
+        normalization : {'standard', 'model', 'log', 'psd'}, optional
+            Astropy normalization of the power. Default ``'standard'``.
+            ``'psd'`` is Astropy's PSD-like normalization; it is **not** a
+            calibrated physical one-sided power spectral density.
+        fit_mean : bool, optional
+            Fit a floating mean term (generalized Lomb-Scargle). Default `True`.
+        center_data : bool, optional
+            Subtract the (weighted) mean before fitting. Default `True`.
+        dy : float, array-like or `~astropy.units.Quantity`, optional
+            Measurement uncertainty of each sample, a scalar or an array with
+            one value per sample (same length as the series, before invalid
+            samples are removed). A Quantity is converted to ``self.unit``;
+            plain numbers are taken in ``self.unit``. Values must be strictly
+            positive.
+        nterms : int, optional
+            Number of Fourier terms (multi-harmonic fit). Default 1. The
+            restrictions that Astropy places on ``method`` and
+            ``normalization`` for ``nterms > 1`` apply unchanged and its
+            exceptions are propagated.
+        minimum_frequency, maximum_frequency : float or Quantity, optional
+            Limits of the automatic grid (Hz for plain numbers). Only valid
+            when ``frequencies`` is `None`.
+        samples_per_peak : float, optional
+            Grid points per spectral peak for the automatic grid. Default 5.
+            Ignored when ``frequencies`` is given.
+        nyquist_factor : float, optional
+            The automatic grid extends to ``nyquist_factor`` times the
+            average Nyquist frequency ``0.5 / mean sample spacing``. Default 5.
+            Ignored when ``frequencies`` is given.
+        method : str, optional
+            Astropy computation method. Default ``'auto'``.
+
+        Returns
+        -------
+        `~gwexpy.frequencyseries.FrequencySeries`
+            Periodogram power versus frequency in Hz. The frequency axis is
+            stored as ``f0``/``df`` when the frequencies form an increasing
+            equally spaced grid and as an explicit axis otherwise. ``name``
+            and ``channel`` are copied from the input. The unit is
+            ``self.unit**2`` for ``normalization='psd'`` without ``dy``;
+            otherwise it is dimensionless.
+
+        Raises
+        ------
+        ValueError
+            If ``frequencies``, ``dy`` or the frequency limits are invalid,
+            if fewer than two valid samples remain, or if Astropy rejects the
+            option combination (for example ``nterms > 1`` with an
+            unsupported ``method``).
+
+        Notes
+        -----
+        Time origin: times are passed to Astropy in seconds relative to the
+        first valid sample, so a large GPS ``t0`` does not cost floating point
+        precision. The periodogram is shift invariant, so this origin does not
+        change the result. Regular series are rebuilt from ``dt`` and
+        irregular ones from their explicit time axis.
+
+        Invalid samples (NaN or infinite values, or non-finite times or
+        ``dy``) are removed, and an array ``dy`` is masked identically.
+
+        Aliasing: Lomb-Scargle suppresses, but does not remove, aliases caused
+        by the sampling window. Gaps and periodic sampling produce spectral
+        window sidelobes and alias peaks, so a large peak must be checked
+        against the window function (the periodogram of a constant series
+        sampled at the same times).
+
+        Frequency limit: for irregular sampling there is no single Nyquist
+        frequency. Information can exist above the Nyquist frequency of the
+        average sample spacing, and the default ``nyquist_factor=5`` only
+        sets a heuristic upper edge. Choose ``maximum_frequency`` from the
+        physics and the smallest sampling intervals, not from this default.
+
+        Difference from Welch/FFT: :meth:`psd` and :meth:`fft` need regular
+        samples and use windowed, averaged DFT segments with a defined
+        physical normalization. Lomb-Scargle is a least-squares sinusoid fit
+        at each requested frequency over the entire record: it has no
+        segment averaging, no window-based leakage control, and (with
+        ``'psd'``) no calibrated one-sided PSD. Do not compare its power with
+        ``psd()`` values without rescaling.
+
+        False-alarm probability and retrieval of the fitted model are not
+        provided here; they are planned as follow-up work.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from gwexpy.timeseries import TimeSeries
+        >>> t = np.sort(np.random.default_rng(0).uniform(0, 10, 200))
+        >>> ts = TimeSeries(np.sin(2 * np.pi * 3 * t), times=t)
+        >>> ls = ts.lombscargle(np.linspace(0.5, 6, 500))
+        >>> bool(abs(ls.frequencies[ls.value.argmax()].value - 3) < 0.2)
+        True
+
+        """
+        if self.ndim != 1:
+            raise ValueError("lombscargle requires a one-dimensional TimeSeries.")
+        n = len(self)
+
+        if frequencies is not None and (
+            minimum_frequency is not None or maximum_frequency is not None
+        ):
+            raise ValueError(
+                "minimum_frequency/maximum_frequency cannot be combined with "
+                "an explicit frequencies argument."
+            )
+        freq_user = None if frequencies is None else _coerce_frequencies(frequencies)
+
+        t_all = _relative_seconds(self)
+        y_all = np.asarray(self.value, dtype=np.float64)
+        dy_all = None if dy is None else _coerce_dy(dy, self.unit, n)
+
+        valid = np.isfinite(y_all) & np.isfinite(t_all)
+        if dy_all is not None:
+            valid &= np.isfinite(dy_all)
+        if int(valid.sum()) < 2:
+            raise ValueError("lombscargle needs at least two valid samples.")
+        t = t_all[valid]
+        y = y_all[valid]
+        dy_valid = None if dy_all is None else dy_all[valid]
+        if dy_valid is not None and np.any(dy_valid <= 0):
+            raise ValueError("dy must be strictly positive.")
+        t = t - t[0]
+        if not t[-1] > t[0]:
+            raise ValueError("valid samples must span a nonzero time interval.")
+
+        ls = LombScargle(
+            t,
+            y,
+            dy_valid,
+            fit_mean=fit_mean,
+            center_data=center_data,
+            nterms=nterms,
+            normalization=normalization,
+        )
+
+        if freq_user is None:
+            freq = _validate_frequencies(
+                np.asarray(
+                    ls.autofrequency(
+                        samples_per_peak=samples_per_peak,
+                        nyquist_factor=nyquist_factor,
+                        minimum_frequency=_hz_or_none(minimum_frequency),
+                        maximum_frequency=_hz_or_none(maximum_frequency),
+                    ),
+                    dtype=np.float64,
+                )
+            )
+        else:
+            freq = freq_user
+
+        power = np.asarray(ls.power(freq, method=method), dtype=np.float64)
+
+        if normalization == _PSD_LIKE and dy_valid is None:
+            unit = u.Unit(self.unit) ** 2
+        else:
+            unit = u.dimensionless_unscaled
+
+        constructor = ConverterRegistry.get_constructor("FrequencySeries")
+        grid = _as_regular_grid(freq)
+        axis_kwargs: dict[str, Any]
+        if grid is not None:
+            axis_kwargs = {"f0": grid[0] * u.Hz, "df": grid[1] * u.Hz}
+        else:
+            axis_kwargs = {"frequencies": freq * u.Hz}
+        result = constructor(
+            power,
+            unit=unit,
+            name=self.name,
+            channel=self.channel,
+            **axis_kwargs,
+        )
+        return cast("FrequencySeries", result)
+
+
+def _hz_or_none(value: Any) -> float | None:
+    """Convert an optional frequency limit to a float in Hz."""
+    if value is None:
+        return None
+    if isinstance(value, u.Quantity):
+        try:
+            return float(value.to("Hz").value)
+        except u.UnitConversionError as exc:
+            raise ValueError("frequency limits must be convertible to Hz.") from exc
+    return float(value)

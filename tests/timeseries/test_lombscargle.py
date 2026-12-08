@@ -1,0 +1,300 @@
+"""Tests for ``TimeSeries.lombscargle`` (generalized Lomb-Scargle, #986)."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+from astropy import units as u
+from astropy.timeseries import LombScargle
+
+from gwexpy.frequencyseries import FrequencySeries
+from gwexpy.timeseries import TimeSeries
+
+F_TRUE = 7.3  # Hz
+
+
+def _irregular_series(
+    *, seed: int = 0, t_base: float = 0.0, unit: str = "m", amp: float = 1.0
+):
+    """Sine of ``F_TRUE`` Hz on randomly thinned times with a gap."""
+    rng = np.random.default_rng(seed)
+    t_full = np.arange(0.0, 40.0, 0.01)
+    keep = rng.random(t_full.size) < 0.12
+    keep &= ~((t_full > 12.0) & (t_full < 18.0))  # missing interval
+    t = t_full[keep] + rng.uniform(-0.002, 0.002, keep.sum())
+    t = np.sort(t)
+    y = amp * np.sin(2 * np.pi * F_TRUE * t) + 0.1 * amp * rng.standard_normal(t.size)
+    ts = TimeSeries(y, times=t + t_base, unit=unit, name="irr", channel="X1:TEST")
+    return ts, t, y
+
+
+# 1. Agreement with astropy -------------------------------------------------
+
+
+@pytest.mark.parametrize("normalization", ["standard", "model", "log", "psd"])
+def test_matches_astropy_direct(normalization):
+    ts, t, y = _irregular_series()
+    freqs = np.linspace(0.5, 20.0, 400)
+    res = ts.lombscargle(freqs, normalization=normalization)
+    expected = LombScargle(t, y, normalization=normalization).power(freqs)
+    np.testing.assert_allclose(res.value, expected, rtol=1e-9, atol=0)
+
+
+def test_matches_astropy_nterms2_and_dy():
+    ts, t, y = _irregular_series()
+    freqs = np.linspace(0.5, 20.0, 300)
+    dy = np.full(t.size, 0.2)
+    res = ts.lombscargle(freqs, nterms=2, dy=dy)
+    expected = LombScargle(t, y, dy, nterms=2).power(freqs)
+    np.testing.assert_allclose(res.value, expected, rtol=1e-9, atol=0)
+
+
+def test_matches_astropy_options_and_autofrequency():
+    ts, t, y = _irregular_series()
+    res = ts.lombscargle(
+        fit_mean=False,
+        center_data=False,
+        minimum_frequency=1.0,
+        maximum_frequency=15.0,
+        samples_per_peak=7,
+    )
+    ls = LombScargle(t, y, fit_mean=False, center_data=False)
+    freq = ls.autofrequency(
+        samples_per_peak=7, minimum_frequency=1.0, maximum_frequency=15.0
+    )
+    np.testing.assert_allclose(res.frequencies.value, freq)
+    np.testing.assert_allclose(res.value, ls.power(freq), rtol=1e-9, atol=0)
+
+
+# 2. Irregular sampling: peak recovery ---------------------------------------
+
+
+def test_irregular_peak_frequency():
+    ts, t, _ = _irregular_series()
+    T = t[-1] - t[0]
+    res = ts.lombscargle(np.linspace(0.5, 30.0, 6000))
+    peak = res.frequencies.value[np.argmax(res.value)]
+    assert abs(peak - F_TRUE) < 1.0 / T
+
+
+def test_irregular_result_has_explicit_frequency_axis():
+    ts, _, _ = _irregular_series()
+    freqs = np.array([1.0, 2.0, 4.5, 9.0])  # not equally spaced
+    res = ts.lombscargle(freqs)
+    assert isinstance(res, FrequencySeries)
+    np.testing.assert_allclose(res.frequencies.value, freqs)
+    assert res.frequencies.unit == u.Hz
+    assert res.name == "irr"
+    assert str(res.channel) == "X1:TEST"
+
+
+# 3. Regular sampling --------------------------------------------------------
+
+
+def test_regular_sampling_peak_and_axis():
+    fs = 100.0
+    t = np.arange(0, 20, 1 / fs)
+    ts = TimeSeries(np.sin(2 * np.pi * F_TRUE * t), dt=1 / fs, unit="V", name="reg")
+    # Uniform 100 Hz sampling aliases F_TRUE to 200 + F_TRUE Hz, which the
+    # default nyquist_factor=5 grid (up to ~250 Hz) reaches; cap at 50 Hz.
+    res = ts.lombscargle(maximum_frequency=50.0)
+    assert isinstance(res, FrequencySeries)
+    peak = res.frequencies.value[np.argmax(res.value)]
+    assert abs(peak - F_TRUE) < 1.0 / 20.0
+    # equally spaced astropy grid -> f0/df representation
+    assert res.df.value > 0
+    np.testing.assert_allclose(
+        res.frequencies.value, res.f0.value + res.df.value * np.arange(res.size)
+    )
+    assert res.name == "reg"
+
+
+def test_regular_explicit_grid_keeps_f0_df():
+    ts = TimeSeries(np.sin(np.arange(200) * 0.3), dt=0.1, unit="V")
+    res = ts.lombscargle(np.arange(1.0, 5.0, 0.25))
+    assert res.f0.value == pytest.approx(1.0)
+    assert res.df.value == pytest.approx(0.25)
+
+
+# 4. Units -------------------------------------------------------------------
+
+
+def test_units():
+    ts, _, _ = _irregular_series(unit="m")
+    freqs = np.linspace(1.0, 10.0, 50)
+    assert ts.lombscargle(freqs, normalization="psd").unit == u.m**2
+    assert (
+        ts.lombscargle(freqs, normalization="psd", dy=0.1).unit
+        == u.dimensionless_unscaled
+    )
+    for norm in ("standard", "model", "log"):
+        assert (
+            ts.lombscargle(freqs, normalization=norm).unit == u.dimensionless_unscaled
+        )
+
+
+def test_dy_quantity_converted_to_series_unit():
+    ts, t, y = _irregular_series(unit="m")
+    freqs = np.linspace(1.0, 10.0, 50)
+    r1 = ts.lombscargle(freqs, dy=0.2 * u.m)
+    r2 = ts.lombscargle(freqs, dy=200 * u.mm)
+    r3 = ts.lombscargle(freqs, dy=0.2)
+    np.testing.assert_allclose(r1.value, r2.value, rtol=1e-12)
+    np.testing.assert_allclose(r1.value, r3.value, rtol=1e-12)
+    with pytest.raises(ValueError):
+        ts.lombscargle(freqs, dy=0.2 * u.s)
+
+
+def test_frequencies_quantity_units():
+    ts, _, _ = _irregular_series()
+    r_hz = ts.lombscargle(np.array([1.0, 2.0, 3.0]) * u.Hz)
+    r_khz = ts.lombscargle(np.array([0.001, 0.002, 0.003]) * u.kHz)
+    r_plain = ts.lombscargle([1.0, 2.0, 3.0])
+    np.testing.assert_allclose(r_hz.value, r_khz.value, rtol=1e-12)
+    np.testing.assert_allclose(r_hz.value, r_plain.value, rtol=1e-12)
+    assert r_khz.frequencies.unit == u.Hz
+
+
+# 5. Invalid samples ---------------------------------------------------------
+
+
+def test_nan_samples_are_dropped_with_aligned_dy():
+    ts, t, y = _irregular_series()
+    rng = np.random.default_rng(3)
+    dy = rng.uniform(0.1, 0.3, t.size)
+    bad = np.zeros(t.size, dtype=bool)
+    bad[[3, 10, 50]] = True
+    y_bad = y.copy()
+    y_bad[bad[:]] = np.nan
+    y_bad[[10]] = np.inf
+    ts_bad = TimeSeries(y_bad, times=t, unit="m")
+    ts_clean = TimeSeries(y[~bad], times=t[~bad], unit="m")
+    freqs = np.linspace(1.0, 15.0, 120)
+    r_bad = ts_bad.lombscargle(freqs, dy=dy)
+    r_clean = ts_clean.lombscargle(freqs, dy=dy[~bad])
+    np.testing.assert_allclose(r_bad.value, r_clean.value, rtol=1e-12)
+    # autofrequency also follows the valid samples only
+    a_bad = ts_bad.lombscargle(dy=dy)
+    a_clean = ts_clean.lombscargle(dy=dy[~bad])
+    np.testing.assert_allclose(a_bad.frequencies.value, a_clean.frequencies.value)
+    np.testing.assert_allclose(a_bad.value, a_clean.value, rtol=1e-12)
+
+
+# 6. Invalid input -----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "bad_freqs",
+    [[0.0, 1.0], [-1.0, 2.0], [], [np.nan, 1.0], np.ones((2, 2))],
+)
+def test_invalid_frequencies_raise(bad_freqs):
+    ts, _, _ = _irregular_series()
+    with pytest.raises(ValueError):
+        ts.lombscargle(bad_freqs)
+
+
+def test_frequencies_with_wrong_unit_raises():
+    ts, _, _ = _irregular_series()
+    with pytest.raises(ValueError):
+        ts.lombscargle([1.0, 2.0] * u.s)
+
+
+def test_dy_length_mismatch_raises():
+    ts, t, _ = _irregular_series()
+    with pytest.raises(ValueError):
+        ts.lombscargle(np.linspace(1, 5, 10), dy=np.ones(t.size - 1))
+
+
+def test_nonpositive_dy_raises():
+    ts, t, _ = _irregular_series()
+    with pytest.raises(ValueError):
+        ts.lombscargle(np.linspace(1, 5, 10), dy=np.zeros(t.size))
+
+
+def test_unknown_normalization_raises():
+    ts, _, _ = _irregular_series()
+    with pytest.raises(ValueError):
+        ts.lombscargle(np.linspace(1, 5, 10), normalization="bogus")
+
+
+def test_too_few_valid_samples_raises():
+    ts = TimeSeries([1.0, np.nan, np.nan], dt=1.0)
+    with pytest.raises(ValueError):
+        ts.lombscargle([0.1, 0.2])
+
+
+def test_frequencies_conflicts_with_frequency_limits():
+    ts, _, _ = _irregular_series()
+    with pytest.raises(ValueError):
+        ts.lombscargle([1.0, 2.0], minimum_frequency=1.0)
+
+
+def test_astropy_nterms_error_is_not_swallowed():
+    ts, _, _ = _irregular_series()
+    freqs = np.linspace(1.0, 5.0, 10)
+    # Astropy: nterms != 1 is only supported with 'chi2' or 'fastchi2'.
+    with pytest.raises(ValueError, match="nterms != 1 only supported"):
+        ts.lombscargle(freqs, nterms=2, method="cython")
+
+
+# 7. Scale invariance --------------------------------------------------------
+
+
+def test_scale_invariance_standard():
+    freqs = np.linspace(1.0, 20.0, 200)
+    ts1, _, _ = _irregular_series(amp=1.0)
+    ts2, _, _ = _irregular_series(amp=1e-21)
+    r1 = ts1.lombscargle(freqs, normalization="standard")
+    r2 = ts2.lombscargle(freqs, normalization="standard")
+    np.testing.assert_allclose(r2.value, r1.value, rtol=1e-8, atol=1e-12)
+
+
+# 8. Large GPS t0 ------------------------------------------------------------
+
+
+def test_large_gps_time_equals_zero_based():
+    ts0, t, y = _irregular_series(t_base=0.0)
+    # regular-grid case: t0 = GPS vs 0
+    freqs = np.linspace(1.0, 20.0, 200)
+    reg0 = TimeSeries(y[:500], t0=0.0, dt=0.02, unit="m")
+    regg = TimeSeries(y[:500], t0=1.4e9, dt=0.02, unit="m")
+    np.testing.assert_allclose(
+        regg.lombscargle(freqs).value, reg0.lombscargle(freqs).value, rtol=1e-9
+    )
+    # irregular case on an exactly representable offset grid
+    tt = np.arange(0, 400) * 0.0625 + np.sin(np.arange(400)) * 0.01
+    tt = np.round(tt * 16) / 16  # multiples of 1/16 s: exact in float64 at 1.4e9
+    tt = np.unique(tt)
+    yy = np.sin(2 * np.pi * 1.7 * tt)
+    a = TimeSeries(yy, times=tt, unit="m")
+    b = TimeSeries(yy, times=tt + 1.4e9, unit="m")
+    np.testing.assert_allclose(
+        b.lombscargle(freqs).value, a.lombscargle(freqs).value, rtol=1e-9
+    )
+    np.testing.assert_allclose(
+        b.lombscargle().frequencies.value, a.lombscargle().frequencies.value
+    )
+
+
+# 9. No mutation -------------------------------------------------------------
+
+
+def test_input_not_modified():
+    ts, t, y = _irregular_series()
+    y_nan = y.copy()
+    y_nan[5] = np.nan
+    ts = TimeSeries(y_nan, times=t, unit="m", name="irr")
+    values_before = ts.value.copy()
+    times_before = ts.times.value.copy()
+    dy = np.full(t.size, 0.2)
+    dy_before = dy.copy()
+    freqs = np.linspace(1.0, 10.0, 30)
+    freqs_before = freqs.copy()
+    ts.lombscargle(freqs, dy=dy)
+    ts.lombscargle(dy=dy)
+    np.testing.assert_array_equal(ts.value, values_before)
+    np.testing.assert_array_equal(ts.times.value, times_before)
+    np.testing.assert_array_equal(dy, dy_before)
+    np.testing.assert_array_equal(freqs, freqs_before)
+    assert ts.unit == u.m
+    assert ts.name == "irr"
