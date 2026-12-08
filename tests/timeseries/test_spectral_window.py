@@ -87,6 +87,39 @@ def test_weight_scale_invariance_and_zero_weight_removal():
     )
 
 
+def test_zero_weight_at_ends_equals_removed_samples_for_complex():
+    """Zero weight == removal, including the phase origin (first/last samples)."""
+    ts, t = _irregular()
+    rng = np.random.default_rng(11)
+    w = rng.uniform(0.5, 2.0, len(ts))
+    w[[0, 1, -1]] = 0.0  # the first valid samples and the last one carry no weight
+    f = np.linspace(-4.0, 4.0, 57)
+    got = ts.spectral_window(f, weights=w, output="complex")
+
+    keep = w > 0
+    removed = TimeSeries(np.ones(keep.sum()), times=t[keep])
+    ref = removed.spectral_window(f, weights=w[keep], output="complex")
+    np.testing.assert_allclose(got.value, ref.value, rtol=1e-12, atol=1e-14)
+    # origin is the first positive-weight sample: matches the direct sum
+    np.testing.assert_allclose(
+        got.value,
+        _direct_window(t[keep] - t[keep][0], f, w[keep]),
+        rtol=1e-12,
+        atol=1e-14,
+    )
+
+
+def test_zero_weight_first_sample_on_regular_grid_complex():
+    n, dt = 20, 0.1
+    w = np.ones(n)
+    w[:3] = 0.0
+    ts = TimeSeries(np.ones(n), dt=dt)
+    f = np.linspace(0.0, 5.0, 26)
+    got = ts.spectral_window(f, weights=w, output="complex")
+    ref = TimeSeries(np.ones(n - 3), dt=dt).spectral_window(f, output="complex")
+    np.testing.assert_allclose(got.value, ref.value, rtol=1e-12, atol=1e-14)
+
+
 # 4. NaN handling -----------------------------------------------------------
 
 
@@ -216,11 +249,23 @@ def test_complex_sign_convention_matches_negative_exponent():
 
 
 def test_complex_sign_matches_numpy_fft_convention():
-    n, dt = 16, 0.25
-    ts = _regular(n, dt)
+    """Gappy regular grid: W(fftfreq) == fft(mask)/sum(mask).
+
+    A 0/1 observation mask is not symmetric, so its DFT is not real and a
+    flipped sign of the exponent would return the complex conjugate (fails).
+    """
+    n, dt = 32, 0.25
+    rng = np.random.default_rng(5)
+    mask = (rng.random(n) < 0.6).astype(float)
+    mask[0] = 1.0  # first valid sample sits at index 0 (the time origin)
+    mask[3] = 1.0
+    values = np.where(mask > 0, 1.0, np.nan)
+    ts = TimeSeries(values, dt=dt)
     f = np.fft.fftfreq(n, d=dt)
     w = ts.spectral_window(f, output="complex").value
-    np.testing.assert_allclose(w, np.fft.fft(np.ones(n)) / n, atol=1e-12)
+    expected = np.fft.fft(mask) / mask.sum()
+    assert np.max(np.abs(expected.imag)) > 1e-3  # sign is observable
+    np.testing.assert_allclose(w, expected, atol=1e-12)
 
 
 def test_single_valid_sample_has_unit_window():
@@ -263,6 +308,21 @@ def test_invalid_output_raises():
 def test_invalid_weights_raise(weights):
     with pytest.raises(ValueError, match="weights"):
         _regular().spectral_window([1.0], weights=weights)
+
+
+def test_complex_weights_are_rejected():
+    with pytest.raises(ValueError, match="weights"):
+        _regular().spectral_window([1.0], weights=np.ones(64) * (1 + 1j))
+
+
+def test_quantity_weights_dimensionless_ok_dimensional_rejected():
+    ref = _regular().spectral_window([1.0, 2.0], weights=np.ones(64))
+    ok = _regular().spectral_window(
+        [1.0, 2.0], weights=np.ones(64) * u.dimensionless_unscaled
+    )
+    np.testing.assert_allclose(ok.value, ref.value, rtol=1e-12)
+    with pytest.raises(ValueError, match="weights"):
+        _regular().spectral_window([1.0], weights=np.ones(64) * u.m)
 
 
 def test_weights_sum_over_valid_samples_must_be_positive():
@@ -318,6 +378,33 @@ def test_irregular_grid_uses_explicit_axis():
     res = _regular().spectral_window(f, output="complex")
     np.testing.assert_allclose(res.frequencies.to("Hz").value, f, rtol=1e-12)
     assert res.unit == u.dimensionless_unscaled
+
+
+def test_descending_frequency_grid_uses_explicit_axis():
+    f_up = np.linspace(0.0, 4.0, 17)
+    ts, _ = _irregular()
+    up = ts.spectral_window(f_up, output="complex")
+    down = ts.spectral_window(f_up[::-1], output="complex")
+    axis = down.frequencies.to("Hz").value
+    np.testing.assert_allclose(axis, f_up[::-1], rtol=1e-12)
+    assert axis[0] > axis[-1]  # an explicit descending axis, not f0/df
+    # values follow the given (descending) order
+    np.testing.assert_allclose(down.value, up.value[::-1], rtol=1e-12, atol=1e-15)
+
+
+def test_unsorted_times_power_matches_sorted_series():
+    t = np.array([3.0, 0.5, 7.2, 1.1, 5.0, 2.4, 9.3])
+    vals = np.arange(1.0, 8.0)
+    order = np.argsort(t)
+    unsorted_ts = TimeSeries(vals, times=t)
+    sorted_ts = TimeSeries(vals[order], times=t[order])
+    f = np.linspace(-3.0, 3.0, 41)
+    np.testing.assert_allclose(
+        unsorted_ts.spectral_window(f).value,
+        sorted_ts.spectral_window(f).value,
+        rtol=1e-12,
+        atol=1e-15,
+    )
 
 
 def test_quantity_frequencies_in_khz_are_converted():

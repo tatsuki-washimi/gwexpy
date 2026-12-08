@@ -229,9 +229,12 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         Aliasing: Lomb-Scargle suppresses, but does not remove, aliases caused
         by the sampling window. Gaps and periodic sampling produce spectral
         window sidelobes and alias peaks, so a large peak must be checked
-        against the window function (the periodogram of a constant series
-        sampled at the same times). :meth:`spectral_window` evaluates the
-        sampling window directly on a frequency grid for this check.
+        against the window function. :meth:`spectral_window` evaluates the
+        sampling window directly on a frequency grid; compare the peak
+        pattern with its ``|W(f)|^2`` (exact for a DFT, approximate for
+        Lomb-Scargle). A constant series is not a usable test signal here:
+        the generalized Lomb-Scargle fit floats the mean, so its periodogram
+        degenerates instead of reproducing the window.
 
         Frequency limit: for irregular sampling there is no single Nyquist
         frequency. Information can exist above the Nyquist frequency of the
@@ -363,7 +366,8 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
             W(f) = \frac{\sum_k w_k \, e^{-2 \pi i f t_k}}{\sum_k w_k}
 
         where :math:`t_k` are the times of the valid samples in seconds,
-        measured from the first valid sample, and :math:`w_k \ge 0` are
+        measured from the first valid sample with positive weight, and
+        :math:`w_k \ge 0` are
         weights (all ones by default). The sign convention is that of
         :meth:`fft` (NumPy's ``exp(-2j * pi * f * t)``). With positive
         weights ``W(0) = 1``.
@@ -376,13 +380,16 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
             Hz. Values must be finite and one-dimensional and non-empty; zero
             and negative frequencies are allowed (``W(-f) = conj(W(f))``).
         weights : array-like, optional
-            Non-negative finite weight per sample, with the same length as the
-            series (before invalid samples are removed). The same invalid
-            samples are removed from the weights. The sum of the weights over
-            the valid samples must be positive. Only the ratio of weights
-            matters, so scaling all weights leaves the result unchanged and a
-            sample with weight 0 is equivalent to a removed sample. Default
-            `None` means unit weights.
+            Non-negative finite real weight per sample, with the same length as
+            the series (before invalid samples are removed). Complex weights
+            and weights with a physical unit are rejected; a dimensionless
+            Quantity is accepted. The same invalid samples are removed from
+            the weights. The sum of the weights over the valid samples must be
+            positive. Only the ratio of weights matters, so scaling all
+            weights leaves the result unchanged and a sample with weight 0 is
+            equivalent to a removed sample, including for the time origin and
+            hence the phase of ``'complex'``. Default `None` means unit
+            weights.
         output : {'power', 'complex'}, optional
             ``'power'`` returns :math:`|W(f)|^2`; ``'complex'`` returns
             :math:`W(f)`. Both are dimensionless. Default ``'power'``.
@@ -403,8 +410,9 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         ValueError
             If ``output`` is not ``'power'`` or ``'complex'``; if
             ``frequencies`` is empty, not one-dimensional, non-finite or not
-            convertible to Hz; if ``weights`` has the wrong length or shape, or
-            is negative or non-finite, or sums to zero over the valid
+            convertible to Hz; if ``weights`` has the wrong length or shape, is
+            complex or carries a physical unit, is negative or non-finite, or
+            sums to zero over the valid
             samples; if the series is not one-dimensional; or if no valid
             sample remains.
 
@@ -428,11 +436,20 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         the actual sample times, not on the nominal ``dt`` grid.
 
         Time origin: times are taken in seconds relative to the first valid
-        sample. ``'power'`` does not depend on the origin, but the phase of
-        ``'complex'`` does: shifting the origin by :math:`\tau` multiplies
-        ``W(f)`` by ``exp(-2j * pi * f * tau)``. Regular series are rebuilt
-        from ``dt`` so that a large GPS ``t0`` does not lose precision;
-        irregular series are limited by the precision of their stored times.
+        sample with positive weight (so a zero-weight sample at the start
+        behaves exactly like a removed one). ``'power'`` does not depend on
+        the origin, but the phase of ``'complex'`` does: shifting the origin
+        by :math:`\tau` multiplies ``W(f)`` by ``exp(-2j * pi * f * tau)``.
+        Regular series are rebuilt from ``dt`` so that a large GPS ``t0``
+        does not lose precision; irregular series are limited by the
+        precision of their stored times.
+
+        Phase precision: the phase ``2 pi f t`` is evaluated in float64 and
+        carries an error of about ``eps * 2 pi f t``. An irregular series is
+        bound to the precision of its stored times; a float64 GPS time near
+        1.4e9 s resolves only about 2.4e-7 s, which is about 1.5e-3 rad at
+        1 kHz. ``'power'`` is largely insensitive to this, but the phase of
+        ``'complex'`` and the exact zeros of sidelobes are affected.
 
         Periodic gaps: if observations are missing periodically with period
         :math:`P` (for example a daily gap), ``W`` has sidelobes at multiples
@@ -440,10 +457,13 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         line of the spectrum. A spectral peak that sits at ``1/P`` from a
         stronger line may therefore be a window artifact.
 
-        Regular sampling: for ``N`` valid samples at a constant spacing
-        ``dt`` (no gaps), ``W`` is periodic in ``f`` with period
+        Regular sampling: if all valid sample times lie on a grid of integer
+        multiples of ``dt`` (this includes a regular grid with gaps where
+        samples are missing as NaN), ``W`` is periodic in ``f`` with period
         ``1 / dt = fs``, so ``W = 1`` at every integer multiple of ``fs``
-        (aliasing), and ``|W|^2`` is the Fejer kernel
+        (aliasing). This does not hold for jittered or otherwise irregular
+        times. For ``N`` valid samples at a constant spacing ``dt`` with no
+        gaps and unit weights, ``|W|^2`` is the Fejer kernel
         ``(sin(pi f N dt) / (N sin(pi f dt)))**2``.
 
         Memory: frequencies are processed in blocks, so the cost is
@@ -473,6 +493,17 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         if weights is None:
             w_all = np.ones(n, dtype=np.float64)
         else:
+            if isinstance(weights, u.Quantity):
+                # Weights are pure ratios: dimensionless is fine, any
+                # physical dimension is a mistake and must not be dropped.
+                try:
+                    weights = weights.to(u.dimensionless_unscaled).value
+                except u.UnitConversionError as exc:
+                    raise ValueError(
+                        f"weights must be dimensionless; got unit {weights.unit}."
+                    ) from exc
+            if np.iscomplexobj(weights):
+                raise ValueError("weights must be real, not complex.")
             try:
                 w_all = np.asarray(weights, dtype=np.float64)
             except (TypeError, ValueError) as exc:
@@ -490,13 +521,16 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         valid = np.isfinite(values) & np.isfinite(t_all)
         if not valid.any():
             raise ValueError("spectral_window needs at least one valid sample.")
-        t = t_all[valid]
-        t = t - t[0]
         w = w_all[valid]
-        w_sum = float(w.sum())
-        if not w_sum > 0:
+        # Zero-weight samples are dropped before the origin is chosen, so that
+        # a zero weight is exactly equivalent to removal (also for the phase).
+        positive = w > 0
+        if not positive.any():
             raise ValueError("weights must have a positive sum over the valid samples.")
-        w = w / w_sum
+        t = t_all[valid][positive]
+        t = t - t[0]
+        w = w[positive]
+        w = w / float(w.sum())
 
         win = _evaluate_window(t, w, freq)
         data = np.abs(win) ** 2 if output == "power" else win
