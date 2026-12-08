@@ -1119,6 +1119,81 @@ class TestRangeRead:
         with pytest.raises(TypeError, match="must be a valid Python or Numpy numeric"):
             read_timeseriesdict_ndscope_hdf5(p)
 
+    @staticmethod
+    def _write_dtype_file(path, data):
+        with h5py.File(str(path), "w") as f:
+            grp = f.create_group("K1:TEXT")
+            grp.attrs["rate_hz"] = 256.0
+            grp.attrs["gps_start"] = _RANGE_T0
+            grp.create_dataset("raw", data=data)
+
+    @pytest.mark.parametrize(
+        ("start", "end"),
+        [
+            (_RANGE_T0 + 2.0, _RANGE_T0 + 3.0),
+            (None, _RANGE_T0 + 3.0),
+            (_RANGE_T0 + 3.0, None),
+            (_RANGE_T0 + 100.0, _RANGE_T0 + 101.0),
+            (_RANGE_T0 - 5.0, _RANGE_T0 - 4.0),
+        ],
+    )
+    def test_fixed_bytes_dataset_with_bounds_matches_unbounded(
+        self, tmp_path, start, end
+    ):
+        # Fixed-length bytes ("S8") is a non-numeric HDF5 dtype like the
+        # variable-length string above: the bounds gate must not turn the
+        # unbounded TypeError into a different outcome.
+        p = tmp_path / "fixed_bytes.hdf5"
+        self._write_dtype_file(
+            p, np.array([b"s%d" % i for i in range(1024)], dtype="S8")
+        )
+
+        with pytest.raises(TypeError, match="must be a valid Python or Numpy numeric"):
+            read_timeseriesdict_ndscope_hdf5(p)
+        with pytest.raises(TypeError, match="must be a valid Python or Numpy numeric"):
+            read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+    @pytest.mark.parametrize(
+        ("start", "end"),
+        [
+            (_RANGE_T0 + 2.0, _RANGE_T0 + 3.0),
+            (None, _RANGE_T0 + 3.0),
+            (_RANGE_T0 + 3.0, None),
+            (_RANGE_T0 + 100.0, _RANGE_T0 + 101.0),
+            (_RANGE_T0 - 5.0, _RANGE_T0 - 4.0),
+        ],
+    )
+    def test_compound_dataset_with_bounds_matches_unbounded(self, tmp_path, start, end):
+        # Compound (structured) records are readable without bounds, so a
+        # bounded read must succeed too and equal the unbounded read cropped to
+        # the same window (the pre-#584 behaviour).
+        dtype = np.dtype([("a", "<f8"), ("b", "<i4")])
+        records = np.zeros(1024, dtype=dtype)
+        records["a"] = np.arange(1024, dtype="<f8") * 0.5
+        records["b"] = np.arange(1024, dtype="<i4")
+        p = tmp_path / "compound.hdf5"
+        self._write_dtype_file(p, records)
+
+        unbounded = read_timeseriesdict_ndscope_hdf5(p)
+        assert unbounded["K1:TEXT"].dtype == dtype
+        assert len(unbounded["K1:TEXT"]) == 1024
+
+        got = read_timeseriesdict_ndscope_hdf5(p, start=start, end=end)
+
+        _assert_dicts_identical(got, _legacy_range_read(p, start, end))
+        # Windows outside the span yield no channel; the others keep the
+        # structured dtype and the selected records, not just a matching shape.
+        in_span = start is None or start < _RANGE_T0 + 4.0
+        in_span = in_span and (end is None or end > _RANGE_T0)
+        if in_span:
+            i0 = 0 if start is None else int(round((start - _RANGE_T0) * 256))
+            i1 = 1024 if end is None else int(round((end - _RANGE_T0) * 256))
+            i1 = min(i1, 1024)
+            assert got["K1:TEXT"].dtype == dtype
+            np.testing.assert_array_equal(got["K1:TEXT"].value, records[i0:i1])
+        else:
+            assert got == {}
+
 
 class _CountingBytesIO(io.BytesIO):
     """In-memory file recording how many bytes HDF5 asked it to supply."""
