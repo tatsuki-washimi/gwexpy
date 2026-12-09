@@ -193,7 +193,9 @@ if PYCBC_AVAILABLE:
 else:
     print("PyCBC not available — PSD conversion demo skipped.")
 """),
-    md("The synthetic noise ASD has excess power at low frequencies and falls toward a flat high-frequency floor. This one-sided ASD estimate uses the 30 s quiet segment; frequency is in Hz and ASD is in strain / √Hz. Both axes are logarithmic, and DC is omitted."),
+    md(
+        "The synthetic noise ASD has excess power at low frequencies and falls toward a flat high-frequency floor. This one-sided ASD estimate uses the 30 s quiet segment; frequency is in Hz and ASD is in strain / √Hz. Both axes are logarithmic, and DC is omitted."
+    ),
     md("""\
 ## 4. Matched-Filter Search (BNS Template)
 
@@ -437,7 +439,9 @@ if PYCBC_AVAILABLE:
 else:
     print("PyCBC 未インストール — PSD 変換デモをスキップします。")
 """),
-    md("合成ノイズの ASD は低周波で大きく、高周波側の平坦なノイズ床に向かって低下します。この片側 ASD は静穏な30秒区間から推定しています。横軸は周波数 [Hz]、縦軸は ASD [strain / √Hz] で、両軸は対数表示、DC は除外しています。"),
+    md(
+        "合成ノイズの ASD は低周波で大きく、高周波側の平坦なノイズ床に向かって低下します。この片側 ASD は静穏な30秒区間から推定しています。横軸は周波数 [Hz]、縦軸は ASD [strain / √Hz] で、両軸は対数表示、DC は除外しています。"
+    ),
     md("""\
 ## 4. マッチトフィルター探索（BNS テンプレート）
 
