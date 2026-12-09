@@ -59,9 +59,22 @@ noise = rng.normal(0, 0.05, len(t))
 strain = s1 + s2 + noise
 ts = TimeSeries(strain, dt=1.0 / FS, name="STRAIN", unit="strain")
 
+# The configured instantaneous frequencies are the synthetic truth.
+fig, axes = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
+axes[0].plot(t, f1_t, color="tab:blue")
+axes[0].set_ylabel("Frequency [Hz]")
+axes[0].set_title("Line 1: linear frequency drift (synthetic truth)")
+axes[1].plot(t, f2_t, color="tab:orange")
+axes[1].set_ylabel("Frequency [Hz]")
+axes[1].set_xlabel("Elapsed time [s]")
+axes[1].set_title("Line 2: sinusoidal frequency wobble (synthetic truth)")
+fig.suptitle("Configured frequency trajectories")
+plt.tight_layout()
+plt.show()
+
 print(f"Duration : {DURATION} s   |  Sample rate: {FS} Hz")
-print(f"Line 1   : 58 → 62 Hz (linear drift)")
-print(f"Line 2   : 120 Hz ± 0.5 Hz (slow wobble)")
+print("Line 1   : 58 → 62 Hz (linear drift)")
+print("Line 2   : 120 Hz ± 0.5 Hz (slow wobble)")
 """
 
 SPEC_CODE = """\
@@ -284,7 +297,12 @@ EN_CELLS = [
             "| Line | Behaviour | Amplitude |\n"
             "|------|-----------|----------|\n"
             "| 1 | 58 → 62 Hz linear drift | 0.5 |\n"
-            "| 2 | 120 Hz ± 0.5 Hz sinusoidal wobble | 0.3 |"
+            "| 2 | 120 Hz ± 0.5 Hz sinusoidal wobble | 0.3 |\n"
+            "\n"
+            "The panels below plot the configured frequency trajectories `f1_t` and `f2_t` "
+            "against elapsed time in seconds, with frequency in hertz. Line 1 drifts linearly, "
+            "while Line 2 wobbles sinusoidally. These curves are the synthetic truth and provide "
+            "a reference for comparison with the later peak-tracking results."
         ),
     },
     {"cell_type": "code", "source": MOCK_DATA_CODE},
@@ -392,7 +410,11 @@ JA_CELLS = [
             "| ライン | 挙動 | 振幅 |\n"
             "|--------|------|------|\n"
             "| 1 | 58 → 62 Hz 線形ドリフト | 0.5 |\n"
-            "| 2 | 120 Hz ± 0.5 Hz 正弦波ウォブル | 0.3 |"
+            "| 2 | 120 Hz ± 0.5 Hz 正弦波ウォブル | 0.3 |\n"
+            "\n"
+            "下の各パネルは、設定した周波数軌跡 `f1_t` と `f2_t` を、経過時間（秒）に対する周波数（Hz）として示します。 "
+            "ライン 1 は線形にドリフトし、ライン 2 は正弦波状にウォブルします。これらの曲線は合成データの真値であり、 "
+            "後半のピーク追跡結果を比較するための基準です。"
         ),
     },
     {"cell_type": "code", "source": MOCK_DATA_CODE},
