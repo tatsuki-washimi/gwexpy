@@ -1,28 +1,68 @@
 # Japanese translations for GWexpy.
+# Copyright (C) 2026 GWexpy Developers
+# This file is distributed under the same license as the GWexpy project.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 12:25+0900\n"
+"PO-Revision-Date: 2026-12-09 12:30+0900\n"
+"Last-Translator: GWexpy documentation contributors\n"
 "Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
 
-#: ../../tutorials/lombscargle_irregular.ipynb
-msgid "# Lomb–Scargle: Periodicity in Irregular Data\n\n**Goal:** Recover a known sinusoidal frequency from irregular, gapped samples and check GWexpy’s result against Astropy.\n\nThe Lomb–Scargle periodogram fits sinusoids directly at each frequency, so it can use uneven observation times without interpolating onto a regular grid. The example uses synthetic displacement data, an explicit frequency grid in hertz, and a deterministic noise realization. Allow about 15 minutes."
-msgstr "# Lomb–Scargle: 不等間隔データの周期性\n\n**目的:** 不等間隔かつ欠測区間のある観測から既知の正弦波周波数を推定し、GWexpy の結果を Astropy と照合します。\n\nLomb–Scargle 周期グラムは各周波数で正弦波を直接当てはめるため、時刻を等間隔グリッドへ補間せずに不等間隔データを扱えます。この例では変位の合成データ、Hz 単位の明示的な周波数グリッド、再現可能なノイズを使います。所要時間は約 15 分です。"
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:10002
+#: 86d5a7dfdd5e461c9894e14be1b7ecf5
+msgid "Lomb–Scargle: Periodicity in Irregular Data"
+msgstr "Lomb–Scargle: 不等間隔データの周期性"
 
-#: ../../tutorials/lombscargle_irregular.ipynb
-msgid "## 1. Create irregular, gapped observations\n\nWe jitter the nominal cadence, then remove two observing intervals. These times are irregular and the missing intervals are genuine gaps; the signal values are evaluated only at retained observation times. The known tone at 1.7 Hz is the target. The smallest intervals and experiment physics should guide the search band: irregular sampling has no single Nyquist frequency."
-msgstr "## 1. 不等間隔で欠測のある観測を作る\n\n公称サンプリング間隔に揺らぎを加え、さらに 2 つの観測区間を取り除きます。時刻は不等間隔で、欠測区間を補間せず、残った観測時刻だけで信号値を計算します。既知の 1.7 Hz の正弦波が探索対象です。不等間隔データには単一のナイキスト周波数がないため、探索範囲は最小間隔と実験上の物理に基づいて決めます。"
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:10004
+#: 6d82cc16cdf44d81af58a5b429ddfc78
+msgid "**Goal:** Recover a known sinusoidal frequency from irregular, gapped samples and check GWexpy’s result against Astropy."
+msgstr "**目的:** 不等間隔かつ欠測区間のある観測から既知の正弦波周波数を推定し、GWexpy の結果を Astropy と照合します。"
 
-#: ../../tutorials/lombscargle_irregular.ipynb
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:10006
+#: 8ec194afdcd749e9bbd27327c0450a69
+msgid "The Lomb–Scargle periodogram fits sinusoids directly at each frequency, so it can use uneven observation times without interpolating onto a regular grid. The example uses synthetic displacement data, an explicit frequency grid in hertz, and a deterministic noise realization. Allow about 15 minutes."
+msgstr "Lomb–Scargle 周期グラムは各周波数で正弦波を直接当てはめるため、時刻を等間隔グリッドへ補間せずに不等間隔データを扱えます。この例では変位の合成データ、Hz 単位の明示的な周波数グリッド、再現可能なノイズを使います。所要時間は約 15 分です。"
+
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:30002
+#: 911972a25164494abcb8e46328d8518e
+msgid "1. Create irregular, gapped observations"
+msgstr "1. 不等間隔で欠測のある観測を作る"
+
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:30004
+#: d3940a60202d4dc19c7e43efda7f610f
+msgid "We jitter the nominal cadence, then remove two observing intervals. These times are irregular and the missing intervals are genuine gaps; the signal values are evaluated only at retained observation times. The known tone at 1.7 Hz is the target. The smallest intervals and experiment physics should guide the search band: irregular sampling has no single Nyquist frequency."
+msgstr "公称サンプリング間隔に揺らぎを加え、さらに 2 つの観測区間を取り除きます。時刻は不等間隔で、欠測区間を補間せず、残った観測時刻だけで信号値を計算します。既知の 1.7 Hz の正弦波が探索対象です。不等間隔データには単一のナイキスト周波数がないため、探索範囲は最小間隔と実験上の物理に基づいて決めます。"
+
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:50002
+#: e8a18f4533cb488492fb9a4a8d509625
 msgid "The plot shows the observation schedule and measured displacement. Gaps reduce coverage but do not require filling or interpolation before fitting. Here the small markers emphasize that the timestamps, rather than a continuous trace, are the data."
 msgstr "図は観測時刻と変位を示します。欠測があっても、当てはめの前に値を埋めたり補間したりする必要はありません。小さな点で示しているとおり、連続曲線ではなくタイムスタンプ付きの観測値がデータです。"
 
-#: ../../tutorials/lombscargle_irregular.ipynb
-msgid "## 2. Evaluate and verify the periodogram\n\nAn explicit grid makes the searched band and resolution visible: 0.25–8 Hz in 0.005 Hz steps. The 8 Hz upper limit leaves a margin above the injected 1.7 Hz tone while keeping this example focused; choose limits for real data from the signal physics and sampling-window behavior. A finite record has a characteristic peak width of order the inverse observing baseline; a finer grid samples the peak more densely but does not create more information.\n\nThe default `standard` normalization is dimensionless relative power. We compare the returned values with Astropy’s `LombScargle` using the same times, samples, grid, and fit options. The assertion checks numerical agreement, and the peak should lie near the injected frequency. The `psd` normalization has units of displacement² when `dy` is omitted, but is dimensionless when measurement uncertainties `dy` are supplied."
-msgstr "## 2. 周期グラムの計算と照合\n\n明示的な周波数グリッドを使うことで、探索範囲と分解能が分かります。範囲は 0.25–8 Hz、間隔は 0.005 Hz です。この例では 8 Hz を上限として 1.7 Hz の注入信号より十分高い範囲まで調べます。実データの上限は信号の物理とサンプリング窓の影響に基づいて選んでください。有限長データのピーク幅は概ね観測期間の逆数程度です。グリッドを細かくするとピークを密に標本化できますが、情報量が増えるわけではありません。\n\n既定の `standard` 正規化は無次元の相対パワーです。同じ時刻、値、グリッド、当てはめ設定で Astropy の `LombScargle` と比較します。assertion で数値的一致を確認し、最大値が注入周波数付近にあることも調べます。`psd` 正規化の単位は、`dy` を省略した場合は変位²、測定誤差 `dy` を指定した場合は無次元です。"
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:60002
+#: 53b6a89d074d47629060bf9837a7d4c0
+msgid "2. Evaluate and verify the periodogram"
+msgstr "2. 周期グラムの計算と照合"
 
-#: ../../tutorials/lombscargle_irregular.ipynb
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:60004
+#: f5e4330931954cb8b6bd4281c8319c9f
+msgid "An explicit grid makes the searched band and resolution visible: 0.25–8 Hz in 0.005 Hz steps. The 8 Hz upper limit leaves a margin above the injected 1.7 Hz tone while keeping this example focused; choose limits for real data from the signal physics and sampling-window behavior. A finite record has a characteristic peak width of order the inverse observing baseline; a finer grid samples the peak more densely but does not create more information."
+msgstr "明示的な周波数グリッドを使うことで、探索範囲と分解能が分かります。範囲は 0.25–8 Hz、間隔は 0.005 Hz です。この例では 8 Hz を上限として 1.7 Hz の注入信号より十分高い範囲まで調べます。実データの上限は信号の物理とサンプリング窓の影響に基づいて選んでください。有限長データのピーク幅は概ね観測期間の逆数程度です。グリッドを細かくするとピークを密に標本化できますが、情報量が増えるわけではありません。"
+
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:60006
+#: bbb90e8fda244f1f8c068ba4838d0777
+msgid "The default `standard` normalization is dimensionless relative power. We compare the returned values with Astropy’s `LombScargle` using the same times, samples, grid, and fit options. The assertion checks numerical agreement, and the peak should lie near the injected frequency. The `psd` normalization has units of displacement² when `dy` is omitted, but is dimensionless when measurement uncertainties `dy` are supplied."
+msgstr "既定の `standard` 正規化は無次元の相対パワーです。同じ時刻、値、グリッド、当てはめ設定で Astropy の `LombScargle` と比較します。assertion で数値的一致を確認し、最大値が注入周波数付近にあることも調べます。`psd` 正規化の単位は、`dy` を省略した場合は変位²、測定誤差 `dy` を指定した場合は無次元です。"
+
+#: ../docs_redesign/tutorials/lombscargle_irregular.ipynb:80002
+#: 620935af94214d2bba8db92470852f0b
 msgid "The peak identifies the injected 1.7 Hz oscillation. Smaller peaks can arise from noise and the sampling pattern (aliases); Lomb–Scargle does not remove sampling-window aliases. Treat a candidate as physical only after checking the cadence/gap pattern and the experiment’s plausible frequency band. Astropy’s optional `psd` normalization is not a calibrated physical density in displacement²/Hz; do not compare its magnitude directly with a Welch PSD."
 msgstr "ピークは注入した 1.7 Hz の振動を示します。小さなピークはノイズやサンプリングパターンによるエイリアスの場合があります。Lomb–Scargle はサンプリング窓によるエイリアスを除去しません。候補周波数は、観測間隔・欠測パターンと実験上妥当な周波数帯を確認して解釈してください。Astropy の任意指定 `psd` 正規化は変位²/Hz の校正済み物理密度ではないため、Welch PSD の大きさと直接比較しないでください。"
