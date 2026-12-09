@@ -64,4 +64,5 @@ intro_noise
 coherence_shared_signal
 transfer_function_known_response
 matrix_timeseries
+lombscargle_irregular
 ```
