@@ -248,12 +248,40 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         finely; it does not improve the intrinsic frequency resolution set by
         the observation duration.
 
+        Non-finite sample values propagate through the transform as they do
+        through :meth:`fft`; they are not removed or rejected.
+
         """
+        from gwexpy.types._uncertainty import (
+            suppress_uncertainty_drop_warning,
+            warn_uncertainty_dropped,
+        )
+
+        has_unc = getattr(self, "_has_uncertainty", lambda: False)()
+        if has_unc:
+            warn_uncertainty_dropped("zoom_fft", stacklevel=2)
+
+        with suppress_uncertainty_drop_warning():
+            return self._zoom_fft_impl(fn, m=m, endpoint=endpoint)
+
+    def _zoom_fft_impl(
+        self,
+        fn: tuple[float | u.Quantity, float | u.Quantity],
+        *,
+        m: int | None,
+        endpoint: bool,
+    ) -> FrequencySeries:
         self._check_regular("zoom_fft")
         if self.dt is None:
             raise ValueError("zoom_fft requires a valid sample interval")
-        if np.iscomplexobj(self.value):
-            raise ValueError("zoom_fft requires real-valued data")
+        values_array = np.asarray(self.value)
+        if values_array.dtype.kind not in "buif":
+            raise TypeError(
+                "zoom_fft requires real numeric data with a boolean, integer, "
+                "or floating-point dtype"
+            )
+        if values_array.size == 0:
+            raise ValueError("zoom_fft requires at least one sample")
         if len(fn) != 2:
             raise ValueError("fn must contain exactly two frequency limits")
 

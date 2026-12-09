@@ -9,7 +9,8 @@
   normalization and sample-relative phase follow the default GWpy-backed
   `fft()` convention; the time epoch remains metadata. Denser frequency
   sampling does not increase the intrinsic resolution set by the observation
-  duration.
+  duration. Uncertainty metadata is dropped with the standard transformation
+  warning; non-finite samples propagate as they do through `fft()`.
 - `TimeSeries.lombscargle()` computes the generalized Lomb-Scargle
   periodogram of regularly or irregularly sampled data by wrapping
   `astropy.timeseries.LombScargle`, and returns a `FrequencySeries` (#986).

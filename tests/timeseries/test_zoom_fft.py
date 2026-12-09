@@ -1,5 +1,7 @@
 """Scientific checks for the selected-band Fourier transform."""
 
+import warnings
+
 import numpy as np
 import pytest
 from astropy import units as u
@@ -85,7 +87,7 @@ def test_zoom_fft_requires_regular_sampling():
 def test_zoom_fft_requires_two_frequency_limits_and_real_data():
     with pytest.raises(ValueError, match="exactly two"):
         TimeSeries(np.ones(64), sample_rate=64).zoom_fft((1 * u.Hz,), m=10)
-    with pytest.raises(ValueError, match="real-valued"):
+    with pytest.raises(TypeError, match="real numeric data"):
         TimeSeries(np.ones(64, dtype=complex), sample_rate=64).zoom_fft(
             (1 * u.Hz, 2 * u.Hz), m=10
         )
@@ -95,3 +97,59 @@ def test_zoom_fft_default_grid_matches_scipy_endpoint_convention():
     series = TimeSeries(np.ones(64), sample_rate=64)
     result = series.zoom_fft((4 * u.Hz, 12 * u.Hz), m=8)
     np.testing.assert_allclose(result.frequencies.to_value(u.Hz), 4 + np.arange(8))
+
+
+def test_zoom_fft_warns_once_when_dropping_uncertainty():
+    series = TimeSeries(np.arange(64, dtype=float), sample_rate=64, unit="m")
+    series._set_uncertainty(lower=series.copy(), upper=series.copy())
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = series.zoom_fft((1 * u.Hz, 8 * u.Hz), m=32)
+
+    uncertainty_warnings = [
+        warning for warning in caught if "Uncertainty metadata" in str(warning.message)
+    ]
+    assert len(uncertainty_warnings) == 1
+    assert "zoom_fft" in str(uncertainty_warnings[0].message)
+    assert series._has_uncertainty()
+    assert not result._has_uncertainty()
+
+
+def test_zoom_fft_rejects_object_dtype_before_scipy():
+    values = np.array([complex(index, 1) for index in range(64)], dtype=object)
+    series = TimeSeries(values, sample_rate=64)
+    assert series.value.dtype.kind == "O"
+
+    with pytest.raises(TypeError, match="real numeric data"):
+        series.zoom_fft((1 * u.Hz, 8 * u.Hz), m=32)
+
+
+@pytest.mark.parametrize(
+    "dtype", [np.bool_, np.int16, np.float16, np.float32, np.float64, np.longdouble]
+)
+def test_zoom_fft_accepts_real_numeric_dtypes(dtype):
+    values = (np.arange(64) % 2).astype(dtype)
+    series = TimeSeries(values, sample_rate=64)
+
+    result = series.zoom_fft((1 * u.Hz, 8 * u.Hz), m=32)
+
+    assert np.all(np.isfinite(result.value))
+
+
+def test_zoom_fft_propagates_nan_samples_like_fft():
+    values = np.ones(64)
+    values[10] = np.nan
+    series = TimeSeries(values, sample_rate=64)
+
+    zoom = series.zoom_fft((1 * u.Hz, 8 * u.Hz), m=32)
+    standard = series.fft()
+
+    assert np.all(np.isnan(zoom.value))
+    assert np.all(np.isnan(standard.value))
+
+
+def test_zoom_fft_rejects_empty_input_explicitly():
+    series = TimeSeries([], sample_rate=64)
+    with pytest.raises(ValueError, match="at least one sample"):
+        series.zoom_fft((1 * u.Hz, 8 * u.Hz))
