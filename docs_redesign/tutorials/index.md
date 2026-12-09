@@ -35,6 +35,7 @@ Use the installation instructions for any additional packages named by a lesson.
 | [ASD and coherence: shared signal](coherence_shared_signal.ipynb) | TimeSeries and noise generation | Compare channel ASDs and find where shared content raises coherence |
 | [Transfer function: known response](transfer_function_known_response.ipynb) | TimeSeries and frequency response | Estimate a low-pass response and compare its magnitude and phase with the analytic model |
 | [TimeSeriesMatrix basics](matrix_timeseries.ipynb) | TimeSeriesDict and multi-channel analysis | Organize aligned channels in a matrix container |
+| [Lomb–Scargle: irregular data](lombscargle_irregular.ipynb) | TimeSeries and frequency in hertz | Recover a known periodic signal from irregular, gapped samples and compare with Astropy |
 
 After a lesson, adapt a [case study](../how-to/case-studies/index.md) or consult the [API reference](../reference/index.md) for parameter details.
 

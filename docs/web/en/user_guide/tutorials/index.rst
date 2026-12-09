@@ -97,6 +97,7 @@ Statistical analysis and advanced transforms.
 - :doc:`Correlation Analysis: Statistical Methods <advanced_correlation>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`ML Preprocessing: Individual Methods <ml_preprocessing_methods>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Linear Algebra: Gravitational Wave Analysis <advanced_linear_algebra>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Lomb–Scargle: Irregular Data <lombscargle_irregular>` :bdg-primary:`Intermediate` :bdg-secondary:`15 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Non-Gaussian Noise Analysis: Rayleigh and Gaussian-Chi <rayleigh_gauch_tutorial>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Coupling Analysis: Multi-Channel Coupling <advanced_coupling>` :bdg-primary:`Advanced` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Decomposition Analysis: PCA, ICA, and Eigenmodes <advanced_decomposition>` :bdg-primary:`Advanced` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
@@ -178,6 +179,7 @@ Table-based analysis for time segments.
    field_advanced_integration
    field_dem_spatial_spectrum
    field_layered_visualization
+   lombscargle_irregular
    rayleigh_gauch_tutorial
    advanced_coupling
    advanced_decomposition
