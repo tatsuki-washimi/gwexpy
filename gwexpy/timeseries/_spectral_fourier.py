@@ -205,6 +205,120 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         raise ValueError(f"Unknown mode: {mode}")
 
     @inherits_time_reference
+    def zoom_fft(
+        self,
+        fn: tuple[float | u.Quantity, float | u.Quantity],
+        m: int | None = None,
+        *,
+        endpoint: bool = False,
+    ) -> FrequencySeries:
+        """Evaluate the one-sided DFT on a dense, selected frequency band.
+
+        Parameters
+        ----------
+        fn : 2-tuple of float or `~astropy.units.Quantity`
+            Increasing band limits in Hz, matching SciPy's ``fn`` argument.
+            Plain numbers are interpreted as Hz. The band must lie between
+            DC and Nyquist, inclusive.
+        m : int, optional
+            Number of output frequencies. Defaults to the input sample count,
+            following :func:`scipy.signal.zoom_fft`.
+        endpoint : bool, optional
+            Include ``f2`` in the output grid. Defaults to SciPy's
+            ``False``; set it to ``True`` to include the upper band limit.
+
+        Returns
+        -------
+        `FrequencySeries`
+            Complex one-sided amplitude spectrum for real-valued input,
+            with the same physical unit as the input data.
+
+        Notes
+        -----
+        The frequency grid follows SciPy's endpoint rule. The values use the
+        normalization and one-sided scaling of the default :meth:`fft`:
+        the forward sum uses sample indices relative to the first sample,
+        is divided by the number of input samples, and every bin except DC
+        is doubled (including even-length Nyquist, matching the current
+        GWpy-backed default). The epoch is retained as metadata and does not
+        rotate the complex phase. SciPy's endpoint-inclusive grid requires at
+        least two output samples.
+
+        A denser grid samples the same finite-duration Fourier transform more
+        finely; it does not improve the intrinsic frequency resolution set by
+        the observation duration.
+
+        """
+        self._check_regular("zoom_fft")
+        if self.dt is None:
+            raise ValueError("zoom_fft requires a valid sample interval")
+        if np.iscomplexobj(self.value):
+            raise ValueError("zoom_fft requires real-valued data")
+        if len(fn) != 2:
+            raise ValueError("fn must contain exactly two frequency limits")
+
+        def _hz(value: float | u.Quantity, name: str) -> float:
+            if isinstance(value, u.Quantity):
+                try:
+                    result = float(value.to_value(u.Hz))
+                except u.UnitConversionError as exc:
+                    raise ValueError(f"{name} must be a frequency") from exc
+            else:
+                result = float(value)
+            if not np.isfinite(result):
+                raise ValueError(f"{name} must be finite")
+            return result
+
+        low = _hz(fn[0], "fn[0]")
+        high = _hz(fn[1], "fn[1]")
+        if low < 0 or high <= low:
+            raise ValueError("Require 0 <= f1 < f2")
+        sample_rate = float(self.sample_rate.to_value(u.Hz))
+        nyquist = sample_rate / 2
+        if high > nyquist:
+            raise ValueError("f2 must not exceed the Nyquist frequency")
+        if m is None:
+            m = len(self)
+        if isinstance(m, (bool, np.bool_)) or not isinstance(m, (int, np.integer)):
+            raise ValueError("m must be a positive integer")
+        if m < 1:
+            raise ValueError("m must be a positive integer")
+        if endpoint and m < 2:
+            raise ValueError("endpoint=True requires m >= 2")
+
+        try:
+            from scipy.signal import zoom_fft as scipy_zoom_fft
+        except ImportError as exc:
+            raise ImportError("scipy is required for zoom_fft") from exc
+
+        values = scipy_zoom_fft(
+            self.value,
+            (low, high),
+            m=int(m),
+            fs=sample_rate,
+            endpoint=endpoint,
+        ) / len(self)
+        frequencies = (
+            np.linspace(low, high, int(m), endpoint=True)
+            if endpoint
+            else low + np.arange(int(m)) * (high - low) / int(m)
+        )
+        scale = np.full(int(m), 2.0)
+        scale[frequencies == 0] = 1.0
+        values = values * scale
+
+        frequency_series_class = ConverterRegistry.get_constructor("FrequencySeries")
+        result = frequency_series_class(
+            values,
+            frequencies=frequencies * u.Hz,
+            unit=self.unit,
+            name=self.name,
+            channel=self.channel,
+            epoch=self.epoch,
+        )
+        return result
+
+    @inherits_time_reference
     def _fft_gwpy(
         self, nfft: NumberLike | None = None, **kwargs: Any
     ) -> FrequencySeries:
