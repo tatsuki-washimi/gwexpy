@@ -248,8 +248,15 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         finely; it does not improve the intrinsic frequency resolution set by
         the observation duration.
 
-        Non-finite sample values propagate through the transform as they do
-        through :meth:`fft`; they are not removed or rejected.
+        The computed sample rate and every grid coordinate must be finite.
+        Multi-point grids must also be strictly increasing after floating-point
+        representation; requests finer than representable frequency spacing
+        raise `ValueError`.
+
+        Non-finite sample values can produce non-finite transform results;
+        they are not removed or rejected. Their exact propagation can differ
+        from :meth:`fft` because the selected-frequency evaluation follows a
+        separate numerical path.
 
         """
         from gwexpy.types._uncertainty import (
@@ -302,6 +309,8 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         if low < 0 or high <= low:
             raise ValueError("Require 0 <= f1 < f2")
         sample_rate = float(self.sample_rate.to_value(u.Hz))
+        if not np.isfinite(sample_rate) or sample_rate <= 0:
+            raise ValueError("zoom_fft requires a finite, positive sample rate")
         nyquist = sample_rate / 2
         if high > nyquist:
             raise ValueError("f2 must not exceed the Nyquist frequency")
@@ -313,6 +322,19 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
             raise ValueError("m must be a positive integer")
         if endpoint and m < 2:
             raise ValueError("endpoint=True requires m >= 2")
+
+        frequencies = (
+            np.linspace(low, high, int(m), endpoint=True)
+            if endpoint
+            else low + np.arange(int(m)) * ((high - low) / int(m))
+        )
+        if not np.all(np.isfinite(frequencies)):
+            raise ValueError("zoom_fft frequency grid must be finite")
+        if int(m) > 1 and np.any(np.diff(frequencies) <= 0):
+            raise ValueError(
+                "zoom_fft frequency grid must be strictly increasing at "
+                "floating-point precision"
+            )
 
         try:
             from scipy.signal import zoom_fft as scipy_zoom_fft
@@ -326,11 +348,6 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
             fs=sample_rate,
             endpoint=endpoint,
         ) / len(self)
-        frequencies = (
-            np.linspace(low, high, int(m), endpoint=True)
-            if endpoint
-            else low + np.arange(int(m)) * ((high - low) / int(m))
-        )
         scale = np.full(int(m), 2.0)
         scale[frequencies == 0] = 1.0
         values = values * scale

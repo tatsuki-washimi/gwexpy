@@ -165,3 +165,18 @@ def test_zoom_fft_half_open_grid_stays_finite_for_large_hz_values():
     assert np.all(np.isfinite(frequencies))
     assert np.all(np.diff(frequencies) > 0)
     np.testing.assert_allclose(frequencies, expected, rtol=1e-15)
+
+
+def test_zoom_fft_rejects_unrepresentable_sample_rate():
+    series = TimeSeries(np.arange(8, dtype=float), dt=1e-309)
+
+    with pytest.warns(RuntimeWarning, match="overflow"):
+        with pytest.raises(ValueError, match="finite, positive sample rate"):
+            series.zoom_fft((1e308, 1.1e308), m=8)
+
+
+def test_zoom_fft_rejects_unrepresentable_frequency_spacing():
+    series = TimeSeries(np.arange(8, dtype=float), dt=1e-18)
+
+    with pytest.raises(ValueError, match="strictly increasing"):
+        series.zoom_fft((1e16, 1e16 + 2), m=8, endpoint=False)

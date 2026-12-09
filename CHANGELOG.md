@@ -10,7 +10,8 @@
   `fft()` convention; the time epoch remains metadata. Denser frequency
   sampling does not increase the intrinsic resolution set by the observation
   duration. Uncertainty metadata is dropped with the standard transformation
-  warning; non-finite samples propagate as they do through `fft()`.
+  warning; non-finite samples can produce non-finite results and are neither
+  removed nor rejected.
 - `TimeSeries.lombscargle()` computes the generalized Lomb-Scargle
   periodogram of regularly or irregularly sampled data by wrapping
   `astropy.timeseries.LombScargle`, and returns a `FrequencySeries` (#986).
