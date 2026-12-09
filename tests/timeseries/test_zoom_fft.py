@@ -153,3 +153,15 @@ def test_zoom_fft_rejects_empty_input_explicitly():
     series = TimeSeries([], sample_rate=64)
     with pytest.raises(ValueError, match="at least one sample"):
         series.zoom_fft((1 * u.Hz, 8 * u.Hz))
+
+
+def test_zoom_fft_half_open_grid_stays_finite_for_large_hz_values():
+    series = TimeSeries(np.arange(8, dtype=float), dt=1e-308)
+
+    result = series.zoom_fft((1e307, 5e307), m=8, endpoint=False)
+
+    expected = 1e307 + np.arange(8) * (4e307 / 8)
+    frequencies = result.frequencies.to_value(u.Hz)
+    assert np.all(np.isfinite(frequencies))
+    assert np.all(np.diff(frequencies) > 0)
+    np.testing.assert_allclose(frequencies, expected, rtol=1e-15)

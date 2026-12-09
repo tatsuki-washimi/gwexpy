@@ -329,7 +329,7 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         frequencies = (
             np.linspace(low, high, int(m), endpoint=True)
             if endpoint
-            else low + np.arange(int(m)) * (high - low) / int(m)
+            else low + np.arange(int(m)) * ((high - low) / int(m))
         )
         scale = np.full(int(m), 2.0)
         scale[frequencies == 0] = 1.0
