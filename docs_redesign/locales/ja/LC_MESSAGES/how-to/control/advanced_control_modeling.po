@@ -55,6 +55,10 @@ msgid ""
 "domination or unmodeled dynamics."
 msgstr "低コヒーレンス点は雑音優勢または非線形性の疑いがあるので、そこを含めてしまうとプラントの物理量より推定器の都合をフィットしてしまいます。"
 
+#: ../../how-to/control/advanced_control_modeling.ipynb:40006
+msgid "The plot below shows the measured coherence (dimensionless) against frequency in Hz. Orange markers identify exactly the bins selected by `mask` and used in `f_fit`: frequencies from 1 to 200 Hz with coherence at least 0.9. The guide lines show those same frequency limits and coherence threshold."
+msgstr "下の図は、測定コヒーレンス（無次元）を周波数 [Hz] に対して示します。オレンジ色の点は `mask` で選択され `f_fit` に入る周波数ビンそのものです。条件は 1～200 Hz かつコヒーレンス 0.9 以上で、ガイド線は同じ周波数範囲としきい値を示します。"
+
 #: ../../how-to/control/advanced_control_modeling.ipynb:60002
 #: 2b2413972bd541a2bbcf9398af08f093
 msgid "2. Fit a resonator model"
