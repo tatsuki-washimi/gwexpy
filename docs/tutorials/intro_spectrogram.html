@@ -458,7 +458,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/85f2adc61b9cada18ee2f3387c4692c4907f1b98">85f2adc6</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/528c9a7f705e154d8d436c215815050c0781a0f1">528c9a7f</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -552,7 +552,7 @@ Freq range: [0.0 ... 65.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/a32a029001529b3dc4944a99add1d63e5ec80abb05df1968d5185d9963f4adf5.png" src="../_images/a32a029001529b3dc4944a99add1d63e5ec80abb05df1968d5185d9963f4adf5.png" />
+<img alt="../_images/65ac847f1ae4fdd726873fa575af3badde5a2ac617feadfecf886971a308a4fe.png" src="../_images/65ac847f1ae4fdd726873fa575af3badde5a2ac617feadfecf886971a308a4fe.png" />
 </div>
 </div>
 <p><strong>What to look at:</strong> the spectrogram of the 10 Hz signal (<code class="docutils literal notranslate"><span class="pre">spec1</span></code>). The x axis is time in seconds (0-20 s, ten 2 s strides), the y axis is frequency in Hz on a log scale (1-64 Hz; the 0 Hz bin cannot be drawn on a log axis), and the color bar shows the power spectral density in strain²/Hz on a log scale from 1e-6 to 1. The 10 Hz sine appears as one bright horizontal band that stays at the same frequency in every stride, and its brightest bin reaches about 0.4 strain²/Hz. Everything else is the background from the added white noise: it scatters from bin to bin, mostly between about 5e-5 and 3e-4 strain²/Hz (median about 1.4e-4 over the bins outside 8-12 Hz) and never reaches 1e-3.</p>
@@ -630,7 +630,7 @@ Cropped range: [4.0 ... 14.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/4095dad618fb80d7ec97e51e016cc4b2f9250bab8b174d9461fabec76315d3ac.png" src="../_images/4095dad618fb80d7ec97e51e016cc4b2f9250bab8b174d9461fabec76315d3ac.png" />
+<img alt="../_images/f1a0a18eb705fd2e6d5ef9f230e24dc0f8685daded02304c10641406618f2bb3.png" src="../_images/f1a0a18eb705fd2e6d5ef9f230e24dc0f8685daded02304c10641406618f2bb3.png" />
 </div>
 </div>
 <p><strong>What to look at:</strong> the first spectrogram before (top) and after (bottom) <code class="docutils literal notranslate"><span class="pre">spec_list.crop(5,</span> <span class="pre">15)</span></code>, on shared axes and the same color scale (1e-6 to 1 strain²/Hz), so the only difference is which time bins exist. The cropped panel keeps five of the ten 2 s bins and leaves the rest blank, while the 10 Hz band and the noise floor in the kept bins are unchanged. The cut follows the 2 s bin grid, so its edges are the ‘Cropped range’ printed above and not exactly 5 s and 15 s. The frequency axis is not affected by <code class="docutils literal notranslate"><span class="pre">crop</span></code>.</p>
@@ -683,7 +683,7 @@ Cropped yspan: [0.0 ... 40.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/9ec31843838817ed1b19fd6026c5be33084b681601de077898b31097650fe4a1.png" src="../_images/9ec31843838817ed1b19fd6026c5be33084b681601de077898b31097650fe4a1.png" />
+<img alt="../_images/935829e04fddb965fbacbc7ebae9b186fe11efeb7fc8b69e79cf109ba5a18d53.png" src="../_images/935829e04fddb965fbacbc7ebae9b186fe11efeb7fc8b69e79cf109ba5a18d53.png" />
 </div>
 </div>
 <p><strong>What to look at:</strong> the third spectrogram (the 50 Hz signal) before (top) and after (bottom) <code class="docutils literal notranslate"><span class="pre">spec_list.crop_frequencies(0,</span> <span class="pre">40)</span></code>, with a linear frequency axis (0-64 Hz), shared axes and the same color scale (1e-6 to 1 strain²/Hz). The original shows the 50 Hz band. The cropped panel keeps only the bins from 0 Hz up to the 40 Hz limit (the ‘Cropped yspan’ printed above); the region above 40 Hz is blank because the y axis is shared, and the 50 Hz band is gone because it lies outside the kept range. Only the noise floor remains, and the time axis is unchanged.</p>
@@ -721,7 +721,7 @@ Internally, it uses <code class="docutils literal notranslate"><span class="pre"
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/8cc908375f88f2ba67d8c0c11b9ee200f4cfdd218cbec3f995e74e1ab6a638e8.png" src="../_images/8cc908375f88f2ba67d8c0c11b9ee200f4cfdd218cbec3f995e74e1ab6a638e8.png" />
+<img alt="../_images/55050ae8a2e6fc434b86d255b8ecec3dd5ab81e03794a9dee97637d493022e8f.png" src="../_images/55050ae8a2e6fc434b86d255b8ecec3dd5ab81e03794a9dee97637d493022e8f.png" />
 </div>
 </div>
 <p><strong>What to look at:</strong> this call draws all three spectrograms on a single pair of axes, not one panel per key: a <code class="docutils literal notranslate"><span class="pre">SpectrogramDict</span></code> is plotted without <code class="docutils literal notranslate"><span class="pre">separate=True</span></code> unless you pass it, so <code class="docutils literal notranslate"><span class="pre">sharex</span></code> / <code class="docutils literal notranslate"><span class="pre">sharey</span></code> have nothing to share here. The spectrograms are drawn on top of each other in key order, so the only band visible, at about 50 Hz, belongs to the last key, <code class="docutils literal notranslate"><span class="pre">high_freq</span></code>; the 10 Hz and 30 Hz bands of <code class="docutils literal notranslate"><span class="pre">low_freq</span></code> and <code class="docutils literal notranslate"><span class="pre">mid_freq</span></code> are hidden underneath. The color bar is in strain²/Hz. The next figure passes <code class="docutils literal notranslate"><span class="pre">separate=True</span></code> to show each key in its own panel.</p>
@@ -750,7 +750,7 @@ Internally, it uses <code class="docutils literal notranslate"><span class="pre"
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/30eb74d32df861919b0d4a337ef0aceebf274e2f967a39dcfc51bbe99bc98f67.png" src="../_images/30eb74d32df861919b0d4a337ef0aceebf274e2f967a39dcfc51bbe99bc98f67.png" />
+<img alt="../_images/15f0f86f68be4122d40b8d29ab2671faafc3856fbfe7a38d7987316b5663e705.png" src="../_images/15f0f86f68be4122d40b8d29ab2671faafc3856fbfe7a38d7987316b5663e705.png" />
 </div>
 </div>
 <p><strong>What to look at:</strong> one panel per key of <code class="docutils literal notranslate"><span class="pre">spec_dict</span></code>, from top to bottom <code class="docutils literal notranslate"><span class="pre">low_freq</span></code>, <code class="docutils literal notranslate"><span class="pre">mid_freq</span></code> and <code class="docutils literal notranslate"><span class="pre">high_freq</span></code>, on a shared time axis (0-20 s), a shared log frequency axis (1-64 Hz) and the same color scale (1e-6 to 1 strain²/Hz). Each panel has one bright horizontal band at its own signal frequency (10 Hz, 30 Hz and 50 Hz respectively) that stays constant in time, above the same scattered background (mostly between about 5e-5 and 3e-4 strain²/Hz), so the three spectrograms can be compared directly.</p>
@@ -809,10 +809,10 @@ Freq axis shape: (65,)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x7658e4df9b90&gt;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x759aad36fa90&gt;
 </pre></div>
 </div>
-<img alt="../_images/642bd8276bcd22c482703de6a52418ecb600019ce74551b24e81a98bdc850168.png" src="../_images/642bd8276bcd22c482703de6a52418ecb600019ce74551b24e81a98bdc850168.png" />
+<img alt="../_images/fe9762de1a27c6186942b2c573310417c19a2c09564e1431e3fbe24a169dc1ec.png" src="../_images/fe9762de1a27c6186942b2c573310417c19a2c09564e1431e3fbe24a169dc1ec.png" />
 </div>
 </div>
 <p><strong>What to look at:</strong> the time-averaged power spectral density of each channel in <code class="docutils literal notranslate"><span class="pre">matrix</span></code>, obtained with <code class="docutils literal notranslate"><span class="pre">matrix.value.mean(axis=1)</span></code>. The array is ordered <code class="docutils literal notranslate"><span class="pre">(Channels,</span> <span class="pre">Time,</span> <span class="pre">Frequency)</span></code>, so averaging over axis 1 removes the time axis and leaves one spectrum of 65 bins (0-64 Hz, 1 Hz spacing) per channel. The x axis is frequency in Hz (linear) and the y axis is the power spectral density in strain²/Hz (log). Channel 0, 1 and 2 peak at 10 Hz, 30 Hz and 50 Hz, which confirms that the channel order of the matrix follows <code class="docutils literal notranslate"><span class="pre">spec_list</span></code>. That axis 1 is the time axis follows from the array shape <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">10,</span> <span class="pre">65)</span></code> and from the axis that <code class="docutils literal notranslate"><span class="pre">mean(axis=1)</span></code> averages over, not from the peaks. Away from the peaks the time-averaged spectra sit at about 1.5e-4 strain²/Hz (median 1.4e-4 to 1.6e-4 over the three channels, outside the peak bins); this is an average over the ten strides, so it is smoother than the bin-to-bin scatter in the spectrograms, and it agrees with the white-noise level 2σ²/fs of about 1.6e-4 for σ = 0.1 sampled at 128 Hz.</p>
