@@ -129,6 +129,8 @@ discrete frequencies while the detector is locked.  Each frequency step
 typically lasts 30–120 s.
 
 We synthesise an injection campaign with 6 frequencies spanning 10–1000 Hz.
+
+The schedule shows the configured injection frequencies and time spans. Gaps between lines mark intervals with no injection.
 """),
     code("""\
 inj_freqs = np.array([10.0, 30.0, 100.0, 200.0, 500.0, 1000.0])
