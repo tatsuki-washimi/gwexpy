@@ -236,6 +236,25 @@ msgstr ""
 "**よくある誤り**: "
 "低周波のピークをすべてシューマン構造として扱うこと。局所的な磁気ラインや人為的なコム状ノイズも同じ帯域に存在しうるため、後続の節では周波数だけでなく、線幅・共分散・時間的コヒーレンスに着目します。"
 
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:50002
+msgid "Synthetic magnetometer waveform in the time domain (first 2 seconds)"
+msgstr "時間領域の合成磁力計波形 (最初の2秒)"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:50004
+msgid ""
+"The figure below shows the first 2 s of the seeded synthetic series `mag` "
+"generated above. This time-domain view shows the waveform amplitude and "
+"short-time fluctuations before spectral estimation; it does not by itself "
+"separate the individual Schumann modes. The ASD estimated next complements "
+"it by showing how power is distributed in frequency, where the resonance "
+"peaks appear."
+msgstr ""
+"下の図は、上のセルで生成したシード付き合成時系列 `mag` の最初の2秒を示します。"
+"この時間領域の表示は、スペクトル推定の前に波形の振幅と短時間の揺らぎを示すもので、"
+"個々のシューマンモードをそれ自体で分離するものではありません。"
+"次に推定するASDは、電力が周波数方向にどう分布しているかを示すことでこの表示を補完し、"
+"共鳴ピークが現れる様子を確認できます。"
+
 #: ../../how-to/case-studies/case_schumann_resonance.ipynb:70002
 #: 5ce113582df046348bca2803c261dd58
 msgid "2. Bootstrap PSD Estimation"

@@ -163,6 +163,38 @@ mag = TimeSeries(x, dt=1.0 / fs, unit=u.nT,
 print(f"Duration: {T:.0f} s | fs: {fs} Hz | N: {n:,}")
 """,
     ),
+    # ── Time-domain waveform ───────────────────────────────────────────────
+    (
+        "markdown",
+        """\
+### Synthetic magnetometer waveform in the time domain (first 2 seconds)
+
+The figure below shows the first 2 s of the seeded synthetic series `mag`
+generated above. This time-domain view shows the waveform amplitude and
+short-time fluctuations before spectral estimation; it does not by itself
+separate the individual Schumann modes. The ASD estimated next complements
+it by showing how power is distributed in frequency, where the resonance
+peaks appear.
+""",
+    ),
+    (
+        "code",
+        """\
+# Opening 2 s of the seeded synthetic series (before spectral estimation)
+preview_seconds = 2.0
+n_preview = int(round(preview_seconds * fs))
+t_preview = np.arange(n_preview) / fs
+
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(t_preview, mag.value[:n_preview], lw=0.8, color='steelblue')
+ax.set_xlim(0, preview_seconds)
+ax.set_xlabel('Relative time [s]')
+ax.set_ylabel('Magnetic field [nT]')
+ax.set_title('Synthetic magnetometer waveform (first 2 s)')
+plt.tight_layout()
+plt.show()
+""",
+    ),
     # ── Quick-look ASD ─────────────────────────────────────────────────────
     (
         "code",
@@ -575,6 +607,36 @@ x = np.fft.irfft(amp * Z, n=n)
 mag = TimeSeries(x, dt=1.0 / fs, unit=u.nT,
                  name="K1:PEM-MAG_EXV_EAST_X_DQ", t0=0)
 print(f"継続時間: {T:.0f} s | fs: {fs} Hz | N: {n:,}")
+""",
+    ),
+    (
+        "markdown",
+        """\
+### 時間領域の合成磁力計波形 (最初の2秒)
+
+下の図は、上のセルで生成したシード付き合成時系列 `mag` の最初の2秒を示します。
+この時間領域の表示は、スペクトル推定の前に波形の振幅と短時間の揺らぎを示すもので、
+個々のシューマンモードをそれ自体で分離するものではありません。
+次に推定するASDは、電力が周波数方向にどう分布しているかを示すことでこの表示を補完し、
+共鳴ピークが現れる様子を確認できます。
+""",
+    ),
+    (
+        "code",
+        """\
+# シード付き合成時系列の冒頭2秒 (スペクトル推定の前)
+preview_seconds = 2.0
+n_preview = int(round(preview_seconds * fs))
+t_preview = np.arange(n_preview) / fs
+
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(t_preview, mag.value[:n_preview], lw=0.8, color='steelblue')
+ax.set_xlim(0, preview_seconds)
+ax.set_xlabel('Relative time [s]')
+ax.set_ylabel('Magnetic field [nT]')
+ax.set_title('Synthetic magnetometer waveform (first 2 s)')
+plt.tight_layout()
+plt.show()
 """,
     ),
     (
