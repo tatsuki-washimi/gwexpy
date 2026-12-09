@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/dd147546f1cc305a46415fa39bd8453a7fa43cc0">dd147546</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/ccff53f145746289bbfb780bd42469e2060f6427">ccff53f1</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -4651,8 +4651,12 @@ the first time afterwards does not recover precision already lost.</p>
 <p>Aliasing: Lomb-Scargle suppresses, but does not remove, aliases caused
 by the sampling window. Gaps and periodic sampling produce spectral
 window sidelobes and alias peaks, so a large peak must be checked
-against the window function (the periodogram of a constant series
-sampled at the same times).</p>
+against the window function. <code class="xref py py-meth docutils literal notranslate"><span class="pre">spectral_window()</span></code> evaluates the
+sampling window directly on a frequency grid; compare the peak
+pattern with its <code class="docutils literal notranslate"><span class="pre">|W(f)|^2</span></code> (exact for a DFT, approximate for
+Lomb-Scargle). A constant series is not a usable test signal here:
+the generalized Lomb-Scargle fit floats the mean, so its periodogram
+degenerates instead of reproducing the window.</p>
 <p>Frequency limit: for irregular sampling there is no single Nyquist
 frequency. Information can exist above the Nyquist frequency of the
 average sample spacing, and the default <code class="docutils literal notranslate"><span class="pre">nyquist_factor=5</span></code> only
@@ -6315,6 +6319,124 @@ read if <code class="docutils literal notranslate"><span class="pre">bins</span>
 <li><p><code class="docutils literal notranslate"><span class="pre">'median'</span></code> : a median average of overlapping periodograms</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'welch'</span></code> : a mean average of overlapping periodograms</p></li>
 </ul>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">spectral_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'power'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="gwexpy.frequencyseries.FrequencySeries.html#gwexpy.frequencyseries.FrequencySeries" title="gwexpy.frequencyseries.FrequencySeries"><span class="pre">FrequencySeries</span></a></span></span></dt>
+<dd><p>Evaluate the sampling window of the valid samples on a frequency grid.</p>
+<p>The (complex) spectral window is</p>
+<div class="math notranslate nohighlight">
+\[W(f) = \frac{\sum_k w_k \, e^{-2 \pi i f t_k}}{\sum_k w_k}\]</div>
+<p>where <span class="math notranslate nohighlight">\(t_k\)</span> are the times of the valid samples in seconds,
+measured from the first valid sample with positive weight, and
+<span class="math notranslate nohighlight">\(w_k \ge 0\)</span> are
+weights (all ones by default). The sign convention is that of
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">fft()</span></code> (NumPy's <code class="docutils literal notranslate"><span class="pre">exp(-2j</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">f</span> <span class="pre">*</span> <span class="pre">t)</span></code>). With positive
+weights <code class="docutils literal notranslate"><span class="pre">W(0)</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">パラメータ<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frequencies</strong> (<cite>~astropy.units.Quantity</cite> or array-like) -- Frequencies at which to evaluate the window (required). A
+Quantity must be convertible to Hz; plain numbers are taken as
+Hz. Values must be finite and one-dimensional and non-empty; zero
+and negative frequencies are allowed (<code class="docutils literal notranslate"><span class="pre">W(-f)</span> <span class="pre">=</span> <span class="pre">conj(W(f))</span></code>).</p></li>
+<li><p><strong>weights</strong> (<em>array-like</em><em>, </em><em>optional</em>) -- Non-negative finite real weight per sample, with the same length as
+the series (before invalid samples are removed). Complex weights
+and weights with a physical unit are rejected; a dimensionless
+Quantity is accepted. The same invalid samples are removed from
+the weights. The sum of the weights over the valid samples must be
+positive. Only the ratio of weights matters, so scaling all
+weights leaves the result unchanged and a sample with weight 0 is
+equivalent to a removed sample, including for the time origin and
+hence the phase of <code class="docutils literal notranslate"><span class="pre">'complex'</span></code>. Default <cite>None</cite> means unit
+weights.</p></li>
+<li><p><strong>output</strong> (<em>{'power'</em><em>, </em><em>'complex'}</em><em>, </em><em>optional</em>) -- <code class="docutils literal notranslate"><span class="pre">'power'</span></code> returns <span class="math notranslate nohighlight">\(|W(f)|^2\)</span>; <code class="docutils literal notranslate"><span class="pre">'complex'</span></code> returns
+<span class="math notranslate nohighlight">\(W(f)\)</span>. Both are dimensionless. Default <code class="docutils literal notranslate"><span class="pre">'power'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">戻り値<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dimensionless window versus frequency in Hz. The frequency axis
+is stored as <code class="docutils literal notranslate"><span class="pre">f0</span></code>/<code class="docutils literal notranslate"><span class="pre">df</span></code> when the frequencies form an increasing
+equally spaced grid and as an explicit axis otherwise (same rule
+as <code class="xref py py-meth docutils literal notranslate"><span class="pre">lombscargle()</span></code>). The <code class="docutils literal notranslate"><span class="pre">name</span></code> is
+<code class="docutils literal notranslate"><span class="pre">&quot;&lt;name&gt;</span> <span class="pre">spectral</span> <span class="pre">window&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;spectral</span> <span class="pre">window&quot;</span></code> if the series
+has no name) so that it cannot be mistaken for a spectrum of the
+signal; <code class="docutils literal notranslate"><span class="pre">channel</span></code> is copied from the input.</p>
+</dd>
+<dt class="field-odd">戻り値の型<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>~gwexpy.frequencyseries.FrequencySeries</cite></p>
+</dd>
+<dt class="field-even">例外<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> -- If <code class="docutils literal notranslate"><span class="pre">output</span></code> is not <code class="docutils literal notranslate"><span class="pre">'power'</span></code> or <code class="docutils literal notranslate"><span class="pre">'complex'</span></code>; if
+    <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> is empty, not one-dimensional, non-finite or not
+    convertible to Hz; if <code class="docutils literal notranslate"><span class="pre">weights</span></code> has the wrong length or shape, is
+    complex or carries a physical unit, is negative or non-finite, or
+    sums to zero over the valid
+    samples; if the series is not one-dimensional; or if no valid
+    sample remains.</p>
+</dd>
+</dl>
+<div class="admonition- admonition">
+<p class="admonition-title">メモ</p>
+<p>What this is: <code class="docutils literal notranslate"><span class="pre">W</span></code> depends only on <em>when</em> the signal was observed
+(and the weights), not on the data values. It is the Fourier
+transform of the normalized sampling comb, not a power spectral
+density of the signal, and it carries no PSD normalization or
+physical unit. Use it to judge which features of a Lomb-Scargle
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">lombscargle()</span></code>) or non-uniform Fourier spectrum are caused by
+the sampling: the Fourier transform of the weighted samples equals
+the true spectrum convolved with <code class="docutils literal notranslate"><span class="pre">W</span></code>, so every spectral line
+appears with the shape of <code class="docutils literal notranslate"><span class="pre">W</span></code> around it. Lomb-Scargle is a
+least-squares fit and only approximately such a convolution, but it
+shows the same sidelobes.</p>
+<p>Valid samples: samples with a non-finite value (NaN or infinity; for
+complex data either part) or a non-finite time are removed, because
+that is how missing data are represented. The window is evaluated at
+the actual sample times, not on the nominal <code class="docutils literal notranslate"><span class="pre">dt</span></code> grid.</p>
+<p>Time origin: times are taken in seconds relative to the first valid
+sample with positive weight (so a zero-weight sample at the start
+behaves exactly like a removed one). <code class="docutils literal notranslate"><span class="pre">'power'</span></code> does not depend on
+the origin, but the phase of <code class="docutils literal notranslate"><span class="pre">'complex'</span></code> does: shifting the origin
+by <span class="math notranslate nohighlight">\(\tau\)</span> multiplies <code class="docutils literal notranslate"><span class="pre">W(f)</span></code> by <code class="docutils literal notranslate"><span class="pre">exp(-2j</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">*</span> <span class="pre">f</span> <span class="pre">*</span> <span class="pre">tau)</span></code>.
+Regular series are rebuilt from <code class="docutils literal notranslate"><span class="pre">dt</span></code> so that a large GPS <code class="docutils literal notranslate"><span class="pre">t0</span></code>
+does not lose precision; irregular series are limited by the
+precision of their stored times.</p>
+<p>Phase precision: the phase <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">pi</span> <span class="pre">f</span> <span class="pre">t</span></code> is evaluated in float64 and
+carries an error of about <code class="docutils literal notranslate"><span class="pre">eps</span> <span class="pre">*</span> <span class="pre">2</span> <span class="pre">pi</span> <span class="pre">f</span> <span class="pre">t</span></code>. An irregular series is
+bound to the precision of its stored times; a float64 GPS time near
+1.4e9 s resolves only about 2.4e-7 s, which is about 1.5e-3 rad at
+1 kHz. <code class="docutils literal notranslate"><span class="pre">'power'</span></code> is largely insensitive to this, but the phase of
+<code class="docutils literal notranslate"><span class="pre">'complex'</span></code> and the exact zeros of sidelobes are affected.</p>
+<p>Periodic gaps: if observations are missing periodically with period
+<span class="math notranslate nohighlight">\(P\)</span> (for example a daily gap), <code class="docutils literal notranslate"><span class="pre">W</span></code> has sidelobes at multiples
+of <span class="math notranslate nohighlight">\(1/P\)</span>, around <code class="docutils literal notranslate"><span class="pre">f</span> <span class="pre">=</span> <span class="pre">0</span></code> and, by convolution, around every
+line of the spectrum. A spectral peak that sits at <code class="docutils literal notranslate"><span class="pre">1/P</span></code> from a
+stronger line may therefore be a window artifact.</p>
+<p>Regular sampling: if all valid sample times lie on a grid of integer
+multiples of <code class="docutils literal notranslate"><span class="pre">dt</span></code> (this includes a regular grid with gaps where
+samples are missing as NaN), <code class="docutils literal notranslate"><span class="pre">W</span></code> is periodic in <code class="docutils literal notranslate"><span class="pre">f</span></code> with period
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dt</span> <span class="pre">=</span> <span class="pre">fs</span></code>, so <code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">=</span> <span class="pre">1</span></code> at every integer multiple of <code class="docutils literal notranslate"><span class="pre">fs</span></code>
+(aliasing). This does not hold for jittered or otherwise irregular
+times. For <code class="docutils literal notranslate"><span class="pre">N</span></code> valid samples at a constant spacing <code class="docutils literal notranslate"><span class="pre">dt</span></code> with no
+gaps and unit weights, <code class="docutils literal notranslate"><span class="pre">|W|^2</span></code> is the Fejer kernel
+<code class="docutils literal notranslate"><span class="pre">(sin(pi</span> <span class="pre">f</span> <span class="pre">N</span> <span class="pre">dt)</span> <span class="pre">/</span> <span class="pre">(N</span> <span class="pre">sin(pi</span> <span class="pre">f</span> <span class="pre">dt)))**2</span></code>.</p>
+<p>Memory: frequencies are processed in blocks, so the cost is
+<code class="docutils literal notranslate"><span class="pre">O(len(frequencies)</span> <span class="pre">*</span> <span class="pre">n_valid)</span></code> time but bounded memory.</p>
+</div>
+<p class="rubric">サンプル</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># 40 s at 10 Hz in which every other 1 s block is missing (P = 2 s)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span> <span class="o">//</span> <span class="mi">10</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">win</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">spectral_window</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>  <span class="c1"># 0, 1/P, 2/P</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">win</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="mi">12</span><span class="p">)</span>
+<span class="go">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">win</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">win</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<span class="go">True</span>
+</pre></div>
 </div>
 </dd></dl>
 

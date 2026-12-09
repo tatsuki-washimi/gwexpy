@@ -188,6 +188,7 @@
       ~TimeSeries.smooth
       ~TimeSeries.sort
       ~TimeSeries.spectral_variance
+      ~TimeSeries.spectral_window
       ~TimeSeries.spectrogram
       ~TimeSeries.spectrogram2
       ~TimeSeries.squeeze
