@@ -402,6 +402,7 @@
 <li class="toctree-l1"><a class="reference internal" href="coherence_shared_signal.html">Shared Signal: ASD and Coherence</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transfer_function_known_response.html">Transfer Function Estimation: Compare with a Known Response</a></li>
 <li class="toctree-l1"><a class="reference internal" href="matrix_timeseries.html">TimeSeriesMatrix: Matrix Basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lombscargle_irregular.html">Lomb–Scargle: Periodicity in Irregular Data</a></li>
 </ul>
 </div>
 </nav></div>
@@ -459,7 +460,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/ccff53f145746289bbfb780bd42469e2060f6427">ccff53f1</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/ceb2b04b501004836ed92b111318a180bc4fb95d">ceb2b04b</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -571,8 +572,8 @@
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>GLS fit (accounts for the correlated noise):
-&lt;ValueView A=908.9608793864979 alpha=-1.4988207218978926&gt;
-&lt;ErrorView A=332.11790069933403 alpha=0.142814848523553&gt;
+&lt;ValueView A=908.960879383731 alpha=-1.4988207218966207&gt;
+&lt;ErrorView A=332.11791032869723 alpha=0.14281485260130117&gt;
 
 OLS fit on the same data using only the diagonal of `cov` (ignores correlation):
   A=860.762 +/- 205.568, alpha=-1.481 +/- 0.087
@@ -611,7 +612,7 @@ OLS fit on the same data using only the diagonal of `cov` (ignores correlation):
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/961fadd21b5bec6722a8b2c26886180920ff548d774ac03d2986b0d78fac0d3c.png" src="../_images/961fadd21b5bec6722a8b2c26886180920ff548d774ac03d2986b0d78fac0d3c.png" />
+<img alt="../_images/de56e67ca1dc4ecbc4db1c461aa166eae574181145632b8b25aa4725368380bd.png" src="../_images/de56e67ca1dc4ecbc4db1c461aa166eae574181145632b8b25aa4725368380bd.png" />
 </div>
 </div>
 </section>
