@@ -555,7 +555,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/8cc9747f56d977cec7c35cae972bf9c1edb342cb">8cc9747f</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/da0af921f62a4f75c26fb85db683dc1a30a6f93c">da0af921</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -571,7 +571,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 4.1 s · GWexpy 0.3.0b1
+      成功 · 5.3 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -752,6 +752,17 @@ The to/from functions accept pycbc.types.TimeSeries objects.
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;gwexpy ASD: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">asd_gw</span><span class="p">)</span><span class="si">}</span><span class="s2"> bins, df=</span><span class="si">{</span><span class="n">asd_gw</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
 
+<span class="c1"># Plot the one-sided ASD; omit DC because zero cannot appear on a log axis.</span>
+<span class="n">asd_plot</span> <span class="o">=</span> <span class="n">asd_gw</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+<span class="n">asd_ax</span> <span class="o">=</span> <span class="n">asd_plot</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+<span class="n">asd_ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">asd_ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">asd_ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">asd_ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;ASD [strain / $\sqrt{\mathrm</span><span class="si">{Hz}</span><span class="s2">}$]&quot;</span><span class="p">)</span>
+<span class="n">asd_ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Quiet-segment noise ASD&quot;</span><span class="p">)</span>
+<span class="n">asd_ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">asd_gw</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+<span class="n">asd_plot</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
 <span class="k">if</span> <span class="n">PYCBC_AVAILABLE</span><span class="p">:</span>
     <span class="c1"># PyCBC expects PSD (not ASD); convert ASD -&gt; PSD FrequencySeries</span>
     <span class="n">fs_pycbc</span> <span class="o">=</span> <span class="n">to_pycbc_frequencyseries</span><span class="p">(</span><span class="n">asd_gw</span><span class="p">)</span>
@@ -770,8 +781,10 @@ The to/from functions accept pycbc.types.TimeSeries objects.
 PyCBC not available — PSD conversion demo skipped.
 </pre></div>
 </div>
+<img alt="../../_images/506e456a6f7501e8f1eb23641ac760fdd401719c107b86f4b81337aff5286b91.png" src="../../_images/506e456a6f7501e8f1eb23641ac760fdd401719c107b86f4b81337aff5286b91.png" />
 </div>
 </div>
+<p>合成ノイズの ASD は低周波で大きく、高周波側の平坦なノイズ床に向かって低下します。この片側 ASD は静穏な30秒区間から推定しています。横軸は周波数 [Hz]、縦軸は ASD [strain / √Hz] で、両軸は対数表示、DC は除外しています。</p>
 </section>
 <section id="matched-filter-search-bns-template">
 <span id="4-matched-filter-search-bns-template"></span><h2>4. マッチトフィルター探索（BNS テンプレート）<a class="headerlink" href="#matched-filter-search-bns-template" title="Link to this heading">#</a></h2>
@@ -919,7 +932,7 @@ Peak SNR: 2.0  at t = 23.22 s  (true merger: 63.50 s)
 <p><strong>典型的なワークフロー：</strong></p>
 <ol class="arabic simple">
 <li><p>gwexpy でデータを読み込み／前処理（<code class="docutils literal notranslate"><span class="pre">read</span></code>、<code class="docutils literal notranslate"><span class="pre">whiten</span></code>、<code class="docutils literal notranslate"><span class="pre">crop</span></code>）</p></li>
-<li><p>gwexpy で PSD を推定（<code class="docutils literal notranslate"><span class="pre">ts.asd()</span></code>）</p></li>
+<li><p>gwexpy で ASD を推定（<code class="docutils literal notranslate"><span class="pre">ts.asd()</span></code>）し、PyCBC PSD 用に二乗</p></li>
 <li><p>マッチドフィルタやパラメータ推定（PE）のために PyCBC へ変換</p></li>
 <li><p>可視化とアーカイブのために SNR 時系列を gwexpy に戻す</p></li>
 </ol>
