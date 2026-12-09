@@ -178,6 +178,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
     current_documentation_paths = {
         "SUPPORTED_IO_MATRIX.md",
         "examples/basic-new-methods/intro_time-operations.ipynb",
+        "examples/case-studies/case_active_damping.ipynb",
     }
     uncovered = {
         path
