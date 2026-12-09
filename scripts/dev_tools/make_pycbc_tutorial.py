@@ -171,6 +171,17 @@ asd_gw = ts_quiet.asd(fftlength=4.0, method="median")
 
 print(f"gwexpy ASD: {len(asd_gw)} bins, df={asd_gw.df.value:.4f} Hz")
 
+# Plot the one-sided ASD; omit DC because zero cannot appear on a log axis.
+asd_plot = asd_gw.plot()
+asd_ax = asd_plot.gca()
+asd_ax.set_xscale("log")
+asd_ax.set_yscale("log")
+asd_ax.set_xlabel("Frequency [Hz]")
+asd_ax.set_ylabel(r"ASD [strain / $\\sqrt{\\mathrm{Hz}}$]")
+asd_ax.set_title("Quiet-segment noise ASD")
+asd_ax.set_xlim(left=float(asd_gw.frequencies.value[1]))
+asd_plot.show()
+
 if PYCBC_AVAILABLE:
     # PyCBC expects PSD (not ASD); convert ASD -> PSD FrequencySeries
     fs_pycbc = to_pycbc_frequencyseries(asd_gw)
@@ -182,6 +193,7 @@ if PYCBC_AVAILABLE:
 else:
     print("PyCBC not available — PSD conversion demo skipped.")
 """),
+    md("The synthetic noise ASD has excess power at low frequencies and falls toward a flat high-frequency floor. This one-sided ASD estimate uses the 30 s quiet segment; frequency is in Hz and ASD is in strain / √Hz. Both axes are logarithmic, and DC is omitted."),
     md("""\
 ## 4. Matched-Filter Search (BNS Template)
 
@@ -279,7 +291,7 @@ plt.show()
 
 **Typical workflow:**
 1. Load / preprocess data with gwexpy (`read`, `whiten`, `crop`)
-2. Estimate PSD with gwexpy (`ts.asd()`)
+2. Estimate ASD with gwexpy (`ts.asd()`), then square it for the PyCBC PSD
 3. Convert to PyCBC for matched filter or PE
 4. Convert SNR time series back to gwexpy for visualisation and archiving
 """),
@@ -404,6 +416,17 @@ ts_quiet = TimeSeries(ts_strain.value[:int(30*fs)], t0=t0,
 asd_gw = ts_quiet.asd(fftlength=4.0, method="median")
 print(f"gwexpy ASD: {len(asd_gw)} ビン, df={asd_gw.df.value:.4f} Hz")
 
+# DC は対数軸に表示できないため除外して片側 ASD を描画します。
+asd_plot = asd_gw.plot()
+asd_ax = asd_plot.gca()
+asd_ax.set_xscale("log")
+asd_ax.set_yscale("log")
+asd_ax.set_xlabel("Frequency [Hz]")
+asd_ax.set_ylabel(r"ASD [strain / $\\sqrt{\\mathrm{Hz}}$]")
+asd_ax.set_title("静穏区間のノイズ ASD")
+asd_ax.set_xlim(left=float(asd_gw.frequencies.value[1]))
+asd_plot.show()
+
 if PYCBC_AVAILABLE:
     fs_pycbc = to_pycbc_frequencyseries(asd_gw)
     psd_pycbc = pycbc.types.FrequencySeries(
@@ -414,6 +437,7 @@ if PYCBC_AVAILABLE:
 else:
     print("PyCBC 未インストール — PSD 変換デモをスキップします。")
 """),
+    md("合成ノイズの ASD は低周波で大きく、高周波側の平坦なノイズ床に向かって低下します。この片側 ASD は静穏な30秒区間から推定しています。横軸は周波数 [Hz]、縦軸は ASD [strain / √Hz] で、両軸は対数表示、DC は除外しています。"),
     md("""\
 ## 4. マッチトフィルター探索（BNS テンプレート）
 
@@ -485,7 +509,7 @@ plt.show()
 
 **典型的なワークフロー：**
 1. gwexpy でデータを読み込み・前処理（`read`、`whiten`、`crop`）
-2. gwexpy で PSD を推定（`ts.asd()`）
+2. gwexpy で ASD を推定（`ts.asd()`）し、PyCBC PSD 用に二乗
 3. PyCBC に変換してマッチトフィルター or PE を実行
 4. SNR 時系列を gwexpy に戻して可視化・アーカイブ
 """),
