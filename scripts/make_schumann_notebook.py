@@ -169,12 +169,10 @@ print(f"Duration: {T:.0f} s | fs: {fs} Hz | N: {n:,}")
         """\
 ### Synthetic magnetometer waveform in the time domain (first 2 seconds)
 
-The figure below shows the first 2 s of the seeded synthetic series `mag`
-generated above. This time-domain view shows the waveform amplitude and
-short-time fluctuations before spectral estimation; it does not by itself
-separate the individual Schumann modes. The ASD estimated next complements
-it by showing how power is distributed in frequency, where the resonance
-peaks appear.
+The figure shows the first 2 s of the seeded synthetic series `mag`
+generated above. It shows the waveform amplitude and short-time fluctuations
+before spectral estimation. The following amplitude spectral density (ASD)
+plot shows the resonance peaks in frequency.
 """,
     ),
     (
@@ -614,11 +612,9 @@ print(f"継続時間: {T:.0f} s | fs: {fs} Hz | N: {n:,}")
         """\
 ### 時間領域の合成磁力計波形 (最初の2秒)
 
-下の図は、上のセルで生成したシード付き合成時系列 `mag` の最初の2秒を示します。
-この時間領域の表示は、スペクトル推定の前に波形の振幅と短時間の揺らぎを示すもので、
-個々のシューマンモードをそれ自体で分離するものではありません。
-次に推定するASDは、電力が周波数方向にどう分布しているかを示すことでこの表示を補完し、
-共鳴ピークが現れる様子を確認できます。
+図は、上のセルで生成した合成時系列 `mag` の冒頭2秒です。
+乱数シードを固定しており、スペクトル推定前の振幅と短時間の揺らぎが見えます。
+次の振幅スペクトル密度（ASD）の図では、周波数ごとの共鳴ピークを確認できます。
 """,
     ),
     (
