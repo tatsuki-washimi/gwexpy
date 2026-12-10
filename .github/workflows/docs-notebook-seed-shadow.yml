@@ -1,0 +1,155 @@
+name: Docs Notebook Seed (Shadow)
+
+# Step 1 shadow trial only: manual dispatch on protected main, no required
+# status context and no trigger dependency. Builds one hardcoded,
+# already-merged snapshot cold (empty jupyter-cache) and uploads the
+# executed notebook records as a seed artifact for the paired trial.
+# Never triggered by pull requests and never runs untrusted PR code: the
+# study source is checked out at a hardcoded full SHA, separately from
+# the trusted harness checkout that drives this workflow.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-notebook-seed-shadow-1037
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  # Match the Docs PR documentation job environment.
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
+jobs:
+  seed:
+    name: Cold notebook seed (shadow)
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash -leo pipefail {0}
+    env:
+      PYTHONFAULTHANDLER: "1"
+      MPLCONFIGDIR: /tmp/matplotlib
+    steps:
+      - name: Checkout trusted trial harness (dispatched main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: harness
+          persist-credentials: false
+
+      # Fixed baseline snapshot (#1037); no dispatch input can widen this.
+      - name: Resolve hardcoded snapshot SHA
+        id: resolve
+        shell: bash -euo pipefail {0}
+        env:
+          SNAPSHOT_INPUT: "1037"
+        run: |
+          python3 harness/scripts/ci/notebook_shadow_trial.py resolve-snapshot \
+            --snapshot "${SNAPSHOT_INPUT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout study snapshot source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.resolve.outputs.sha }}
+          path: study
+          persist-credentials: false
+
+      - name: Set up micromamba
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3
+        with:
+          environment-file: study/environment.yml
+          environment-name: gwexpy
+          create-args: >-
+            python=3.11
+          init-shell: bash
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc fonts-noto-cjk
+
+      - name: Provision docs_redesign build environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "./study[all]"
+          python -m pip install -r study/docs_redesign/requirements.txt
+
+      - name: Prepare release-example verification environment
+        run: |
+          python harness/scripts/ci/notebook_shadow_trial.py prepare-release-venv \
+            --study-root study \
+            --venv-dir "${RUNNER_TEMP}/gwexpy-intro-release" \
+            --out "${RUNNER_TEMP}/release-info.json"
+
+      - name: Record common fingerprint
+        run: |
+          python harness/scripts/ci/notebook_shadow_trial.py fingerprint \
+            --study-root study --out "${RUNNER_TEMP}/seed-fingerprint.json"
+
+      # Cold build from an empty cache, mirroring the Docs PR steps:
+      # disposable source preparation, release-example verification,
+      # EN then JA Sphinx, and check_public_docs at the expected revision.
+      - name: Cold EN/JA build from empty cache
+        run: |
+          python harness/scripts/ci/notebook_shadow_trial.py run-build \
+            --mode cold \
+            --study-root study \
+            --docs-src "${RUNNER_TEMP}/docs-shadow-seed/docs_redesign" \
+            --work-dir "${RUNNER_TEMP}/docs-shadow-seed/work" \
+            --release-info "${RUNNER_TEMP}/release-info.json"
+
+      - name: Extract seed bundle from cold cache
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          HARNESS_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_FULL: ${{ github.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python harness/scripts/ci/notebook_shadow_trial.py extract-seed \
+            --study-root study \
+            --docs-src "${RUNNER_TEMP}/docs-shadow-seed/docs_redesign" \
+            --seed-out "${RUNNER_TEMP}/docs-notebook-seed-bundle" \
+            --build-json "${RUNNER_TEMP}/docs-shadow-seed/work/build.json" \
+            --run-id "${RUN_ID}" \
+            --run-attempt "${RUN_ATTEMPT}" \
+            --harness-sha "${HARNESS_SHA}" \
+            --ref-name "${REF_NAME}" \
+            --ref "${REF_FULL}" \
+            --event-name "${EVENT_NAME}"
+
+      - name: Verify seed bundle digests
+        run: |
+          python harness/scripts/ci/notebook_shadow_trial.py verify-bundle \
+            --seed-dir "${RUNNER_TEMP}/docs-notebook-seed-bundle" \
+            --study-root study
+
+      - name: Upload seed artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        with:
+          name: docs-notebook-seed-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/docs-notebook-seed-bundle/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 3
+
+      - name: Retain seed diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        with:
+          name: docs-notebook-seed-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/docs-shadow-seed/work/
+            ${{ runner.temp }}/seed-fingerprint.json
+          if-no-files-found: warn
+          retention-days: 3
