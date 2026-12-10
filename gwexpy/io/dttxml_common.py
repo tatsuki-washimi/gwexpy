@@ -737,7 +737,7 @@ def load_dttxml_native(
             root = cast(Any, tree.getroot())
             result_elements = root.iter("LIGO_LW")
     except (ET.ParseError, OSError) as exc:
-        warnings.warn(f"Failed to parse DTT XML: {exc}")
+        warnings.warn(f"Failed to parse DTT XML: {source!r}: {exc}")
         return {}
 
     normalized: dict = {}
