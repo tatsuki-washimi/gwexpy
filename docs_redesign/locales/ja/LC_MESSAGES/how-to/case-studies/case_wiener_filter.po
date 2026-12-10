@@ -41,6 +41,21 @@ msgid ""
 " on the core matrix workflow."
 msgstr "この notebook は legacy の MIMO 例を公開 docs 向けに整理し、多入力ウィーナーフィルタ行列の物理的意味に絞っています。"
 
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:30002
+msgid "Witness voltages in the time domain (first 1 second)"
+msgstr "時間領域の witness 電圧 (最初の1秒)"
+
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:30004
+msgid ""
+"The figure shows the first 1 s of `AUX1` and `AUX2` generated above. Both "
+"sensors observe the same two underlying components, but with different "
+"weights, so each trace is a different mixture of them. The multichannel "
+"filter below accounts for this correlation instead of treating the witnesses "
+"as independent."
+msgstr ""
+"図は上に生成した `AUX1` と `AUX2` の冒頭1秒です。両センサーとも同じ2成分を異なる重みで観測するため、各時系列はその2成分の異なる混合になっています。後段の多入力フィルタでは witness "
+"を独立として扱わず、この相関を考慮します。"
+
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40002
 #: 8067dd8b2e924419b5182c07f68d81fa
 msgid "1. Estimate the multichannel correlation matrices"
