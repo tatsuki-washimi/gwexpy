@@ -120,6 +120,12 @@ msgid ""
 "seismological analysis (e.g., instrument response removal, FDSN upload)."
 msgstr "gwexpy での処理後、さらなる地震学的解析（例：装置応答の除去、FDSN へのアップロード）のために、結果を obspy に戻すことができます。"
 
+msgid "Round-trip check: `ts_lf` after conversion to ObsPy"
+msgstr "ラウンドトリップの確認: 変換後の `ts_lf`"
+
+msgid "The figure below shows the first 2 s of the filtered GWexpy series `ts_lf` and its converted ObsPy Trace `tr_filtered`, plotted against sample-relative time built from each object's own spacing (`ts_lf.dt` for the GWexpy series and `tr_filtered.stats.delta` for the Trace). The two curves use different line styles and markers but coincide, so this short overlay checks that the samples and the sampling interval survive the round trip. The y-axis label uses the source GWexpy unit (`ts_lf.unit`, m/s); an ObsPy `Trace` itself does not guarantee physical unit metadata, so the unit is not taken from the Trace."
+msgstr "下の図は、フィルタ処理済みの GWexpy 系列 `ts_lf` と、それを変換した ObsPy Trace `tr_filtered` の最初の 2 秒を、各オブジェクト自身の間隔（GWexpy 系列については `ts_lf.dt`、Trace については `tr_filtered.stats.delta`）から構築したサンプル相対時刻に対してプロットしたものです。2 本の曲線は線種とマーカーが異なりますが一致するため、この短い重ね描きで、ラウンドトリップ後もサンプルとサンプリング間隔が保たれていることを確認できます。縦軸ラベルには変換元の GWexpy 単位（`ts_lf.unit`、m/s）を使用します。ObsPy の `Trace` 自体は物理量の単位メタデータを保証するものではないため、単位は Trace から取得しません。"
+
 #: ../../how-to/case-studies/case_seismic_obspy.ipynb:140002
 #: e34492e5453241e28c21fa239e9a0d5e
 msgid "5. Multi-channel Seismic Analysis"
