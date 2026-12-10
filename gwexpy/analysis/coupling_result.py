@@ -12,6 +12,8 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
+    from astropy.units import UnitBase
+
     from gwexpy.plot import Plot
 
     from ..frequencyseries import FrequencySeries
@@ -95,6 +97,9 @@ class CouplingResult:
         self.ts_target_inj = ts_target_inj
         self.fftlength = fftlength
         self.overlap = overlap
+        # Original CF unit, set only when CF units were dropped (opt-in);
+        # CouplingResult.plot() uses it to form physical projections.
+        self._dropped_cf_unit: UnitBase | None = None
 
     @property
     def frequencies(self) -> IndexLike:
@@ -303,9 +308,20 @@ class CouplingResult:
         )
 
         # Projection (Witness Bkg * CF)
+        # If CF units were dropped (opt-in), restore the original unit on a
+        # temporary copy for the projection only; stored CF stays untouched.
+        dropped_cf_unit = getattr(self, "_dropped_cf_unit", None)
+
+        def _with_cf_unit(series: FrequencySeries) -> FrequencySeries:
+            if dropped_cf_unit is None:
+                return series
+            restored = series.copy()
+            restored.override_unit(dropped_cf_unit)
+            return restored
+
         if cf_c is not None:
             asd_wit_bkg = psd_wit_bkg_c**0.5
-            projection_asd = asd_wit_bkg * cf_c
+            projection_asd = asd_wit_bkg * _with_cf_unit(cf_c)
             projection_asd.name = "Projection"
             ax1.plot(
                 projection_asd,
@@ -319,7 +335,7 @@ class CouplingResult:
 
         if cf_ul_c is not None:
             asd_wit_bkg = psd_wit_bkg_c**0.5
-            projection_ul = asd_wit_bkg * cf_ul_c
+            projection_ul = asd_wit_bkg * _with_cf_unit(cf_ul_c)
             projection_ul.name = "Projection UL"
             ax1.plot(
                 projection_ul,
