@@ -1021,15 +1021,15 @@ def test_manifest_has_terminal_structural_population_and_canonical_json() -> Non
         "upstream_dependency_provenance": UPSTREAM_DEPENDENCY_PROVENANCE,
     }
     assert manifest["summary"] == {
-        "cases": 1346,
+        "cases": 1350,
         "constructors": 13,
-        "counterpart_absent_per_version": 518,
+        "counterpart_absent_per_version": 520,
         "counterpart_implementation_groups": 84,
         "counterpart_present_per_version": 155,
         "differential-required": 0,
         "fixed": 224,
-        "GWexpy-only": 1036,
-        "logical_members": 673,
+        "GWexpy-only": 1040,
+        "logical_members": 675,
         "no-finding": 86,
         "public_roots": 16,
         "GWpy-fails": 0,
@@ -1057,8 +1057,8 @@ def test_manifest_matches_current_source_mro_population() -> None:
     audit.validate_manifest(manifest)
     audit.validate_source_population(manifest, current)
     assert len(current["public_roots"]) == 16
-    assert len(current["members"]) == 673
-    assert len(manifest["cases"]) == 1346
+    assert len(current["members"]) == 675
+    assert len(manifest["cases"]) == 1350
 
 
 def test_current_manifest_preserves_reviewed_compatibility_cases() -> None:
@@ -1076,7 +1076,7 @@ def test_current_manifest_preserves_reviewed_compatibility_cases() -> None:
     new_cases = reviewed_cases(current)
     assert all(new_cases.get(key) == case for key, case in old_cases.items())
     added = new_cases.keys() - old_cases.keys()
-    assert len(added) == 4
+    assert len(added) == 8
     assert all(new_cases[key]["state"] == "GWexpy-only" for key in added)
     for oracle_version in SUPPORTED_GWPY:
         old = historical["oracle_projections"][oracle_version]

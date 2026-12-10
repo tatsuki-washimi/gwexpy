@@ -80,6 +80,17 @@ msgid ""
 "`FrequencySeriesMatrix`."
 msgstr "`TimeSeriesMatrix` から `fft/asd` を計算して、`FrequencySeriesMatrix` を得ます。"
 
+msgid "Preview the Input Traces"
+msgstr "入力波形のプレビュー"
+
+msgid ""
+"Before the FFT/ASD calculation, preview the first 0.4 s of all four input "
+"voltage traces. The shared time and voltage axes use the same scale in "
+"every panel, and each title shows the element name and channel."
+msgstr ""
+"FFT/ASD の計算の前に、4 つの入力電圧波形の最初の 0.4 秒をプレビューします。すべてのパネルで時間軸と"
+"電圧軸のスケールをそろえ、各タイトルに要素名とチャネルを示します。"
+
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:50002
 #: 4b7146d1800a41f0ae5545f56e1bc6b8
 msgid "Various Input Patterns (Constructor Examples)"
@@ -92,6 +103,9 @@ msgid ""
 "`Quantity` input, etc."
 msgstr ""
 "`df/f0`、`frequencies`、`FrequencySeries` の 2D リスト、`Quantity` 入力などを確認します。"
+
+msgid "Both panels share a frequency scale. The regular grid advances by 1 Hz per bin. On the irregular grid, the gaps grow toward higher frequencies."
+msgstr "両パネルは周波数軸のスケールをそろえています。規則格子の間隔は 1 Hz です。不規則格子では高周波側ほど間隔が広がります。"
 
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:70002
 #: 6aa3ed7fb09f4c75b23393cbe0c49f9b

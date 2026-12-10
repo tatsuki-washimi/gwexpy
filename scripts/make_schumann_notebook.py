@@ -163,6 +163,36 @@ mag = TimeSeries(x, dt=1.0 / fs, unit=u.nT,
 print(f"Duration: {T:.0f} s | fs: {fs} Hz | N: {n:,}")
 """,
     ),
+    # ── Time-domain waveform ───────────────────────────────────────────────
+    (
+        "markdown",
+        """\
+### Synthetic magnetometer waveform in the time domain (first 2 seconds)
+
+The figure shows the first 2 s of the seeded synthetic series `mag`
+generated above. It shows the waveform amplitude and short-time fluctuations
+before spectral estimation. The following amplitude spectral density (ASD)
+plot shows the resonance peaks in frequency.
+""",
+    ),
+    (
+        "code",
+        """\
+# Opening 2 s of the seeded synthetic series (before spectral estimation)
+preview_seconds = 2.0
+n_preview = int(round(preview_seconds * fs))
+t_preview = np.arange(n_preview) / fs
+
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(t_preview, mag.value[:n_preview], lw=0.8, color='steelblue')
+ax.set_xlim(0, preview_seconds)
+ax.set_xlabel('Relative time [s]')
+ax.set_ylabel('Magnetic field [nT]')
+ax.set_title('Synthetic magnetometer waveform (first 2 s)')
+plt.tight_layout()
+plt.show()
+""",
+    ),
     # ── Quick-look ASD ─────────────────────────────────────────────────────
     (
         "code",
@@ -575,6 +605,34 @@ x = np.fft.irfft(amp * Z, n=n)
 mag = TimeSeries(x, dt=1.0 / fs, unit=u.nT,
                  name="K1:PEM-MAG_EXV_EAST_X_DQ", t0=0)
 print(f"継続時間: {T:.0f} s | fs: {fs} Hz | N: {n:,}")
+""",
+    ),
+    (
+        "markdown",
+        """\
+### 時間領域の合成磁力計波形 (最初の2秒)
+
+図は、上のセルで生成した合成時系列 `mag` の冒頭2秒です。
+乱数シードを固定しており、スペクトル推定前の振幅と短時間の揺らぎが見えます。
+次の振幅スペクトル密度（ASD）の図では、周波数ごとの共鳴ピークを確認できます。
+""",
+    ),
+    (
+        "code",
+        """\
+# シード付き合成時系列の冒頭2秒 (スペクトル推定の前)
+preview_seconds = 2.0
+n_preview = int(round(preview_seconds * fs))
+t_preview = np.arange(n_preview) / fs
+
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(t_preview, mag.value[:n_preview], lw=0.8, color='steelblue')
+ax.set_xlim(0, preview_seconds)
+ax.set_xlabel('Relative time [s]')
+ax.set_ylabel('Magnetic field [nT]')
+ax.set_title('Synthetic magnetometer waveform (first 2 s)')
+plt.tight_layout()
+plt.show()
 """,
     ),
     (

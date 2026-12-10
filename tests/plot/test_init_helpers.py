@@ -1159,6 +1159,111 @@ class TestForceScales:
         plt.close(fig)
 
 
+class TestForceScalesEpoch:
+    """Issue #978: an explicit epoch must survive the forced xscale re-apply."""
+
+    T0 = 1400000000
+
+    @staticmethod
+    def _series(n=3600, name="X"):
+        from gwexpy.timeseries import TimeSeries
+
+        return TimeSeries(
+            np.zeros(n), t0=TestForceScalesEpoch.T0, dt=1, unit="V", name=name
+        )
+
+    @pytest.mark.parametrize("xscale", ["hours", "minutes", "seconds"])
+    def test_epoch_kept_and_matches_gwpy(self, xscale):
+        import gwpy.plot
+
+        from gwexpy.plot import Plot
+
+        ts = self._series()
+        fig = Plot(ts, xscale=xscale, epoch=self.T0)
+        ref = gwpy.plot.Plot(ts, xscale=xscale, epoch=self.T0)
+        try:
+            assert fig.gca().get_epoch() == pytest.approx(self.T0, rel=0, abs=1e-6)
+            assert fig.gca().get_epoch() == pytest.approx(
+                ref.gca().get_epoch(), rel=0, abs=1e-6
+            )
+            assert fig.gca().get_xscale() == xscale
+        finally:
+            plt.close(fig)
+            plt.close(ref)
+
+    def test_epoch_kept_for_non_aligned_value(self):
+        """An epoch that auto rounding would move (not on an hour boundary)."""
+        from gwexpy.plot import Plot
+
+        epoch = self.T0 + 1234
+        fig = Plot(self._series(), xscale="hours", epoch=epoch)
+        try:
+            assert fig.gca().get_epoch() == pytest.approx(epoch, rel=0, abs=1e-6)
+        finally:
+            plt.close(fig)
+
+    def test_default_epoch_unchanged_without_epoch(self):
+        import gwpy.plot
+
+        from gwexpy.plot import Plot
+
+        ts = self._series()
+        fig = Plot(ts, xscale="hours")
+        ref = gwpy.plot.Plot(ts, xscale="hours")
+        try:
+            assert fig.gca().get_epoch() == pytest.approx(
+                ref.gca().get_epoch(), rel=0, abs=1e-6
+            )
+        finally:
+            plt.close(fig)
+            plt.close(ref)
+
+    def test_epoch_kept_on_every_axis(self):
+        from gwexpy.plot import Plot
+
+        fig = Plot(
+            self._series(name="A"),
+            self._series(name="B"),
+            separate=True,
+            xscale="hours",
+            epoch=self.T0,
+        )
+        try:
+            assert len(fig.axes) == 2
+            for ax in fig.axes:
+                assert ax.get_epoch() == pytest.approx(self.T0, rel=0, abs=1e-6)
+        finally:
+            plt.close(fig)
+
+    def test_force_scales_passes_epoch_to_gps_axes(self):
+        import gwpy.plot
+
+        fig = gwpy.plot.Plot(self._series(), xscale="hours")
+        try:
+            _force_scales(fig, {"xscale": "hours", "epoch": self.T0 + 1234})
+            assert fig.gca().get_epoch() == pytest.approx(
+                self.T0 + 1234, rel=0, abs=1e-6
+            )
+        finally:
+            plt.close(fig)
+
+    def test_epoch_ignored_for_non_gps_scale(self):
+        fig, ax = plt.subplots()
+        _force_scales(fig, {"xscale": "log", "epoch": self.T0})
+        assert ax.get_xscale() == "log"
+        plt.close(fig)
+
+    def test_extract_moves_epoch_into_layout_kwargs(self):
+        from gwexpy.plot import defaults
+
+        kwargs = {"xscale": "hours", "epoch": self.T0}
+        layout_kwargs, _, _, _, _ = _extract_layout_and_fig_params(
+            kwargs, None, None, [], defaults
+        )
+        assert layout_kwargs["epoch"] == self.T0
+        assert "epoch" not in kwargs
+
+
 # ===========================================================================
 # Tests for _add_spectrogram_colorbars
 # ===========================================================================
