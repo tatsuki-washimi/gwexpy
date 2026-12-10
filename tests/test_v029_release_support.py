@@ -180,6 +180,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
         "examples/basic-new-methods/intro_FrequencySeriesMatrix.ipynb",
         "examples/basic-new-methods/intro_time-operations.ipynb",
         "examples/case-studies/case_active_damping.ipynb",
+        "examples/case-studies/case_lockin_detection.ipynb",
     }
     uncovered = {
         path
