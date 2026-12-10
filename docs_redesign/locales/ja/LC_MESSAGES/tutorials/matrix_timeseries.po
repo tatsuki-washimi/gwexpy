@@ -158,6 +158,24 @@ msgid ""
 "separately."
 msgstr "Matrix内の欠損値 (NaN) を補完します。各チャンネルごとに適用されます。"
 
+#: ../../tutorials/matrix_timeseries.ipynb:120002
+msgid "Available and interpolated samples in `ch00`"
+msgstr "`ch00` の欠落していないサンプルと補完サンプル"
+
+#: ../../tutorials/matrix_timeseries.ipynb:120004
+msgid ""
+"The figure below zooms in on `ch00` around the missing samples. The blue "
+"line and markers are the available samples in the synthetic record, i.e. "
+"the samples in `tsm_miss` that were not set to NaN; the orange crosses are "
+"the 10 samples at indices 50-59 filled by linear interpolation in `tsm_imp`. "
+"`impute(method=\"interpolate\")` returns a new matrix, so the original `tsm` "
+"is unchanged and `tsm_miss` still contains the NaNs."
+msgstr ""
+"図は欠落サンプルの周辺を拡大した `ch00` です。青い線とマーカーは合成データで"
+"欠落していないサンプル（`tsm_miss` で NaN にしなかったサンプル）、橙の×印は "
+"`tsm_imp` で線形補完した index 50-59 の 10 点です。`impute(method=\"interpolate\")` "
+"は新しい行列を返すため、元の `tsm` は変わらず、`tsm_miss` には NaN が残ります。"
+
 #: ../../tutorials/matrix_timeseries.ipynb:130002
 #: 36595ae011be4ae1828165cbaa8d2c7c
 msgid "Preprocessing: Standardization and Whitening"
