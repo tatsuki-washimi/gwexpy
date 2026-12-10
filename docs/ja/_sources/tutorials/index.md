@@ -36,6 +36,7 @@ Use the installation instructions for any additional packages named by a lesson.
 | [Transfer function: known response](transfer_function_known_response.ipynb) | TimeSeries and frequency response | Estimate a low-pass response and compare its magnitude and phase with the analytic model |
 | [TimeSeriesMatrix basics](matrix_timeseries.ipynb) | TimeSeriesDict and multi-channel analysis | Organize aligned channels in a matrix container |
 | [Lomb–Scargle: irregular data](lombscargle_irregular.ipynb) | TimeSeries and frequency in hertz | Recover a known periodic signal from irregular, gapped samples and compare with Astropy |
+| [Zoom FFT: two close tones](zoom_fft_selected_band.ipynb) | TimeSeries and a selected frequency band | Evaluate a dense selected-band grid and compare the two-tone result with the FFT at 40 Hz |
 
 After a lesson, adapt a [case study](../how-to/case-studies/index.md) or consult the [API reference](../reference/index.md) for parameter details.
 
@@ -65,4 +66,5 @@ coherence_shared_signal
 transfer_function_known_response
 matrix_timeseries
 lombscargle_irregular
+zoom_fft_selected_band
 ```
