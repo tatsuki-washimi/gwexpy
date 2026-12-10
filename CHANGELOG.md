@@ -1772,7 +1772,7 @@ Early stable GWexpy release focused on API stability, GWpy compatibility, and re
   - Paper source: `docs/gwexpy-paper/main.tex`
   - Publication preparation plan: `docs/developers/plans/for_paper_publication.md`
 
-## [0.1.0b2] - 2026-02-23
+## 0.1.0b2 - 2026-02-23
 
 ### Changed
 
@@ -1802,7 +1802,7 @@ Early stable GWexpy release focused on API stability, GWpy compatibility, and re
 
 - **GBD**: Apply amplifier range scaling when reading Graphtec `.gbd` so analog channels are correctly converted from raw counts to volts, and treat `Alarm`/`AlarmOut`/`Pulse*`/`Logic*` as digital status channels (0/1, dimensionless). Digital channel mapping can be overridden via `digital_channels=...`.
 
-## [0.1.0b1] - 2026-02-01
+## 0.1.0b1 - 2026-02-01
 
 ### Initial Public Release
 
@@ -1870,9 +1870,7 @@ Early stable GWexpy release focused on API stability, GWpy compatibility, and re
 [0.1.3]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.1.0b2...v0.1.0
-[0.1.0b2]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.1.0b1...v0.1.0b2
-[0.1.0b1]: https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.1.0b1
+[0.1.0]: https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.1.0
 [0.2.5]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.2.4...v0.2.5
 [0.2.6]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.2.5...v0.2.6
 [0.2.7]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.2.6...v0.2.7
