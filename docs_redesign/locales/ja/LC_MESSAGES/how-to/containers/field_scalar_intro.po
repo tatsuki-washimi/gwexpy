@@ -83,7 +83,7 @@ msgid "Related API and theory"
 msgstr "関連 API と理論"
 
 #: ../../how-to/containers/field_scalar_intro.ipynb:10018
-#: ../../how-to/containers/field_scalar_intro.ipynb:510008
+#: ../../how-to/containers/field_scalar_intro.ipynb:530008
 #: 1de1f752468e498abd64ad0387f9f6eb 33f293a8cad948d4be2edadfc4c7311d
 msgid ""
 "**Related API**: [Fields API](../../reference/api/fields), ScalarField "
@@ -270,29 +270,45 @@ msgid ""
 "the input field."
 msgstr "中央にゼロ波数を置いたヒートマップでは、正弦波のピークが $k_x = \\pm 1.57$ rad/m、$k_y = 0$ rad/m に現れます。アサーションでピーク座標を確認し、往復変換の結果で逆変換が入力場を再構成することを確かめます。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:280002
+#: ../../how-to/containers/field_scalar_intro.ipynb:290002
+#: f28748b130042bd8d63f6630dc236d95
+msgid ""
+"The next figure shows the original field and the real part of the "
+"reconstructed field along x at t = 0 s and y = z = 0 m. Both traces "
+"use the original x sample positions and the voltage unit. The lower "
+"panel shows the real-part difference and the imaginary residual on a "
+"scale suited to their size. Finite floating-point precision leaves "
+"residuals near $10^{-16}$ V. The unchanged field remains four "
+"dimensional. The plotted values are one dimensional samples at the "
+"selected time and spatial positions."
+msgstr ""
+"次の図は、t = 0 s、y = z = 0 m における元の場と再構成場の実数部を x 方向に示します。両方の曲線は元の x サンプル位置と電圧単位を使います。"
+"下のパネルは大きさに合わせた尺度で実数部の差と虚数部の残差を示します。有限の浮動小数点精度により、残差は $10^{-16}$ V 程度になります。"
+"元の4次元場は変わりません。プロットした値は選択した時刻と空間位置における1次元のサンプルです。"
+
+#: ../../how-to/containers/field_scalar_intro.ipynb:300002
 #: 6dcb06922e3a402b84159b9a8a0bffa7
 msgid "5. Batch Operations with FieldList and FieldDict"
 msgstr "5\\. FieldList と FieldDict によるバッチ操作"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:280004
+#: ../../how-to/containers/field_scalar_intro.ipynb:300004
 #: 9d32d12d5740420aa797af40b67e19cb
 msgid ""
 "To process multiple `ScalarField` objects together, use `FieldList` or "
 "`FieldDict`."
 msgstr "複数の `ScalarField` オブジェクトをまとめて処理するには、`FieldList` または `FieldDict` を使用します。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:290002
+#: ../../how-to/containers/field_scalar_intro.ipynb:310002
 #: 4f13b117c203458c8da106f90c0893de
 msgid "FieldList"
 msgstr "FieldList"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:290004
+#: ../../how-to/containers/field_scalar_intro.ipynb:310004
 #: 9c3107a25c2647daacf02fdf9d9e0f62
 msgid "Manage multiple fields in list format and apply FFT operations in bulk."
 msgstr "リスト形式で複数のフィールドを管理し、一括でFFT操作を適用できます。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:310002
+#: ../../how-to/containers/field_scalar_intro.ipynb:330002
 #: aeec8a9b8b12487ca745a3add32d2f9c
 msgid ""
 "The bars show realized RMS voltage for three requested amplitude scales. "
@@ -300,157 +316,157 @@ msgid ""
 "batch transform."
 msgstr "棒グラフは、指定した 3 つの振幅スケールに対する実現 RMS 電圧を示します。次の図は一括変換した周波数領域データの例です。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:330002
+#: ../../how-to/containers/field_scalar_intro.ipynb:350002
 #: e05b3209153e48dc8c1b826fa6fb3cdf
 msgid ""
 "The plot shows the first field after the batch time FFT at one spatial "
 "point."
 msgstr "この図は、一括時間 FFT 後の最初のフィールドを、ある空間点で表示したものです。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:340002
+#: ../../how-to/containers/field_scalar_intro.ipynb:360002
 #: 407e844c8b734c57b19a3e7a51b4e192
 msgid "FieldDict"
 msgstr "FieldDict"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:340004
+#: ../../how-to/containers/field_scalar_intro.ipynb:360004
 #: c7bee6af81c74f28991b2dcf307018dc
 msgid "Manage named fields in dictionary format."
 msgstr "辞書形式で名前付きフィールドを管理します。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:370002
+#: ../../how-to/containers/field_scalar_intro.ipynb:390002
 #: 4f6210ff4f70471b965eb614d664b81e
 msgid ""
 "The centered heatmap shows the x-y k-space magnitude for `channel_A`, "
 "with zero wavenumber at the center and both axes in radians per metre."
 msgstr "中央にゼロ波数を置いたヒートマップは、`channel_A` の x-y k 空間の振幅を示します。両軸の単位は rad/m です。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:380002
+#: ../../how-to/containers/field_scalar_intro.ipynb:400002
 #: 9abacc491ab2441c975b764707942e81
 msgid "6. Signal Processing and Analysis"
 msgstr "6\\. 信号処理と解析"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:380004
+#: ../../how-to/containers/field_scalar_intro.ipynb:400004
 #: 22083d5b704644c0985bb06e951d0040
 msgid ""
 "As important signal processing techniques for physical field analysis, we"
 " demonstrate the following:"
 msgstr "物理場の解析において重要な信号処理手法として、以下を実演します："
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:380005
+#: ../../how-to/containers/field_scalar_intro.ipynb:400005
 #: 223fd8913fea41b9b6b688bedc380eb3
 msgid "**PSD calculation**: Power spectral density in time and spatial directions"
 msgstr "**PSD計算**: 時間・空間方向のパワースペクトル密度"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:380006
+#: ../../how-to/containers/field_scalar_intro.ipynb:400006
 #: 3cd647afea9c4c82bb91b64f1eee70be
 msgid "**Frequency-space mapping**: Visualize how frequency changes spatially"
 msgstr "**周波数-空間マッピング**: 空間的に周波数がどう変化するか可視化"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:380007
+#: ../../how-to/containers/field_scalar_intro.ipynb:400007
 #: 87d6902052bd4599b403c4a88e9e85dd
 msgid "**Cross-correlation**: Estimate signal propagation delays"
 msgstr "**相互相関**: 信号の伝搬遅延の推定"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:380008
+#: ../../how-to/containers/field_scalar_intro.ipynb:400008
 #: 23405b53634744fd8b44fc138c2f6e07
 msgid "**Coherence map**: Visualize spatial coherence"
 msgstr "**コヒーレンスマップ**: 空間的なコヒーレンスの可視化"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:400002
+#: ../../how-to/containers/field_scalar_intro.ipynb:420002
 #: ed76b127fd55443e889d462cb1a95f75
 msgid ""
 "The time trace is taken at the sampled position nearest the 1 m source. "
 "It contains the injected 30 Hz tone and seeded background noise."
 msgstr "時間波形は、1 m の発生源に最も近い標本位置で取得しています。注入した 30 Hz 信号と、乱数シードで再現可能な背景雑音を含みます。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:410002
+#: ../../how-to/containers/field_scalar_intro.ipynb:430002
 #: 35346837fe4a40848c4638a163b2491a
 msgid "Power Spectral Density (PSD)"
 msgstr "パワースペクトル密度 (PSD)"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:410004
+#: ../../how-to/containers/field_scalar_intro.ipynb:430004
 #: c7c92ca949704f8a902467b660731af6
 msgid "Calculate the PSD at a specific location and check frequency components."
 msgstr "特定の位置でのPSDを計算し、周波数成分を確認します。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:430002
+#: ../../how-to/containers/field_scalar_intro.ipynb:450002
 #: 0490a344db2d4fe1bfc57b0f0cc4014e
 msgid ""
 "The source and far-field PSDs share one frequency axis and one power "
 "scale. The 30 Hz line is higher near the source."
 msgstr "発生源と遠方の PSD は、共通の周波数軸とパワー尺度で示しています。30 Hz 成分は発生源の近くで高くなります。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:440002
+#: ../../how-to/containers/field_scalar_intro.ipynb:460002
 #: 28d5de8e20bc4c86a48180adf698b54c
 msgid "Frequency-Space Mapping (Coming Soon)"
 msgstr "周波数-空間マッピング（近日公開）"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:440004
+#: ../../how-to/containers/field_scalar_intro.ipynb:460004
 #: 4331677f9362460ba1bcecd90e873a47
 msgid ""
 "**Note**: The `plot_freq_space()` visualization method is planned for a "
 "future release."
 msgstr "**注意**: `plot_freq_space()` 可視化メソッドは今後のリリースで提供予定です。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:440006
+#: ../../how-to/containers/field_scalar_intro.ipynb:460006
 #: 255f7315e92a468ea0f1974f7bea49b5
 msgid ""
 "For now, you can manually extract and plot frequency-space data using "
 "standard matplotlib:"
 msgstr "現時点では、標準のmatplotlibを使用して周波数-空間データを手動で抽出・プロット可能です："
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:440013
+#: ../../how-to/containers/field_scalar_intro.ipynb:460013
 #: 1bf8f32c986d4cedb0beb7ead642ca08
 msgid "This section will be updated once the visualization API is implemented."
 msgstr "このセクションは、可視化APIが実装され次第更新されます。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:460002
+#: ../../how-to/containers/field_scalar_intro.ipynb:480002
 #: 1b8afedd81154680b4a3aecca5ec0a07
 msgid "Cross-Correlation and Delay Estimation"
 msgstr "相互相関と遅延推定"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:460004
+#: ../../how-to/containers/field_scalar_intro.ipynb:480004
 #: ddbe9828e66e460b95388299581fd0ba
 msgid ""
 "Calculate cross-correlation between a reference point (source position) "
 "and other locations to visualize signal propagation delays."
 msgstr "基準点（ソース位置）と他の位置との相互相関を計算し、信号の伝搬遅延を可視化します。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:480002
+#: ../../how-to/containers/field_scalar_intro.ipynb:500002
 #: 2d1af86952ac4305b75252c48dc27f84
 msgid ""
 "The V-shaped pattern shows that the signal propagates from x=1.0m in both"
 " directions."
 msgstr "傾きがV字型になっていることから、信号が x=1.0m から両側に伝搬していることがわかります。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:490002
+#: ../../how-to/containers/field_scalar_intro.ipynb:510002
 #: d25222d580ec47c590bfd06b3f95d1ec
 msgid "Coherence Map"
 msgstr "コヒーレンスマップ"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:490004
+#: ../../how-to/containers/field_scalar_intro.ipynb:510004
 #: cb1d325577c94f55a240bc406a80cc36
 msgid "Display spatial coherence at a specific frequency (here 30Hz)."
 msgstr "特定周波数（ここでは30Hz）における空間的なコヒーレンスを表示します。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:510002
+#: ../../how-to/containers/field_scalar_intro.ipynb:530002
 #: 2b0d0cd9887a4e458ce6a0cb674aa2d7
 msgid "6. Verification of Numerical Invariants"
 msgstr "6\\. 数値的不変量の検証"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:510004
+#: ../../how-to/containers/field_scalar_intro.ipynb:530004
 #: a40fba76b8224014a220c8de0bd693b9
 msgid ""
 "To verify the accuracy of FFT transformations, we confirm that round-trip"
 " transformations can reconstruct the original data."
 msgstr "FFT変換の正確性を検証するため、往復変換（round-trip）が元のデータを再構成できることを確認します。"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:510006
+#: ../../how-to/containers/field_scalar_intro.ipynb:530006
 #: 0113920a37e14ad3ae497f4b496bfe61
 msgid "Next links"
 msgstr "次に見る項目"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:510009
+#: ../../how-to/containers/field_scalar_intro.ipynb:530009
 #: 9db22101897547e1b9dd32999afcf0ad
 msgid ""
 "**Related theory**: [Scalar Field Slicing Guide](scalarfield_slicing.md),"
@@ -459,7 +475,7 @@ msgstr ""
 "**関連理論**: "
 "[スカラー場のスライス操作ガイド](scalarfield_slicing.md)、[検証済みアルゴリズム](../../explanation/validated_algorithms.md)"
 
-#: ../../how-to/containers/field_scalar_intro.ipynb:530002
+#: ../../how-to/containers/field_scalar_intro.ipynb:550002
 #: 43d3e0b4f0b745f2ab6ec07ec284a9a6
 msgid ""
 "The final plot shows absolute round-trip error at one spatial point. "
