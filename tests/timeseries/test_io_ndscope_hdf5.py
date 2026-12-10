@@ -47,6 +47,7 @@ _NDSCOPE_ACCEPTED_FORMATS = (
     "ndscope-hdf5",
     "ndscope_hdf5",
     "ndscopehdf5",
+    "hdf5.ndscope",
 )
 
 # ---------------------------------------------------------------------------

@@ -244,6 +244,17 @@ def from_xarray_field(
     FieldDict
         When *da* is a Dataset and *cls* is FieldDict.
 
+    Notes
+    -----
+    The physical unit comes from the ``attrs['units']`` attribute.
+    Parseable values supply the Astropy unit. An absent units attribute
+    or an empty string yields a result with no physical unit and emits
+    no warning. If Astropy rejects the value as a unit, the conversion
+    emits a ``UserWarning`` and passes ``unit=None`` to the constructor.
+    The result then has no physical unit. The conversion preserves the
+    sample values and handles each ``Dataset`` variable's unit attribute
+    independently.
+
     """
     xr = require_optional("xarray")
     from gwexpy.fields import FieldDict, ScalarField, VectorField  # noqa: PLC0415

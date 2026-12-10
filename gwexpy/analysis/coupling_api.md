@@ -91,3 +91,13 @@ results = analysis.compute(
 * **Do not treat `SigmaThreshold` as a physical upper limit.** It is a significance test. If you set `sigma=3`, you are asking "is this signal 3 standard deviations away from the noise mean?", not "is this the maximum possible coupling?".
 * **Check `n_avg`.** `SigmaThreshold` relies on the $1/\sqrt{N}$ reduction of variance. If your data segments are short ($N_{avg} \approx 1$), the Gaussian approximation fails.
 * **Glitches.** If your background data contains glitches (transients), `SigmaThreshold` will likely produce false positives because the mean/std are not representative of the tails. Use `PercentileThreshold`.
+
+## Failure Diagnostics
+
+When inference of the target/witness unit fails, the analysis logs a WARNING with the target name and exception and uses the `dimensionless` label. With Astropy 6.1.7, this label can produce an `UnrecognizedUnit` and emit a `UnitsWarning`.
+
+Exceptions raised by the target threshold check or threshold calculation propagate to the caller.
+
+When `CouplingResult.plot()` catches a failure calculating background percentiles, it logs a WARNING, draws the background mean and injection ASD curves, and omits the percentile band.
+
+Optionally, pass `drop_cf_units=True` to `estimate_coupling`, `CouplingFunctionAnalysis.compute`, `from_time_windows`, or `from_time_windows_batch` to relabel the CF and its upper limit as dimensionless without converting values. Axes, masks, and PSDs are unchanged, and the inferred CF unit is kept privately on the result. The default (`drop_cf_units=False`) uses the existing unit inference and its `dimensionless` fallback described above. When the inferred CF unit is valid, diagnostic plots still form physical projections from the privately stored unit.
