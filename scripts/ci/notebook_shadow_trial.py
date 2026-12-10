@@ -178,6 +178,26 @@ def git_tree(repo: Path) -> str:
     return run_git(repo, "rev-parse", "HEAD^{tree}").stdout.strip()
 
 
+def working_tree_info(repo: Path) -> dict[str, Any]:
+    """Uncommitted working-tree changes vs HEAD, with content digests.
+
+    Distinguishes the committed tree (``git_tree``) from the content
+    actually tested when the working tree is dirty, as in the explicit
+    code-change-control mode.
+    """
+    changed: dict[str, str] = {}
+    diff = run_git(repo, "diff", "--name-only", "-z", "HEAD", check=False)
+    rels = [p for p in diff.stdout.split("\0") if p] if diff.returncode == 0 else []
+    untracked = run_git(repo, "ls-files", "-o", "--exclude-standard", "-z", check=False)
+    if untracked.returncode == 0:
+        rels.extend(p for p in untracked.stdout.split("\0") if p)
+    for rel in sorted(set(rels)):
+        path = repo / rel
+        if path.is_file():
+            changed[rel] = sha256_file(path)
+    return {"dirty": bool(changed), "changed_sha256": changed}
+
+
 def is_ancestor(repo: Path, ancestor: str, descendant: str) -> bool:
     return (
         run_git(
@@ -1195,16 +1215,14 @@ def _mime_digest(mime: str, value: Any) -> tuple[str, str]:
 
         try:
             decoded = base64.b64decode(value)
-            return sha256_bytes(
-                decoded
-            ), f"<image bytes sha256={sha256_bytes(decoded)[:16]} len={len(decoded)}>"
+            return sha256_bytes(decoded), f"<image bytes len={len(decoded)}>"
         except Exception:
             return sha256_bytes(value.encode()), "<image text>"
     if isinstance(value, (list, tuple)):
         value = "".join(str(part) for part in value)
     if isinstance(value, str):
-        return sha256_bytes(value.encode())[:16], _output_preview(value)
-    return sha256_bytes(canonical_json_bytes(value))[:16], _output_preview(
+        return sha256_bytes(value.encode()), _output_preview(value)
+    return sha256_bytes(canonical_json_bytes(value)), _output_preview(
         json.dumps(value, ensure_ascii=False)
     )
 
@@ -1219,7 +1237,7 @@ def _output_signature(output: dict[str, Any]) -> dict[str, Any]:
         }
         return {
             "type": "error",
-            "digest": sha256_bytes(canonical_json_bytes(payload))[:16],
+            "digest": sha256_bytes(canonical_json_bytes(payload)),
         }
     if output_type == "stream":
         text = (
@@ -1230,7 +1248,7 @@ def _output_signature(output: dict[str, Any]) -> dict[str, Any]:
         return {
             "type": "stream",
             "name": output.get("name"),
-            "digest": sha256_bytes(text.encode())[:16],
+            "digest": sha256_bytes(text.encode()),
             "preview": _output_preview(text),
         }
     data = output.get("data", {})
@@ -1287,6 +1305,21 @@ def compare_notebooks(
                 }
             )
     return mismatches
+
+
+def outputs_sha256(notebook: dict[str, Any]) -> str:
+    """Full SHA-256 over a notebook's per-cell output signatures.
+
+    Equal outputs yield equal digests even when the raw executed-record
+    file bytes differ in serialization (source form, cell ids), making
+    this the per-book digest summary for equal-output books.
+    """
+    signatures = [
+        [_output_signature(output) for output in cell.get("outputs", [])]
+        for cell in notebook.get("cells", [])
+        if cell.get("cell_type") == "code"
+    ]
+    return sha256_bytes(canonical_json_bytes(signatures))
 
 
 # ---------------------------------------------------------------------------
@@ -1500,6 +1533,10 @@ def run_build(args: argparse.Namespace) -> dict[str, Any]:
         "mode": args.mode,
         "source_revision": source_revision,
         "source_tree": git_tree(study_root),
+        "working_tree": working_tree_info(study_root),
+        "working_common_fingerprint_sha256": compute_common_fingerprint(study_root)[
+            "sha256"
+        ],
         "docs_src": str(docs_src),
         "cache_dir": str(cache_dir),
         "steps_seconds": steps,
@@ -1598,6 +1635,7 @@ def compare_builds(
     cold_build: dict[str, Any],
     warm_build: dict[str, Any],
     mode: str,
+    retain_dir: Path | None = None,
 ) -> dict[str, Any]:
     cold_cache = Path(cold_build["cache_dir"])
     warm_cache = Path(warm_build["cache_dir"])
@@ -1616,6 +1654,14 @@ def compare_builds(
         }
         cold_record = cold_map.get(rel)
         warm_record = warm_map.get(rel)
+        entry["executed_sha256"] = {
+            "cold": sha256_file(Path(cold_record["executed_path"]))
+            if cold_record is not None
+            else None,
+            "warm": sha256_file(Path(warm_record["executed_path"]))
+            if warm_record is not None
+            else None,
+        }
         if cold_record is None or warm_record is None:
             entry["status"] = "missing-executed-record"
             entry["mismatches"] = [
@@ -1626,10 +1672,13 @@ def compare_builds(
                 }
             ]
         else:
-            mismatches = compare_notebooks(
-                read_json(Path(cold_record["executed_path"])),
-                read_json(Path(warm_record["executed_path"])),
-            )
+            cold_nb = read_json(Path(cold_record["executed_path"]))
+            warm_nb = read_json(Path(warm_record["executed_path"]))
+            entry["outputs_sha256"] = {
+                "cold": outputs_sha256(cold_nb),
+                "warm": outputs_sha256(warm_nb),
+            }
+            mismatches = compare_notebooks(cold_nb, warm_nb)
             figures = compare_html_figures(
                 Path(cold_docs_src) / "_build" / "html",
                 Path(warm_docs_src) / "_build" / "html",
@@ -1645,6 +1694,19 @@ def compare_builds(
             mismatches = [*mismatches, *figures["mismatches"]]
             entry["status"] = "match" if not mismatches else "mismatch"
             entry["mismatches"] = mismatches
+        if retain_dir is not None and entry["status"] != "match":
+            # Retain differing executed records (including excluded
+            # books) in the short-retention diagnostics artifact.
+            retained: dict[str, str | None] = {}
+            for label, record in (("cold", cold_record), ("warm", warm_record)):
+                if record is None:
+                    retained[label] = None
+                    continue
+                target = retain_dir / label / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(Path(record["executed_path"]), target)
+                retained[label] = Path(label, rel).as_posix()
+            entry["retained_records"] = retained
         books.append(entry)
     return {
         "mode": mode,
@@ -1755,6 +1817,28 @@ def build_report(
             f"({len(warm_classification.get('books', []))})"
         )
 
+    # In code-change-control mode the tested content is the dirty
+    # working tree, not the committed tree: label both identities and
+    # fingerprint the working content so controls are distinguishable.
+    control_info: dict[str, Any] | None = None
+    if mode == "code-change-control":
+        control_info = {
+            "label": (
+                "code-change-control: tested working tree differs from "
+                "committed tree by an explicit synthetic change"
+            ),
+            "committed_tree": warm_build.get("source_tree"),
+            "committed_revision": warm_build.get("source_revision"),
+            "working_tree_dirty": warm_build.get("working_tree", {}).get("dirty"),
+            "changed_path_sha256": warm_build.get("working_tree", {}).get(
+                "changed_sha256", {}
+            ),
+            "working_common_fingerprint_sha256": warm_build.get(
+                "working_common_fingerprint_sha256"
+            ),
+            "control_target": CONTROL_TARGET,
+        }
+
     cold_seconds = cold_build["build_total_seconds"]
     warm_seconds = warm_build["build_total_seconds"]
     transfer_seconds = (provenance or {}).get("timings_seconds", {}).get("fetch_total")
@@ -1822,6 +1906,7 @@ def build_report(
             "_images figure file digests"
         ),
         "ja_executed_lines_warm": warm_build.get("ja_executed_lines"),
+        "control": control_info,
     }
 
 
@@ -1843,6 +1928,13 @@ def render_report_markdown(report: dict[str, Any], comparison: dict[str, Any]) -
         "| phase | seconds |",
         "|---|---:|",
     ]
+    if report.get("control"):
+        control = report["control"]
+        lines.append(
+            f"- Code-change control: committed tree `{control['committed_tree']}` vs tested "
+            f"working tree (fingerprint `{control['working_common_fingerprint_sha256']}`); "
+            f"changed paths: {control['changed_path_sha256']}"
+        )
     for key, value in timings.items():
         lines.append(f"| {key} | {value} |")
     lines += ["", "## Failures", ""]
@@ -2028,6 +2120,7 @@ def cmd_compare(args: argparse.Namespace) -> None:
         cold_build=read_json(Path(args.cold_build)),
         warm_build=read_json(Path(args.warm_build)),
         mode=args.mode,
+        retain_dir=Path(args.retain_dir) if args.retain_dir else None,
     )
     write_json(Path(args.out), comparison)
     print(
@@ -2165,6 +2258,10 @@ def main() -> None:
         "--mode", choices=["normal", "code-change-control"], default="normal"
     )
     p.add_argument("--out", required=True)
+    p.add_argument(
+        "--retain-dir",
+        help="Copy mismatched books' executed records here (diagnostics)",
+    )
     p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("report")

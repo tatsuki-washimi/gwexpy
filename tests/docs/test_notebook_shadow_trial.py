@@ -1167,3 +1167,160 @@ def test_cold_classification_problems_and_seed_extract_gate(tmp_path: Path) -> N
             build_json=build_json,
         )
     assert not (tmp_path / "seed-out" / "manifest.json").exists()
+
+
+def test_output_digests_are_full_sha256() -> None:
+    cold = _executed_notebook(
+        [
+            {"output_type": "stream", "name": "stdout", "text": ["value\n"]},
+            {
+                "output_type": "display_data",
+                "metadata": {},
+                "data": {
+                    "image/png": base64.b64encode(b"\x89PNGfake").decode(),
+                    "text/plain": ["fig"],
+                },
+            },
+        ]
+    )
+    digest = shadow.outputs_sha256(cold)
+    assert len(digest) == 64
+    warm = json.loads(json.dumps(cold))
+    mismatches = shadow.compare_notebooks(cold, warm)
+    assert mismatches == []
+    warm["cells"][0]["outputs"][0]["text"] = ["other\n"]
+    mismatch = shadow.compare_notebooks(cold, warm)
+    stream_digest = mismatch[0]["cold"]["digest"]
+    assert len(stream_digest) == 64
+    assert shadow.outputs_sha256(cold) != shadow.outputs_sha256(warm)
+    sig = shadow._output_signature(cold["cells"][0]["outputs"][1])
+    assert len(sig["mimes"]["image/png"]["digest"]) == 64
+    assert len(sig["mimes"]["text/plain"]["digest"]) == 64
+
+
+def _fake_cache_with_records(
+    docs_src: Path, cache_dir: Path, executed: dict[str, dict]
+) -> dict:
+    (cache_dir / "executed").mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(cache_dir / "global.db")
+    db.execute("CREATE TABLE nbcache (uri TEXT, hashkey TEXT, created TEXT, data TEXT)")
+    for rel, notebook in executed.items():
+        hashkey = f"{abs(hash(rel)) % 10**31:032d}"
+        folder = cache_dir / "executed" / hashkey
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "base.ipynb").write_text(json.dumps(notebook), encoding="utf-8")
+        db.execute(
+            "INSERT INTO nbcache VALUES (?, ?, ?, ?)",
+            (str(docs_src / rel), hashkey, "2026-01-01 00:00:00.000000", "{}"),
+        )
+    db.commit()
+    db.close()
+    return {"cache_dir": str(cache_dir)}
+
+
+def test_compare_builds_retains_mismatched_records_and_digests(tmp_path: Path) -> None:
+    def stream(text: str) -> dict:
+        return _executed_notebook(
+            [{"output_type": "stream", "name": "stdout", "text": [text]}]
+        )
+
+    books = {
+        "tutorials/match.ipynb": stream("same\n"),
+        "tutorials/intro_noise.ipynb": stream("cold\n"),
+    }
+    warm_books = {
+        "tutorials/match.ipynb": stream("same\n"),
+        "tutorials/intro_noise.ipynb": stream("warm\n"),
+    }
+    cold_build = _fake_cache_with_records(
+        tmp_path / "cold", tmp_path / "cold-cache", books
+    )
+    warm_build = _fake_cache_with_records(
+        tmp_path / "warm", tmp_path / "warm-cache", warm_books
+    )
+    cold_build["classification"] = {"books": []}
+    warm_build["classification"] = {
+        "books": [{"path": rel, "decision": "miss"} for rel in sorted(books)]
+    }
+    for label, root in (("cold", tmp_path / "cold"), ("warm", tmp_path / "warm")):
+        for rel in books:
+            _write_book(root, rel, code="x = 1\n")
+            _write_page(
+                root / "_build" / "html", rel.removesuffix(".ipynb") + ".html", {}
+            )
+            _write_page(
+                root / "_build" / "html",
+                "ja/" + rel.removesuffix(".ipynb") + ".html",
+                {},
+            )
+    retain_dir = tmp_path / "records-diff"
+    result = shadow.compare_builds(
+        cold_docs_src=tmp_path / "cold",
+        warm_docs_src=tmp_path / "warm",
+        cold_build=cold_build,
+        warm_build=warm_build,
+        mode="normal",
+        retain_dir=retain_dir,
+    )
+    by_path = {row["path"]: row for row in result["books"]}
+    match = by_path["tutorials/match.ipynb"]
+    assert match["status"] == "match"
+    assert match["outputs_sha256"]["cold"] == match["outputs_sha256"]["warm"]
+    assert len(match["outputs_sha256"]["cold"]) == 64
+    assert len(match["executed_sha256"]["cold"]) == 64
+    assert "retained_records" not in match
+    noise = by_path["tutorials/intro_noise.ipynb"]
+    assert noise["status"] == "mismatch"
+    assert noise["outputs_sha256"]["cold"] != noise["outputs_sha256"]["warm"]
+    assert noise["retained_records"] == {
+        "cold": "cold/tutorials/intro_noise.ipynb",
+        "warm": "warm/tutorials/intro_noise.ipynb",
+    }
+    assert (retain_dir / "cold" / "tutorials" / "intro_noise.ipynb").is_file()
+    assert (retain_dir / "warm" / "tutorials" / "intro_noise.ipynb").is_file()
+    assert result["excluded_mismatch_books"] == ["tutorials/intro_noise.ipynb"]
+
+
+def test_working_tree_info_and_control_report_block(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(
+        ["git", "config", "user.email", "t@example.invalid"], cwd=repo, check=True
+    )
+    subprocess.run(["git", "config", "user.name", "Tester"], cwd=repo, check=True)
+    target = repo / "gwexpy" / "__init__.py"
+    target.parent.mkdir()
+    target.write_text("VALUE = 1\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "init"], cwd=repo, check=True)
+    assert shadow.working_tree_info(repo) == {"dirty": False, "changed_sha256": {}}
+    target.write_text("VALUE = 1\n# synthetic\n", encoding="utf-8")
+    info = shadow.working_tree_info(repo)
+    assert info["dirty"] is True
+    assert info["changed_sha256"] == {"gwexpy/__init__.py": shadow.sha256_file(target)}
+
+    plan, comparison, cold, warm = _report_inputs(
+        {"tutorials/eligible.ipynb": "miss"},
+        {"tutorials/eligible.ipynb": "miss"},
+    )
+    warm["working_tree"] = info
+    warm["working_common_fingerprint_sha256"] = "c" * 64
+    report = shadow.build_report(
+        timings={},
+        cold_build=cold,
+        warm_build=warm,
+        provenance=None,
+        plan=plan,
+        comparison=comparison,
+        mode="code-change-control",
+        snapshot="1038",
+        study_sha="a" * 40,
+        seed_sha=shadow.SNAPSHOTS["1037"],
+        seed_run_id="1",
+    )
+    assert report["control"]["committed_tree"] == "b" * 40
+    assert report["control"]["changed_path_sha256"] == info["changed_sha256"]
+    assert report["control"]["working_common_fingerprint_sha256"] == "c" * 64
+    markdown = shadow.render_report_markdown(report, comparison)
+    assert "Code-change control: committed tree" in markdown

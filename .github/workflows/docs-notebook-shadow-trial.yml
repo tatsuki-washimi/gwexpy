@@ -198,7 +198,8 @@ jobs:
             --cold-build "${SHADOW_WORK}/cold/work/build.json" \
             --warm-build "${SHADOW_WORK}/warm/work/build.json" \
             --mode "${TRIAL_MODE}" \
-            --out "${SHADOW_WORK}/compare.json"
+            --out "${SHADOW_WORK}/compare.json" \
+            --retain-dir "${SHADOW_WORK}/report/records-diff"
 
       - name: Write trial report and job summary
         env:
