@@ -41,6 +41,14 @@ class SpectralStats:
         FrequencySeries
             Frequency spectrum of the significance: (μ_inj - μ_bkg) / σ_bkg.
 
+        Notes
+        -----
+        If the background standard deviation (``sigma``) is zero, the
+        significance is undefined. The current floating-point division
+        propagates signed infinities for a nonzero numerator over positive
+        zero and ``NaN`` for zero over zero, and NumPy may emit a
+        ``RuntimeWarning`` according to the current error settings.
+
         """
         return (mu_inj - self.mean) / self.sigma
 
