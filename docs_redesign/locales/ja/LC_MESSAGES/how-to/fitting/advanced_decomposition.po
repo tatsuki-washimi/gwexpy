@@ -86,8 +86,8 @@ msgstr "現実的なシナリオを再現します:"
 
 #: ../../how-to/fitting/advanced_decomposition.ipynb:30005
 #: 55b18e66ac2946d19926117e5f3a9dd6
-msgid "Two **hidden sources**: a 10 Hz sine wave and broadband noise"
-msgstr "**隠れた信号源** 2本: 10 Hz サイン波とブロードバンドノイズ"
+msgid "Three **hidden sources**: a 10 Hz sine wave, a 40 Hz sine wave, and broadband noise"
+msgstr "**隠れた信号源** 3本: 10 Hz サイン波、40 Hz サイン波、ブロードバンドノイズ"
 
 #: ../../how-to/fitting/advanced_decomposition.ipynb:30006
 #: 6d1adffb7dfb41dcbc26c1bde29ab2d5
@@ -207,46 +207,50 @@ msgid ""
 msgstr "実際のデータには観測ギャップがある場合があります。`nan_policy='impute'` で分解前に補完できます。"
 
 #: ../../how-to/fitting/advanced_decomposition.ipynb:160002
+msgid "This figure compares linear interpolation with the known synthetic pre-gap trace in each gap. The synthetic trace is known because the gaps were inserted into a simulated channel, including its instrument noise, so the hidden values inside each gap can be compared directly with the interpolated values. Linear interpolation joins the two observed endpoints with straight segments and can miss the true excursions of the trace inside the gaps. The diamond markers show the observed endpoint samples for each gap."
+msgstr "この図は、各ギャップにおける線形補間と、ギャップ挿入前に知られていた合成トレースを比較します。ギャップは、機器ノイズを含むシミュレーション済みチャンネルに挿入されたものであるため、その合成トレースは既知であり、ギャップ内部の隠れた値を補間値と直接比較できます。線形補間は観測済みの両端点を直線で結ぶため、ギャップ内部のトレースの実際の変動を見逃すことがあります。ひし形のマーカーは、各ギャップの観測済み端点サンプルを示します。"
+
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170002
 #: 528022f3a742420fa59b88381ae662d2
 msgid "6. Migration from scikit-learn"
 msgstr "6\\. scikit-learn からの移行ガイド"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160004
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170004
 #: ddbe5ea9213d4c4a94d2b354a09f9c5f
 msgid "**Before (scikit-learn directly):**"
 msgstr "**移行前（scikit-learn 直接使用）:**"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160019
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170019
 #: d49e1a4253884958bb0f69ea80b9bb57
 msgid "**After (gwexpy):**"
 msgstr "**移行後（gwexpy）:**"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160026
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170026
 #: a4f17f5a6f1647b2bddbbdf44a5f7c7e
 msgid "The gwexpy API automatically:"
 msgstr "gwexpy API が自動で行うこと:"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160027
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170027
 #: f87b4ca5d43442488e261da0cda5a1ad
 msgid "Preserves time axis (`dt`, `t0`, `times`) in the output matrix"
 msgstr "時間軸（`dt`、`t0`、`times`）を出力行列に引き継ぎ"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160028
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170028
 #: b9a0b069a9be49d58fe87dbb84bb5eea
 msgid "Keeps unit metadata"
 msgstr "単位メタデータを保持"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160029
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170029
 #: 9b71380a5ab74d1c9d0588e058117594
 msgid "Provides direct plotting via `.plot()`"
 msgstr "`.plot()` で直接プロット可能"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:160030
+#: ../../how-to/fitting/advanced_decomposition.ipynb:170030
 #: ac1646c95c254d6a937f84f11b465031
 msgid "Handles NaN policies and scaling internally"
 msgstr "NaN 処理・スケーリングを内部で処理"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:170002
+#: ../../how-to/fitting/advanced_decomposition.ipynb:180002
 #: 3928e81011d343efb06cd6b493c45855
 msgid "Summary"
 msgstr "まとめ"
@@ -291,7 +295,7 @@ msgstr "`scale`, `nan_policy`, `prewhiten`, `fun`"
 msgid "`sources_matrix`"
 msgstr "`sources_matrix`"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:170009
+#: ../../how-to/fitting/advanced_decomposition.ipynb:180009
 #: 6657b5374fcc485fa525be378da4b9fc
 msgid ""
 "Both methods return `TimeSeriesMatrix` objects, so all downstream operations"
@@ -301,17 +305,17 @@ msgstr ""
 "どちらのメソッドも `TimeSeriesMatrix` を返すので、`.plot()`, `.asd()`, `.coherence()` "
 "などの後続操作がそのまま使えます。"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:170011
+#: ../../how-to/fitting/advanced_decomposition.ipynb:180011
 #: 843ff82ef12249e9a8b640118ad6b975
 msgid "**See also:**"
 msgstr "**関連チュートリアル:**"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:170012
+#: ../../how-to/fitting/advanced_decomposition.ipynb:180012
 #: db278fc43ff441aaa3dc7f48a31ab7b7
 msgid "[TimeSeriesMatrix Tutorial](../../tutorials/matrix_timeseries.ipynb)"
 msgstr "[TimeSeriesMatrix チュートリアル](../../tutorials/matrix_timeseries.ipynb)"
 
-#: ../../how-to/fitting/advanced_decomposition.ipynb:170013
+#: ../../how-to/fitting/advanced_decomposition.ipynb:180013
 #: 11a920128d9648a4b0cbffa9ba7b4e17
 msgid ""
 "[ML Preprocessing Pipeline](../case-studies/case_ml_preprocessing.ipynb)"
