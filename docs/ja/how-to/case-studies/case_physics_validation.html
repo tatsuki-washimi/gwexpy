@@ -553,7 +553,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/5873e8446d19e7aef5c381815abcbc03b60458cd">5873e844</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/26ad013c8122f371a883ff9c5dc4a592e69866f5">26ad013c</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -569,7 +569,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 3.5 s · GWexpy 0.3.0b1
+      成功 · 4.3 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -584,7 +584,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="physical-validity-checking-units-floors-and-sanity-tests">
 <h1>物理妥当性検証：単位・数値床・健全性テスト<a class="headerlink" href="#physical-validity-checking-units-floors-and-sanity-tests" title="Link to this heading">#</a></h1>
-<p>gwexpy の設計原則の一つは <strong>GW スケール量に対する数値的安全性</strong>です。重力波のひずみは ~10⁻²³ であり、倍精度浮動小数点の限界に近いため、素朴な計算は誤った答えを静かに生成しかねません。</p>
+<p>gwexpy の設計原則のひとつは <strong>GW スケール量に対する数値的安全性</strong> です。重力波歪みは ~10⁻²³ であり、float64 の最小の正規数（~10⁻³⁰⁸）よりはるかに大きいため、絶対値が小さいだけでは相対精度は失われません。誤りは、ゼロやアンダーフロー、単位や正規化の誤り、ゼロでの対数や除算から生じます。</p>
 <p>gwexpy は次に対応するために <code class="docutils literal notranslate"><span class="pre">gwexpy.numerics.constants</span></code> と <code class="docutils literal notranslate"><span class="pre">gwexpy.numerics.scaling</span></code> を提供します：</p>
 <ul class="simple">
 <li><p>log(0) やゼロ除算を防ぐ<strong>数値フロア</strong></p></li>
@@ -625,9 +625,9 @@
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Numerical floors:&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  SAFE_FLOOR        = </span><span class="si">{</span><span class="n">SAFE_FLOOR</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">  (absolute floor for log ops)&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  EPS_PSD           = </span><span class="si">{</span><span class="n">EPS_PSD</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">  (Welch estimator regularisation)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  EPS_PSD           = </span><span class="si">{</span><span class="n">EPS_PSD</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">  (project PSD-scale constant)&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  EPS_VARIANCE      = </span><span class="si">{</span><span class="n">EPS_VARIANCE</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">  (variance / power floor)&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  EPS_COHERENCE     = </span><span class="si">{</span><span class="n">EPS_COHERENCE</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">  (coherence denominator clip)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  EPS_COHERENCE     = </span><span class="si">{</span><span class="n">EPS_COHERENCE</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">  (project constant; not applied by ts.coherence)&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Machine epsilon (float64): </span><span class="si">{</span><span class="n">eps_for_dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Machine epsilon (float32): </span><span class="si">{</span><span class="n">eps_for_dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
@@ -637,9 +637,9 @@
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Numerical floors:
   SAFE_FLOOR        = 1.00e-50  (absolute floor for log ops)
-  EPS_PSD           = 2.22e-13  (Welch estimator regularisation)
+  EPS_PSD           = 2.22e-13  (project PSD-scale constant)
   EPS_VARIANCE      = 2.22e-14  (variance / power floor)
-  EPS_COHERENCE     = 2.22e-15  (coherence denominator clip)
+  EPS_COHERENCE     = 2.22e-15  (project constant; not applied by ts.coherence)
 
 Machine epsilon (float64): 2.22e-16
 Machine epsilon (float32): 1.19e-07
@@ -650,18 +650,19 @@ Machine epsilon (float32): 1.19e-07
 </section>
 <section id="why-gw-strain-needs-special-care">
 <span id="1-why-gw-strain-needs-special-care"></span><h2>1. GW 歪みに特別な数値的注意が必要な理由<a class="headerlink" href="#why-gw-strain-needs-special-care" title="Link to this heading">#</a></h2>
-<p>倍精度浮動小数点のマシンイプシロンは ~2.2×10⁻¹⁶ です。 GW 歪みは ~10⁻²³ — マシンイプシロンの 7 桁上。 これはつまり、<strong>歪みを二乗して PSD を計算し、ログ変換する操作が 適切なフロアなしに大きなビット損失を引き起こす可能性がある</strong>ことを意味します。</p>
+<p>倍精度浮動小数点のマシンイプシロンは <strong>1 の近傍では</strong> ~2.2×10⁻¹⁶ です。これは絶対的な最小値ではなく、1 の近傍での相対的な間隔です。10⁻²³ の歪みとその二乗 10⁻⁴⁶ はどちらも通常の float64 数であり、有効桁は約 15〜16 桁保持されます。約 10⁻¹⁵⁴ より小さい歪みを二乗すると非正規数の範囲にアンダーフローします。したがってフロアが必要なのは、<code class="docutils literal notranslate"><span class="pre">log(0)</span></code> と表示範囲のためであり、小さな正規数がすでにビットを失っているからではありません。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Demonstrate the problem: strain-scale PSD near machine precision</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Small normal numbers keep relative precision; floors guard log(0).</span>
+<span class="c1"># Dividing h^2 by a bandwidth in Hz gives a PSD; h^2 alone is not one.</span>
 <span class="n">h_typical</span> <span class="o">=</span> <span class="mf">1e-23</span>   <span class="c1"># typical strain amplitude</span>
 <span class="n">h_tiny</span>    <span class="o">=</span> <span class="mf">1e-30</span>   <span class="c1"># below any physical source</span>
 
-<span class="n">psd_typical</span> <span class="o">=</span> <span class="n">h_typical</span><span class="o">**</span><span class="mi">2</span>   <span class="c1"># 1e-46</span>
-<span class="n">psd_tiny</span>    <span class="o">=</span> <span class="n">h_tiny</span><span class="o">**</span><span class="mi">2</span>      <span class="c1"># 1e-60</span>
+<span class="n">h2_typical</span> <span class="o">=</span> <span class="n">h_typical</span><span class="o">**</span><span class="mi">2</span>   <span class="c1"># 1e-46</span>
+<span class="n">h2_tiny</span>    <span class="o">=</span> <span class="n">h_tiny</span><span class="o">**</span><span class="mi">2</span>      <span class="c1"># 1e-60</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Typical PSD : </span><span class="si">{</span><span class="n">psd_typical</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> Hz⁻¹&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Tiny PSD    : </span><span class="si">{</span><span class="n">psd_tiny</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> Hz⁻¹&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Typical h^2 : </span><span class="si">{</span><span class="n">h2_typical</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> (dimensionless; not a PSD until /Hz)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Tiny h^2    : </span><span class="si">{</span><span class="n">h2_tiny</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;SAFE_FLOOR  : </span><span class="si">{</span><span class="n">SAFE_FLOOR</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
@@ -669,24 +670,24 @@ Machine epsilon (float32): 1.19e-07
 <span class="k">def</span><span class="w"> </span><span class="nf">safe_log10</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">floor</span><span class="o">=</span><span class="n">SAFE_FLOOR</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">floor</span><span class="p">))</span>
 
-<span class="n">val_typical</span> <span class="o">=</span> <span class="n">safe_log10</span><span class="p">(</span><span class="n">psd_typical</span><span class="p">)</span>
-<span class="n">val_tiny</span>    <span class="o">=</span> <span class="n">safe_log10</span><span class="p">(</span><span class="n">psd_tiny</span><span class="p">)</span>
+<span class="n">val_typical</span> <span class="o">=</span> <span class="n">safe_log10</span><span class="p">(</span><span class="n">h2_typical</span><span class="p">)</span>
+<span class="n">val_tiny</span>    <span class="o">=</span> <span class="n">safe_log10</span><span class="p">(</span><span class="n">h2_tiny</span><span class="p">)</span>
 <span class="n">val_zero</span>    <span class="o">=</span> <span class="n">safe_log10</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>    <span class="c1"># would be -inf without floor</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;safe_log10(psd_typical) = </span><span class="si">{</span><span class="n">val_typical</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;safe_log10(psd_tiny)    = </span><span class="si">{</span><span class="n">val_tiny</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">  &quot;</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;safe_log10(h2_typical) = </span><span class="si">{</span><span class="n">val_typical</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;safe_log10(h2_tiny)    = </span><span class="si">{</span><span class="n">val_tiny</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">  &quot;</span>
       <span class="sa">f</span><span class="s2">&quot;(floored to </span><span class="si">{</span><span class="n">safe_log10</span><span class="p">(</span><span class="n">SAFE_FLOOR</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> dB)&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;safe_log10(0.0)         = </span><span class="si">{</span><span class="n">val_zero</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">  (not -inf!)&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Typical PSD : 1.00e-46 Hz⁻¹
-Tiny PSD    : 1.00e-60 Hz⁻¹
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Typical h^2 : 1.00e-46 (dimensionless; not a PSD until /Hz)
+Tiny h^2    : 1.00e-60
 SAFE_FLOOR  : 1.00e-50
 
-safe_log10(psd_typical) = -46.00
-safe_log10(psd_tiny)    = -50.00  (floored to -50.0 dB)
+safe_log10(h2_typical) = -46.00
+safe_log10(h2_tiny)    = -50.00  (floored to -50.0 dB)
 safe_log10(0.0)         = -50.00  (not -inf!)
 </pre></div>
 </div>
@@ -695,7 +696,7 @@ safe_log10(0.0)         = -50.00  (not -inf!)
 </section>
 <section id="numerical-floors-in-asd-computation">
 <span id="2-numerical-floors-in-asd-computation"></span><h2>2. ASD 計算における数値床<a class="headerlink" href="#numerical-floors-in-asd-computation" title="Link to this heading">#</a></h2>
-<p>gwexpy の Welch 推定器は内部で <code class="docutils literal notranslate"><span class="pre">EPS_PSD</span></code> を使用して PSD 値がゼロになるのを防ぎます。ここでは、フロアリングなしの場合とありの場合に何が起こるかを明示的に示します。</p>
+<p>以下の中央値 ASD は <code class="docutils literal notranslate"><span class="pre">ts.asd(...,</span> <span class="pre">method=&quot;median&quot;)</span></code> で計算します。この Welch 経路は内部で <code class="docutils literal notranslate"><span class="pre">EPS_PSD</span></code> フロアを適用しません。そのためフロアは明示的に適用し、対数スケールプロットのためだけに使用します。これによりゼロや微小なビンが -inf を生じません。フィクスチャ合成に用いた任意の <code class="docutils literal notranslate"><span class="pre">irfft</span></code> 係数は正規化された ASD ではなく、参照曲線としてプロットしません。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fs</span>   <span class="o">=</span> <span class="mf">4096.0</span>
@@ -703,7 +704,8 @@ safe_log10(0.0)         = -50.00  (not -inf!)
 <span class="n">N</span>    <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">T</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)</span>
 <span class="n">rng</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
-<span class="c1"># Create strain-scale data</span>
+<span class="c1"># Create strain-scale data. The irfft coefficients are an arbitrary</span>
+<span class="c1"># fixture template on the full-record grid, not a normalized ASD.</span>
 <span class="n">freqs_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftfreq</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="mf">1.0</span><span class="o">/</span><span class="n">fs</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span>
 <span class="n">asd_model</span> <span class="o">=</span> <span class="mf">1e-23</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">freqs_n</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">,</span> <span class="p">(</span><span class="mi">100</span><span class="o">/</span><span class="n">freqs_n</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
 <span class="n">fft</span> <span class="o">=</span> <span class="n">asd_model</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">freqs_n</span><span class="p">)))</span>
@@ -720,13 +722,11 @@ safe_log10(0.0)         = -50.00  (not -inf!)
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Any zeros in ASD? </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">asd</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Any NaN in ASD?   </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">asd</span><span class="o">.</span><span class="n">value</span><span class="p">))</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
-<span class="c1"># Safe ASD magnitude for log plot</span>
+<span class="c1"># Explicit floor, applied only for the log plot (ts.asd does not floor it)</span>
 <span class="n">asd_safe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">asd</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">SAFE_FLOOR_STRAIN</span><span class="p">)</span>
 
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freqs</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">asd</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;ASD&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freqs</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">asd_model</span><span class="p">[:(</span><span class="nb">len</span><span class="p">(</span><span class="n">freqs</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)],</span> <span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tomato&quot;</span><span class="p">,</span>
-          <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;True ASD model&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freqs</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">asd_safe</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;ASD (display floor)&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">SAFE_FLOOR_STRAIN</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;gray&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;SAFE_FLOOR = </span><span class="si">{</span><span class="n">SAFE_FLOOR_STRAIN</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
@@ -745,56 +745,182 @@ Any zeros in ASD? False
 Any NaN in ASD?   False
 </pre></div>
 </div>
-<img alt="../../_images/4fcf2824bd898f5e70775097e16dd00db7615326ec99a07f6db9c0830e4911b8.png" src="../../_images/4fcf2824bd898f5e70775097e16dd00db7615326ec99a07f6db9c0830e4911b8.png" />
+<img alt="../../_images/e2f517395370cc811a25e6c08f9fb3c1b301e7d6304cd47b89a0fc77c5206561.png" src="../../_images/e2f517395370cc811a25e6c08f9fb3c1b301e7d6304cd47b89a0fc77c5206561.png" />
 </div>
 </div>
 </section>
 <section id="unit-consistent-operations-with-astropy-units">
 <span id="3-unit-consistent-operations-with-astropyunits"></span><h2>3. astropy.units による単位一貫性の確認<a class="headerlink" href="#unit-consistent-operations-with-astropy-units" title="Link to this heading">#</a></h2>
-<p>gwexpy は全体を通して <code class="docutils literal notranslate"><span class="pre">astropy.units</span></code> を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することを意味します。</p>
+<p>gwexpy は全体を通して <code class="docutils literal notranslate"><span class="pre">astropy.units</span></code> を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。全帯域 PSD で <code class="docutils literal notranslate"><span class="pre">detrend=False</span></code> の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。</p>
+<p>上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して <code class="docutils literal notranslate"><span class="pre">scipy.signal</span></code> 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。全ビンに対するその積分は平均二乗パワーの推定値です。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Build unit-aware FrequencySeries</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Build a unit-aware FrequencySeries. Physical strain is dimensionless in</span>
+<span class="c1"># this tutorial, so the ASD unit is dimensionless per square-root hertz.</span>
 <span class="n">asd_u</span> <span class="o">=</span> <span class="n">FrequencySeries</span><span class="p">(</span>
     <span class="n">asd</span><span class="o">.</span><span class="n">value</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">dimensionless_unscaled</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="o">**</span><span class="mf">0.5</span><span class="p">),</span>
     <span class="n">frequencies</span><span class="o">=</span><span class="n">freqs</span><span class="p">,</span>
     <span class="n">name</span><span class="o">=</span><span class="s2">&quot;DARM ASD&quot;</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1"># PSD = ASD^2</span>
+<span class="c1"># PSD = ASD^2. Its unit is (dimensionless)^2 per hertz; multiplying a PSD</span>
+<span class="c1"># by a bin width in hertz gives a dimensionless mean-square power</span>
+<span class="c1"># (strain^2). With detrend=False this includes DC, so it is a variance</span>
+<span class="c1"># only for a zero-mean series.</span>
 <span class="n">psd_u</span> <span class="o">=</span> <span class="n">asd_u</span><span class="o">**</span><span class="mi">2</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ASD unit : </span><span class="si">{</span><span class="n">asd_u</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;PSD unit : </span><span class="si">{</span><span class="n">psd_u</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
-<span class="c1"># Integrated power = integral of PSD over frequency = variance</span>
-<span class="n">df</span> <span class="o">=</span> <span class="n">freqs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">freqs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">integrated_power</span> <span class="o">=</span> <span class="p">(</span><span class="n">psd_u</span><span class="o">.</span><span class="n">value</span> <span class="o">*</span> <span class="n">df</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-<span class="n">rms_from_psd</span>     <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">integrated_power</span><span class="p">)</span>
-<span class="n">rms_direct</span>       <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">value</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">signal</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">RMS from PSD  : </span><span class="si">{</span><span class="n">rms_from_psd</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2"> strain&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;RMS from data  : </span><span class="si">{</span><span class="n">rms_direct</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2"> strain&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Relative error : </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">rms_from_psd</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rms_direct</span><span class="p">)</span><span class="o">/</span><span class="n">rms_direct</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
-<span class="n">rel_err</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">rms_from_psd</span> <span class="o">-</span> <span class="n">rms_direct</span><span class="p">)</span> <span class="o">/</span> <span class="n">rms_direct</span>
-<span class="k">if</span> <span class="n">rel_err</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;PASS: PSD integral is consistent with direct RMS (within 15%)&quot;</span><span class="p">)</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;NOTE: PSD-derived RMS has </span><span class="si">{</span><span class="n">rel_err</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% deviation from direct RMS.&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;This is expected for bandlimited PSD vs. broadband direct computation.&quot;</span><span class="p">)</span>
+<span class="c1"># Shared settings for the RMS checks here and in the section 5 checklist,</span>
+<span class="c1"># so the band, estimator choices and tolerances cannot diverge.</span>
+<span class="n">BAND_LOW_HZ</span> <span class="o">=</span> <span class="mf">20.0</span>
+<span class="n">BAND_HIGH_HZ</span> <span class="o">=</span> <span class="mf">512.0</span>
+<span class="n">PERIODOGRAM_TOLERANCE</span> <span class="o">=</span> <span class="mf">1e-10</span>
+<span class="n">WELCH_SEGMENT_SECONDS</span> <span class="o">=</span> <span class="mf">4.0</span>
+<span class="n">WELCH_TOLERANCE</span> <span class="o">=</span> <span class="mf">0.05</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_rate_hz</span><span class="p">(</span><span class="n">ts_data</span><span class="p">):</span>
+    <span class="c1"># Return the sampling rate of a TimeSeries in hertz.</span>
+    <span class="n">rate</span> <span class="o">=</span> <span class="n">ts_data</span><span class="o">.</span><span class="n">sample_rate</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">rate</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="s2">&quot;Hz&quot;</span><span class="p">))</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="s2">&quot;to_value&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rms_relative_error</span><span class="p">(</span><span class="n">rms_from_psd</span><span class="p">,</span> <span class="n">rms_direct</span><span class="p">):</span>
+    <span class="c1"># Relative RMS error, or inf when the comparison is undefined.</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rms_direct</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rms_direct</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rms_from_psd</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="n">rms_from_psd</span> <span class="o">-</span> <span class="n">rms_direct</span><span class="p">)</span> <span class="o">/</span> <span class="n">rms_direct</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">periodogram_rms</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">rate_hz</span><span class="p">):</span>
+    <span class="c1"># Check A: band-limited periodogram vs same-band direct RMS.</span>
+    <span class="c1"># The 20 Hz lower bound excludes DC, so this integrates band</span>
+    <span class="c1"># mean-square power. No resolved band bins returns</span>
+    <span class="c1"># (0.0, 0.0, inf): undefined, never a pass.</span>
+    <span class="n">frequencies</span><span class="p">,</span> <span class="n">density</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">periodogram</span><span class="p">(</span>
+        <span class="n">samples</span><span class="p">,</span> <span class="n">rate_hz</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">&quot;boxcar&quot;</span><span class="p">,</span> <span class="n">detrend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span>
+    <span class="p">)</span>
+    <span class="n">band</span> <span class="o">=</span> <span class="p">(</span><span class="n">frequencies</span> <span class="o">&gt;=</span> <span class="n">BAND_LOW_HZ</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">frequencies</span> <span class="o">&lt;=</span> <span class="n">BAND_HIGH_HZ</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frequencies</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">band</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+    <span class="n">df_hz</span> <span class="o">=</span> <span class="n">frequencies</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">frequencies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">density_u</span> <span class="o">=</span> <span class="n">density</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">dimensionless_unscaled</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+    <span class="n">mean_power_u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">density_u</span><span class="p">[</span><span class="n">band</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">df_hz</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">))</span>
+    <span class="n">rms_from_psd</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mean_power_u</span><span class="o">.</span><span class="n">value</span><span class="p">))</span>
+    <span class="n">direct_frequencies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftfreq</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="n">d</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">rate_hz</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">direct_frequencies</span><span class="p">),</span> <span class="s2">&quot;frequency grids differ&quot;</span>
+    <span class="n">band_direct</span> <span class="o">=</span> <span class="p">(</span><span class="n">direct_frequencies</span> <span class="o">&gt;=</span> <span class="n">BAND_LOW_HZ</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span>
+        <span class="n">direct_frequencies</span> <span class="o">&lt;=</span> <span class="n">BAND_HIGH_HZ</span>
+    <span class="p">)</span>
+    <span class="n">filtered</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">irfft</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">band_direct</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">n</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">rms_direct</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">filtered</span><span class="o">**</span><span class="mi">2</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">rms_from_psd</span><span class="p">,</span> <span class="n">rms_direct</span><span class="p">,</span> <span class="n">rms_relative_error</span><span class="p">(</span><span class="n">rms_from_psd</span><span class="p">,</span> <span class="n">rms_direct</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">welch_rms</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">rate_hz</span><span class="p">):</span>
+    <span class="c1"># Check B: full-band Welch vs direct RMS, all bins incl. DC/Nyquist.</span>
+    <span class="c1"># Mean-square power as in check A. The 4 s segment is capped at the</span>
+    <span class="c1"># record length and overlap is derived as 50% of the segment used;</span>
+    <span class="c1"># the 16 s fixture uses full 4 s segments.</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+    <span class="n">nperseg</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">WELCH_SEGMENT_SECONDS</span> <span class="o">*</span> <span class="n">rate_hz</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">nperseg</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+    <span class="n">frequencies</span><span class="p">,</span> <span class="n">density</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">welch</span><span class="p">(</span>
+        <span class="n">samples</span><span class="p">,</span>
+        <span class="n">rate_hz</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+        <span class="n">nperseg</span><span class="o">=</span><span class="n">nperseg</span><span class="p">,</span>
+        <span class="n">noverlap</span><span class="o">=</span><span class="n">nperseg</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span>
+        <span class="n">detrend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span><span class="p">,</span>
+        <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">df_hz</span> <span class="o">=</span> <span class="n">frequencies</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">frequencies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">density_u</span> <span class="o">=</span> <span class="n">density</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">dimensionless_unscaled</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+    <span class="n">mean_power_u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">density_u</span> <span class="o">*</span> <span class="p">(</span><span class="n">df_hz</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">))</span>
+    <span class="n">rms_from_psd</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mean_power_u</span><span class="o">.</span><span class="n">value</span><span class="p">))</span>
+    <span class="n">rms_direct</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">samples</span><span class="o">**</span><span class="mi">2</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">rms_from_psd</span><span class="p">,</span> <span class="n">rms_direct</span><span class="p">,</span> <span class="n">rms_relative_error</span><span class="p">(</span><span class="n">rms_from_psd</span><span class="p">,</span> <span class="n">rms_direct</span><span class="p">)</span>
+
+
+<span class="n">samples</span> <span class="o">=</span> <span class="n">noise</span>  <span class="c1"># the original seeded time series from section 2</span>
+<span class="n">rate_hz</span> <span class="o">=</span> <span class="n">sample_rate_hz</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
+
+<span class="c1"># --- Check A: band-limited periodogram vs. same-band direct RMS ---</span>
+<span class="n">rms_a_from_psd</span><span class="p">,</span> <span class="n">rms_a_direct</span><span class="p">,</span> <span class="n">rel_error_a</span> <span class="o">=</span> <span class="n">periodogram_rms</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">rate_hz</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rms_a_direct</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rms_a_direct</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;direct RMS is not finite and positive: </span><span class="si">{</span><span class="n">rms_a_direct</span><span class="si">!r}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Check A (20-512 Hz periodogram):&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  RMS from PSD integral : </span><span class="si">{</span><span class="n">rms_a_from_psd</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2"> (dimensionless)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  RMS direct (same band): </span><span class="si">{</span><span class="n">rms_a_direct</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2"> (dimensionless)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Relative error        : </span><span class="si">{</span><span class="n">rel_error_a</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> (tolerance 1e-10)&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">rel_error_a</span> <span class="o">&lt;</span> <span class="n">PERIODOGRAM_TOLERANCE</span><span class="p">,</span> <span class="p">(</span>
+    <span class="s2">&quot;periodogram RMS disagrees with direct RMS&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;PASS: Check A agrees with the direct RMS to round-off&quot;</span><span class="p">)</span>
+
+<span class="c1"># --- Check B: full-band Welch PSD vs. direct RMS ---</span>
+<span class="n">rms_b_from_psd</span><span class="p">,</span> <span class="n">rms_b_direct</span><span class="p">,</span> <span class="n">rel_error_b</span> <span class="o">=</span> <span class="n">welch_rms</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">rate_hz</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rms_b_direct</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rms_b_direct</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;direct RMS is not finite and positive: </span><span class="si">{</span><span class="n">rms_b_direct</span><span class="si">!r}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Check B (full-band Welch):&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  RMS from PSD integral : </span><span class="si">{</span><span class="n">rms_b_from_psd</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2"> (dimensionless)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  RMS direct (full band): </span><span class="si">{</span><span class="n">rms_b_direct</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2"> (dimensionless)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Relative error        : </span><span class="si">{</span><span class="n">rel_error_b</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> (tolerance 0.05)&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">rel_error_b</span> <span class="o">&lt;</span> <span class="n">WELCH_TOLERANCE</span><span class="p">,</span> <span class="s2">&quot;Welch RMS disagrees with direct RMS&quot;</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;PASS: Check B agrees with the direct RMS within 5%&quot;</span><span class="p">)</span>
+
+<span class="c1"># Paired metrics: each check compares a PSD-derived RMS with its direct</span>
+<span class="c1"># reference. The checks use separate axes because the band-limited RMS</span>
+<span class="c1"># (20-512 Hz) is far smaller than the full-band RMS.</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">paired</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="s2">&quot;Check A: 20-512 Hz&quot;</span><span class="p">,</span> <span class="n">rms_a_from_psd</span><span class="p">,</span> <span class="n">rms_a_direct</span><span class="p">,</span> <span class="n">rel_error_a</span><span class="p">,</span> <span class="s2">&quot;1e-10&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Check B: full band&quot;</span><span class="p">,</span> <span class="n">rms_b_from_psd</span><span class="p">,</span> <span class="n">rms_b_direct</span><span class="p">,</span> <span class="n">rel_error_b</span><span class="p">,</span> <span class="s2">&quot;0.05&quot;</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">from_psd</span><span class="p">,</span> <span class="n">direct</span><span class="p">,</span> <span class="n">rel_error</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">paired</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">([</span><span class="s2">&quot;PSD integral&quot;</span><span class="p">,</span> <span class="s2">&quot;direct&quot;</span><span class="p">],</span> <span class="p">[</span><span class="n">from_psd</span><span class="p">,</span> <span class="n">direct</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;RMS [dimensionless strain]&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">&quot;y&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+        <span class="mf">0.05</span><span class="p">,</span>
+        <span class="mf">0.95</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">&quot;relative error: </span><span class="si">{</span><span class="n">rel_error</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="se">\n</span><span class="s2">(tolerance </span><span class="si">{</span><span class="n">tolerance</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+        <span class="n">va</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+        <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ASD unit : 1 / Hz(1/2)
 PSD unit : 1 / Hz
-
-RMS from PSD  : 1.5363e-22 strain
-RMS from data  : 5.7472e-22 strain
-Relative error : 73.27%
-NOTE: PSD-derived RMS has 73.3% deviation from direct RMS.
-This is expected for bandlimited PSD vs. broadband direct computation.
+Check A (20-512 Hz periodogram):
+  RMS from PSD integral : 5.8319e-26 (dimensionless)
+  RMS direct (same band): 5.8319e-26 (dimensionless)
+  Relative error        : 0.000e+00 (tolerance 1e-10)
+PASS: Check A agrees with the direct RMS to round-off
+Check B (full-band Welch):
+  RMS from PSD integral : 5.7999e-22 (dimensionless)
+  RMS direct (full band): 5.7472e-22 (dimensionless)
+  Relative error        : 9.176e-03 (tolerance 0.05)
+PASS: Check B agrees with the direct RMS within 5%
 </pre></div>
 </div>
+<img alt="../../_images/818df05ee0361beac67ae3268cc6060f97397f6abb5a1294528df9868f6bf28d.png" src="../../_images/818df05ee0361beac67ae3268cc6060f97397f6abb5a1294528df9868f6bf28d.png" />
 </div>
 </div>
 </section>
@@ -849,6 +975,8 @@ This is expected for bandlimited PSD vs. broadband direct computation.
 <section id="physics-sanity-checklist">
 <span id="5-physics-sanity-checklist"></span><h2>5. 物理健全性チェックリスト<a class="headerlink" href="#physics-sanity-checklist" title="Link to this heading">#</a></h2>
 <p>結果が信頼され共有される前に、すべての ASD パイプラインが通過すべき体系的なテスト群です。</p>
+<p>RMS チェックでは、PSD から得た RMS と直接 RMS の両方と、実際の相対誤差を表示します。最後のゼロ近傍の例は両方の RMS チェックに不合格になるべきです。分母にフロアを使うことで、不合格の比較が合格に変わってはいけません。</p>
+<p>隣接ビン間の比とナイキストピークのチェックは診断用のヒューリスティクスにすぎません。実際の狭いスペクトル線が比のチェックに該当することがあり、ナイキストビンがピークでないことはエイリアシングを否定しません。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">check_asd_pipeline</span><span class="p">(</span><span class="n">ts_data</span><span class="p">:</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;ASD&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -874,21 +1002,58 @@ This is expected for bandlimited PSD vs. broadband direct computation.
     <span class="n">finite_rms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rms_psd</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rms_psd</span> <span class="o">&gt;</span> <span class="mi">0</span>
     <span class="n">results</span><span class="p">[</span><span class="s2">&quot;finite_rms&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">finite_rms</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span> <span class="n">finite_rms</span><span class="p">)</span>
 
-    <span class="c1"># --- Test 4: RMS from PSD ≈ RMS from data (within 10%) ---</span>
-    <span class="n">rms_data</span> <span class="o">=</span> <span class="n">ts_data</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">value</span>
-    <span class="n">rms_agree</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">rms_psd</span> <span class="o">-</span> <span class="n">rms_data</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">rms_data</span> <span class="o">+</span> <span class="n">SAFE_FLOOR</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.10</span>
-    <span class="n">results</span><span class="p">[</span><span class="s2">&quot;rms_agree&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">rms_agree</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span> <span class="n">rms_agree</span><span class="p">)</span>
+    <span class="c1"># --- Tests 4a/4b: RMS comparisons (shared helpers from section 3) ---</span>
+    <span class="c1"># The helpers reuse this series&#39; own samples and sampling rate, and</span>
+    <span class="c1"># the same band, estimator settings and tolerances as section 3.</span>
+    <span class="c1"># The median ASD above is for plotting and is not used here. With no</span>
+    <span class="c1"># resolved band bins, or a nonpositive/nonfinite direct reference,</span>
+    <span class="c1"># the relative error is undefined (inf) and the check fails.</span>
+    <span class="n">samples_check</span> <span class="o">=</span> <span class="n">ts_data</span><span class="o">.</span><span class="n">value</span>
+    <span class="n">rate_check_hz</span> <span class="o">=</span> <span class="n">sample_rate_hz</span><span class="p">(</span><span class="n">ts_data</span><span class="p">)</span>
 
-    <span class="c1"># --- Test 5: ASD is monotonically plausible (no &gt; 10x jump bin-to-bin) ---</span>
+    <span class="n">rms_p</span><span class="p">,</span> <span class="n">rms_p_direct</span><span class="p">,</span> <span class="n">rel_p</span> <span class="o">=</span> <span class="n">periodogram_rms</span><span class="p">(</span><span class="n">samples_check</span><span class="p">,</span> <span class="n">rate_check_hz</span><span class="p">)</span>
+    <span class="n">periodogram_agree</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rel_p</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rel_p</span> <span class="o">&lt;</span> <span class="n">PERIODOGRAM_TOLERANCE</span><span class="p">)</span>
+    <span class="n">results</span><span class="p">[</span><span class="s2">&quot;rms_periodogram_agree&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">periodogram_agree</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span>
+        <span class="n">periodogram_agree</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rel_p_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rel_p</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> (finite)&quot;</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rel_p</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;undefined (inf)&quot;</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;  rms_periodogram_agree [</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">]: PSD RMS=</span><span class="si">{</span><span class="n">rms_p</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;direct RMS=</span><span class="si">{</span><span class="n">rms_p_direct</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">, relative error=</span><span class="si">{</span><span class="n">rel_p_text</span><span class="si">}</span><span class="s2"> &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;(tolerance 1e-10)&quot;</span>
+    <span class="p">)</span>
+
+    <span class="n">rms_w</span><span class="p">,</span> <span class="n">rms_w_direct</span><span class="p">,</span> <span class="n">rel_w</span> <span class="o">=</span> <span class="n">welch_rms</span><span class="p">(</span><span class="n">samples_check</span><span class="p">,</span> <span class="n">rate_check_hz</span><span class="p">)</span>
+    <span class="n">welch_agree</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rel_w</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rel_w</span> <span class="o">&lt;</span> <span class="n">WELCH_TOLERANCE</span><span class="p">)</span>
+    <span class="n">results</span><span class="p">[</span><span class="s2">&quot;rms_welch_agree&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">welch_agree</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span>
+        <span class="n">welch_agree</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rel_w_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rel_w</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> (finite)&quot;</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rel_w</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;undefined (inf)&quot;</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;  rms_welch_agree [</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">]: PSD RMS=</span><span class="si">{</span><span class="n">rms_w</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;direct RMS=</span><span class="si">{</span><span class="n">rms_w_direct</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">, relative error=</span><span class="si">{</span><span class="n">rel_w_text</span><span class="si">}</span><span class="s2"> &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;(tolerance 0.05)&quot;</span>
+    <span class="p">)</span>
+
+    <span class="c1"># --- Test 5 (diagnostic heuristic): no &gt;20x bin-to-bin jump ---</span>
+    <span class="c1"># A real narrow line can trigger this; treat it as a prompt to</span>
+    <span class="c1"># inspect the spectrum, not as proof of a pipeline error.</span>
     <span class="n">ratio</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">vals</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">SAFE_FLOOR_STRAIN</span><span class="p">)</span>
     <span class="n">no_spike</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">((</span><span class="n">ratio</span> <span class="o">&lt;</span> <span class="mf">20.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ratio</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">))</span>
     <span class="n">results</span><span class="p">[</span><span class="s2">&quot;no_spike&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">no_spike</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span> <span class="n">no_spike</span><span class="p">)</span>
 
-    <span class="c1"># --- Test 6: Nyquist bin is not dominant (no aliasing) ---</span>
+    <span class="c1"># --- Test 6 (diagnostic heuristic): Nyquist bin is not the peak ---</span>
+    <span class="c1"># This cannot rule out aliasing: aliased power need not peak at</span>
+    <span class="c1"># Nyquist, and the peak bin is only a rough aliasing hint.</span>
     <span class="n">nyq_idx</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="n">peak_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span>
-    <span class="n">no_nyq_alias</span> <span class="o">=</span> <span class="n">peak_idx</span> <span class="o">!=</span> <span class="n">nyq_idx</span>
-    <span class="n">results</span><span class="p">[</span><span class="s2">&quot;no_nyq_alias&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">no_nyq_alias</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span> <span class="n">no_nyq_alias</span><span class="p">)</span>
+    <span class="n">nyquist_not_peak</span> <span class="o">=</span> <span class="n">peak_idx</span> <span class="o">!=</span> <span class="n">nyq_idx</span>
+    <span class="n">results</span><span class="p">[</span><span class="s2">&quot;nyquist_not_peak&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">&quot;PASS&quot;</span> <span class="k">if</span> <span class="n">nyquist_not_peak</span> <span class="k">else</span> <span class="s2">&quot;FAIL&quot;</span><span class="p">,</span>
+        <span class="n">nyquist_not_peak</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="c1"># Summary</span>
     <span class="n">n_pass</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
@@ -909,27 +1074,34 @@ This is expected for bandlimited PSD vs. broadband direct computation.
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>=== Physics Sanity Checklist: K1:LSC-DARM_STRAIN ===
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>  rms_periodogram_agree [K1:LSC-DARM_STRAIN]: PSD RMS=5.8319e-26, direct RMS=5.8319e-26, relative error=0.000e+00 (finite) (tolerance 1e-10)
+  rms_welch_agree [K1:LSC-DARM_STRAIN]: PSD RMS=5.7999e-22, direct RMS=5.7472e-22, relative error=9.176e-03 (finite) (tolerance 0.05)
+
+=== Physics Sanity Checklist: K1:LSC-DARM_STRAIN ===
   [PASS] no_nan
   [PASS] no_inf
   [PASS] above_floor
   [PASS] finite_rms
-  [FAIL] rms_agree
+  [PASS] rms_periodogram_agree
+  [PASS] rms_welch_agree
   [PASS] no_spike
-  [PASS] no_nyq_alias
+  [PASS] nyquist_not_peak
 
-  Score: 6/7
+  Score: 8/8
+  rms_periodogram_agree [near-zero data (expected failures)]: PSD RMS=0.0000e+00, direct RMS=0.0000e+00, relative error=undefined (inf) (tolerance 1e-10)
+  rms_welch_agree [near-zero data (expected failures)]: PSD RMS=0.0000e+00, direct RMS=0.0000e+00, relative error=undefined (inf) (tolerance 0.05)
 
 === Physics Sanity Checklist: near-zero data (expected failures) ===
   [PASS] no_nan
   [PASS] no_inf
   [FAIL] above_floor
   [FAIL] finite_rms
-  [PASS] rms_agree
+  [FAIL] rms_periodogram_agree
+  [FAIL] rms_welch_agree
   [FAIL] no_spike
-  [PASS] no_nyq_alias
+  [PASS] nyquist_not_peak
 
-  Score: 4/7
+  Score: 3/8
 </pre></div>
 </div>
 </div>
@@ -950,12 +1122,12 @@ This is expected for bandlimited PSD vs. broadband direct computation.
 <td><p><code class="docutils literal notranslate"><span class="pre">log10(x)</span></code> 前</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">EPS_PSD</span></code></p></td>
-<td><p>Welch PSD 分母の正則化</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ts.asd()</span></code> 内部</p></td>
+<td><p>プロジェクトの PSD スケール定数（<code class="docutils literal notranslate"><span class="pre">ts.asd()</span></code> 内部では適用されない）</p></td>
+<td><p>明示的でスケールに適した PSD 正則化のみ</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EPS_COHERENCE</span></code></p></td>
-<td><p>コヒーレンス分母のクリッピング</p></td>
-<td><p>コヒーレンス推定内部</p></td>
+<td><p>コヒーレンス分母クリッピング用のプロジェクト定数</p></td>
+<td><p>このレッスンの <code class="docutils literal notranslate"><span class="pre">ts.coherence()</span></code> では適用されない</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eps_for_dtype(dtype)</span></code></p></td>
 <td><p>作業 dtype のマシンイプシロン</p></td>
@@ -977,9 +1149,9 @@ This is expected for bandlimited PSD vs. broadband direct computation.
 <li class="task-list-item"><p>出力に NaN や Inf が含まれない</p></li>
 <li class="task-list-item"><p>すべてのビンが <code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR_STRAIN</span></code>（1e-50 strain/√Hz）以上</p></li>
 <li class="task-list-item"><p>PSD の積分が有限かつ正の RMS を与える</p></li>
-<li class="task-list-item"><p>PSD 由来の RMS がデータの RMS と 10% 以内で一致</p></li>
-<li class="task-list-item"><p>隣接ビン間で 20 倍を超える振幅ジャンプがない</p></li>
-<li class="task-list-item"><p>ナイキストビンが支配的なピークでない（エイリアシングなし）</p></li>
+<li class="task-list-item"><p>20-512 Hz のピリオドグラム RMS と全帯域 Welch RMS が直接 RMS と一致（許容値 1e-10 と 5%）</p></li>
+<li class="task-list-item"><p>隣接ビン間に 20 倍超の振幅ジャンプがない（診断用ヒューリスティクス。実際の線で該当しうる）</p></li>
+<li class="task-list-item"><p>ナイキストビンが支配的でない（診断のみ。エイリアシングを否定しない）</p></li>
 </ul>
 </section>
 </section>
