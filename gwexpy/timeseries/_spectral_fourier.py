@@ -207,25 +207,36 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
     @inherits_time_reference
     def zoom_fft(
         self,
-        fn: tuple[float | u.Quantity, float | u.Quantity],
+        flow: float | u.Quantity,
+        fhigh: float | u.Quantity,
         m: int | None = None,
         *,
         endpoint: bool = False,
     ) -> FrequencySeries:
         """Evaluate the one-sided DFT on a dense, selected frequency band.
 
+        The limits are named arguments, following the ``flow``/``fhigh``
+        convention of GWpy's `~gwpy.timeseries.TimeSeries.bandpass`; they
+        may be passed positionally or by name, e.g.
+        ``series.zoom_fft(3 * u.Hz, 12 * u.Hz)`` or
+        ``series.zoom_fft(flow=3 * u.Hz, fhigh=12 * u.Hz)``.
+
         Parameters
         ----------
-        fn : 2-tuple of float or `~astropy.units.Quantity`
-            Increasing band limits in Hz, matching SciPy's ``fn`` argument.
-            Plain numbers are interpreted as Hz. The band must lie between
-            DC and Nyquist, inclusive.
+        flow : float or `~astropy.units.Quantity`
+            Lower band limit. Plain numbers are interpreted as Hz;
+            quantities are converted to Hz. Must satisfy
+            ``0 <= flow < fhigh``.
+        fhigh : float or `~astropy.units.Quantity`
+            Upper band limit, interpreted like ``flow``. Must satisfy
+            ``flow < fhigh <= Nyquist``, where Nyquist is half the sample
+            rate.
         m : int, optional
-            Number of output frequencies. Defaults to the input sample count,
-            following :func:`scipy.signal.zoom_fft`.
+            Number of output frequencies. Defaults to the input sample count.
         endpoint : bool, optional
-            Include ``f2`` in the output grid. Defaults to SciPy's
-            ``False``; set it to ``True`` to include the upper band limit.
+            Include ``fhigh`` in the output grid. Defaults to ``False``
+            (the last grid frequency is below ``fhigh``); set it to
+            ``True`` to include ``fhigh`` as the last frequency.
 
         Returns
         -------
@@ -235,14 +246,17 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
 
         Notes
         -----
-        The frequency grid follows SciPy's endpoint rule. The values use the
-        normalization and one-sided scaling of the default :meth:`fft`:
-        the forward sum uses sample indices relative to the first sample,
-        is divided by the number of input samples, and every bin except DC
-        is doubled (including even-length Nyquist, matching the current
-        GWpy-backed default). The epoch is retained as metadata and does not
-        rotate the complex phase. SciPy's endpoint-inclusive grid requires at
-        least two output samples.
+        The output grid starts at ``flow`` and is linearly spaced toward
+        ``fhigh``. With ``endpoint=False`` the spacing is
+        ``(fhigh - flow) / m`` and ``fhigh`` itself is excluded; with
+        ``endpoint=True`` the spacing is ``(fhigh - flow) / (m - 1)``, the
+        last frequency is ``fhigh``, and ``m >= 2`` is required. The values
+        use the normalization and one-sided scaling of the default
+        :meth:`fft`: the forward sum uses sample indices relative to the
+        first sample, is divided by the number of input samples, and every
+        bin except DC is doubled (including even-length Nyquist, matching
+        the current GWpy-backed default). The epoch is retained as metadata
+        and does not rotate the complex phase.
 
         A denser grid samples the same finite-duration Fourier transform more
         finely; it does not improve the intrinsic frequency resolution set by
@@ -269,11 +283,12 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
             warn_uncertainty_dropped("zoom_fft", stacklevel=2)
 
         with suppress_uncertainty_drop_warning():
-            return self._zoom_fft_impl(fn, m=m, endpoint=endpoint)
+            return self._zoom_fft_impl(flow, fhigh, m=m, endpoint=endpoint)
 
     def _zoom_fft_impl(
         self,
-        fn: tuple[float | u.Quantity, float | u.Quantity],
+        flow: float | u.Quantity,
+        fhigh: float | u.Quantity,
         *,
         m: int | None,
         endpoint: bool,
@@ -289,8 +304,6 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
             )
         if values_array.size == 0:
             raise ValueError("zoom_fft requires at least one sample")
-        if len(fn) != 2:
-            raise ValueError("fn must contain exactly two frequency limits")
 
         def _hz(value: float | u.Quantity, name: str) -> float:
             if isinstance(value, u.Quantity):
@@ -304,16 +317,18 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
                 raise ValueError(f"{name} must be finite")
             return result
 
-        low = _hz(fn[0], "fn[0]")
-        high = _hz(fn[1], "fn[1]")
-        if low < 0 or high <= low:
-            raise ValueError("Require 0 <= f1 < f2")
+        low = _hz(flow, "flow")
+        high = _hz(fhigh, "fhigh")
+        if low < 0:
+            raise ValueError("flow must be non-negative (0 <= flow < fhigh)")
+        if high <= low:
+            raise ValueError("fhigh must be greater than flow (0 <= flow < fhigh)")
         sample_rate = float(self.sample_rate.to_value(u.Hz))
         if not np.isfinite(sample_rate) or sample_rate <= 0:
             raise ValueError("zoom_fft requires a finite, positive sample rate")
         nyquist = sample_rate / 2
         if high > nyquist:
-            raise ValueError("f2 must not exceed the Nyquist frequency")
+            raise ValueError("fhigh must not exceed the Nyquist frequency")
         if m is None:
             m = len(self)
         if isinstance(m, (bool, np.bool_)) or not isinstance(m, (int, np.integer)):

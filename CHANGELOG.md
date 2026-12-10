@@ -4,8 +4,10 @@
 
 ### Added
 
-- `TimeSeries.zoom_fft()` evaluates the one-sided complex amplitude spectrum
-  on a selected, linearly spaced frequency band using SciPy's zoom FFT. Its
+- `TimeSeries.zoom_fft(flow, fhigh)` evaluates the one-sided complex
+  amplitude spectrum on a selected, linearly spaced frequency band
+  (`0 <= flow < fhigh <= Nyquist`; `endpoint=True` includes `fhigh` in the
+  grid) using SciPy's zoom FFT. Its
   normalization and sample-relative phase follow the default GWpy-backed
   `fft()` convention; the time epoch remains metadata. Denser frequency
   sampling does not increase the intrinsic resolution set by the observation

@@ -81486,7 +81486,7 @@
               }
             },
             "source": {
-              "line": 581,
+              "line": 596,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -81528,7 +81528,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::asd::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 581,
+        "line": 596,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -82120,7 +82120,7 @@
               }
             },
             "source": {
-              "line": 833,
+              "line": 848,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -82162,7 +82162,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::cepstrum::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 833,
+        "line": 848,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -82216,7 +82216,7 @@
               }
             },
             "source": {
-              "line": 613,
+              "line": 628,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -82258,7 +82258,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::coherence::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 613,
+        "line": 628,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -82623,7 +82623,7 @@
               }
             },
             "source": {
-              "line": 601,
+              "line": 616,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -82665,7 +82665,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::csd::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 601,
+        "line": 616,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -82914,7 +82914,7 @@
               }
             },
             "source": {
-              "line": 753,
+              "line": 768,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -82956,7 +82956,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::dct::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 753,
+        "line": 768,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -92278,7 +92278,7 @@
               }
             },
             "source": {
-              "line": 559,
+              "line": 574,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -92320,7 +92320,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::psd::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 559,
+        "line": 574,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -92621,7 +92621,7 @@
               }
             },
             "source": {
-              "line": 685,
+              "line": 700,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -92663,7 +92663,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::rayleigh_spectrogram::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 685,
+        "line": 700,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -93088,7 +93088,7 @@
               }
             },
             "source": {
-              "line": 501,
+              "line": 516,
               "path": "gwexpy/timeseries/_spectral_fourier.py"
             }
           }
@@ -93130,7 +93130,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::rfft::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 501,
+        "line": 516,
         "path": "gwexpy/timeseries/_spectral_fourier.py"
       }
     },
@@ -94392,7 +94392,7 @@
               }
             },
             "source": {
-              "line": 625,
+              "line": 640,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -94434,7 +94434,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::spectrogram::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 625,
+        "line": 640,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -94512,7 +94512,7 @@
               }
             },
             "source": {
-              "line": 663,
+              "line": 678,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -94554,7 +94554,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_fourier.TimeSeriesSpectralFourierMixin::spectrogram2::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 663,
+        "line": 678,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -99283,13 +99283,24 @@
                 {
                   "annotation": {
                     "kind": "literal",
-                    "value": "tuple[float | u.Quantity, float | u.Quantity]"
+                    "value": "float | u.Quantity"
                   },
                   "default": {
                     "kind": "empty"
                   },
                   "kind": "POSITIONAL_OR_KEYWORD",
-                  "name": "fn"
+                  "name": "flow"
+                },
+                {
+                  "annotation": {
+                    "kind": "literal",
+                    "value": "float | u.Quantity"
+                  },
+                  "default": {
+                    "kind": "empty"
+                  },
+                  "kind": "POSITIONAL_OR_KEYWORD",
+                  "name": "fhigh"
                 },
                 {
                   "annotation": {
@@ -153803,7 +153814,7 @@
     ],
     "upstream_dependency_provenance": "GWpy providers retain package-relative source/line; inherited NumPy/Astropy providers retain normalized provider, member, kind, descriptor, and signature without source path or resolved version. Matplotlib UNSET is normalized by singleton identity; five NumPy ndarray C descriptors bind exact reviewed unavailable/available signature variants."
   },
-  "population_digest": "21ca377f1bd4e305c89918f193af1411d60abf7300b2d0b7ee04a3454b1c8980",
+  "population_digest": "46cbf43179605b591eade90e3f274d592f5e8e56fe7c51691ec9626f8e8e4821",
   "public_roots": [
     {
       "counterpart_class": "gwpy.types.array.Array",
