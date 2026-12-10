@@ -137,8 +137,8 @@ def test_shadow_workflows_are_manual_main_only_with_minimal_permissions(
 
 def test_trial_workflow_inputs_and_seed_retention() -> None:
     seed = _load_workflow(SEED_WORKFLOW)
-    seed_inputs = seed[True]["workflow_dispatch"]["inputs"]
-    assert seed_inputs["snapshot"]["options"] == ["1037", "1038", "1039"]
+    # Seed snapshot is fixed to #1037: no dispatch input can widen it.
+    assert seed[True]["workflow_dispatch"] in (None, {})
     upload_steps = [
         step
         for job in seed["jobs"].values()
@@ -947,3 +947,223 @@ def test_workflow_api_id_uses_basename() -> None:
         shadow.workflow_api_id(shadow.SEED_WORKFLOW_PATH)
         == "docs-notebook-seed-shadow.yml"
     )
+
+
+# ---------------------------------------------------------------------------
+# Report verdict: exact planned-hit set, cold/JA/coverage gates
+# ---------------------------------------------------------------------------
+
+
+def _report_build(
+    mode_decisions: dict[str, str], *, ja_executed: int, ja_cached: int
+) -> dict:
+    books = [
+        {
+            "path": path,
+            "stem": Path(path).stem,
+            "excluded": Path(path).stem in shadow.EXCLUDED_STEMS,
+            "decision": decision,
+        }
+        for path, decision in sorted(mode_decisions.items())
+    ]
+    misses = [b["path"] for b in books if b["decision"] == "miss"]
+    hits = [b["path"] for b in books if b["decision"] == "hit"]
+    return {
+        "build_total_seconds": 10.0,
+        "source_revision": "a" * 40,
+        "source_tree": "b" * 40,
+        "ja_executed_lines": ja_executed,
+        "ja_cached_lines": ja_cached,
+        "import": {"seconds": 0.0},
+        "classification": {
+            "books": books,
+            "crosscheck_ok": True,
+            "problems": [],
+            "en_executed_lines": len(misses),
+            "en_cached_lines": len(hits),
+            "miss_count": len(misses),
+        },
+    }
+
+
+def _report_inputs(warm_decisions: dict[str, str], plan_decisions: dict[str, str]):
+    plan = {
+        "failures": [],
+        "common_fingerprint_match": True,
+        "import_count": sum(1 for d in plan_decisions.values() if d == "import"),
+        "study_sha": "a" * 40,
+        "seed_sha": shadow.SNAPSHOTS["1037"],
+        "books": [
+            {"path": path, "decision": decision}
+            for path, decision in sorted(plan_decisions.items())
+        ],
+    }
+    comparison = {
+        "mismatch_books": [],
+        "eligible_mismatch_books": [],
+        "excluded_mismatch_books": [],
+        "books": [],
+    }
+    cold = _report_build(
+        {path: "miss" for path in plan_decisions},
+        ja_executed=0,
+        ja_cached=len(plan_decisions),
+    )
+    warm = _report_build(warm_decisions, ja_executed=0, ja_cached=len(plan_decisions))
+    return plan, comparison, cold, warm
+
+
+def test_report_rejects_planned_hit_that_silently_missed() -> None:
+    # Warm classification is internally consistent (logs match misses)
+    # and outputs match, but the planned import never actually hit.
+    plan, comparison, cold, warm = _report_inputs(
+        {"tutorials/eligible.ipynb": "miss", "tutorials/intro_noise.ipynb": "miss"},
+        {"tutorials/eligible.ipynb": "import", "tutorials/intro_noise.ipynb": "miss"},
+    )
+    report = shadow.build_report(
+        timings={},
+        cold_build=cold,
+        warm_build=warm,
+        provenance=None,
+        plan=plan,
+        comparison=comparison,
+        mode="normal",
+        snapshot="1038",
+        study_sha="a" * 40,
+        seed_sha=shadow.SNAPSHOTS["1037"],
+        seed_run_id="1",
+    )
+    assert report["verdict"] == "fail"
+    assert any(
+        "planned-not-hit=['tutorials/eligible.ipynb']" in failure
+        for failure in report["failures"]
+    )
+
+    # Exact planned/actual hit sets pass.
+    plan, comparison, cold, warm = _report_inputs(
+        {"tutorials/eligible.ipynb": "hit", "tutorials/intro_noise.ipynb": "miss"},
+        {"tutorials/eligible.ipynb": "import", "tutorials/intro_noise.ipynb": "miss"},
+    )
+    report = shadow.build_report(
+        timings={},
+        cold_build=cold,
+        warm_build=warm,
+        provenance=None,
+        plan=plan,
+        comparison=comparison,
+        mode="normal",
+        snapshot="1038",
+        study_sha="a" * 40,
+        seed_sha=shadow.SNAPSHOTS["1037"],
+        seed_run_id="1",
+    )
+    assert report["verdict"] == "pass", report["failures"]
+    assert report["actual_hit_paths"] == ["tutorials/eligible.ipynb"]
+
+
+def test_report_rejects_cold_and_ja_evidence_problems() -> None:
+    plan, comparison, cold, warm = _report_inputs(
+        {"tutorials/eligible.ipynb": "hit"},
+        {"tutorials/eligible.ipynb": "import"},
+    )
+    cold["classification"]["books"][0]["decision"] = "hit"
+    cold["ja_executed_lines"] = 1
+    cold["ja_cached_lines"] = 0
+    warm["ja_executed_lines"] = 1
+    report = shadow.build_report(
+        timings={},
+        cold_build=cold,
+        warm_build=warm,
+        provenance=None,
+        plan=plan,
+        comparison=comparison,
+        mode="normal",
+        snapshot="1038",
+        study_sha="a" * 40,
+        seed_sha=shadow.SNAPSHOTS["1037"],
+        seed_run_id="1",
+    )
+    assert report["verdict"] == "fail"
+    joined = "\n".join(report["failures"])
+    assert "cold books not all misses" in joined
+    assert "JA re-executed 1" in joined
+
+
+def test_cold_classification_problems_and_seed_extract_gate(tmp_path: Path) -> None:
+    problems = shadow.cold_classification_problems(
+        {
+            "ja_executed_lines": 2,
+            "ja_cached_lines": 1,
+            "classification": {
+                "crosscheck_ok": False,
+                "problems": ["unknown cache records"],
+                "books": [{"path": "tutorials/book.ipynb", "decision": "hit"}],
+            },
+        }
+    )
+    assert any("unknown cache records" in p for p in problems)
+    assert any("not all misses" in p for p in problems)
+    assert any("JA re-executed 2" in p for p in problems)
+    assert any("JA cached lines (1) != book count (1)" not in p for p in problems)
+
+    clean = shadow.cold_classification_problems(
+        {
+            "ja_executed_lines": 0,
+            "ja_cached_lines": 1,
+            "classification": {
+                "crosscheck_ok": True,
+                "problems": [],
+                "books": [{"path": "tutorials/book.ipynb", "decision": "miss"}],
+            },
+        }
+    )
+    assert clean == []
+
+    # extract_seed_bundle must refuse a failed cold classification
+    # before any seed artifact content is produced.
+    study = _fake_study(tmp_path)
+    _write_book(study / "docs_redesign", "tutorials/book.ipynb", code="x = 1\n")
+    docs_src = tmp_path / "docs_src"
+    _write_book(docs_src, "tutorials/book.ipynb", code="x = 1\n")
+    cache_dir = docs_src / "_build" / "jupyter-cache" / "fp"
+    (cache_dir / "executed" / ("x" * 32)).mkdir(parents=True)
+    (cache_dir / "executed" / ("x" * 32) / "base.ipynb").write_text(
+        json.dumps(_executed_notebook([])), encoding="utf-8"
+    )
+    db = sqlite3.connect(cache_dir / "global.db")
+    db.execute("CREATE TABLE nbcache (uri TEXT, hashkey TEXT, created TEXT, data TEXT)")
+    db.execute(
+        "INSERT INTO nbcache VALUES (?, ?, ?, ?)",
+        (
+            str(docs_src / "tutorials" / "book.ipynb"),
+            "x" * 32,
+            "2026-01-01 00:00:00.000000",
+            "{}",
+        ),
+    )
+    db.commit()
+    db.close()
+    build_json = tmp_path / "build.json"
+    build_json.write_text(
+        json.dumps(
+            {
+                "ja_executed_lines": 1,
+                "ja_cached_lines": 0,
+                "classification": {
+                    "crosscheck_ok": False,
+                    "problems": ["EN cached log lines (1) != unique hit books (0)"],
+                    "books": [{"path": "tutorials/book.ipynb", "decision": "miss"}],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="cold seed classification"):
+        shadow.extract_seed_bundle(
+            study_root=study,
+            docs_src=docs_src,
+            seed_out=tmp_path / "seed-out",
+            producer={"run_id": 1},
+            build_json=build_json,
+        )
+    assert not (tmp_path / "seed-out" / "manifest.json").exists()

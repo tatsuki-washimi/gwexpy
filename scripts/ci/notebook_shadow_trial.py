@@ -510,6 +510,33 @@ def executed_map(cache_dir: Path, docs_src: Path) -> dict[str, dict[str, Any]]:
     return result
 
 
+def cold_classification_problems(build_info: dict[str, Any]) -> list[str]:
+    """Problems with a cold build's classification/JA evidence.
+
+    A genuine cold build from an empty cache must execute every book in
+    EN (all misses, crosscheck clean) and must re-execute nothing in JA:
+    every JA book reads the current run's EN record (zero JA executions,
+    JA cached lines equal to the book count).
+    """
+    problems: list[str] = []
+    classification = build_info.get("classification", {})
+    if not classification.get("crosscheck_ok"):
+        detail = classification.get("problems") or ["crosscheck failed"]
+        problems.extend(f"classification: {item}" for item in detail)
+    books = classification.get("books", [])
+    non_miss = [row["path"] for row in books if row.get("decision") != "miss"]
+    if non_miss:
+        problems.append(f"cold books not all misses: {non_miss}")
+    if build_info.get("ja_executed_lines", 0) != 0:
+        problems.append(
+            f"JA re-executed {build_info.get('ja_executed_lines')} books (expected 0)"
+        )
+    ja_cached = build_info.get("ja_cached_lines")
+    if ja_cached is not None and ja_cached != len(books):
+        problems.append(f"JA cached lines ({ja_cached}) != book count ({len(books)})")
+    return problems
+
+
 def extract_seed_bundle(
     *,
     study_root: Path,
@@ -518,6 +545,14 @@ def extract_seed_bundle(
     producer: dict[str, Any],
     build_json: Path | None,
 ) -> dict[str, Any]:
+    # A seed may only be extracted from a verified all-miss cold build;
+    # otherwise the producer must not upload an artifact at all.
+    if build_json is not None and build_json.is_file():
+        cold_problems = cold_classification_problems(read_json(build_json))
+        if cold_problems:
+            raise SystemExit(
+                "cold seed classification check failed: " + "; ".join(cold_problems)
+            )
     cache_dir = discover_cache_dir(docs_src)
     executed = executed_map(cache_dir, docs_src)
     docs_root = study_root / "docs_redesign"
@@ -1474,6 +1509,9 @@ def run_build(args: argparse.Namespace) -> dict[str, Any]:
         "ja_executed_lines": sum(
             1 for line in ja_log_text.splitlines() if "Executed notebook in" in line
         ),
+        "ja_cached_lines": sum(
+            1 for line in ja_log_text.splitlines() if "Using cached notebook" in line
+        ),
     }
     write_json(work_dir / "build.json", build_info)
     print(
@@ -1675,6 +1713,48 @@ def build_report(
     if mode == "normal" and plan and plan.get("common_fingerprint_match") is False:
         failures.append("common fingerprint mismatch in normal mode")
 
+    # Exact planned-vs-actual hit set (normal and control modes).  A
+    # planned import that silently misses produces consistent-looking
+    # logs (one more execution, no output discrepancy), so set equality
+    # against the plan is required, not merely the absence of surprises.
+    if plan is not None:
+        planned_imports = {
+            row["path"]
+            for row in plan.get("books", [])
+            if row.get("decision") == "import"
+        }
+        actual_hits = {row["path"] for row in hits}
+        if actual_hits != planned_imports:
+            failures.append(
+                "warm actual hit set != planned import set "
+                f"(planned-not-hit={sorted(planned_imports - actual_hits)}, "
+                f"hit-not-planned={sorted(actual_hits - planned_imports)})"
+            )
+        expected_paths = {row["path"] for row in plan.get("books", [])}
+        for label, build in (("cold", cold_build), ("warm", warm_build)):
+            covered = {row["path"] for row in build["classification"].get("books", [])}
+            if covered != expected_paths:
+                failures.append(
+                    f"{label} EN coverage != planned book set "
+                    f"(missing={sorted(expected_paths - covered)}, "
+                    f"extra={sorted(covered - expected_paths)})"
+                )
+    failures.extend(
+        f"cold build: {item}" for item in cold_classification_problems(cold_build)
+    )
+    if warm_build.get("ja_executed_lines", 0) != 0:
+        failures.append(
+            f"warm JA re-executed {warm_build.get('ja_executed_lines')} books (expected 0)"
+        )
+    warm_ja_cached = warm_build.get("ja_cached_lines")
+    if warm_ja_cached is not None and warm_ja_cached != len(
+        warm_classification.get("books", [])
+    ):
+        failures.append(
+            f"warm JA cached lines ({warm_ja_cached}) != book count "
+            f"({len(warm_classification.get('books', []))})"
+        )
+
     cold_seconds = cold_build["build_total_seconds"]
     warm_seconds = warm_build["build_total_seconds"]
     transfer_seconds = (provenance or {}).get("timings_seconds", {}).get("fetch_total")
@@ -1715,6 +1795,12 @@ def build_report(
             "reference_1039_docs_pr_job": REFERENCE_1039_SECONDS,
         },
         "planned_imports": (plan or {}).get("import_count"),
+        "planned_hit_paths": sorted(
+            row["path"]
+            for row in (plan or {}).get("books", [])
+            if row.get("decision") == "import"
+        ),
+        "actual_hit_paths": sorted(row["path"] for row in hits),
         "actual_warm_hits": len(hits),
         "actual_warm_misses": warm_classification["miss_count"],
         "excluded_books": sum(

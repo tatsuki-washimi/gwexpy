@@ -10,19 +10,12 @@ name: Docs Notebook Seed (Shadow)
 
 on:
   workflow_dispatch:
-    inputs:
-      snapshot:
-        description: "Hardcoded merged main snapshot to seed from (PR number)"
-        type: choice
-        options: ["1037", "1038", "1039"]
-        default: "1037"
-        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: docs-notebook-seed-shadow-${{ inputs.snapshot }}
+  group: docs-notebook-seed-shadow-1037
   cancel-in-progress: false
 
 env:
@@ -53,11 +46,12 @@ jobs:
           path: harness
           persist-credentials: false
 
+      # Fixed baseline snapshot (#1037); no dispatch input can widen this.
       - name: Resolve hardcoded snapshot SHA
         id: resolve
         shell: bash -euo pipefail {0}
         env:
-          SNAPSHOT_INPUT: ${{ inputs.snapshot }}
+          SNAPSHOT_INPUT: "1037"
         run: |
           python3 harness/scripts/ci/notebook_shadow_trial.py resolve-snapshot \
             --snapshot "${SNAPSHOT_INPUT}" >> "${GITHUB_OUTPUT}"
