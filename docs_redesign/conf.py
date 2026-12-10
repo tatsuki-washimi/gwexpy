@@ -233,7 +233,7 @@ rst_prolog = r"""
 .. |lalframe| replace:: LALFrame
 .. _lalframe: https://docs.ligo.org/lscsoft/lalsuite/lalframe/
 .. |nds2| replace:: NDS2
-.. _nds2: https://nds.ligo.org/
+.. _nds2: https://gwpy.readthedocs.io/en/stable/timeseries/get/#nds2
 """
 
 # Optional third-party backends that need not be installed to build the docs.

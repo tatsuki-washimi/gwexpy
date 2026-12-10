@@ -83,3 +83,11 @@ Domain Specific Libraries
    gwinc_
    pycbc_
    root_
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`Interoperability basics <../../how-to/interop/intro_interop>`
+* :doc:`Welch ASD with GWexpy and spicypy <../../how-to/interop/spicypy_welch>`
