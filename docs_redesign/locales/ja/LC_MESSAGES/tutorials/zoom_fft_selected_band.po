@@ -1,0 +1,103 @@
+# Japanese translations for GWexpy.
+# Copyright (C) 2026 GWexpy Developers
+# This file is distributed under the same license as the GWexpy project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 00:00+0900\n"
+"PO-Revision-Date: 2026-12-11 00:00+0900\n"
+"Last-Translator: GWexpy documentation contributors\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:10002
+#: eaaf66caa966986717993ff9c1ec9bdb
+msgid "Zoom FFT: Two Close Tones in a Selected Band"
+msgstr "ズーム FFT: 選択した帯域で近い 2 つの音"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:10004
+#: 85b90f9f8f314f777870fd50b1fdb0b3
+msgid "**Goal:** Evaluate the one-sided DFT of a two-tone fixture on a dense 39–41 Hz grid with `TimeSeries.zoom_fft` and compare the result with the ordinary FFT at a shared 40 Hz bin."
+msgstr "**目的:** 2 つの音からなる固定信号について、39–41 Hz の密なグリッドで片側 DFT を `TimeSeries.zoom_fft` により計算し、共通の 40 Hz ビンで通常の FFT と比較します。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:10006
+#: 3265a3a551450fdab4263d2312d2b2cf
+msgid "The example uses two equal-amplitude cosines at 40.0 Hz and 40.2 Hz in volts. The sampling rate is 256 Hz. One record lasts 2 s and the other record lasts 16 s. The signal formula stays the same in the two records. The data are noiseless. Allow about 15 minutes."
+msgstr "この例では振幅の等しい 40.0 Hz と 40.2 Hz のコサイン波の和を V 単位で使います。サンプリング周波数は 256 Hz です。記録時間は 2 s の場合と 16 s の場合があります。信号の式は両方の記録で同じです。データにはノイズがありません。所要時間は約 15 分です。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:10008
+#: 99fb0ef1c6e700062c786d6773d979a6
+msgid "**Source requirement:** Run this lesson from a source checkout that contains the merged `zoom_fft` feature from #1019. Release tags `v0.2.10` and `v0.3.0b1` predate the feature and lack `TimeSeries.zoom_fft`."
+msgstr "**ソースの要件:** このレッスンは #1019 でマージされた `zoom_fft` 機能を含むソースチェックアウトから実行してください。リリースタグ `v0.2.10` と `v0.3.0b1` はこの機能より前のものであり、`TimeSeries.zoom_fft` を含みません。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:30002
+#: a16c9946be16aa0f8d725b7d0b16b96d
+msgid "1. Build the two-tone fixture"
+msgstr "1\\. 2 つの音からなる固定信号を作る"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:30004
+#: 2922ec54cbf482ca09c108e32d957d73
+msgid "Both records contain `cos(2π·40·t) + cos(2π·40.2·t)` in volts at a sampling rate of 256 Hz. The sample times start at 0 s. The time step is 1/256 s. The 2 s record has 512 samples. The 16 s record has 4096 samples."
+msgstr "両方の記録には、サンプリング周波数 256 Hz で `cos(2π·40·t) + cos(2π·40.2·t)` を V 単位で含みます。サンプル時刻は 0 s から始まります。時間刻みは 1/256 s です。2 s の記録には 512 個のサンプルがあり、16 s の記録には 4096 個のサンプルがあります。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:30006
+#: 1e2bb29bdc7ed49d4099a6b753fa0f31
+msgid "The first 512 samples agree in the two records. The longer record adds samples from 2 s to 16 s with the same formula and the same unit. The record duration is the single changed condition between the two records."
+msgstr "最初の 512 個のサンプルは両方の記録で一致します。長い方の記録では、同じ式と単位で 2 s から 16 s までのサンプルが加わります。記録時間だけが両方の記録の間で変わる条件です。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:50002
+#: 7ab18d8d5e16e87aafb9f3ce9ed855a2
+msgid "The magnitude of the beat envelope repeats every 5 s. The repeat interval follows from the 0.2 Hz separation of the tones. The 2 s record covers part of one repeat interval. The 16 s record covers 3.2 repeat intervals."
+msgstr "ビート包絡の大きさは 5 s ごとに繰り返します。繰り返し間隔は 2 つの音の間隔 0.2 Hz から決まります。2 s の記録は繰り返し間隔の一部を含みます。16 s の記録は繰り返し間隔 3.2 周分を含みます。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:50004
+#: 0e9427c13950172855756b420ed86109
+msgid "The time panels share the volt scale from −2.2 V to 2.2 V. The short panel spans 0 s to 2 s. The long panel spans 0 s to 16 s. The same signal formula supplies the values in the two panels."
+msgstr "時間図のパネルは −2.2 V から 2.2 V までの同じ V スケールを使います。短い方のパネルの範囲は 0 s から 2 s です。長い方のパネルの範囲は 0 s から 16 s です。両方のパネルの値は同じ信号式から得られます。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:60002
+#: a4ba86f31c5f4573fcef37ecf653672b
+msgid "2. Evaluate the selected band and compare with the FFT"
+msgstr "2\\. 選択した帯域を計算し、FFT と比較する"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:60004
+#: f5ef1696ad2409472499228bac14d011
+msgid "The call `zoom_fft(flow, fhigh, m=401, endpoint=True)` returns a `FrequencySeries` evaluated from 39 Hz to 41 Hz. The grid has 401 points. The spacing is `(41 − 39) / (401 − 1) = 0.005` Hz. The characteristic width scale of a finite record is `1/T`. The scale is 0.5 Hz for a 2 s record and 0.0625 Hz for a 16 s record. The value `1/T` provides a characteristic scale for the spectral features of each record in this example."
+msgstr "`zoom_fft(flow, fhigh, m=401, endpoint=True)` は 39 Hz から 41 Hz までで計算した `FrequencySeries` を返します。グリッドには 401 点があります。間隔は `(41 − 39) / (401 − 1) = 0.005` Hz です。有限長記録の幅の目安は `1/T` です。2 s の記録では 0.5 Hz、16 s の記録では 0.0625 Hz です。`1/T` はこの例における各記録のスペクトル特徴の目安となるスケールです。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:60006
+#: d3581800c072084d8abb1a065a6108af
+msgid "`zoom_fft` returns a complex one-sided DFT amplitude spectrum in volts. The forward sum uses sample indices from the first sample. The sum is divided by the number of samples. Every non-DC frequency receives a factor of two under the GWpy default convention. The factor includes the Nyquist bin for an even-length record when the Nyquist bin belongs to the selected band. The output unit equals the input unit. The output does not represent a power spectral density. At the starts used in this example, the epoch is retained as metadata on the output. The checked starts are 0 s for both records and 100000 s for the shifted record. The complex phase uses relative sample times from the first sample."
+msgstr "`zoom_fft` は V 単位の複素片側 DFT 振幅スペクトルを返します。正方向の和は最初のサンプルからのサンプル番号を使います。和をサンプル数で割ります。DC でないすべての周波数には、GWpy の既定の規約により 2 倍の係数がかかります。偶数長の記録では、Nyquist ビンが選択した帯域に含まれる場合、そのビンにも同じ係数がかかります。出力単位は入力単位と同じです。出力はパワースペクトル密度ではありません。この例で使う開始時刻では、epoch は出力のメタデータとして保持されます。確認した開始時刻は両方の記録の 0 s と、ずらした記録の 100000 s です。複素位相には最初のサンプルからの相対サンプル時刻を使います。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:60008
+#: 49ca9ef07a521fb9b1c085c7d3f225dd
+msgid "The endpoint option sets the grid geometry. The value `endpoint=True` includes 41 Hz as the final grid point. The spacing equals `(fhigh − flow) / (m − 1)` in the endpoint case. The value `endpoint=False` excludes the upper limit from the grid. The spacing equals `(fhigh − flow) / m` in the half-open case. The code cell checks the grid geometry for the shared 39 Hz to 41 Hz band."
+msgstr "endpoint オプションでグリッドの形状が決まります。`endpoint=True` の場合、41 Hz が最後のグリッド点に含まれます。間隔は endpoint の場合に `(fhigh − flow) / (m − 1)` です。`endpoint=False` の場合、上限はグリッドから除外されます。間隔は半開区間の場合に `(fhigh − flow) / m` です。コードセルでは共有する 39 Hz から 41 Hz の帯域でグリッド形状を確認します。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:80002
+#: 93da031d47115725b4116644045a5479
+msgid "The 2 s amplitude trace has one main maximum at 40.1 Hz. The characteristic scale for the 2 s record is 0.5 Hz. The tone separation is 0.2 Hz. The two tones form one main maximum in the 2 s trace."
+msgstr "2 s の振幅トレースには 40.1 Hz に主となる最大値が 1 つあります。2 s の記録の目安となるスケールは 0.5 Hz です。音の間隔は 0.2 Hz です。2 つの音は 2 s のトレースでは 1 つの主最大値を形作ります。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:80004
+#: 0f74eb76381d3141fb7ec6d923a7b347
+msgid "The 16 s trace has its two largest maxima at 39.995 Hz and 40.205 Hz. The characteristic scale for the 16 s record is 0.0625 Hz. The tone separation is 0.2 Hz. The trace shows two maxima near the injected frequencies in the 16 s case."
+msgstr "16 s のトレースでは、最大の 2 つの極大値が 39.995 Hz と 40.205 Hz にあります。16 s の記録の目安となるスケールは 0.0625 Hz です。音の間隔は 0.2 Hz です。16 s の場合のトレースでは、注入周波数の近くに 2 つの極大値が表れます。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:80006
+#: 27958a7c272661b8a59aff36afe5caf5
+msgid "The evaluation grid spacing is 0.005 Hz in the two records. The grid spacing sets the spacing of the evaluation points on the finite-record transform. The record duration sets the characteristic width scale `1/T` for the spectral features."
+msgstr "評価グリッド間隔は両方の記録で 0.005 Hz です。グリッド間隔は有限長変換上の評価点の間隔を決めます。記録時間はスペクトル特徴の幅の目安 `1/T` を決めます。"
+
+#: ../docs_redesign/tutorials/zoom_fft_selected_band.ipynb:80008
+#: 1418d18d5d94969fb6be55c9d3580abb
+msgid "The smaller maxima away from the main peaks are sidelobes of the finite rectangular records. The rectangular window ends at the record length in each case. The FFT comparison uses every in-band FFT bin on the zoom grid. The shared frequencies include 40 Hz in each record. The code compares the complex values at the shared frequencies. The printed maximum differences are at the 1e-13 V level in this environment. The checks cover the frequency axis and the complex values at the shared frequencies. The checks also cover the volt unit, the epoch metadata at the checked starts, the endpoint geometry, and the phase with relative sample indices."
+msgstr "主ピークから離れた小さい極大値は有限矩形記録のサイドローブです。矩形窓は各場合に記録長のところで終わります。FFT との比較では、zoom グリッド上にある帯域内の FFT ビンをすべて使います。共通する周波数には各記録の 40 Hz が含まれます。コードでは共通周波数における複素値を比較します。印刷される最大の差は、この環境では 1e-13 V の水準です。確認項目には共通周波数での周波数軸と複素値が含まれます。確認項目には V 単位、確認した開始時刻での epoch メタデータ、endpoint の形状、相対サンプル番号による位相も含まれます。"
