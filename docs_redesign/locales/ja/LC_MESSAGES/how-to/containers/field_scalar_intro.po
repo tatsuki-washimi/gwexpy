@@ -271,20 +271,19 @@ msgid ""
 msgstr "中央にゼロ波数を置いたヒートマップでは、正弦波のピークが $k_x = \\pm 1.57$ rad/m、$k_y = 0$ rad/m に現れます。アサーションでピーク座標を確認し、往復変換の結果で逆変換が入力場を再構成することを確かめます。"
 
 #: ../../how-to/containers/field_scalar_intro.ipynb:290002
-#: f28748b130042bd8d63f6630dc236d95
 msgid ""
-"The next figure shows the original field and the real part of the "
+"This figure shows the original field and the real part of the "
 "reconstructed field along x at t = 0 s and y = z = 0 m. Both traces "
 "use the original x sample positions and the voltage unit. The lower "
 "panel shows the real-part difference and the imaginary residual on a "
 "scale suited to their size. Finite floating-point precision leaves "
-"residuals near $10^{-16}$ V. The unchanged field remains four "
-"dimensional. The plotted values are one dimensional samples at the "
-"selected time and spatial positions."
+"residuals near $10^{-16}$ V. The underlying field remains four "
+"dimensional with shape (4, 16, 16, 16). The plotted values are one "
+"dimensional samples at the selected time and spatial positions."
 msgstr ""
-"次の図は、t = 0 s、y = z = 0 m における元の場と再構成場の実数部を x 方向に示します。両方の曲線は元の x サンプル位置と電圧単位を使います。"
+"この図は、t = 0 s、y = z = 0 m における元の場と再構成場の実数部を x 方向に示します。両方の曲線は元の x サンプル位置と電圧単位を使います。"
 "下のパネルは大きさに合わせた尺度で実数部の差と虚数部の残差を示します。有限の浮動小数点精度により、残差は $10^{-16}$ V 程度になります。"
-"元の4次元場は変わりません。プロットした値は選択した時刻と空間位置における1次元のサンプルです。"
+"元の場は形状 (4, 16, 16, 16) の4次元場です。プロットした値は選択した時刻と空間位置における1次元のサンプルです。"
 
 #: ../../how-to/containers/field_scalar_intro.ipynb:300002
 #: 6dcb06922e3a402b84159b9a8a0bffa7
