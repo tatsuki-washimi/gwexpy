@@ -35,11 +35,11 @@ Virgo の frame と dataDisplay product は [Virgo データアクセスガイ�
 以下は `gwexpy` で使う direct I/O の正規名です。
 移行期間中は旧 alias も使えますが、新しい例では下の正規名を優先してください。
 
-| 正規名 | 旧 alias | 代表的な direct I/O 入口 | 外部パッケージ / スキーマ |
+| 正規名 | 別名 | 代表的な direct I/O 入口 | 外部パッケージ / スキーマ |
 | --- | --- | --- | --- |
 | `mseed` | `miniseed` | `TimeSeriesDict.read(..., format="mseed")`, `.write(..., format="mseed")` | ObsPy |
 | `nc` | `netcdf4` | `TimeSeries.read(..., format="nc")`, `TimeSeriesDict.read(..., format="nc")`, `TimeSeriesMatrix.read(..., format="nc")` | [netCDF4](https://unidata.github.io/netcdf4-python/), [xarray](https://docs.xarray.dev/) |
-| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
+| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
 | `xml.diaggui` | `dttxml` | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT XML |
 
 ### ファイルからの物理量の選択

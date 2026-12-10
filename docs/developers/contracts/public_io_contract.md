@@ -170,6 +170,8 @@ absolute when `epoch` is supplied.
 
 - Public contract: `TimeSeriesDict` read/write only.
 - Registry surface: adapters for `TimeSeries` and `TimeSeriesMatrix` may exist.
+- Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`. The canonical
+  `hdf.ndscope` and the alias `hdf5.ndscope` resolve to the same registered handlers.
 - Timing metadata: writers emit canonical `rate_hz` and `gps_start` group
   attributes. Readers also accept external files that use `sample_rate` in
   place of `rate_hz`; when both are present, their values must agree. A
