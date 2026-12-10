@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/8daefcc08d042091ade2a906a4df4654ab60678f">8daefcc0</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/f56c6c76ce7408b01e8b89381932a04b8bb3884c">f56c6c76</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -7750,6 +7750,65 @@ series</p>
 <span class="go">       [-2.,  6.],</span>
 <span class="go">       [-1.,  8.]])</span>
 </pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">zoom_fft</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">u.Quantity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fhigh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">u.Quantity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">endpoint</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="gwexpy.frequencyseries.FrequencySeries.html#gwexpy.frequencyseries.FrequencySeries" title="gwexpy.frequencyseries.FrequencySeries"><span class="pre">FrequencySeries</span></a></span></span></dt>
+<dd><p>Evaluate the one-sided DFT on a dense, selected frequency band.</p>
+<p>The limits are named arguments, following the <code class="docutils literal notranslate"><span class="pre">flow</span></code>/<code class="docutils literal notranslate"><span class="pre">fhigh</span></code>
+convention of GWpy's <cite>~gwpy.timeseries.TimeSeries.bandpass</cite>; they
+may be passed positionally or by name, e.g.
+<code class="docutils literal notranslate"><span class="pre">series.zoom_fft(3</span> <span class="pre">*</span> <span class="pre">u.Hz,</span> <span class="pre">12</span> <span class="pre">*</span> <span class="pre">u.Hz)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">series.zoom_fft(flow=3</span> <span class="pre">*</span> <span class="pre">u.Hz,</span> <span class="pre">fhigh=12</span> <span class="pre">*</span> <span class="pre">u.Hz)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">パラメータ<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flow</strong> (float or <cite>~astropy.units.Quantity</cite>) -- Lower band limit. Plain numbers are interpreted as Hz;
+quantities are converted to Hz. Must satisfy
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">flow</span> <span class="pre">&lt;</span> <span class="pre">fhigh</span></code>.</p></li>
+<li><p><strong>fhigh</strong> (float or <cite>~astropy.units.Quantity</cite>) -- Upper band limit, interpreted like <code class="docutils literal notranslate"><span class="pre">flow</span></code>. Must satisfy
+<code class="docutils literal notranslate"><span class="pre">flow</span> <span class="pre">&lt;</span> <span class="pre">fhigh</span> <span class="pre">&lt;=</span> <span class="pre">Nyquist</span></code>, where Nyquist is half the sample
+rate.</p></li>
+<li><p><strong>m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) -- Number of output frequencies. Defaults to the input sample count.</p></li>
+<li><p><strong>endpoint</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) -- Include <code class="docutils literal notranslate"><span class="pre">fhigh</span></code> in the output grid. Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>
+(the last grid frequency is below <code class="docutils literal notranslate"><span class="pre">fhigh</span></code>); set it to
+<code class="docutils literal notranslate"><span class="pre">True</span></code> to include <code class="docutils literal notranslate"><span class="pre">fhigh</span></code> as the last frequency.</p></li>
+</ul>
+</dd>
+<dt class="field-even">戻り値<span class="colon">:</span></dt>
+<dd class="field-even"><p>Complex one-sided amplitude spectrum for real-valued input,
+with the same physical unit as the input data.</p>
+</dd>
+<dt class="field-odd">戻り値の型<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>FrequencySeries</cite></p>
+</dd>
+</dl>
+<div class="admonition- admonition">
+<p class="admonition-title">メモ</p>
+<p>The output grid starts at <code class="docutils literal notranslate"><span class="pre">flow</span></code> and is linearly spaced toward
+<code class="docutils literal notranslate"><span class="pre">fhigh</span></code>. With <code class="docutils literal notranslate"><span class="pre">endpoint=False</span></code> the spacing is
+<code class="docutils literal notranslate"><span class="pre">(fhigh</span> <span class="pre">-</span> <span class="pre">flow)</span> <span class="pre">/</span> <span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">fhigh</span></code> itself is excluded; with
+<code class="docutils literal notranslate"><span class="pre">endpoint=True</span></code> the spacing is <code class="docutils literal notranslate"><span class="pre">(fhigh</span> <span class="pre">-</span> <span class="pre">flow)</span> <span class="pre">/</span> <span class="pre">(m</span> <span class="pre">-</span> <span class="pre">1)</span></code>, the
+last frequency is <code class="docutils literal notranslate"><span class="pre">fhigh</span></code>, and <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code> is required. The values
+use the normalization and one-sided scaling of the default
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">fft()</span></code>: the forward sum uses sample indices relative to the
+first sample, is divided by the number of input samples, and every
+bin except DC is doubled (including even-length Nyquist, matching
+the current GWpy-backed default). The epoch is retained as metadata
+and does not rotate the complex phase.</p>
+<p>A denser grid samples the same finite-duration Fourier transform more
+finely; it does not improve the intrinsic frequency resolution set by
+the observation duration.</p>
+<p>The computed sample rate and every grid coordinate must be finite.
+Multi-point grids must also be strictly increasing after floating-point
+representation; requests finer than representable frequency spacing
+raise <cite>ValueError</cite>.</p>
+<p>Non-finite sample values can produce non-finite transform results;
+they are not removed or rejected. Their exact propagation can differ
+from <code class="xref py py-meth docutils literal notranslate"><span class="pre">fft()</span></code> because the selected-frequency evaluation follows a
+separate numerical path.</p>
 </div>
 </dd></dl>
 

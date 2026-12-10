@@ -251,6 +251,7 @@
       ~TimeSeries.write
       ~TimeSeries.xcorr
       ~TimeSeries.zip
+      ~TimeSeries.zoom_fft
       ~TimeSeries.zpk
    
    
