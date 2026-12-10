@@ -459,7 +459,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/f2d8050129d34d64fa84197ea6f88177a9e71789">f2d80501</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/d5ffd87b79aa8101f9fc62e22baf967c1ce8ee7d">d5ffd87b</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -551,7 +551,7 @@ Freq range: [0.0 ... 65.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/da8343a971beb788dba5c7fe8d32375de5d842396de6608f5857380347a4f3af.png" src="../_images/da8343a971beb788dba5c7fe8d32375de5d842396de6608f5857380347a4f3af.png" />
+<img alt="../_images/9d8b5d1b1a5cf286403a1ccebf581683cef343e4744b6739105e4b867ed44858.png" src="../_images/9d8b5d1b1a5cf286403a1ccebf581683cef343e4744b6739105e4b867ed44858.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> 10 Hz 信号のスペクトログラム（<code class="docutils literal notranslate"><span class="pre">spec1</span></code>）です。横軸は時間（秒、0〜20 s、2 秒ごとの 10 区間）、縦軸は周波数（Hz、対数軸で 1〜64 Hz。0 Hz のビンは対数軸には描けません）で、カラーバーはパワースペクトル密度を strain²/Hz の対数スケール（1e-6〜1）で示しています。10 Hz の正弦波は、どの区間でも同じ周波数に現れる 1 本の明るい横帯になり、最も明るいビンは約 0.4 strain²/Hz に達します。それ以外は加えた白色ノイズによる背景で、ビンごとにばらつき、大半は約 5e-5〜3e-4 strain²/Hz の範囲（8〜12 Hz を除いたビンの中央値は約 1.4e-4）で、1e-3 には達しません。</p>
@@ -627,7 +627,7 @@ Cropped range: [4.0 ... 14.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/3f7778a6f15c9e4b4baf747845d2fa595e8ea2915d90392b1ce629abb02440f7.png" src="../_images/3f7778a6f15c9e4b4baf747845d2fa595e8ea2915d90392b1ce629abb02440f7.png" />
+<img alt="../_images/adc284bcf855e301e05b8f0096e2ecd1b2690cbf6c681424db144e877b867c9e.png" src="../_images/adc284bcf855e301e05b8f0096e2ecd1b2690cbf6c681424db144e877b867c9e.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> 最初のスペクトログラムを <code class="docutils literal notranslate"><span class="pre">spec_list.crop(5,</span> <span class="pre">15)</span></code> の前（上）と後（下）で、軸を共有し同じカラースケール（1e-6〜1 strain²/Hz）で並べています。違いは時間ビンがどれだけ残るかだけです。切り出し後のパネルは 10 個ある 2 秒ビンのうち 5 個だけを残し、残りは空白になります。残したビンの 10 Hz の帯とノイズフロアは変わりません。切り出しは 2 秒のビン境界に沿って行われるため、端は上に表示された 'Cropped range' の値であり、ちょうど 5 s と 15 s にはなりません。周波数軸は <code class="docutils literal notranslate"><span class="pre">crop</span></code> では変わりません。</p>
@@ -680,7 +680,7 @@ Cropped yspan: [0.0 ... 40.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/9f4c09b4ce193e690ed3ecff480016b9738a04da4c7f1c28de72262d1124c951.png" src="../_images/9f4c09b4ce193e690ed3ecff480016b9738a04da4c7f1c28de72262d1124c951.png" />
+<img alt="../_images/86b7da632f50f74002c7c69de2c606178a15551c65a883d99938d03038f2cd91.png" src="../_images/86b7da632f50f74002c7c69de2c606178a15551c65a883d99938d03038f2cd91.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> 3 番目のスペクトログラム（50 Hz 信号）を <code class="docutils literal notranslate"><span class="pre">spec_list.crop_frequencies(0,</span> <span class="pre">40)</span></code> の前（上）と後（下）で、周波数軸を線形（0〜64 Hz）にし、軸を共有し同じカラースケール（1e-6〜1 strain²/Hz）で並べています。元の図には 50 Hz の帯が見えます。切り出し後のパネルは 0 Hz から 40 Hz の上限まで（上に表示された 'Cropped yspan'）のビンだけを残します。縦軸を共有しているため 40 Hz より上は空白になり、50 Hz の帯は残す範囲の外にあるため消えます。残るのはノイズフロアだけで、時間軸は変わりません。</p>
@@ -717,7 +717,7 @@ Cropped yspan: [0.0 ... 40.0)
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/fed8d1fb043b6c6e90963a624b2039b36eaf362629259af5021f1b0ca5ce241a.png" src="../_images/fed8d1fb043b6c6e90963a624b2039b36eaf362629259af5021f1b0ca5ce241a.png" />
+<img alt="../_images/b2d078180e52c019b4f546af2d22b92e0d3008c87aa0fc9b2d5bfa5fde43a88e.png" src="../_images/b2d078180e52c019b4f546af2d22b92e0d3008c87aa0fc9b2d5bfa5fde43a88e.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> この呼び出しは 3 つのスペクトログラムをキーごとのパネルではなく、1 組の軸にまとめて描きます。<code class="docutils literal notranslate"><span class="pre">SpectrogramDict</span></code> は指定しない限り <code class="docutils literal notranslate"><span class="pre">separate=True</span></code> にならないため、ここでは <code class="docutils literal notranslate"><span class="pre">sharex</span></code> / <code class="docutils literal notranslate"><span class="pre">sharey</span></code> が共有する相手がありません。スペクトログラムはキーの順に重ねて描かれるので、見えている帯（約 50 Hz）は最後のキー <code class="docutils literal notranslate"><span class="pre">high_freq</span></code> のもので、<code class="docutils literal notranslate"><span class="pre">low_freq</span></code> と <code class="docutils literal notranslate"><span class="pre">mid_freq</span></code> の 10 Hz と 30 Hz の帯は下に隠れています。カラーバーの単位は strain²/Hz です。次の図では <code class="docutils literal notranslate"><span class="pre">separate=True</span></code> を指定して、キーごとに別のパネルで表示します。</p>
@@ -746,7 +746,7 @@ Cropped yspan: [0.0 ... 40.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/09351e062bc04f33af64541d554b083c12ffc56db96080d3d2bf8610efd0498a.png" src="../_images/09351e062bc04f33af64541d554b083c12ffc56db96080d3d2bf8610efd0498a.png" />
+<img alt="../_images/7cbd5e83db2da04ee5bba3494d98719f6a2ee3fa03dcac88343a10590da17a9b.png" src="../_images/7cbd5e83db2da04ee5bba3494d98719f6a2ee3fa03dcac88343a10590da17a9b.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> <code class="docutils literal notranslate"><span class="pre">spec_dict</span></code> のキーごとに 1 パネルで、上から <code class="docutils literal notranslate"><span class="pre">low_freq</span></code>、<code class="docutils literal notranslate"><span class="pre">mid_freq</span></code>、<code class="docutils literal notranslate"><span class="pre">high_freq</span></code> の順に並べています。時間軸（0〜20 s）、対数周波数軸（1〜64 Hz）、カラースケール（1e-6〜1 strain²/Hz）は共通です。各パネルには、それぞれの信号周波数（順に 10 Hz、30 Hz、50 Hz）に時間によらず一定の明るい横帯が 1 本あり、その下に、ビンごとにばらつく同じ背景（大半は約 5e-5〜3e-4 strain²/Hz）が見えるため、3 つのスペクトログラムを直接比較できます。</p>
@@ -805,10 +805,10 @@ Freq axis shape: (65,)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x726e310dfe50&gt;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x799314bc2510&gt;
 </pre></div>
 </div>
-<img alt="../_images/537820470720f0531a451a01de41882756fa31a224378340d52fb97e1c964892.png" src="../_images/537820470720f0531a451a01de41882756fa31a224378340d52fb97e1c964892.png" />
+<img alt="../_images/ed9e06331e1d0c5be3cd08535d3b78c86fb09f3b785620488ecb1d822e95f5b9.png" src="../_images/ed9e06331e1d0c5be3cd08535d3b78c86fb09f3b785620488ecb1d822e95f5b9.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> <code class="docutils literal notranslate"><span class="pre">matrix</span></code> の各チャンネルについて、<code class="docutils literal notranslate"><span class="pre">matrix.value.mean(axis=1)</span></code> で求めた時間平均のパワースペクトル密度を示しています。配列は <code class="docutils literal notranslate"><span class="pre">(Channels,</span> <span class="pre">Time,</span> <span class="pre">Frequency)</span></code> の順なので、軸 1 で平均すると時間軸が消え、チャンネルごとに 65 ビン（0〜64 Hz、間隔 1 Hz）のスペクトルが 1 本ずつ残ります。横軸は周波数（Hz、線形）、縦軸はパワースペクトル密度（strain²/Hz、対数）です。チャンネル 0、1、2 はそれぞれ 10 Hz、30 Hz、50 Hz にピークを持ち、行列のチャンネル順が <code class="docutils literal notranslate"><span class="pre">spec_list</span></code> に従っていることを確認できます。軸 1 が時間軸であることは、このピークからではなく、配列の形 <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">10,</span> <span class="pre">65)</span></code> と、<code class="docutils literal notranslate"><span class="pre">mean(axis=1)</span></code> が平均を取った軸から分かります。ピークから離れた部分の時間平均スペクトルは約 1.5e-4 strain²/Hz（ピークのビンを除いた 3 チャンネルの中央値は 1.4e-4〜1.6e-4）です。これは 10 区間の平均なので、スペクトログラムでのビンごとのばらつきより滑らかで、σ = 0.1、サンプリング 128 Hz の白色ノイズの水準 2σ²/fs（約 1.6e-4）と一致します。</p>
