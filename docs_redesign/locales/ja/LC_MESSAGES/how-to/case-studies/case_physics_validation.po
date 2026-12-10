@@ -26,8 +26,8 @@ msgid "Physical Validity Checking: Units, Floors, and Sanity Tests"
 msgstr "物理妥当性検証：単位・数値床・健全性テスト"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "One of gwexpy's design principles is **numerical safety for GW-scale quantities**.  Gravitational-wave strain is ~10⁻²³ — close to the limits of double-precision floating point — so naive computations can silently produce wrong answers."
-msgstr "gwexpy の設計原則の一つは **GW スケール量に対する数値的安全性**です。重力波のひずみは ~10⁻²³ であり、倍精度浮動小数点の限界に近いため、素朴な計算は誤った答えを静かに生成しかねません。"
+msgid "One of gwexpy's design principles is **numerical safety for GW-scale quantities**. Gravitational-wave strain is ~10⁻²³, which is far above the smallest normal float64 numbers (~10⁻³⁰⁸), so small magnitude alone does not lose relative precision. Errors arise instead from zeros and underflow, from unit or normalization mistakes, and from applying log or division at zero."
+msgstr "gwexpy の設計原則のひとつは **GW スケール量に対する数値的安全性** です。重力波歪みは ~10⁻²³ であり、float64 の最小の正規数（~10⁻³⁰⁸）よりはるかに大きいため、絶対値が小さいだけでは相対精度は失われません。誤りは、ゼロやアンダーフロー、単位や正規化の誤り、ゼロでの対数や除算から生じます。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "gwexpy provides `gwexpy.numerics.constants` and `gwexpy.numerics.scaling` to handle:"
@@ -82,28 +82,28 @@ msgid "1. Why GW Strain Needs Special Care"
 msgstr "1\\. GW 歪みに特別な数値的注意が必要な理由"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Double-precision floating point has a machine epsilon of ~2.2×10⁻¹⁶. GW strain is ~10⁻²³ — only 7 orders of magnitude above machine epsilon. This means that **squaring strain to compute PSD, then taking log for plotting, can lose significant bits without careful flooring**."
-msgstr "倍精度浮動小数点のマシンイプシロンは ~2.2×10⁻¹⁶ です。 GW 歪みは ~10⁻²³ — マシンイプシロンの 7 桁上。 これはつまり、**歪みを二乗して PSD を計算し、ログ変換する操作が 適切なフロアなしに大きなビット損失を引き起こす可能性がある**ことを意味します。"
+msgid "Double-precision floating point has a machine epsilon of ~2.2×10⁻¹⁶ **near 1**: it is the relative spacing of numbers near 1, not an absolute smallest value. A strain of 10⁻²³ and its square, 10⁻⁴⁶, are both normal float64 numbers with ~15-16 significant digits; squaring a strain below about 10⁻¹⁵⁴ underflows toward the subnormal range. A floor is therefore needed for `log(0)` and display range, not because small normal numbers have already lost bits."
+msgstr "倍精度浮動小数点のマシンイプシロンは **1 の近傍では** ~2.2×10⁻¹⁶ です。これは絶対的な最小値ではなく、1 の近傍での相対的な間隔です。10⁻²³ の歪みとその二乗 10⁻⁴⁶ はどちらも通常の float64 数であり、有効桁は約 15〜16 桁保持されます。約 10⁻¹⁵⁴ より小さい歪みを二乗すると非正規数の範囲にアンダーフローします。したがってフロアが必要なのは、`log(0)` と表示範囲のためであり、小さな正規数がすでにビットを失っているからではありません。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "2. Numerical Floors in ASD Computation"
 msgstr "2\\. ASD 計算における数値床"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "gwexpy's Welch estimator uses `EPS_PSD` internally to prevent zero PSD values.  Here we show explicitly what happens without vs. with flooring."
-msgstr "gwexpy の Welch 推定器は内部で `EPS_PSD` を使用して PSD 値がゼロになるのを防ぎます。ここでは、フロアリングなしの場合とありの場合に何が起こるかを明示的に示します。"
+msgid "The median ASD below is computed with `ts.asd(..., method=\"median\")`; that Welch path does not apply an `EPS_PSD` floor internally. We therefore apply a floor explicitly, and only for the log-scale plot, so zeros or tiny bins do not produce -inf. The arbitrary `irfft` coefficients used to synthesize the fixture are not a normalized ASD and are not plotted as a reference curve."
+msgstr "以下の中央値 ASD は `ts.asd(..., method=\"median\")` で計算します。この Welch 経路は内部で `EPS_PSD` フロアを適用しません。そのためフロアは明示的に適用し、対数スケールプロットのためだけに使用します。これによりゼロや微小なビンが -inf を生じません。フィクスチャ合成に用いた任意の `irfft` 係数は正規化された ASD ではなく、参照曲線としてプロットしません。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "3. Unit-Consistent Operations with astropy.units"
 msgstr "3\\. astropy.units による単位一貫性の確認"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "gwexpy uses `astropy.units` throughout. Physical validation means checking that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated over frequency gives a variance. The PSD unit is strain² per hertz; multiplying by a frequency bin width in hertz gives strain², whose square root is a dimensionless RMS strain."
-msgstr "gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると分散が得られます。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。"
+msgid "gwexpy uses `astropy.units` throughout. Physical validation means checking that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated over frequency gives a mean-square power. With `detrend=False` the integral includes the DC bin, so it represents the mean square of the samples; it equals the variance only when the mean is zero. The PSD unit is strain² per hertz; multiplying by a frequency bin width in hertz gives strain², whose square root is a dimensionless RMS strain."
+msgstr "gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。`detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "The median ASD computed above is for plotting. A median Welch estimate is not expected to integrate exactly to the time-domain RMS, so the checks below use `scipy.signal` estimators on the original samples. Check A is a one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS of the same FFT-bin projection; the two agree to round-off, so the tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using 4 s segments with 50% overlap and an arithmetic mean, compared with the direct RMS of all samples; the tolerance is 5% because Hann windowing weights this finite record differently from the unwindowed direct RMS, so check B is not an exact Parseval identity."
-msgstr "上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。Hann 窓はこの有限レコードに直接 RMS とは異なる重み付けをするため許容値は 5% であり、チェック B は厳密な Parseval 恒等式ではありません。"
+msgid "The median ASD computed above is for plotting. A median Welch estimate is not expected to integrate exactly to the time-domain RMS, so the checks below use `scipy.signal` estimators on the original samples. Check A is a one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS of the same FFT-bin projection; the two agree to round-off, so the tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using 4 s segments with 50% overlap and an arithmetic mean, compared with the direct RMS of all samples. The 5% tolerance is for this lesson: Hann windowing weights this finite, stationary fixture differently from the unwindowed direct RMS, so check B is not an exact Parseval identity, and 5% is not a universal gate for other records."
+msgstr "上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "4. Safe Log-Scale Plotting"
@@ -124,6 +124,10 @@ msgstr "結果が信頼され共有される前に、すべての ASD パイプ�
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "The RMS checks report both the PSD-derived and direct RMS values and their actual relative errors. The near-zero demonstration at the end must fail both RMS checks; a floor in the denominator must not turn a failed comparison into a pass."
 msgstr "RMS チェックでは、PSD から得た RMS と直接 RMS の両方と、実際の相対誤差を表示します。最後のゼロ近傍の例は両方の RMS チェックに不合格になるべきです。分母にフロアを使うことで、不合格の比較が合格に変わってはいけません。"
+
+#: ../../how-to/case-studies/case_physics_validation.ipynb
+msgid "The bin-to-bin ratio and Nyquist-peak checks are diagnostic heuristics only. A real narrow spectral line can trigger the ratio check, and a Nyquist bin that is not the peak cannot rule out aliasing."
+msgstr "隣接ビン間の比とナイキストピークのチェックは診断用のヒューリスティクスにすぎません。実際の狭いスペクトル線が比のチェックに該当することがあり、ナイキストビンがピークでないことはエイリアシングを否定しません。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "Summary"
@@ -158,12 +162,12 @@ msgid "`EPS_PSD`"
 msgstr "`EPS_PSD`"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Regularises Welch PSD denominator"
-msgstr "Welch PSD 分母の正則化"
+msgid "Project PSD-scale constant (not applied inside `ts.asd()`)"
+msgstr "プロジェクトの PSD スケール定数（`ts.asd()` 内部では適用されない）"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Internal to `ts.asd()`"
-msgstr "`ts.asd()` 内部"
+msgid "Explicit PSD flooring"
+msgstr "明示的な PSD フロアリング"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "`EPS_COHERENCE`"
@@ -234,9 +238,9 @@ msgid "Periodogram RMS in 20-512 Hz and full-band Welch RMS agree with direct RM
 msgstr "20-512 Hz のピリオドグラム RMS と全帯域 Welch RMS が直接 RMS と一致（許容値 1e-10 と 5%）"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "No >20x amplitude jump between adjacent bins"
-msgstr "隣接ビン間で 20 倍を超える振幅ジャンプがない"
+msgid "No >20x amplitude jump between adjacent bins (diagnostic heuristic; real lines can trigger it)"
+msgstr "隣接ビン間に 20 倍超の振幅ジャンプがない（診断用ヒューリスティクス。実際の線で該当しうる）"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Nyquist bin is not the dominant peak (no aliasing)"
-msgstr "ナイキストビンが支配的なピークでない（エイリアシングなし）"
+msgid "Nyquist bin is not the dominant peak (diagnostic only; does not rule out aliasing)"
+msgstr "ナイキストビンが支配的でない（診断のみ。エイリアシングを否定しない）"
