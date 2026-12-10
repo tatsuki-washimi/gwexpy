@@ -81,6 +81,10 @@ msgstr ""
 "秒の直前までを含みます。元のデータ全体を保持するため、戻り値の時系列を別の名前に代入します。`TimeSeriesDict` "
 "のコレクションを保持する場合は、`channels.copy().crop(...)` を使ってください。"
 
+#: ../docs_redesign/tutorials/intro_timeseries.ipynb:50006
+msgid "**What to look at:** the samples around 4 s. Open circles are the source `signal` samples and filled circles are the `segment` samples kept by `crop(2, 4)`; the dashed line marks 4 s. The source has a sample at exactly 4.000 s, but `crop` excludes the end point, so `segment` ends at 4 - 1/512 s (about 3.998 s) with 1024 samples. The window shown is 3.975-4.025 s."
+msgstr "**図の見方：** 4 秒周辺のサンプルです。白抜きの丸は元の `signal` のサンプル、塗りつぶした丸は `crop(2, 4)` で残した `segment` のサンプルで、破線は 4 秒を示します。元の系列にはちょうど 4.000 秒のサンプルがありますが、`crop` では終端を含まないため、`segment` は 4 - 1/512 秒（約 3.998 秒）で終わり、サンプル数は 1024 です。表示範囲は 3.975-4.025 秒です。"
+
 #: ../docs_redesign/tutorials/intro_timeseries.ipynb:70002
 #: 18457997d28b471dba4f4c54d167fe66
 msgid "4. Plot and save"
