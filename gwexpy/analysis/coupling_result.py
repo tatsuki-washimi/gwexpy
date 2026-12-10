@@ -312,8 +312,8 @@ class CouplingResult:
         # temporary copy for the projection only; stored CF stays untouched.
         dropped_cf_unit = getattr(self, "_dropped_cf_unit", None)
 
-        def _with_cf_unit(series):
-            if series is None or dropped_cf_unit is None:
+        def _with_cf_unit(series: FrequencySeries) -> FrequencySeries:
+            if dropped_cf_unit is None:
                 return series
             restored = series.copy()
             restored.override_unit(dropped_cf_unit)

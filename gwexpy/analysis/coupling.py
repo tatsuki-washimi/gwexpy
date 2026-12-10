@@ -432,8 +432,10 @@ class CouplingFunctionAnalysis:
             Number of parallel jobs. None means 1; -1 uses all cores.
         drop_cf_units : bool, optional
             If True, relabel the CF and its upper limit as dimensionless
-            (values unchanged); the original CF unit is kept privately on
-            the result for physical projections in plots. Default False.
+            (values unchanged); the inferred CF unit is kept privately on
+            the result. When the inferred CF unit is valid, plots can
+            still form physical projections. Default False uses the
+            existing unit inference and fallback.
         **kwargs
             Additional keyword arguments forwarded to PSD computation.
 
@@ -555,8 +557,10 @@ class CouplingFunctionAnalysis:
             Number of parallel jobs. None means 1; -1 uses all cores.
         drop_cf_units : bool, optional
             If True, relabel each CF and its upper limit as dimensionless
-            (values unchanged); the original CF unit is kept privately on
-            each result for physical projections in plots. Default False.
+            (values unchanged); the inferred CF unit is kept privately on
+            each result. When the inferred CF unit is valid, plots can
+            still form physical projections. Default False uses the
+            existing unit inference and fallback.
         **kwargs
             Additional keyword arguments forwarded to PSD computation.
 
@@ -689,10 +693,10 @@ class CouplingFunctionAnalysis:
         drop_cf_units : bool, optional
             If True, relabel the CF and its upper limit of every result as
             dimensionless without converting values (axes, masks, and PSDs
-            are unchanged); the original CF unit is stored privately on
-            each result so ``CouplingResult.plot()`` can still form
-            physical projections. Default False keeps the physical
-            ``target / witness`` unit.
+            are unchanged); the inferred CF unit is stored privately on
+            each result. When the inferred CF unit is valid,
+            ``CouplingResult.plot()`` can still form physical projections.
+            Default False uses the existing unit inference and fallback.
         **kwargs
             Additional keyword arguments forwarded to PSD computation.
 
@@ -1002,8 +1006,10 @@ def estimate_coupling(
         Works as part of the time-window API when used with ``bkg_window``.
     drop_cf_units : bool, optional
         If True, relabel the CF and its upper limit as dimensionless
-        without converting values; the original CF unit is kept privately
-        on the result for physical projections in plots. Default False.
+        without converting values; the inferred CF unit is kept privately
+        on the result. When the inferred CF unit is valid, plots can
+        still form physical projections. Default False uses the existing
+        unit inference and fallback.
     **kwargs
         Additional keyword arguments forwarded to PSD computation.
 
