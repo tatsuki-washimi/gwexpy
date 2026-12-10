@@ -35,13 +35,16 @@ msgstr "このノートブックでは `gwexpy` の `SpectrogramMatrix` クラ�
 #: 9e5804d0477d46808693d373bace8cec
 msgid ""
 "`SpectrogramMatrix` is a class designed to efficiently handle multiple "
-"`gwpy.spectrogram.Spectrogram` objects as a 3-dimensional matrix (Batch, "
-"Time, Frequency). It inherits from `numpy.ndarray`, enabling fast numerical "
-"computation and seamless integration with PyTorch/CuPy."
+"spectrograms either as a 3-dimensional matrix (Batch, Time, Frequency) "
+"or — as in this example, where it is built from a `TimeSeriesMatrix` — "
+"as a 4-dimensional matrix (Row, Column, Time, Frequency). It inherits "
+"from `numpy.ndarray`, enabling fast numerical computation and seamless "
+"integration with PyTorch/CuPy."
 msgstr ""
-"`SpectrogramMatrix` は、複数の `gwpy.spectrogram.Spectrogram` オブジェクトを 3次元 (Batch,"
-" Time, Frequency) の行列として効率的に扱うためのクラスです。`numpy.ndarray` を継承しており、高速な数値計算や "
-"PyTorch/CuPy との連携が可能です。"
+"`SpectrogramMatrix` は、複数のスペクトログラムを 3次元 (Batch, Time, Frequency) "
+"の行列として、またはこの例のように `TimeSeriesMatrix` から構築される場合は "
+"4次元 (Row, Column, Time, Frequency) の行列として効率的に扱うためのクラスです。"
+"`numpy.ndarray` を継承しており、高速な数値計算や PyTorch/CuPy との連携が可能です。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:30002
 #: 05aa10db13b049f6abee831a64bfaf4e
@@ -56,13 +59,16 @@ msgstr "2\\. SpectrogramMatrix の作成"
 #: ../../how-to/containers/matrix_spectrogram.ipynb:50004
 #: 70a28efaaa8c4e2f87cf63cf5621ec5f
 msgid ""
-"Using the `to_matrix()` method of `SpectrogramList`, all spectrograms are "
-"stacked into a single `SpectrogramMatrix`. This yields a 3-dimensional array"
-" with shape `(N, Time, Frequency)`."
+"Calling `spectrogram()` on the `TimeSeriesMatrix` (as in the next cell, "
+"`tsm.spectrogram(...)`) computes one spectrogram for each (row, column) "
+"cell and stacks them into a single `SpectrogramMatrix`. This yields a "
+"4-dimensional array with shape `(Row, Column, Time, Frequency)`; with "
+"two rows and two columns it is `(2, 2, 2, 33)` here."
 msgstr ""
-"`SpectrogramList` の `to_matrix()` メソッドを使用すると、全てのスペクトログラムが一つの "
-"`SpectrogramMatrix` にスタックされます。 これにより、形状が `(N, Time, Frequency)` "
-"の3次元配列が得られます。"
+"`TimeSeriesMatrix` の `spectrogram()`（次のセルでは `tsm.spectrogram(...)`）を呼び出すと、"
+"各（行、列）セルについてスペクトログラムが計算され、一つの `SpectrogramMatrix` にスタックされます。"
+"これにより、形状が `(Row, Column, Time, Frequency)` の4次元配列が得られます。"
+"ここでは行と列が各2つなので `(2, 2, 2, 33)` です。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:70002
 #: c8f75a98b0784d158032d900a1556cc0
@@ -93,9 +99,39 @@ msgstr ""
 #: ../../how-to/containers/matrix_spectrogram.ipynb:90007
 #: 5f8c6efdf865499a9d229619fbb2b87d
 msgid ""
-"For example, let's calculate the average spectrogram across all channels "
-"(batch dimension)."
-msgstr "例えば、全チャネル（バッチ方向）の平均スペクトログラムを計算してみましょう。"
+"For example, `mean(axis=0)` averages over the row axis (axis 0). The "
+"result therefore keeps the column dimension and has shape `(Column, "
+"Time, Frequency)`, i.e. `(2, 2, 33)` here — it is not a single "
+"spectrogram averaged over all channels."
+msgstr ""
+"例えば、`mean(axis=0)` は行軸（軸 0）方向の平均です。そのため結果には列次元が残り、"
+"形状は `(Column, Time, Frequency)`、すなわちここでは `(2, 2, 33)` になります。"
+"全チャネルを平均した単一のスペクトログラムではありません。"
+
+#: ../../how-to/containers/matrix_spectrogram.ipynb:90008
+#: matrix_spectrogram-b20-caption-en
+msgid "Column-wise mean versus its input channels (first segment)"
+msgstr "列ごとの平均と入力チャネル（最初のセグメント）"
+
+#: ../../how-to/containers/matrix_spectrogram.ipynb:90010
+#: matrix_spectrogram-b20-caption-en
+msgid ""
+"The two panels show, for each column, the first time segment (starting at "
+"0 s) of the column-wise mean computed above, together with the two input "
+"spectrograms in that column. In this synthetic example, column c0 is "
+"driven mainly by a 50 Hz tone (ch00: 50 Hz only; ch10: 50 Hz and 20 Hz "
+"tones with equal amplitudes), while column c1 is driven by a 20 Hz tone "
+"(ch01: 20 Hz only; ch11: a 20 Hz tone with twice the amplitude of its "
+"50 Hz tone). The c0 mean therefore peaks at 50 Hz, with a secondary "
+"20 Hz peak, whereas the c1 mean peaks at 20 Hz."
+msgstr ""
+"2つのパネルは、各列について、上で計算した列ごとの平均の最初の時間セグメント（0 s "
+"開始）と、その列にある2つの入力スペクトログラムを重ねて示します。この合成例では、"
+"列 c0 は主として 50 Hz トーンで駆動され（ch00: 50 Hz のみ、ch10: 50 Hz と "
+"20 Hz が同振幅）、列 c1 は 20 Hz トーンで駆動されます（ch01: 20 Hz のみ、"
+"ch11: 20 Hz トーンの振幅はその 50 Hz トーンの2倍）。したがって c0 の平均は "
+"50 Hz にピークを持ち 20 Hz にも副ピークを持つのに対し、c1 の平均は 20 Hz に"
+"ピークを持ちます。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:110002
 #: f7cf9ba0177449fca93c1ff7bfd982d3
@@ -105,20 +141,25 @@ msgstr "4\\. プロット"
 #: ../../how-to/containers/matrix_spectrogram.ipynb:110004
 #: 371233de54f24a0aa8fb5bb20095626d
 msgid ""
-"Use the `plot()` method to visualize the data. When calling `plot()` on "
-"3-dimensional data (Batch, Time, Freq), by default the **mean across the "
-"batch dimension** is plotted. This is useful for examining the average "
-"characteristics across multiple events."
+"Use the `plot()` method to visualize the data. Calling `plot()` without "
+"`monitor` on this 4-dimensional data shows one panel for each (row, "
+"column) cell (four panels here), rather than a mean across cells."
 msgstr ""
-"`plot()` メソッドを使用すると、データを可視化できます。 3次元データ（Batch, Time, Freq）に対して `plot()` "
-"を呼び出すと、デフォルトでは**バッチ方向の平均**がプロットされます。 これは複数のイベントの平均的な特徴を確認するのに便利です。"
+"`plot()` メソッドを使用すると、データを可視化できます。この4次元データに対して "
+"`monitor` なしで `plot()` を呼び出すと、セル方向の平均ではなく、各（行、列）セルに"
+"対応するパネルが1つずつ表示されます（ここでは4パネル）。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:130002
 #: a9bf45daef234fc8b1f6708ca2c9797b
 msgid ""
-"To plot only a specific channel, specify an index using the `monitor` "
-"argument."
-msgstr "特定のチャネルだけをプロットしたい場合は、`monitor` 引数にインデックスを指定します。"
+"To plot only a specific cell, specify its flat index using the `monitor` "
+"argument. The index runs row by row over (row, column) cells, so "
+"`monitor=0` is the first cell (r0, c0) and `monitor=3` is the fourth "
+"cell (r1, c1)."
+msgstr ""
+"特定のセルだけをプロットしたい場合は、`monitor` 引数にそのフラットなインデックスを指定します。"
+"インデックスは（行、列）セルを行順に数えるため、`monitor=0` は1番目のセル (r0, c0)、"
+"`monitor=3` は4番目のセル (r1, c1) です。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:150002
 #: fd8ad29a03064b7cb664519296288f18
@@ -140,20 +181,25 @@ msgstr "まとめ"
 #: ../../how-to/containers/matrix_spectrogram.ipynb:170004
 #: d9a665337f1e4d8dbd1c08c54b08eea1
 msgid ""
-"**`SpectrogramMatrix`** can be created using `SpectrogramList.to_matrix()`."
-msgstr "**`SpectrogramMatrix`** は `SpectrogramList.to_matrix()` で作成できます。"
+"**`SpectrogramMatrix`** can be created by calling `spectrogram()` on a "
+"`TimeSeriesMatrix`."
+msgstr "**`SpectrogramMatrix`** は `TimeSeriesMatrix` の `spectrogram()` を呼んで作成できます。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:170005
 #: 51862c4c11dc4f1a971e88b5b29f70d1
-msgid "It holds data as a 3-dimensional array `(Batch, Time, Freq)`."
-msgstr "3次元配列 `(Batch, Time, Freq)` としてデータを保持します。"
+msgid ""
+"In this example, it holds data as a 4-dimensional array `(Row, Column, "
+"Time, Frequency)`."
+msgstr "この例では、4次元配列 `(Row, Column, Time, Frequency)` としてデータを保持します。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:170006
 #: e6eb363d7d604fadb12f5cfe86d9a151
 msgid ""
-"Methods like `mean()` and `plot()` make it easy to aggregate and visualize "
-"data."
-msgstr "`mean()` や `plot()` メソッドで、データの集約や可視化が簡単に行えます。"
+"`mean(axis=0)` averages over the row axis, keeping the column axis; "
+"`plot()` without `monitor` shows one panel per (row, column) cell."
+msgstr ""
+"`mean(axis=0)` は列軸を残して行軸方向に平均し、`monitor` なしの `plot()` は"
+"（行、列）セルごとにパネルを表示します。"
 
 #: ../../how-to/containers/matrix_spectrogram.ipynb:170007
 #: ce739bc35540464cbdabdc126e9e5edf
