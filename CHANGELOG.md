@@ -4,6 +4,16 @@
 
 ### Added
 
+- `TimeSeries.zoom_fft(flow, fhigh)` evaluates the one-sided complex
+  amplitude spectrum on a selected, linearly spaced frequency band
+  (`0 <= flow < fhigh <= Nyquist`; `endpoint=True` includes `fhigh` in the
+  grid) using SciPy's zoom FFT. Its
+  normalization and sample-relative phase follow the default GWpy-backed
+  `fft()` convention; the time epoch remains metadata. Denser frequency
+  sampling does not increase the intrinsic resolution set by the observation
+  duration. Uncertainty metadata is dropped with the standard transformation
+  warning; non-finite samples can produce non-finite results and are neither
+  removed nor rejected.
 - `TimeSeries.lombscargle()` computes the generalized Lomb-Scargle
   periodogram of regularly or irregularly sampled data by wrapping
   `astropy.timeseries.LombScargle`, and returns a `FrequencySeries` (#986).
