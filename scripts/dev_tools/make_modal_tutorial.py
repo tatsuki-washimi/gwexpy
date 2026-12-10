@@ -111,6 +111,37 @@ print(f"FRF matrix shape: {frf_data.shape}  [n_resp × n_ref × n_freq]")
 print(f"Modes: {f_modes} Hz,  Q = {Q_modes}")
 """),
     md("""\
+### Cross-responses to the same input
+
+Both curves use the same DOF 0 force (`reference = 0`): `H[1,0]` is the
+DOF 1 response and `H[2,0]` is the DOF 2 response.  The dashed lines
+mark the simulated model frequencies (0.38, 0.55 and 0.72 Hz).  Compare
+the relative peak heights: a resonance can be weak in one response and
+stronger in the other, which is why the off-diagonal FRF entries matter.
+
+The `m/N` label is the illustrative scale assigned when the
+`FrequencySeriesMatrix` is constructed below, not a calibrated
+measurement.
+"""),
+    code("""\
+# --- Cross-response FRFs for the same input (DOF 0) ---
+# frf_data[response, reference, freq]: column 0 is the force at DOF 0.
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.semilogy(freqs, np.abs(frf_data[1, 0, :]),
+            color="steelblue", lw=1.5, label="|H[1,0]| — DOF 1 response")
+ax.semilogy(freqs, np.abs(frf_data[2, 0, :]),
+            color="darkorange", lw=1.5, label="|H[2,0]| — DOF 2 response")
+for f0 in f_modes:
+    ax.axvline(f0, color="grey", ls="--", alpha=0.45, lw=0.8)
+ax.set_xlabel("Frequency [Hz]")
+ax.set_ylabel("|H[1,0]|, |H[2,0]| [m/N]")
+ax.set_title("Cross-response FRFs — input at DOF 0")
+ax.legend()
+ax.grid(True, which="both", alpha=0.4)
+plt.tight_layout()
+plt.show()
+"""),
+    md("""\
 ## 2. Wrap the FRF in a gwexpy FrequencySeriesMatrix
 
 Before running OMA we can already import the FRF into gwexpy using
@@ -410,6 +441,37 @@ frf_data += noise_level * (rng.standard_normal(frf_data.shape)
 
 print(f"FRF 行列形状: {frf_data.shape}  [応答 DOF × 参照 DOF × 周波数]")
 print(f"モード: {f_modes} Hz,  Q = {Q_modes}")
+"""),
+    md("""\
+### 同じ入力に対する交差応答
+
+両方の曲線とも同じ DOF 0 への力（`reference = 0`）を使っています。
+`H[1,0]` は DOF 1 の応答、`H[2,0]` は DOF 2 の応答です。破線は
+シミュレーションのモデル周波数（0.38 Hz、0.55 Hz、0.72 Hz）を示します。
+ピークの相対的な高さを比べると、ある共振が一方の応答では弱く、
+もう一方では強く見えることが分かります。これが非対角 FRF 要素が
+重要な理由です。
+
+`m/N` ラベルは、以下で `FrequencySeriesMatrix` を構築するときに割り当てられる
+例示用のスケールであり、較正済みの測定値ではありません。
+"""),
+    code("""\
+# --- Cross-response FRFs for the same input (DOF 0) ---
+# frf_data[response, reference, freq]: column 0 is the force at DOF 0.
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.semilogy(freqs, np.abs(frf_data[1, 0, :]),
+            color="steelblue", lw=1.5, label="|H[1,0]| — DOF 1 response")
+ax.semilogy(freqs, np.abs(frf_data[2, 0, :]),
+            color="darkorange", lw=1.5, label="|H[2,0]| — DOF 2 response")
+for f0 in f_modes:
+    ax.axvline(f0, color="grey", ls="--", alpha=0.45, lw=0.8)
+ax.set_xlabel("Frequency [Hz]")
+ax.set_ylabel("|H[1,0]|, |H[2,0]| [m/N]")
+ax.set_title("Cross-response FRFs — input at DOF 0")
+ax.legend()
+ax.grid(True, which="both", alpha=0.4)
+plt.tight_layout()
+plt.show()
 """),
     md("## 2. gwexpy FrequencySeriesMatrix への変換"),
     code("""\
