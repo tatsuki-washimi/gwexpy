@@ -118,7 +118,7 @@ IV. ノイズハンティングと検出器診断
 ----------------------------------
 
 - :doc:`ノイズバジェット解析: 多チャンネル相関で寄与源を切り分ける <../user_guide/tutorials/case_noise_budget>`
-- :doc:`ロックイン検出: 弱い AM/FM 構造の復元 <../user_guide/tutorials/case_lockin_detection>`
+- :doc:`ロックイン検出: 弱い AM/PM 構造の復元 <../user_guide/tutorials/case_lockin_detection>`
 - :doc:`ウィーナーフィルタ: コヒーレント雑音の差し引き <../user_guide/tutorials/case_wiener_filter>`
 - :doc:`カップリング解析: チャンネル間伝達経路の推定 <../user_guide/tutorials/case_coupling_analysis>`
 - :doc:`BruCo と ICA: ウィットネス選定から差し引きまで <../user_guide/tutorials/case_bruco_ica_denoising>`

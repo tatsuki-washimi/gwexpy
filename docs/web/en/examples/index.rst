@@ -118,7 +118,7 @@ IV. Noise Hunting and Detector Diagnostics
 ------------------------------------------
 
 - :doc:`Noise Budgeting: identifying dominant noise couplings <../user_guide/tutorials/case_noise_budget>`
-- :doc:`Lock-in Detection: recovering weak AM/FM structure <../user_guide/tutorials/case_lockin_detection>`
+- :doc:`Lock-in Detection: recovering weak AM/PM structure <../user_guide/tutorials/case_lockin_detection>`
 - :doc:`Wiener Filtering: coherent noise subtraction <../user_guide/tutorials/case_wiener_filter>`
 - :doc:`Coupling Analysis: estimating transfer paths between channels <../user_guide/tutorials/case_coupling_analysis>`
 - :doc:`Bruco and ICA Noise Reduction: witness selection to subtraction <../user_guide/tutorials/case_bruco_ica_denoising>`
