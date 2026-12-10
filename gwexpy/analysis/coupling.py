@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+from astropy import units as u
 
 logger = logging.getLogger(__name__)
 
@@ -396,6 +397,8 @@ class CouplingFunctionAnalysis:
         bkg_stride: float | None = None,
         memory_limit: int = 2 * 1024**3,
         n_jobs: int | None = None,
+        *,
+        drop_cf_units: bool = False,
         **kwargs: Any,
     ) -> CouplingResult | dict[str, CouplingResult]:
         """Compute Coupling Function by specifying time windows explicitly.
@@ -427,6 +430,12 @@ class CouplingFunctionAnalysis:
             Maximum memory in bytes for the background SegmentTable (default 2 GB).
         n_jobs : int, optional
             Number of parallel jobs. None means 1; -1 uses all cores.
+        drop_cf_units : bool, optional
+            If True, relabel the CF and its upper limit as dimensionless
+            (values unchanged); the inferred CF unit is kept privately on
+            the result. When the inferred CF unit is valid, plots can
+            still form physical projections. Default False uses the
+            existing unit inference and fallback.
         **kwargs
             Additional keyword arguments forwarded to PSD computation.
 
@@ -493,6 +502,7 @@ class CouplingFunctionAnalysis:
             bkg_stride=bkg_stride,
             memory_limit=memory_limit,
             n_jobs=n_jobs,
+            drop_cf_units=drop_cf_units,
             **kwargs,
         )
 
@@ -511,6 +521,8 @@ class CouplingFunctionAnalysis:
         bkg_stride: float | None = None,
         memory_limit: int = 2 * 1024**3,
         n_jobs: int | None = None,
+        *,
+        drop_cf_units: bool = False,
         **kwargs: Any,
     ) -> list[CouplingResult | dict[str, CouplingResult]]:
         """Compute Coupling Functions for multiple injection windows in a batch.
@@ -543,6 +555,12 @@ class CouplingFunctionAnalysis:
             Maximum memory in bytes for the background SegmentTable (default 2 GB).
         n_jobs : int, optional
             Number of parallel jobs. None means 1; -1 uses all cores.
+        drop_cf_units : bool, optional
+            If True, relabel each CF and its upper limit as dimensionless
+            (values unchanged); the inferred CF unit is kept privately on
+            each result. When the inferred CF unit is valid, plots can
+            still form physical projections. Default False uses the
+            existing unit inference and fallback.
         **kwargs
             Additional keyword arguments forwarded to PSD computation.
 
@@ -570,6 +588,7 @@ class CouplingFunctionAnalysis:
                 bkg_stride=bkg_stride,
                 memory_limit=memory_limit,
                 n_jobs=n_jobs,
+                drop_cf_units=drop_cf_units,
                 **kwargs,
             )
             results.append(res)
@@ -636,6 +655,8 @@ class CouplingFunctionAnalysis:
         bkg_stride: float | None = None,
         memory_limit: int = 2 * 1024**3,
         n_jobs: int | None = None,
+        *,
+        drop_cf_units: bool = False,
         **kwargs: object,
     ) -> CouplingResult | dict[str, CouplingResult]:
         """Compute Coupling Function(s) from TimeSeriesDicts.
@@ -669,6 +690,13 @@ class CouplingFunctionAnalysis:
         n_jobs : int, optional
             Number of jobs for parallel processing. None means 1 unless in a joblib.parallel_config context.
             -1 means using all processors.
+        drop_cf_units : bool, optional
+            If True, relabel the CF and its upper limit of every result as
+            dimensionless without converting values (axes, masks, and PSDs
+            are unchanged); the inferred CF unit is stored privately on
+            each result. When the inferred CF unit is valid,
+            ``CouplingResult.plot()`` can still form physical projections.
+            Default False uses the existing unit inference and fallback.
         **kwargs
             Additional keyword arguments forwarded to PSD computation.
 
@@ -882,6 +910,13 @@ class CouplingFunctionAnalysis:
                 if res:
                     results[res[0]] = res[1]
 
+        if drop_cf_units:
+            for result in results.values():
+                result._dropped_cf_unit = result.cf.unit
+                result.cf.override_unit(u.dimensionless_unscaled)
+                if result.cf_ul is not None:
+                    result.cf_ul.override_unit(u.dimensionless_unscaled)
+
         t_end = time.perf_counter()
         dur = t_end - t_start
 
@@ -919,6 +954,8 @@ def estimate_coupling(
     n_jobs: int | None = None,
     bkg_window: tuple[float, float] | None = None,
     inj_window: tuple[float, float] | None = None,
+    *,
+    drop_cf_units: bool = False,
     **kwargs: Any,
 ) -> CouplingResult | dict[str, CouplingResult]:
     """Estimate CF from injection and background data.
@@ -967,6 +1004,12 @@ def estimate_coupling(
     inj_window : tuple of float, optional
         GPS time window (t_start, t_end) for the injection period.
         Works as part of the time-window API when used with ``bkg_window``.
+    drop_cf_units : bool, optional
+        If True, relabel the CF and its upper limit as dimensionless
+        without converting values; the inferred CF unit is kept privately
+        on the result. When the inferred CF unit is valid, plots can
+        still form physical projections. Default False uses the existing
+        unit inference and fallback.
     **kwargs
         Additional keyword arguments forwarded to PSD computation.
 
@@ -1002,6 +1045,7 @@ def estimate_coupling(
             bkg_stride=bkg_stride,
             memory_limit=memory_limit,
             n_jobs=n_jobs,
+            drop_cf_units=drop_cf_units,
             **kwargs,
         )
 
@@ -1029,5 +1073,6 @@ def estimate_coupling(
         bkg_stride=bkg_stride,
         memory_limit=memory_limit,
         n_jobs=n_jobs,
+        drop_cf_units=drop_cf_units,
         **kwargs,
     )
