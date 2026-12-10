@@ -45,3 +45,11 @@ Module Contents
    :undoc-members:
    :show-inheritance:
    :exclude-members: Spectrogram
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`Spectrogram basics <../../tutorials/intro_spectrogram>`
+* :doc:`Spectrogram normalization and cleaning <../../how-to/spectral/advanced_spectrogram_processing>`
