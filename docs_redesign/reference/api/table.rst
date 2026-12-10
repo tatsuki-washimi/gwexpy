@@ -82,3 +82,11 @@ Module Contents
    :show-inheritance:
    :exclude-members: SegmentTable, RowProxy
    :no-index:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`Segment analysis pipeline <../../how-to/segments/intro_table>`
+* :doc:`Align event catalogs with time series <../../how-to/monitoring/event_catalog_timeseries>`

@@ -698,7 +698,7 @@ The cause is unresolved and is outside the scope of this page; the values are re
 | LIGO DTT, <https://git.ligo.org/cds/software/dtt> (commit `6d35e62a`), `src/dtt/diag/ffttools.cc`, `src/dtt/gui/dttgui/TLGSave.cc`, `src/dtt/gui/diagplot.cc` | spectrum accumulation, averaging type, units, transfer function | read, not run |
 | LIGO gds-sigp, <https://git.ligo.org/cds/software/gds-sigp> (commit `6c85f215`), `src/SignalProcessing/algo/fftmodule.c`, `window.c`, `avgmodule.c` | transform scaling, window normalization, cross power | read, not run |
 | LIGO DCC DTT manual | not obtained (login required) | **not read** |
-| Virgo dataDisplay Users Manual VIR-0047C-21, 3 June 2022, <https://tds.ego-gw.it/ql/?c=16295> | FFT/FFTTIME descriptions, options | read (maintainers' local copy) |
+| Virgo dataDisplay Users Manual VIR-0047C-21, 3 June 2022, <https://tds.virgo-gw.eu/ql/?c=16295> | FFT/FFTTIME descriptions, options | read (maintainers' local copy) |
 | Virgo dataDisplay and Frv source | normalization of the `1/Hz` option, averaging implementation | **not obtained** |
 | [PR #952](https://github.com/tatsuki-washimi/gwexpy/pull/952) | dataDisplay reader and its sample checks | read; sample data not redistributed |
 | Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., 2010, Ch. 8 | DFT, Parseval, windows | general reference |

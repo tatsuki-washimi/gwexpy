@@ -57,3 +57,11 @@ Module Contents
    :undoc-members:
    :show-inheritance:
    :exclude-members: TimeSeries
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`TimeSeries basics <../../tutorials/intro_timeseries>`
+* :doc:`Segment analysis pipeline <../../how-to/segments/intro_table>`

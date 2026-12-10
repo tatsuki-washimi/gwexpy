@@ -36,7 +36,7 @@ absent.
 
 References
 ----------
-https://docs.openems.de/python/CSXCAD/CSProperties/CSPropDumpBox.html
+https://docs.openems.de/en/latest/python/CSXCAD/CSProperties/CSPropDumpBox.html
 
 """
 
