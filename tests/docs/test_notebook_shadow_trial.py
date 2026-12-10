@@ -485,9 +485,22 @@ def test_build_plan_rejects_md5_collisions_and_duplicate_seed_paths() -> None:
 
 
 def test_classify_books_uses_record_timestamps_and_log_crosscheck(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    pytest.importorskip("nbformat")
+    # Deterministic stand-in for the jupyter-cache MD5: classification
+    # only needs stable per-book hashkeys, and PR Fast environments may
+    # have nbformat without the optional jupyter_cache package (in
+    # which case the real helper returns None).  True jupyter-cache
+    # integration remains covered by the seed-import test below.
+    def fake_hashkey(notebook: dict) -> str:
+        sources = [
+            shadow.join_source(cell.get("source", ""))
+            for cell in notebook.get("cells", [])
+            if cell.get("cell_type") == "code"
+        ]
+        return hashlib.md5("\0".join(sources).encode()).hexdigest()
+
+    monkeypatch.setattr(shadow, "jupyter_md5_hashkey", fake_hashkey)
     docs_src = tmp_path / "docs_src"
     cache_dir = tmp_path / "cache"
     cache_dir.mkdir(parents=True)
