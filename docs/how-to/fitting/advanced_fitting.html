@@ -484,7 +484,7 @@
 
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_signal_extraction.html">Signal Extraction: Weak Signal Recovery from Colored Noise</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_noise_budget.html">Noise Budgeting and Multi-Channel Correlation Analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_lockin_detection.html">Lock-in Detection: Recovering Weak AM/FM Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_lockin_detection.html">Lock-in Detection: Recovering Weak AM/PM Structure</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_wiener_filter.html">Wiener Filtering: Coherent Noise Subtraction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_coupling_analysis.html">Coupling Analysis: Estimating Transfer Paths Between Channels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_bruco_ica_denoising.html">Case Study: Bruco and ICA Noise Reduction</a></li>
@@ -554,7 +554,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/c8ccdecaf9cf49fef8527c713b131493ecdecac0">c8ccdeca</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/1e1b3f54c3f46f6d6c7786441eef3ee85eb9f22d">1e1b3f54</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -1081,64 +1081,76 @@ The result plots automatically become Bode plots (magnitude and phase).</p>
 <div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>  0%|          | 0/1000 [00:00&lt;?, ?it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>  5%|▌         | 51/1000 [00:00&lt;00:01, 504.33it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>  4%|▍         | 42/1000 [00:00&lt;00:02, 411.61it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 10%|█         | 102/1000 [00:00&lt;00:01, 505.29it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>  8%|▊         | 84/1000 [00:00&lt;00:02, 411.88it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 15%|█▌        | 153/1000 [00:00&lt;00:01, 506.24it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 13%|█▎        | 126/1000 [00:00&lt;00:02, 412.29it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 20%|██        | 204/1000 [00:00&lt;00:01, 506.41it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 17%|█▋        | 168/1000 [00:00&lt;00:02, 413.14it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 26%|██▌       | 255/1000 [00:00&lt;00:01, 506.38it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 21%|██        | 210/1000 [00:00&lt;00:01, 413.13it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 31%|███       | 307/1000 [00:00&lt;00:01, 508.12it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 25%|██▌       | 252/1000 [00:00&lt;00:01, 411.93it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 36%|███▌      | 358/1000 [00:00&lt;00:01, 506.83it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 29%|██▉       | 294/1000 [00:00&lt;00:01, 412.82it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 41%|████      | 409/1000 [00:00&lt;00:01, 507.16it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 34%|███▎      | 336/1000 [00:00&lt;00:01, 411.99it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 46%|████▌     | 460/1000 [00:00&lt;00:01, 507.72it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 38%|███▊      | 378/1000 [00:00&lt;00:01, 412.35it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 51%|█████     | 511/1000 [00:01&lt;00:00, 507.89it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 42%|████▏     | 420/1000 [00:01&lt;00:01, 411.94it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 56%|█████▌    | 562/1000 [00:01&lt;00:00, 504.88it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 46%|████▌     | 462/1000 [00:01&lt;00:01, 413.33it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 61%|██████▏   | 613/1000 [00:01&lt;00:00, 506.14it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 50%|█████     | 504/1000 [00:01&lt;00:01, 414.29it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 66%|██████▋   | 664/1000 [00:01&lt;00:00, 504.50it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 55%|█████▍    | 546/1000 [00:01&lt;00:01, 413.94it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 72%|███████▏  | 716/1000 [00:01&lt;00:00, 506.49it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 59%|█████▉    | 588/1000 [00:01&lt;00:00, 412.91it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 77%|███████▋  | 767/1000 [00:01&lt;00:00, 506.23it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 63%|██████▎   | 630/1000 [00:01&lt;00:00, 412.45it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 82%|████████▏ | 819/1000 [00:01&lt;00:00, 507.22it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 67%|██████▋   | 672/1000 [00:01&lt;00:00, 412.63it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 87%|████████▋ | 870/1000 [00:01&lt;00:00, 500.84it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 71%|███████▏  | 714/1000 [00:01&lt;00:00, 412.30it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 92%|█████████▏| 921/1000 [00:01&lt;00:00, 503.00it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 76%|███████▌  | 756/1000 [00:01&lt;00:00, 411.49it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 97%|█████████▋| 972/1000 [00:01&lt;00:00, 503.90it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 80%|███████▉  | 798/1000 [00:01&lt;00:00, 411.12it/s]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>100%|██████████| 1000/1000 [00:01&lt;00:00, 505.42it/s]
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 84%|████████▍ | 840/1000 [00:02&lt;00:00, 411.06it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 88%|████████▊ | 882/1000 [00:02&lt;00:00, 411.56it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 92%|█████████▏| 924/1000 [00:02&lt;00:00, 411.70it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> 97%|█████████▋| 966/1000 [00:02&lt;00:00, 411.85it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>100%|██████████| 1000/1000 [00:02&lt;00:00, 412.23it/s]
 </pre></div>
 </div>
 <div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>ロックイン検出: 弱い AM/FM 構造の復元 &#8212; GWexpy</title>
+    <title>ロックイン検出: 弱い AM/PM 構造の復元 &#8212; GWexpy</title>
   
   
   
@@ -48,6 +48,8 @@
     <script src="../../_static/copybutton.js?v=ccdb6887"></script>
     <script src="../../_static/translations.js?v=4755f45a"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/case-studies/case_lockin_detection';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_lockin_detection.html" />
@@ -483,7 +485,7 @@
 
 <li class="toctree-l2"><a class="reference internal" href="case_signal_extraction.html">信号抽出: 色付き雑音からの微弱信号回収</a></li>
 <li class="toctree-l2"><a class="reference internal" href="case_noise_budget.html">ノイズバジェッティングと多チャンネル相関解析</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">ロックイン検出: 弱い AM/FM 構造の復元</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">ロックイン検出: 弱い AM/PM 構造の復元</a></li>
 <li class="toctree-l2"><a class="reference internal" href="case_wiener_filter.html">ウィーナーフィルタ: コヒーレント雑音の差し引き</a></li>
 <li class="toctree-l2"><a class="reference internal" href="case_coupling_analysis.html">カップリング解析: チャンネル間伝達経路の推定</a></li>
 <li class="toctree-l2"><a class="reference internal" href="case_bruco_ica_denoising.html">ケーススタディ: BruCo と ICA によるノイズ削減</a></li>
@@ -539,7 +541,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">ケーススタディ</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">ロックイン検出: 弱い AM/FM 構造の復元</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">ロックイン検出: 弱い AM/PM 構造の復元</span></li>
   </ul>
 </nav>
 </div>
@@ -553,7 +555,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/c8ccdecaf9cf49fef8527c713b131493ecdecac0">c8ccdeca</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/1e1b3f54c3f46f6d6c7786441eef3ee85eb9f22d">1e1b3f54</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -569,7 +571,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 4.5 s · GWexpy 0.3.0b1
+      成功 · 4.1 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -582,10 +584,10 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="lock-in-detection-recovering-weak-am-fm-structure">
-<span id="lock-in-detection-recovering-weak-amfm-structure"></span><h1>ロックイン検出: 弱い AM/FM 構造の復元<a class="headerlink" href="#lock-in-detection-recovering-weak-am-fm-structure" title="Link to this heading">#</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="lock-in-detection-recovering-weak-am-pm-structure">
+<span id="lock-in-detection-recovering-weak-ampm-structure"></span><h1>ロックイン検出: 弱い AM/PM 構造の復元<a class="headerlink" href="#lock-in-detection-recovering-weak-am-pm-structure" title="Link to this heading">#</a></h1>
 <p>ロックイン検出は、<strong>速い搬送波の上に乗ったゆっくりした変調</strong> を取り出したいときに使います。見たいのはキャリアそのものではなく、baseband へ落とした後に残る振幅・位相のトレンドです。</p>
-<p>この公開版 notebook は legacy のヘテロダイン例を整理し、AM/FM 復元の本質に絞っています。</p>
+<p>この公開版 notebook は legacy のヘテロダイン例を整理し、AM/PM 復元の本質に絞っています。</p>
 <p>短い時間区間を拡大すると、搬送波の振動と観測電圧に重なった雑音が見えます。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -628,12 +630,15 @@
 </div>
 <section id="recover-amplitude-and-phase-with-lock-in">
 <span id="1-recover-amplitude-and-phase-with-lock_in"></span><h2>1. <code class="docutils literal notranslate"><span class="pre">lock_in</span></code> で振幅と位相を取り出す<a class="headerlink" href="#recover-amplitude-and-phase-with-lock-in" title="Link to this heading">#</a></h2>
-<p>参照周波数を与えることで、キャリアと同相な成分だけを残し、広帯域雑音を平均で落とします。</p>
+<p>参照周波数を与えると、キャリアと同じ位相で抽出した同相成分（I）と、それに直交する成分（Q）を復調できます。<code class="docutils literal notranslate"><span class="pre">stride=0.1</span></code> s を指定したこの呼び出しは stride 平均モードで、復調信号を重ならないサンプルブロックごとに平均し（1024 Hz では1ブロック102サンプル）、1ブロックにつき1点を名目上の出力ケイデンス 10 Hz で返します。これは、区間平均ではなく混合後の信号を低域フィルタする <code class="docutils literal notranslate"><span class="pre">bandwidth</span></code> モードとは異なります。下の図に関する時刻の注意：返されるタイムスタンプは出力サンプルごとに公称0.1 sずつ進みますが、102サンプルの入力ブロックの実際の開始時刻は 102/1024 s = 0.099609375 s ずつしか進みません。出力インデックス400では公称タイムスタンプは40.0 sとなり、そのブロックの開始時刻（39.84375 s）より0.15625 s遅れます。破線の真値曲線は入力時刻グリッド <code class="docutils literal notranslate"><span class="pre">t</span></code> 上に描かれるのに対し、抽出された曲線は返された公称グリッド上に描かれるため、2つのグリッド間のずれの拡大が後半の見かけの不一致の一因になり得ます。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># stride sets the time resolution of the recovered baseband trend: shorter stride follows faster modulation but averages less noise.</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># stride-average mode: non-overlapping sample blocks (102 samples/block at 1024 Hz), one output sample per block at nominal 10 Hz cadence.</span>
+<span class="c1"># This is distinct from bandwidth mode, which low-pass filters the mixed signal instead of block-averaging.</span>
 <span class="n">amp</span><span class="p">,</span> <span class="n">phase</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">lock_in</span><span class="p">(</span><span class="n">f0</span><span class="o">=</span><span class="n">f_carrier</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">&quot;amp_phase&quot;</span><span class="p">,</span> <span class="n">deg</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
+<span class="c1"># Timing note: returned timestamps advance by nominal 0.1 s, but 102-sample blocks advance by 102/1024 s;</span>
+<span class="c1"># by output index 400 the nominal time is 0.15625 s later than the block start (see text above).</span>
 <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">amp</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Extracted Amplitude&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">)</span>
 <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">amp_mod</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;True Amplitude&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
@@ -656,20 +661,69 @@
 </section>
 <section id="manual-demodulation-shows-the-same-physics">
 <span id="2-manual-demodulation-shows-the-same-physics"></span><h2>2. 手動復調でも同じ物理が見える<a class="headerlink" href="#manual-demodulation-shows-the-same-physics" title="Link to this heading">#</a></h2>
-<p>参照波との積を取ると DC 成分と <code class="docutils literal notranslate"><span class="pre">2*f_c</span></code> 成分ができます。低域フィルタは後者を落とし、ゆっくりした包絡と位相ドリフトだけを残します。</p>
+<p>クリーンな信号を <span class="math notranslate nohighlight">\(A(t)\cos(2\pi f_c t+\phi(t))\)</span> と書きます。<span class="math notranslate nohighlight">\(2\cos(2\pi f_c t)\)</span> を掛けると、ゆっくり変わるベースバンド項 <span class="math notranslate nohighlight">\(A(t)\cos\phi(t)\)</span> と <span class="math notranslate nohighlight">\(2f_c\)</span> 近傍の像成分が得られます。<span class="math notranslate nohighlight">\(-2\sin(2\pi f_c t)\)</span>（このコサイン信号の位相規約に合わせた負の正弦参照）を掛けると、同様に <span class="math notranslate nohighlight">\(A(t)\sin\phi(t)\)</span> と <span class="math notranslate nohighlight">\(2f_c\)</span> 近傍の像が得られます。<span class="math notranslate nohighlight">\(A\)</span> と <span class="math notranslate nohighlight">\(\phi\)</span> 自体がゆっくり変わるため、役立つのは文字通りの DC 定数ではなく低速ベースバンドの I/Q です。以下の低域フィルタは設計カットオフ 2 Hz の 4 次 Butterworth を <code class="docutils literal notranslate"><span class="pre">filtfilt</span></code> で前後両方向に適用したもので、有効応答は 1 回通しの -3 dB 応答ではありません。200 Hz 近傍の像と高周波雑音を強く抑えます（完全に除去するわけではありません）が、0.2 Hz の AM と 0.05 Hz の PM は通します。次の図は、共通の 5.0〜5.1 s 区間でフィルタ前後の I と Q を示します。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ref_cos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">f_carrier</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
 <span class="n">ref_sin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">f_carrier</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
 
-<span class="c1"># Multiply by the reference to shift the carrier to baseband and create a mirrored image at 2*f_c.</span>
+<span class="c1"># Multiply by the reference to shift the carrier to baseband and create a mirrored image near 2*f_c.</span>
+<span class="c1"># The negative sine reference matches the cos(2*pi*f_c*t + phase) convention, so Q carries A*sin(phase).</span>
 <span class="n">mixed_i</span> <span class="o">=</span> <span class="p">(</span><span class="n">ts</span> <span class="o">*</span> <span class="n">ref_cos</span><span class="p">)</span> <span class="o">*</span> <span class="mf">2.0</span>
 <span class="n">mixed_q</span> <span class="o">=</span> <span class="p">(</span><span class="n">ts</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">ref_sin</span><span class="p">))</span> <span class="o">*</span> <span class="mf">2.0</span>
 
-<span class="c1"># Low-pass after mixing removes the 2*f_c image term so the slow modulation remains.</span>
+<span class="c1"># 2 Hz is the designed Butterworth cutoff; filtfilt applies it forward and backward, so the</span>
+<span class="c1"># suppression of the image near 200 Hz is strong but not an exact rejection.</span>
 <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">butter</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">btype</span><span class="o">=</span><span class="s2">&quot;low&quot;</span><span class="p">)</span>
-<span class="n">i_filtered</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">filtfilt</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">mixed_i</span><span class="o">.</span><span class="n">value</span><span class="p">),</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">)</span>
-<span class="n">q_filtered</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">filtfilt</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">mixed_q</span><span class="o">.</span><span class="n">value</span><span class="p">),</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">)</span>
+<span class="c1"># Preserve the input volts unit and start time explicitly; the sample times and value scale are unchanged.</span>
+<span class="n">i_filtered</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span>
+    <span class="n">signal</span><span class="o">.</span><span class="n">filtfilt</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">mixed_i</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+    <span class="n">sample_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span>
+    <span class="n">t0</span><span class="o">=</span><span class="n">ts</span><span class="o">.</span><span class="n">t0</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="n">ts</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">q_filtered</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span>
+    <span class="n">signal</span><span class="o">.</span><span class="n">filtfilt</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">mixed_q</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+    <span class="n">sample_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span>
+    <span class="n">t0</span><span class="o">=</span><span class="n">ts</span><span class="o">.</span><span class="n">t0</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="n">ts</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># I and Q before/after filtering on the same interior window, using each series&#39; own sample times.</span>
+<span class="n">detail_window</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">5.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">t</span> <span class="o">&lt;</span> <span class="mf">5.1</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax_i</span><span class="p">,</span> <span class="n">ax_q</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ax_i</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">mixed_i</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">mixed_i</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.55</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Mixed I (before low-pass)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_i</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">i_filtered</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">i_filtered</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Filtered I (after 2 Hz low-pass)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_i</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;I [V]&quot;</span><span class="p">)</span>
+<span class="n">ax_i</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+
+<span class="n">ax_q</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">mixed_q</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">mixed_q</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.55</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Mixed Q (before low-pass)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_q</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">q_filtered</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">q_filtered</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">detail_window</span><span class="p">],</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Filtered Q (after 2 Hz low-pass)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_q</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Q [V]&quot;</span><span class="p">)</span>
+<span class="n">ax_q</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time from data start (s)&quot;</span><span class="p">)</span>
+<span class="n">ax_q</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 
 <span class="n">amp_manual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">i_filtered</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">q_filtered</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">phase_manual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">q_filtered</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">i_filtered</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
@@ -683,6 +737,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
+<img alt="../../_images/c794c6fc8c697e61740be5ef458d1c90c654f4576102901a6391f79f8d33284d.png" src="../../_images/c794c6fc8c697e61740be5ef458d1c90c654f4576102901a6391f79f8d33284d.png" />
 <img alt="../../_images/90f08e10fe840f4223005f118938422a46dff72b17f4d907c42f32fa1c42bd88.png" src="../../_images/90f08e10fe840f4223005f118938422a46dff72b17f4d907c42f32fa1c42bd88.png" />
 </div>
 </div>

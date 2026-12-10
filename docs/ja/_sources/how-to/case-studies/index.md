@@ -69,7 +69,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 ## IV. Noise hunting and detector diagnostics
 
 - {doc}`Noise budgeting: identifying dominant noise couplings <case_noise_budget>`
-- {doc}`Lock-in detection: recovering weak AM/FM structure <case_lockin_detection>`
+- {doc}`Lock-in detection: recovering weak AM/PM structure <case_lockin_detection>`
 - {doc}`Wiener filtering: coherent noise subtraction <case_wiener_filter>`
 - {doc}`Coupling analysis: estimating transfer paths between channels <case_coupling_analysis>`
 - {doc}`Bruco and ICA noise reduction: witness selection to subtraction <case_bruco_ica_denoising>`
