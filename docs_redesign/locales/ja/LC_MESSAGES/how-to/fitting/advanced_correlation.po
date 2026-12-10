@@ -265,3 +265,7 @@ msgstr "重ねた波形は、相対時間に対するターゲットと2つの�
 #: ../../how-to/fitting/advanced_correlation.ipynb
 msgid "The bars compare ordinary Pearson correlation with residual partial correlation after regressing out the shared signal z. In this seeded example, the raw correlation is high and the residual correlation is near zero, illustrating statistical adjustment rather than a causal effect."
 msgstr "棒グラフは、共有信号zを回帰で取り除いた後の残差部分相関と通常のPearson相関を比較します。この固定シードの例では、元の相関は高く、残差相関はほぼゼロであり、因果効果ではなく統計的調整を示しています。"
+
+#: ../../how-to/fitting/advanced_correlation.ipynb
+msgid "The panels show the first 50 samples of the generated series `ts_x` (X) and `ts_y` (Y) on a shared relative-time axis, without shifting either series. By construction, after the initial sample, each Y value depends on the previous sample of Y and on the X value one sample earlier, but the individual traces alone do not establish a causal relationship. The Granger test below formalizes this predictive question by checking whether past X values improve prediction of Y beyond past Y values alone."
+msgstr "上下パネルは、生成した時系列 `ts_x`（X）と `ts_y`（Y）の冒頭50サンプルを、どちらもずらさずに共有の相対時間軸で示します。構成上、初期サンプル以降の各 Y の値は1つ前の Y と、1サンプル前の X に依存しますが、個々の軌跡だけから因果関係を断定することはできません。以下のGranger検定では、過去のYだけによる予測に過去のXを加えるとYの予測が改善するかどうかを形式的に調べます。"
