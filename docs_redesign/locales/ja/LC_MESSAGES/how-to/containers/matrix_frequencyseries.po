@@ -137,6 +137,12 @@ msgstr "サンプル軸編集（frequency axis）"
 msgid "`diff` / `pad` return a `FrequencySeriesMatrix`"
 msgstr "`diff` / `pad` は `FrequencySeriesMatrix` を返す"
 
+msgid "`ch00` after `diff` and `pad`"
+msgstr "`diff` と `pad` を適用した `ch00`"
+
+msgid "The figure below shows the same `ch00` element of `band` after `diff(n=1)` (left) and `pad(5)` (right), using actual frequencies in Hz and linear ASD axes. `diff` computes successive differences between neighboring bins, aligned to the upper bin and not divided by the frequency spacing, so negative values are valid. `pad(5)` inserts five zero bins on each side, extending the frequency grid from 5-39 Hz to 0-44 Hz while retaining the original bins unchanged. The red crosses mark the inserted zero bins, and the orange circles mark the original band bins."
+msgstr "下の図は、`band` の同じ要素 `ch00` に `diff(n=1)` を適用した結果（左）と `pad(5)` を適用した結果（右）を、実際の周波数（Hz）と線形 ASD 軸で示したものです。`diff` は隣り合う bin の逐次差分を計算し、高い方の bin に配置され、周波数間隔では割られません。そのため負の値も現れます。`pad(5)` は両側にゼロの bin を 5 個ずつ挿入し、周波数格子を 5-39 Hz から 0-44 Hz に拡張しながら、元の bin は変更せずに保持します。赤い×印は挿入されたゼロの bin、橙色の丸印は元の `band` の bin を示します。"
+
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:110002
 #: 83f4f3e89bc248038a8494c6424204ad
 msgid "Operations (operators / apply_response)"

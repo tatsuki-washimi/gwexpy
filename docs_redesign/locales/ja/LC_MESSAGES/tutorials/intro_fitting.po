@@ -51,6 +51,14 @@ msgstr "2\\. 一般化最小二乗法（GLS）"
 msgid "When data points are correlated (e.g., in a PSD estimate with overlapping windows), we use the covariance matrix $\\Sigma$."
 msgstr "データ点が相関している場合（例：重なり窓を使った PSD 推定）、共分散行列 $\\Sigma$ を使用します。"
 
+#: ../../tutorials/intro_fitting.ipynb:50002
+msgid "GLS and OLS fits to the same synthetic data"
+msgstr "同じ合成データに対する GLS フィットと OLS フィット"
+
+#: ../../tutorials/intro_fitting.ipynb:50004
+msgid "The figure below plots the same `y_obs_corr` data against frequency on linear axes, with per-point error bars of `sigma_diag`, together with the GLS fit (`m.values`, using the full covariance) and the OLS fit on the same data (`res_ols_on_corr.params`, using only the diagonal of the covariance). The error bars show the per-point marginal standard deviation, `sqrt(diag(cov))`, only; they do not visualize the off-diagonal correlations in `cov`. For this single synthetic draw the two fitted curves lie almost on top of each other, even though the uncertainties they report differ (see below); one draw alone does not show that either fit must in general trace the data more closely."
+msgstr "下の図は、同じ `y_obs_corr` データを周波数に対して線形軸でプロットし、各点に `sigma_diag` の誤差バーを付けた上で、GLS フィット（`m.values`、共分散全体を使用）と、同じデータに対する OLS フィット（`res_ols_on_corr.params`、共分散の対角成分のみを使用）を重ねたものです。誤差バーは各点の周辺標準偏差 `sqrt(diag(cov))` のみを示し、`cov` の非対角相関を可視化するものではありません。この1回の合成データの実現では、報告される不確かさが異なる（後述）にもかかわらず、2つのフィット曲線はほぼ重なっています。1回の実現だけから、いずれかのフィットが一般にデータをよりよく再現すると結論することはできません。"
+
 #: ../../tutorials/intro_fitting.ipynb:60002 d9dc90490ea1423db74987f800a361b4
 msgid "Both fits above use the *same* `y_obs_corr` data, the *same* model, and the *same* per-point observation uncertainty (`sigma_diag`, the square root of the diagonal of `cov`). The OLS fit uses only the diagonal of the covariance, while the GLS fit uses the full covariance including the off-diagonal correlation terms — so the two fits differ only in whether the correlation is taken into account, not in the assumed size of the per-point errors. `m.errors` and `res_ols_on_corr.errors` are both Hesse-based parameter uncertainties from iminuit under a least-squares cost function (`errordef = Minuit.LEAST_SQUARES = 1.0`), so they are directly comparable."
 msgstr "上記の 2 つのフィットは、いずれも*同じ* `y_obs_corr` データ、*同じ*モデル、*同じ*各点の観測誤差（`cov` の対角成分の平方根である `sigma_diag`）を使用しています。OLS フィットは共分散の対角成分のみを使い、GLS フィットは非対角の相関項を含む共分散全体を使うため、両者の違いは相関を考慮するかどうかだけであり、各点の誤差の大きさの前提は同じです。`m.errors` と `res_ols_on_corr.errors` は、いずれも最小二乗コスト関数（`errordef = Minuit.LEAST_SQUARES = 1.0`）のもとで iminuit が計算する Hesse 近似による不確かさなので、直接比較できます。"
