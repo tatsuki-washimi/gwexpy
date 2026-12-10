@@ -96,15 +96,17 @@ msgstr "特定の空間位置から時系列データを抽出し、詳細な解
 
 #: ../../how-to/containers/field_advanced_workflow.ipynb:70002
 #: df4a86f8c282450d99dd9455eab259b4
-msgid "Step 3: Apply STLT to Detect Damping"
-msgstr "ステップ 3：STLT による減衰検出"
+msgid "Step 3: Apply STLT to the Far-Point Signal"
+msgstr "ステップ 3：遠点信号への STLT 適用"
 
 #: ../../how-to/containers/field_advanced_workflow.ipynb:70004
 #: 4518befef7ea4bceac212f0ef1245102
-msgid ""
-"Use Short-Time Laplace Transform to identify decay rates in the seismic "
-"signal."
-msgstr "Short-Time Laplace Transform を用いて、地震信号の減衰率を特定します。"
+msgid "Run the Short-Time Laplace Transform on the far-point synthetic signal. The call below uses one-second windows stepped by half a second (`fftlength=1.0`, `overlap=0.5`) and evaluates the transform at a single value, sigma = 0. The figure shows the resulting short-time transform magnitudes against window center time and frequency. The expected magnitude unit is m s for this displacement input."
+msgstr "遠点の合成信号に Short-Time Laplace Transform を適用します。下の呼び出しは 1 秒窓を 0.5 秒ずつずらして使います（`fftlength=1.0`、`overlap=0.5`）。変換は単一の値 sigma = 0 で評価されます。図は、窓中心時刻と周波数に対する短時間変換の大きさを示します。この変位入力に対する大きさの単位は m s です。"
+
+#: ../../how-to/containers/field_advanced_workflow.ipynb:70006
+msgid "White dashed reference lines mark the injected 5 Hz and 10 Hz tones. The far point is a synthetic fixture with geometric spreading, a delayed onset, and added noise, not a measurement. The tones are weak there. They can appear at the reference frequencies, and noise can shift the strongest bin in an individual window. This single sigma = 0 slice does not estimate decay rates, and one point cannot measure spatial attenuation."
+msgstr "白の破線は、注入した 5 Hz と 10 Hz のトーンの参照線です。遠点は、幾何拡散、遅延した立ち上がり、付加ノイズを持つ合成フィクスチャであり、実測ではありません。遠点ではトーンが弱く、参照周波数に現れることもあり、ノイズによって個々の窓で最強のビンがずれることがあります。この単一の sigma = 0 スライスからは減衰率は推定できず、1 点だけでは空間減衰も測定できません。"
 
 #: ../../how-to/containers/field_advanced_workflow.ipynb:90002
 #: 46597be2b9b940bdbea9341098ea1e62
