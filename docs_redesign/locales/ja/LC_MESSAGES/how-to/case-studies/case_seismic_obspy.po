@@ -120,6 +120,12 @@ msgid ""
 "seismological analysis (e.g., instrument response removal, FDSN upload)."
 msgstr "gwexpy での処理後、さらなる地震学的解析（例：装置応答の除去、FDSN へのアップロード）のために、結果を obspy に戻すことができます。"
 
+msgid "Conversion check: `ts_lf` and its ObsPy Trace"
+msgstr "変換の確認: `ts_lf` とその ObsPy Trace"
+
+msgid "The figure below shows the first 2 s of the filtered GWexpy series `ts_lf` and its converted ObsPy Trace `tr_filtered`, plotted against sample-relative time built from each object's own spacing (`ts_lf.dt` for the GWexpy series and `tr_filtered.stats.delta` for the Trace). The two curves use different line styles and markers but coincide, so this short overlay checks that the samples and the sampling interval are preserved by the conversion. The velocity label uses the physical unit of the source GWexpy series (`ts_lf.unit`, m/s)."
+msgstr "下の図は、フィルタ処理済みの GWexpy 系列 `ts_lf` と、それを変換した ObsPy Trace `tr_filtered` の最初の 2 秒を、各オブジェクト自身の間隔（GWexpy 系列については `ts_lf.dt`、Trace については `tr_filtered.stats.delta`）から構築したサンプル相対時刻に対してプロットしたものです。2 本の曲線は線種とマーカーが異なりますが一致するため、この短い重ね描きで、サンプルとサンプリング間隔がこの変換で保持されることを確認できます。速度ラベルには、変換元の GWexpy 系列の物理単位（`ts_lf.unit`、m/s）を使用します。"
+
 #: ../../how-to/case-studies/case_seismic_obspy.ipynb:140002
 #: e34492e5453241e28c21fa239e9a0d5e
 msgid "5. Multi-channel Seismic Analysis"
