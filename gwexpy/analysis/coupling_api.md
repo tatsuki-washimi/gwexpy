@@ -92,20 +92,12 @@ results = analysis.compute(
 * **Check `n_avg`.** `SigmaThreshold` relies on the $1/\sqrt{N}$ reduction of variance. If your data segments are short ($N_{avg} \approx 1$), the Gaussian approximation fails.
 * **Glitches.** If your background data contains glitches (transients), `SigmaThreshold` will likely produce false positives because the mean/std are not representative of the tails. Use `PercentileThreshold`.
 
-## Failure Diagnostics (Current Behavior)
+## Failure Diagnostics
 
-The following behaviors were verified against the current code (`f2d805012`) with synthetic inputs.
+When inference of the target/witness unit fails, the analysis logs a WARNING with the target name and exception and uses the `dimensionless` label. With Astropy 6.1.7, this label can produce an `UnrecognizedUnit` and emit a `UnitsWarning`.
 
-### CF Unit Determination Failure
+Exceptions raised by the target threshold check or threshold calculation propagate to the caller.
 
-The coupling function (CF) and its upper limit normally carry the unit `target / witness` derived from the injection TimeSeries units. If that derivation fails (`AttributeError`, `TypeError`, or `ValueError` — for example, a witness unit that Astropy cannot divide), `_process_single_target` in `gwexpy.analysis.coupling` logs a `WARNING` of the form `Automatic CF unit determination failed for <target>, falling back to dimensionless.` including the target name and exception information (`exc_info`), and falls back to the existing `'dimensionless'` label. The numeric CF values are unchanged by this failure (verified identical on an 8-bin synthetic case).
+When `CouplingResult.plot()` catches a failure calculating background percentiles, it logs a WARNING, draws the background mean and injection ASD curves, and omits the percentile band.
 
-Environment caveat: in the verified environment (Astropy 6.1.7), constructing the result `FrequencySeries` with the `'dimensionless'` label emits an Astropy `UnitsWarning`, and the resulting unit is an `UnrecognizedUnit` whose string form is `dimensionless` — it is **not** `dimensionless_unscaled`. Do not assume a recognized dimensionless unit after this fallback.
-
-### Target Threshold Exceptions Propagate
-
-Exceptions raised by the target threshold strategy (`threshold_target.check` / `threshold`, for example an internal `AttributeError`) are not caught or suppressed in `_process_single_target`; they propagate to the caller. A broken target threshold therefore fails loudly instead of silently skipping the target. This differs from incompatible frequency grids, which warn and skip the target.
-
-### Background Percentile Failure in Plots
-
-In `CouplingResult.plot()` (`gwexpy.analysis.coupling_result`), if computing the background spectrogram percentiles (p10/p90 ASD band) fails with `RuntimeError`, `TypeError`, or `ValueError`, a separate `WARNING` is logged with exception information and only the percentile band is omitted. The background mean ASD line and the injection ASD line are retained, and the plot still completes (verified: the broken-spectrogram case keeps both lines with no band collections, while the control case draws the band).
+Optionally, pass `drop_cf_units=True` to `estimate_coupling`, `CouplingFunctionAnalysis.compute`, `from_time_windows`, or `from_time_windows_batch` to relabel the CF and its upper limit as dimensionless without converting values. Axes, masks, and PSDs are unchanged, and the original CF unit is kept privately on the result so that diagnostic plots still form physical projections. The default (`drop_cf_units=False`) keeps the physical `target / witness` unit.
