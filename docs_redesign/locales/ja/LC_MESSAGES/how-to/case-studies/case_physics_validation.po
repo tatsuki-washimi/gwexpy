@@ -98,12 +98,12 @@ msgid "3. Unit-Consistent Operations with astropy.units"
 msgstr "3\\. astropy.units による単位一貫性の確認"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "gwexpy uses `astropy.units` throughout. Physical validation means checking that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated over frequency gives a mean-square power. With `detrend=False` the integral includes the DC bin, so it represents the mean square of the samples; it equals the variance only when the mean is zero. The PSD unit is strain² per hertz; multiplying by a frequency bin width in hertz gives strain², whose square root is a dimensionless RMS strain."
-msgstr "gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。`detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。"
+msgid "gwexpy uses `astropy.units` throughout. Physical validation means checking that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated over frequency gives a mean-square power. For a full-band PSD with `detrend=False`, the integral includes the DC bin, so it represents the mean square of the samples; it equals the variance only when the mean is zero. The PSD unit is strain² per hertz; multiplying by a frequency bin width in hertz gives strain², whose square root is a dimensionless RMS strain."
+msgstr "gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。全帯域 PSD で `detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "The median ASD computed above is for plotting. A median Welch estimate is not expected to integrate exactly to the time-domain RMS, so the checks below use `scipy.signal` estimators on the original samples. Check A is a one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS of the same FFT-bin projection; the two agree to round-off, so the tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using 4 s segments with 50% overlap and an arithmetic mean, compared with the direct RMS of all samples. The 5% tolerance is for this lesson: Hann windowing weights this finite, stationary fixture differently from the unwindowed direct RMS, so check B is not an exact Parseval identity, and 5% is not a universal gate for other records."
-msgstr "上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。"
+msgid "The median ASD computed above is for plotting. A median Welch estimate is not expected to integrate exactly to the time-domain RMS, so the checks below use `scipy.signal` estimators on the original samples. Check A is a one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS of the same FFT-bin projection; the two agree to round-off, so the tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using 4 s segments with 50% overlap and an arithmetic mean, compared with the direct RMS of all samples; its integral over all bins estimates the mean-square power. The 5% tolerance is for this lesson: Hann windowing weights this finite, stationary fixture differently from the unwindowed direct RMS, so check B is not an exact Parseval identity, and 5% is not a universal gate for other records."
+msgstr "上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。全ビンに対するその積分は平均二乗パワーの推定値です。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "4. Safe Log-Scale Plotting"
@@ -166,20 +166,20 @@ msgid "Project PSD-scale constant (not applied inside `ts.asd()`)"
 msgstr "プロジェクトの PSD スケール定数（`ts.asd()` 内部では適用されない）"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Explicit PSD flooring"
-msgstr "明示的な PSD フロアリング"
+msgid "Explicit scale-appropriate PSD regularisation only"
+msgstr "明示的でスケールに適した PSD 正則化のみ"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "`EPS_COHERENCE`"
 msgstr "`EPS_COHERENCE`"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Clips coherence denominator"
-msgstr "コヒーレンス分母のクリッピング"
+msgid "Project constant for coherence-denominator clipping"
+msgstr "コヒーレンス分母クリッピング用のプロジェクト定数"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
-msgid "Internal to coherence estimation"
-msgstr "コヒーレンス推定内部"
+msgid "Not applied by `ts.coherence()` in this lesson"
+msgstr "このレッスンの `ts.coherence()` では適用されない"
 
 #: ../../how-to/case-studies/case_physics_validation.ipynb
 msgid "`eps_for_dtype(dtype)`"

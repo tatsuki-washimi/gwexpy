@@ -106,7 +106,7 @@ print("Numerical floors:")
 print(f"  SAFE_FLOOR        = {SAFE_FLOOR:.2e}  (absolute floor for log ops)")
 print(f"  EPS_PSD           = {EPS_PSD:.2e}  (project PSD-scale constant)")
 print(f"  EPS_VARIANCE      = {EPS_VARIANCE:.2e}  (variance / power floor)")
-print(f"  EPS_COHERENCE     = {EPS_COHERENCE:.2e}  (coherence denominator clip)")
+print(f"  EPS_COHERENCE     = {EPS_COHERENCE:.2e}  (project constant; not applied by ts.coherence)")
 print()
 print(f"Machine epsilon (float64): {eps_for_dtype(np.float64):.2e}")
 print(f"Machine epsilon (float32): {eps_for_dtype(np.float32):.2e}")
@@ -152,8 +152,8 @@ val_typical = safe_log10(h2_typical)
 val_tiny    = safe_log10(h2_tiny)
 val_zero    = safe_log10(0.0)    # would be -inf without floor
 
-print(f"safe_log10(psd_typical) = {val_typical:.2f}")
-print(f"safe_log10(psd_tiny)    = {val_tiny:.2f}  "
+print(f"safe_log10(h2_typical) = {val_typical:.2f}")
+print(f"safe_log10(h2_tiny)    = {val_tiny:.2f}  "
       f"(floored to {safe_log10(SAFE_FLOOR):.1f} dB)")
 print(f"safe_log10(0.0)         = {val_zero:.2f}  (not -inf!)")
 """
@@ -203,7 +203,7 @@ print(f"Any NaN in ASD?   {np.any(np.isnan(asd.value))}")
 asd_safe = np.maximum(asd.value, SAFE_FLOOR_STRAIN)
 
 fig, ax = plt.subplots(figsize=(9, 4))
-ax.loglog(freqs[1:], asd.value[1:], color="steelblue", lw=1.5, label="ASD")
+ax.loglog(freqs[1:], asd_safe[1:], color="steelblue", lw=1.5, label="ASD (display floor)")
 ax.axhline(SAFE_FLOOR_STRAIN, color="gray", ls=":", lw=1,
            label=f"SAFE_FLOOR = {SAFE_FLOOR_STRAIN:.0e}")
 ax.set_xlabel("Frequency [Hz]")
@@ -220,8 +220,9 @@ S3_EN = """\
 
 gwexpy uses `astropy.units` throughout. Physical validation means checking
 that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated
-over frequency gives a mean-square power. With `detrend=False` the
-integral includes the DC bin, so it represents the mean square of the
+over frequency gives a mean-square power. For a full-band PSD with
+`detrend=False`, the integral includes the DC bin, so it represents
+the mean square of the
 samples; it equals the variance only when the mean is zero. The PSD unit
 is strain² per hertz; multiplying by a frequency bin width in hertz gives
 strain², whose square root is a dimensionless RMS strain.
@@ -233,7 +234,8 @@ one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS
 of the same FFT-bin projection; the two agree to round-off, so the
 tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using
 4 s segments with 50% overlap and an arithmetic mean, compared with the
-direct RMS of all samples. The 5% tolerance is for this lesson: Hann
+direct RMS of all samples; its integral over all bins estimates the
+mean-square power. The 5% tolerance is for this lesson: Hann
 windowing weights this finite, stationary fixture differently from the
 unwindowed direct RMS, so check B is not an exact Parseval identity, and
 5% is not a universal gate for other records.
@@ -242,9 +244,9 @@ unwindowed direct RMS, so check B is not an exact Parseval identity, and
 S3_JA = """\
 ## 3. astropy.units による単位一貫性の確認
 
-gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。`detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。
+gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。全帯域 PSD で `detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。
 
-上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。
+上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。全ビンに対するその積分は平均二乗パワーの推定値です。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。
 """
 
 S3_CODE = """\
@@ -290,9 +292,9 @@ def rms_relative_error(rms_from_psd, rms_direct):
 
 def periodogram_rms(samples, rate_hz):
     # Check A: band-limited periodogram vs same-band direct RMS.
-    # With detrend=False the integral includes DC, so it is a mean
-    # square (a variance only for a zero-mean series). No resolved
-    # band bins returns (0.0, 0.0, inf): undefined, never a pass.
+    # The 20 Hz lower bound excludes DC, so this integrates band
+    # mean-square power. No resolved band bins returns
+    # (0.0, 0.0, inf): undefined, never a pass.
     frequencies, density = signal.periodogram(
         samples, rate_hz, window="boxcar", detrend=False, scaling="density"
     )
@@ -567,8 +569,8 @@ SUMMARY_EN = """\
 | Tool | Purpose | When to use |
 |------|---------|-------------|
 | `SAFE_FLOOR` | Absolute floor (1e-50) for log ops | Before any `log10(x)` call |
-| `EPS_PSD` | Project PSD-scale constant (not applied inside `ts.asd()`) | Explicit PSD flooring |
-| `EPS_COHERENCE` | Clips coherence denominator | Internal to coherence estimation |
+| `EPS_PSD` | Project PSD-scale constant (not applied inside `ts.asd()`) | Explicit scale-appropriate PSD regularisation only |
+| `EPS_COHERENCE` | Project constant for coherence-denominator clipping | Not applied by `ts.coherence()` in this lesson |
 | `eps_for_dtype(dtype)` | Machine epsilon for the working dtype | When mixing float32/float64 |
 | `safe_log_scale(x, db)` | dB conversion with bounded dynamic range | All dB / log plots |
 | `safe_epsilon(x)` | Data-relative epsilon | Adaptive thresholding |
@@ -588,8 +590,8 @@ SUMMARY_JA = """\
 | ツール | 目的 | 使用場面 |
 |-------|------|---------|
 | `SAFE_FLOOR` | 絶対フロア（1e-50） | `log10(x)` 前 |
-| `EPS_PSD` | プロジェクトの PSD スケール定数（`ts.asd()` 内部では適用されない） | 明示的な PSD フロアリング |
-| `EPS_COHERENCE` | コヒーレンス分母のクリッピング | コヒーレンス推定内部 |
+| `EPS_PSD` | プロジェクトの PSD スケール定数（`ts.asd()` 内部では適用されない） | 明示的でスケールに適した PSD 正則化のみ |
+| `EPS_COHERENCE` | コヒーレンス分母クリッピング用のプロジェクト定数 | このレッスンの `ts.coherence()` では適用されない |
 | `eps_for_dtype(dtype)` | 作業 dtype のマシンイプシロン | float32/float64 混合時 |
 | `safe_log_scale(x, db)` | 動的範囲制限付き dB 変換 | 全 dB/ログプロット |
 | `safe_epsilon(x)` | データ相対イプシロン | 適応的閾値処理 |
@@ -704,12 +706,12 @@ TRANSLATIONS = [
         "3\\. astropy.units による単位一貫性の確認",
     ),
     (
-        "gwexpy uses `astropy.units` throughout. Physical validation means checking that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated over frequency gives a mean-square power. With `detrend=False` the integral includes the DC bin, so it represents the mean square of the samples; it equals the variance only when the mean is zero. The PSD unit is strain² per hertz; multiplying by a frequency bin width in hertz gives strain², whose square root is a dimensionless RMS strain.",
-        "gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。`detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。",
+        "gwexpy uses `astropy.units` throughout. Physical validation means checking that unit arithmetic is self-consistent: ASD² = PSD, and a PSD integrated over frequency gives a mean-square power. For a full-band PSD with `detrend=False`, the integral includes the DC bin, so it represents the mean square of the samples; it equals the variance only when the mean is zero. The PSD unit is strain² per hertz; multiplying by a frequency bin width in hertz gives strain², whose square root is a dimensionless RMS strain.",
+        "gwexpy は全体を通して `astropy.units` を使用します。物理的検証とは、単位の算術が自己整合的であること（ASD² = PSD など）を確認することです。PSD を周波数方向に積分すると平均二乗パワーが得られます。全帯域 PSD で `detrend=False` の場合、積分には DC ビンが含まれるため、これはサンプルの平均二乗を表し、平均がゼロの場合にのみ分散と一致します。PSD の単位はひずみ²/Hz であり、周波数ビン幅（Hz）を掛けるとひずみ²となり、その平方根が無次元の RMS ひずみです。",
     ),
     (
-        "The median ASD computed above is for plotting. A median Welch estimate is not expected to integrate exactly to the time-domain RMS, so the checks below use `scipy.signal` estimators on the original samples. Check A is a one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS of the same FFT-bin projection; the two agree to round-off, so the tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using 4 s segments with 50% overlap and an arithmetic mean, compared with the direct RMS of all samples. The 5% tolerance is for this lesson: Hann windowing weights this finite, stationary fixture differently from the unwindowed direct RMS, so check B is not an exact Parseval identity, and 5% is not a universal gate for other records.",
-        "上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。",
+        "The median ASD computed above is for plotting. A median Welch estimate is not expected to integrate exactly to the time-domain RMS, so the checks below use `scipy.signal` estimators on the original samples. Check A is a one-sided boxcar periodogram over 20-512 Hz, compared with the direct RMS of the same FFT-bin projection; the two agree to round-off, so the tolerance is 1e-10. Check B is a full-band one-sided Hann Welch PSD using 4 s segments with 50% overlap and an arithmetic mean, compared with the direct RMS of all samples; its integral over all bins estimates the mean-square power. The 5% tolerance is for this lesson: Hann windowing weights this finite, stationary fixture differently from the unwindowed direct RMS, so check B is not an exact Parseval identity, and 5% is not a universal gate for other records.",
+        "上記の中央値 ASD はプロット用です。中央値 Welch 推定量が時間領域の RMS に厳密に積分できるとは限らないため、以下のチェックでは元のサンプルに対して `scipy.signal` 推定量を使用します。チェック A は 20-512 Hz の片側 boxcar ピリオドグラムを、同じ FFT ビン射影の直接 RMS と比較します。両者は丸め誤差の範囲で一致するため、許容値は 1e-10 です。チェック B は 4 秒セグメント・50% オーバーラップ・算術平均を用いた全帯域片側 Hann Welch PSD を、全サンプルの直接 RMS と比較します。全ビンに対するその積分は平均二乗パワーの推定値です。このレッスンでは許容値を 5% とします。Hann 窓はこの有限で定常なフィクスチャに直接 RMS とは異なる重み付けをするため、チェック B は厳密な Parseval 恒等式ではなく、5% は他のレコードに対する普遍的なゲートではありません。",
     ),
     (
         "4. Safe Log-Scale Plotting",
@@ -744,10 +746,19 @@ TRANSLATIONS = [
         "Project PSD-scale constant (not applied inside `ts.asd()`)",
         "プロジェクトの PSD スケール定数（`ts.asd()` 内部では適用されない）",
     ),
-    ("Explicit PSD flooring", "明示的な PSD フロアリング"),
+    (
+        "Explicit scale-appropriate PSD regularisation only",
+        "明示的でスケールに適した PSD 正則化のみ",
+    ),
     ("`EPS_COHERENCE`", "`EPS_COHERENCE`"),
-    ("Clips coherence denominator", "コヒーレンス分母のクリッピング"),
-    ("Internal to coherence estimation", "コヒーレンス推定内部"),
+    (
+        "Project constant for coherence-denominator clipping",
+        "コヒーレンス分母クリッピング用のプロジェクト定数",
+    ),
+    (
+        "Not applied by `ts.coherence()` in this lesson",
+        "このレッスンの `ts.coherence()` では適用されない",
+    ),
     ("`eps_for_dtype(dtype)`", "`eps_for_dtype(dtype)`"),
     ("Machine epsilon for the working dtype", "作業 dtype のマシンイプシロン"),
     ("When mixing float32/float64", "float32/float64 混合時"),
