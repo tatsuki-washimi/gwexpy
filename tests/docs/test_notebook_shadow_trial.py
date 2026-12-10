@@ -451,6 +451,27 @@ def test_build_plan_common_mismatch_and_code_change_control() -> None:
     assert invalid_control["failures"]
 
 
+def test_study_records_use_prepared_md5_and_raw_fingerprint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "docs_redesign"
+    prepared = tmp_path / "prepared"
+    rel = "lesson.ipynb"
+    source.mkdir()
+    prepared.mkdir()
+    notebook = _executed_notebook([])
+    metadata = notebook["cells"][0]["metadata"]
+    metadata["execution"] = {"started": "yesterday"}
+    (source / rel).write_text(json.dumps(notebook))
+    del metadata["execution"]
+    (prepared / rel).write_text(json.dumps(notebook))
+    monkeypatch.setattr(shadow, "jupyter_md5_hashkey", shadow.canonical_json_bytes)
+    (record,) = shadow.study_book_records(tmp_path, prepared)
+    assert record["md5_hashkey"] == shadow.canonical_json_bytes(notebook)
+    assert record["book_fingerprint"] == shadow.book_fingerprint(source, rel)
+    assert record["book_fingerprint"] != shadow.book_fingerprint(prepared, rel)
+
+
 def test_build_plan_rejects_md5_collisions_and_duplicate_seed_paths() -> None:
     colliding_study = [
         _book("tutorials/one.ipynb", "fp-one", md5="shared-md5"),
