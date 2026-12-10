@@ -449,11 +449,11 @@ def jupyter_md5_hashkey(notebook: dict[str, Any]) -> str | None:
     return hashkey
 
 
-def study_book_records(study_root: Path) -> list[dict[str, Any]]:
+def study_book_records(study_root: Path, prepared_docs: Path) -> list[dict[str, Any]]:
     docs_root = study_root / "docs_redesign"
     records = []
     for rel in list_public_books(docs_root):
-        notebook = read_json(docs_root / rel)
+        notebook = read_json(prepared_docs / rel)
         records.append(
             {
                 "path": rel,
@@ -1847,6 +1847,11 @@ def build_report(
     if "job_start" in timings and "setup_end" in timings:
         setup_seconds = timings["setup_end"] - timings["job_start"]
     job_wall_seconds = None
+    plan_seconds = (
+        timings["plan_end"] - timings["plan_start"]
+        if "plan_end" in timings and "plan_start" in timings
+        else 0
+    )
     if "job_start" in timings and "report_ts" in timings:
         job_wall_seconds = timings["report_ts"] - timings["job_start"]
 
@@ -1870,10 +1875,11 @@ def build_report(
             "cold_build": cold_seconds,
             "warm_build": warm_seconds,
             "warm_import": import_seconds,
+            "warm_plan": plan_seconds,
             "seed_transfer_fetch_total": transfer_seconds,
             "cold_total_including_shared_setup": total_with_setup(cold_seconds),
             "warm_total_including_setup_transfer_import": total_with_setup(
-                warm_seconds, (transfer_seconds or 0.0) + import_seconds
+                warm_seconds, (transfer_seconds or 0.0) + import_seconds + plan_seconds
             ),
             "job_wall_harness_observed": job_wall_seconds,
             "reference_1039_docs_pr_job": REFERENCE_1039_SECONDS,
@@ -2046,7 +2052,7 @@ def cmd_verify_seed(args: argparse.Namespace) -> None:
 
     plan = build_plan(
         manifest=manifest,
-        study_books=study_book_records(study_root),
+        study_books=study_book_records(study_root, Path(args.prepared_docs)),
         common_match=common_match,
         mode=args.mode,
     )
@@ -2191,6 +2197,7 @@ def main() -> None:
     p.set_defaults(func=cmd_fetch_seed)
 
     p = sub.add_parser("verify-seed")
+    p.add_argument("--prepared-docs", required=True)
     p.add_argument("--seed-dir", required=True)
     p.add_argument("--study-root", required=True)
     p.add_argument("--harness-root", required=True)

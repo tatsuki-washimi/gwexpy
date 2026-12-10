@@ -161,12 +161,16 @@ jobs:
         env:
           TRIAL_MODE: ${{ inputs.mode }}
         run: |
+          date "+plan_start %s" >> "${SHADOW_TIMINGS}"
+          python study/scripts/prepare_public_docs.py "${SHADOW_WORK}/plan-input/docs_redesign"
           python harness/scripts/ci/notebook_shadow_trial.py verify-seed \
+            --prepared-docs "${SHADOW_WORK}/plan-input/docs_redesign" \
             --seed-dir "${SHADOW_WORK}/seed" \
             --study-root study \
             --harness-root harness \
             --mode "${TRIAL_MODE}" \
             --plan-out "${SHADOW_WORK}/plan.json"
+          date "+plan_end %s" >> "${SHADOW_TIMINGS}"
 
       - name: Cold paired build (empty cache)
         run: |
