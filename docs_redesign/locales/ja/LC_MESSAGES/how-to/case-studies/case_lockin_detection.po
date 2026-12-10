@@ -21,8 +21,8 @@ msgstr ""
 
 #: ../../how-to/case-studies/case_lockin_detection.ipynb:10002
 #: cd4e39e98ef44f90bd455081648f7f3d
-msgid "Lock-in Detection: Recovering Weak AM/FM Structure"
-msgstr "ロックイン検出: 弱い AM/FM 構造の復元"
+msgid "Lock-in Detection: Recovering Weak AM/PM Structure"
+msgstr "ロックイン検出: 弱い AM/PM 構造の復元"
 
 #: ../../how-to/case-studies/case_lockin_detection.ipynb:20002
 #: 4a61440f70e845feb888074f3ef444e8
@@ -39,8 +39,8 @@ msgstr ""
 #: 849d56fdd497431fbeb5327fffc80d52
 msgid ""
 "This public version is distilled from the legacy heterodyne notebook and "
-"focuses on the essential AM/FM recovery workflow."
-msgstr "この公開版 notebook は legacy のヘテロダイン例を整理し、AM/FM 復元の本質に絞っています。"
+"focuses on the essential AM/PM recovery workflow."
+msgstr "この公開版 notebook は legacy のヘテロダイン例を整理し、AM/PM 復元の本質に絞っています。"
 
 msgid "The short time window shows the carrier oscillations and the noise in the observed voltage."
 msgstr "短い時間区間を拡大すると、搬送波の振動と観測電圧に重なった雑音が見えます。"
@@ -52,11 +52,8 @@ msgstr "1\\. `lock_in` で振幅と位相を取り出す"
 
 #: ../../how-to/case-studies/case_lockin_detection.ipynb:40004
 #: 9d1918256b7248a9981c6fb3781cabc0
-msgid ""
-"The reference frequency tells the algorithm which coherent part of the "
-"waveform to keep. Broadband noise averages away, while the slow AM/FM "
-"structure survives."
-msgstr "参照周波数を与えることで、キャリアと同相な成分だけを残し、広帯域雑音を平均で落とします。"
+msgid "The reference frequency tells the algorithm which coherent part of the waveform to keep. Broadband noise averages away, while the slow AM/PM structure survives. With nominal `stride=0.1` s the call uses stride-average mode: it averages the demodulated signal over non-overlapping sample blocks (102 samples per block at 1024 Hz) and returns one sample per block at a nominal 10 Hz output cadence. That is distinct from `bandwidth` mode, which low-pass filters the mixed signal instead of block-averaging it. Timing note for the plot below: returned timestamps advance by the nominal 0.1 s per output sample, whereas each 102-sample input block advances the actual block start by only 102/1024 s = 0.099609375 s. By output index 400 the nominal timestamp is 40.0 s, i.e. 0.15625 s later than that block's start (39.84375 s). The dashed truth curves are drawn on the input time grid `t`, while the extracted curves use the returned nominal grid, so the growing offset between the two grids can contribute to the apparent late-run mismatch."
+msgstr "参照周波数を与えると、キャリアと同じ位相で抽出した同相成分（I）と、それに直交する成分（Q）を復調できます。`stride=0.1` s を指定したこの呼び出しは stride 平均モードで、復調信号を重ならないサンプルブロックごとに平均し（1024 Hz では1ブロック102サンプル）、1ブロックにつき1点を名目上の出力ケイデンス 10 Hz で返します。これは、区間平均ではなく混合後の信号を低域フィルタする `bandwidth` モードとは異なります。下の図に関する時刻の注意：返されるタイムスタンプは出力サンプルごとに公称0.1 sずつ進みますが、102サンプルの入力ブロックの実際の開始時刻は 102/1024 s = 0.099609375 s ずつしか進みません。出力インデックス400では公称タイムスタンプは40.0 sとなり、そのブロックの開始時刻（39.84375 s）より0.15625 s遅れます。破線の真値曲線は入力時刻グリッド `t` 上に描かれるのに対し、抽出された曲線は返された公称グリッド上に描かれるため、2つのグリッド間のずれの拡大が後半の見かけの不一致の一因になり得ます。"
 
 #: ../../how-to/case-studies/case_lockin_detection.ipynb:60002
 #: aae30bfa4cbc4324a530a7293a30abc7
@@ -65,12 +62,8 @@ msgstr "2\\. 手動復調でも同じ物理が見える"
 
 #: ../../how-to/case-studies/case_lockin_detection.ipynb:60004
 #: b346cfb1c8184828b1274d5143bab291
-msgid ""
-"Mixing with cosine/sine creates a DC term plus an image at `2*f_c`. The low-"
-"pass filter rejects that high-frequency image so only the slow envelope and "
-"phase drift remain."
-msgstr ""
-"参照波との積を取ると DC 成分と `2*f_c` 成分ができます。低域フィルタは後者を落とし、ゆっくりした包絡と位相ドリフトだけを残します。"
+msgid "Write the clean signal as $A(t)\\cos(2\\pi f_c t+\\phi(t))$. Multiplying by $2\\cos(2\\pi f_c t)$ gives a slowly varying baseband term $A(t)\\cos\\phi(t)$ plus an image near $2f_c$; multiplying by $-2\\sin(2\\pi f_c t)$ — the negative sine reference appropriate for this cosine signal convention — gives $A(t)\\sin\\phi(t)$ plus an image near $2f_c$. The useful terms are slow baseband I/Q, not literal DC constants, because $A$ and $\\phi$ themselves vary slowly. The low-pass filter below is a 4th-order Butterworth with a designed 2 Hz cutoff applied forward and backward (`filtfilt`), so its effective response is not a single-pass -3 dB response. It strongly suppresses (but does not exactly reject) the image near 200 Hz and high-frequency noise, while passing the slow 0.2 Hz AM and 0.05 Hz PM. The next figure shows I and Q before and after filtering on a shared 5.0-5.1 s window."
+msgstr "クリーンな信号を $A(t)\\cos(2\\pi f_c t+\\phi(t))$ と書きます。$2\\cos(2\\pi f_c t)$ を掛けると、ゆっくり変わるベースバンド項 $A(t)\\cos\\phi(t)$ と $2f_c$ 近傍の像成分が得られます。$-2\\sin(2\\pi f_c t)$（このコサイン信号の位相規約に合わせた負の正弦参照）を掛けると、同様に $A(t)\\sin\\phi(t)$ と $2f_c$ 近傍の像が得られます。$A$ と $\\phi$ 自体がゆっくり変わるため、役立つのは文字通りの DC 定数ではなく低速ベースバンドの I/Q です。以下の低域フィルタは設計カットオフ 2 Hz の 4 次 Butterworth を `filtfilt` で前後両方向に適用したもので、有効応答は 1 回通しの -3 dB 応答ではありません。200 Hz 近傍の像と高周波雑音を強く抑えます（完全に除去するわけではありません）が、0.2 Hz の AM と 0.05 Hz の PM は通します。次の図は、共通の 5.0〜5.1 s 区間でフィルタ前後の I と Q を示します。"
 
 #: ../../how-to/case-studies/case_lockin_detection.ipynb:80002
 #: e2855396b4fc4b2581975af07258bcab
