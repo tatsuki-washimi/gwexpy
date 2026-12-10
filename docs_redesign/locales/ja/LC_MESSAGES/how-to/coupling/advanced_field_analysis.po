@@ -111,18 +111,21 @@ msgstr "1\\. 合成ビームプロファイルデータの生成"
 #: ad42535618bb4eb6afdd53b925dc63af
 msgid ""
 "We create a 4-D `ScalarField` representing the optical intensity of a laser "
-"beam measured at 64 spatial points across a 1 m × 1 m mirror surface at 100 "
-"time steps."
+"beam measured at 32×32 sampled points (3 cm spacing in both x and y) across "
+"a 1 m × 1 m mirror surface at 100 time steps."
 msgstr ""
-"1 m × 1 m の鏡面上の 64 空間点で、100 時間ステップにわたり測定したレーザービームの光強度を表す 4 次元 `ScalarField` "
+"1 m × 1 m の鏡面上の 32×32 サンプリング点（x・y とも間隔 3 cm）で、100 時間ステップにわたり測定したレーザービームの光強度を表す 4 次元 `ScalarField` "
 "を作成します。"
 
 #: ../../how-to/coupling/advanced_field_analysis.ipynb:40008
 #: 88d8d635961b4708956708bc9601771f
 msgid ""
 "The beam has a Gaussian profile with a slow random walk in centroid position"
-" — simulating thermal drift of the optic."
-msgstr "ビームはガウス型プロファイルを持ち、重心位置がゆっくりとランダムウォークします。これは光学素子の熱ドリフトを模擬したものです。"
+" — simulating thermal drift of the optic. The figure below shows a single "
+"snapshot at the initial time (t = 0 s), before any averaging."
+msgstr ""
+"ビームはガウス型プロファイルを持ち、重心位置がゆっくりとランダムウォークします。これは光学素子の熱ドリフトを模擬したものです。"
+"下の図では、平均前の初期時刻（t = 0 s）における単一スナップショットを表示します。"
 
 #: ../../how-to/coupling/advanced_field_analysis.ipynb:60002
 #: b267b729e38a404f81bdb1c39c9671ab
@@ -134,9 +137,12 @@ msgstr "2\\. 平均ビームプロファイルと分散マップ"
 msgid ""
 "Averaging over time reveals the mean beam shape. The variance map shows "
 "where intensity fluctuates most — typically at the beam edge where pointing "
-"jitter is amplified."
+"jitter is amplified. Unlike the single t = 0 s snapshot above, the mean "
+"combines all 100 time steps, while the variance map shows where intensity "
+"fluctuates over time."
 msgstr ""
 "時間方向に平均すると平均的なビーム形状が得られます。分散マップは強度の揺らぎが最も大きい場所を示し、通常はポインティングジッタが増幅されるビーム端になります。"
+"上の t = 0 s の単一スナップショットとは異なり、平均は全 100 時間ステップを組み合わせたものであり、分散マップは強度が時間とともにどう揺らぐかを示します。"
 
 #: ../../how-to/coupling/advanced_field_analysis.ipynb:80002
 #: 7b1db05279704b4bace12cc1e803821d
