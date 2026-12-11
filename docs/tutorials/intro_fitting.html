@@ -461,7 +461,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/587a61200ae6e38868f03868c6dd7c53c2303a1d">587a6120</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/9d0674a40006e4d9d38ca335632d72a7663eb275">9d0674a4</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -480,7 +480,7 @@
 <p>Install it with the <code class="docutils literal notranslate"><span class="pre">fitting</span></code> extra before running this notebook: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;gwexpy[fitting]&quot;</span></code>.</p>
 <section id="simple-ols-fit">
 <span id="1-simple-ols-fit"></span><h2>1. Simple OLS Fit<a class="headerlink" href="#simple-ols-fit" title="Link to this heading">#</a></h2>
-<p>We start with a simple power-law fit using diagonal errors (OLS).</p>
+<p>We start with a simple power-law fit. The power-law fit uses equal weights because <code class="docutils literal notranslate"><span class="pre">sigma</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -575,9 +575,9 @@
 </div>
 </div>
 </div>
-<section id="gls-and-ols-fits-to-the-same-synthetic-data">
-<h3>GLS and OLS fits to the same synthetic data<a class="headerlink" href="#gls-and-ols-fits-to-the-same-synthetic-data" title="Link to this heading">#</a></h3>
-<p>The figure below plots the same <code class="docutils literal notranslate"><span class="pre">y_obs_corr</span></code> data against frequency on linear axes, with per-point error bars of <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code>, together with the GLS fit (<code class="docutils literal notranslate"><span class="pre">m.values</span></code>, using the full covariance) and the OLS fit on the same data (<code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.params</span></code>, using only the diagonal of the covariance). The error bars show the per-point marginal standard deviation, <code class="docutils literal notranslate"><span class="pre">sqrt(diag(cov))</span></code>, only; they do not visualize the off-diagonal correlations in <code class="docutils literal notranslate"><span class="pre">cov</span></code>. For this single synthetic draw the two fitted curves lie almost on top of each other, even though the uncertainties they report differ (see below); one draw alone does not show that either fit must in general trace the data more closely.</p>
+<section id="gls-and-diagonal-weighted-fits-to-the-same-synthetic-data">
+<h3>GLS and diagonal-weighted fits to the same synthetic data<a class="headerlink" href="#gls-and-diagonal-weighted-fits-to-the-same-synthetic-data" title="Link to this heading">#</a></h3>
+<p>The figure below plots the same <code class="docutils literal notranslate"><span class="pre">y_obs_corr</span></code> data against frequency on linear axes with per-point error bars of <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code>, the square root of the diagonal of <code class="docutils literal notranslate"><span class="pre">cov</span></code>. It also shows the GLS fit from <code class="docutils literal notranslate"><span class="pre">m.values</span></code> using the full covariance and the diagonal-weighted fit from <code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.params</span></code> using the marginal <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code> values. The plot and printed summary retain the existing OLS label for the diagonal-weighted fit. The two fitted curves lie almost on top of each other in this single synthetic draw.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Plot the same data with both fits on linear axes (the data can be negative)</span>
@@ -621,8 +621,54 @@
 <img alt="../_images/2c1a04574670ab0fa77649a526f6f0d474f4b1f9f9a224ccd19fe3823e636cf3.png" src="../_images/2c1a04574670ab0fa77649a526f6f0d474f4b1f9f9a224ccd19fe3823e636cf3.png" />
 </div>
 </div>
-<p>Both fits above use the <em>same</em> <code class="docutils literal notranslate"><span class="pre">y_obs_corr</span></code> data, the <em>same</em> model, and the <em>same</em> per-point observation uncertainty (<code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code>, the square root of the diagonal of <code class="docutils literal notranslate"><span class="pre">cov</span></code>). The OLS fit uses only the diagonal of the covariance, while the GLS fit uses the full covariance including the off-diagonal correlation terms — so the two fits differ only in whether the correlation is taken into account, not in the assumed size of the per-point errors. <code class="docutils literal notranslate"><span class="pre">m.errors</span></code> and <code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.errors</span></code> are both Hesse-based parameter uncertainties from iminuit under a least-squares cost function (<code class="docutils literal notranslate"><span class="pre">errordef</span> <span class="pre">=</span> <span class="pre">Minuit.LEAST_SQUARES</span> <span class="pre">=</span> <span class="pre">1.0</span></code>), so they are directly comparable.</p>
-<p>For this correlation structure and this draw of the data, the GLS fit reports a larger uncertainty on both <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha</span></code> than the OLS fit that ignores the correlation — consistent with OLS underestimating the uncertainty when correlated noise is treated as independent. This is a single realization, not a statistical guarantee: a rigorous check would look at parameter recovery and interval coverage across many random draws, which is beyond the scope of this introductory example.</p>
+<p><code class="docutils literal notranslate"><span class="pre">m.errors</span></code> and <code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.errors</span></code> are Hesse-based parameter uncertainties from iminuit under the least-squares cost (<code class="docutils literal notranslate"><span class="pre">errordef</span> <span class="pre">=</span> <span class="pre">Minuit.LEAST_SQUARES</span> <span class="pre">=</span> <span class="pre">1.0</span></code>), so the reported uncertainties are directly comparable. In this draw the GLS fit reports larger uncertainties on both <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha</span></code> than the diagonal-weighted fit.</p>
+</section>
+<section id="gls-residuals-from-one-fit">
+<h3>GLS residuals from one fit<a class="headerlink" href="#gls-residuals-from-one-fit" title="Link to this heading">#</a></h3>
+<p>The next figure shows two transforms of one residual vector from the GLS fit explained above. The residual vector is <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">=</span> <span class="pre">y_obs_corr</span> <span class="pre">-</span> <span class="pre">y_gls</span></code> for the same 50 synthetic observations in ascending-frequency order. The left panel shows diagonal scaling by <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code>. The right panel shows Cholesky whitening with the Cholesky factor of <code class="docutils literal notranslate"><span class="pre">cov</span></code> and <code class="docutils literal notranslate"><span class="pre">scipy.linalg.solve_triangular</span></code>. The observations are synthetic with signed values and dimensionless unit metadata.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_triangular</span>
+
+<span class="c1"># Same residual vector from the GLS fit above, in ascending-frequency order.</span>
+<span class="n">r_gls</span> <span class="o">=</span> <span class="n">y_obs_corr</span> <span class="o">-</span> <span class="n">y_gls</span>
+<span class="n">chol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="n">cov</span><span class="p">)</span>
+<span class="n">z_gls</span> <span class="o">=</span> <span class="n">solve_triangular</span><span class="p">(</span><span class="n">chol</span><span class="p">,</span> <span class="n">r_gls</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">r_diag_scaled</span> <span class="o">=</span> <span class="n">r_gls</span> <span class="o">/</span> <span class="n">sigma_diag</span>
+
+<span class="c1"># Whitening preserves the quadratic form: z dot z equals the GLS objective.</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">z_gls</span> <span class="o">@</span> <span class="n">z_gls</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">fval</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;z dot z = </span><span class="si">{</span><span class="n">z_gls</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="n">z_gls</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, m.fval = </span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">fval</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">sample_order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r_gls</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">ylim</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r_diag_scaled</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">z_gls</span><span class="p">)))</span> <span class="o">*</span> <span class="mf">1.1</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">sample_order</span><span class="p">,</span> <span class="n">r_diag_scaled</span><span class="p">,</span> <span class="s2">&quot;o-&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Dimensionless residual&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Diagonal scaling&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">sample_order</span><span class="p">,</span> <span class="n">z_gls</span><span class="p">,</span> <span class="s2">&quot;o-&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Cholesky whitening&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r_gls</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">ylim</span><span class="p">,</span> <span class="n">ylim</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">&quot;Sample order (ascending frequency)&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;GLS residuals from one fit&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>z dot z = 34.972614, m.fval = 34.972614
+</pre></div>
+</div>
+<img alt="../_images/f223260e51ab5da7736d50a5d8eac4c0d93bed6d60d2da29e22edac2bb8c9ddd.png" src="../_images/f223260e51ab5da7736d50a5d8eac4c0d93bed6d60d2da29e22edac2bb8c9ddd.png" />
+</div>
+</div>
+<p>The printed line shows that zᵀz equals the existing GLS objective <code class="docutils literal notranslate"><span class="pre">m.fval</span></code> from the same fit. Each Cholesky component can depend on earlier residuals through the triangular factor.</p>
 </section>
 </section>
 <section id="high-level-integration">
@@ -738,7 +784,8 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simple-ols-fit">1. Simple OLS Fit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generalized-least-squares-gls">2. Generalized Least Squares (GLS)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gls-and-ols-fits-to-the-same-synthetic-data">GLS and OLS fits to the same synthetic data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gls-and-diagonal-weighted-fits-to-the-same-synthetic-data">GLS and diagonal-weighted fits to the same synthetic data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gls-residuals-from-one-fit">GLS residuals from one fit</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#high-level-integration">3. High-level Integration</a></li>

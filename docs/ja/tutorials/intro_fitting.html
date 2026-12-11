@@ -462,7 +462,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/587a61200ae6e38868f03868c6dd7c53c2303a1d">587a6120</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/9d0674a40006e4d9d38ca335632d72a7663eb275">9d0674a4</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -481,7 +481,7 @@
 <p>このノートブックを実行する前に、<code class="docutils literal notranslate"><span class="pre">fitting</span></code> extra でインストールしてください: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;gwexpy[fitting]&quot;</span></code>。</p>
 <section id="simple-ols-fit">
 <span id="1-simple-ols-fit"></span><h2>1. 単純な OLS フィット<a class="headerlink" href="#simple-ols-fit" title="Link to this heading">#</a></h2>
-<p>対角誤差（OLS）を使った単純なべき乗則フィットから始めます。</p>
+<p>単純なべき乗則フィットから始めます。このフィットは <code class="docutils literal notranslate"><span class="pre">sigma</span></code> の既定値が <code class="docutils literal notranslate"><span class="pre">None</span></code> のため等しい重みを使います。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -576,9 +576,9 @@
 </div>
 </div>
 </div>
-<section id="gls-and-ols-fits-to-the-same-synthetic-data">
-<h3>同じ合成データに対する GLS フィットと OLS フィット<a class="headerlink" href="#gls-and-ols-fits-to-the-same-synthetic-data" title="Link to this heading">#</a></h3>
-<p>下の図は、同じ <code class="docutils literal notranslate"><span class="pre">y_obs_corr</span></code> データを周波数に対して線形軸でプロットし、各点に <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code> の誤差バーを付けた上で、GLS フィット（<code class="docutils literal notranslate"><span class="pre">m.values</span></code>、共分散全体を使用）と、同じデータに対する OLS フィット（<code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.params</span></code>、共分散の対角成分のみを使用）を重ねたものです。誤差バーは各点の周辺標準偏差 <code class="docutils literal notranslate"><span class="pre">sqrt(diag(cov))</span></code> のみを示し、<code class="docutils literal notranslate"><span class="pre">cov</span></code> の非対角相関を可視化するものではありません。この1回の合成データの実現では、報告される不確かさが異なる（後述）にもかかわらず、2つのフィット曲線はほぼ重なっています。1回の実現だけから、いずれかのフィットが一般にデータをよりよく再現すると結論することはできません。</p>
+<section id="gls-and-diagonal-weighted-fits-to-the-same-synthetic-data">
+<h3>同じ合成データに対する GLS フィットと対角重み付きフィット<a class="headerlink" href="#gls-and-diagonal-weighted-fits-to-the-same-synthetic-data" title="Link to this heading">#</a></h3>
+<p>下の図は、同じ <code class="docutils literal notranslate"><span class="pre">y_obs_corr</span></code> データを周波数に対して線形軸でプロットし、各点に <code class="docutils literal notranslate"><span class="pre">cov</span></code> の対角成分の平方根である <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code> の誤差バーを付けたものです。あわせて、共分散全体を使う GLS フィット（<code class="docutils literal notranslate"><span class="pre">m.values</span></code>）と、周辺的な <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code> 値を使う対角重み付きフィット（<code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.params</span></code>）を示します。プロットと印刷された要約では、対角重み付きフィットに既存の OLS ラベルを保持しています。この1回の合成データの実現では、2つのフィット曲線はほぼ重なっています。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Plot the same data with both fits on linear axes (the data can be negative)</span>
@@ -622,8 +622,54 @@
 <img alt="../_images/2c1a04574670ab0fa77649a526f6f0d474f4b1f9f9a224ccd19fe3823e636cf3.png" src="../_images/2c1a04574670ab0fa77649a526f6f0d474f4b1f9f9a224ccd19fe3823e636cf3.png" />
 </div>
 </div>
-<p>上記の 2 つのフィットは、いずれも<em>同じ</em> <code class="docutils literal notranslate"><span class="pre">y_obs_corr</span></code> データ、<em>同じ</em>モデル、<em>同じ</em>各点の観測誤差（<code class="docutils literal notranslate"><span class="pre">cov</span></code> の対角成分の平方根である <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code>）を使用しています。OLS フィットは共分散の対角成分のみを使い、GLS フィットは非対角の相関項を含む共分散全体を使うため、両者の違いは相関を考慮するかどうかだけであり、各点の誤差の大きさの前提は同じです。<code class="docutils literal notranslate"><span class="pre">m.errors</span></code> と <code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.errors</span></code> は、いずれも最小二乗コスト関数（<code class="docutils literal notranslate"><span class="pre">errordef</span> <span class="pre">=</span> <span class="pre">Minuit.LEAST_SQUARES</span> <span class="pre">=</span> <span class="pre">1.0</span></code>）のもとで iminuit が計算する Hesse 近似による不確かさなので、直接比較できます。</p>
-<p>この相関構造とこの1回のデータの実現では、GLS フィットは相関を無視した OLS フィットよりも <code class="docutils literal notranslate"><span class="pre">A</span></code> と <code class="docutils literal notranslate"><span class="pre">alpha</span></code> の両方で不確かさを大きく見積もります。これは、相関のあるノイズを独立とみなすと OLS が不確かさを過小評価するという説明と整合します。ただし、これは1回の実現に基づく結果であり、統計的な保証ではありません。より厳密な検証には、多数回の乱数試行にわたるパラメータ回収の精度や信頼区間の被覆率を調べる必要がありますが、それは本入門教材の範囲を超えます。</p>
+<p><code class="docutils literal notranslate"><span class="pre">m.errors</span></code> と <code class="docutils literal notranslate"><span class="pre">res_ols_on_corr.errors</span></code> は、最小二乗コスト（<code class="docutils literal notranslate"><span class="pre">errordef</span> <span class="pre">=</span> <span class="pre">Minuit.LEAST_SQUARES</span> <span class="pre">=</span> <span class="pre">1.0</span></code>）のもとで iminuit が計算する Hesse 近似によるパラメータ不確かさであり、報告される不確かさを直接比較できます。この実現では、GLS フィットは対角重み付きフィットよりも <code class="docutils literal notranslate"><span class="pre">A</span></code> と <code class="docutils literal notranslate"><span class="pre">alpha</span></code> の両方で大きな不確かさを報告します。</p>
+</section>
+<section id="gls-residuals-from-one-fit">
+<h3>1つのフィットからの GLS 残差<a class="headerlink" href="#gls-residuals-from-one-fit" title="Link to this heading">#</a></h3>
+<p>次の図は、上で説明した GLS フィットからの1つの残差ベクトルの2つの変換を示します。残差ベクトルは、周波数昇順の同じ50個の合成観測に対する <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">=</span> <span class="pre">y_obs_corr</span> <span class="pre">-</span> <span class="pre">y_gls</span></code> です。左パネルは <code class="docutils literal notranslate"><span class="pre">sigma_diag</span></code> による対角スケーリングを示します。右パネルは <code class="docutils literal notranslate"><span class="pre">cov</span></code> の Cholesky 因子と <code class="docutils literal notranslate"><span class="pre">scipy.linalg.solve_triangular</span></code> による Cholesky ホワイトニングを示します。観測は符号を持つ値を持つ合成データであり、単位メタデータは無次元です。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_triangular</span>
+
+<span class="c1"># Same residual vector from the GLS fit above, in ascending-frequency order.</span>
+<span class="n">r_gls</span> <span class="o">=</span> <span class="n">y_obs_corr</span> <span class="o">-</span> <span class="n">y_gls</span>
+<span class="n">chol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="n">cov</span><span class="p">)</span>
+<span class="n">z_gls</span> <span class="o">=</span> <span class="n">solve_triangular</span><span class="p">(</span><span class="n">chol</span><span class="p">,</span> <span class="n">r_gls</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">r_diag_scaled</span> <span class="o">=</span> <span class="n">r_gls</span> <span class="o">/</span> <span class="n">sigma_diag</span>
+
+<span class="c1"># Whitening preserves the quadratic form: z dot z equals the GLS objective.</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">z_gls</span> <span class="o">@</span> <span class="n">z_gls</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">fval</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;z dot z = </span><span class="si">{</span><span class="n">z_gls</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="n">z_gls</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, m.fval = </span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">fval</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">sample_order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r_gls</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">ylim</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r_diag_scaled</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">z_gls</span><span class="p">)))</span> <span class="o">*</span> <span class="mf">1.1</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">sample_order</span><span class="p">,</span> <span class="n">r_diag_scaled</span><span class="p">,</span> <span class="s2">&quot;o-&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Dimensionless residual&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Diagonal scaling&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">sample_order</span><span class="p">,</span> <span class="n">z_gls</span><span class="p">,</span> <span class="s2">&quot;o-&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Cholesky whitening&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r_gls</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">ylim</span><span class="p">,</span> <span class="n">ylim</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">&quot;Sample order (ascending frequency)&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;GLS residuals from one fit&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>z dot z = 34.972614, m.fval = 34.972614
+</pre></div>
+</div>
+<img alt="../_images/f223260e51ab5da7736d50a5d8eac4c0d93bed6d60d2da29e22edac2bb8c9ddd.png" src="../_images/f223260e51ab5da7736d50a5d8eac4c0d93bed6d60d2da29e22edac2bb8c9ddd.png" />
+</div>
+</div>
+<p>印刷される行は、zᵀz が同じフィットにおける既存の GLS 目的関数 <code class="docutils literal notranslate"><span class="pre">m.fval</span></code> と等しいことを示します。各 Cholesky 成分は三角因子を通じてそれ以前の残差に依存し得ます。</p>
 </section>
 </section>
 <section id="high-level-integration">
@@ -739,7 +785,8 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simple-ols-fit">1. 単純な OLS フィット</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generalized-least-squares-gls">2. 一般化最小二乗法（GLS）</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gls-and-ols-fits-to-the-same-synthetic-data">同じ合成データに対する GLS フィットと OLS フィット</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gls-and-diagonal-weighted-fits-to-the-same-synthetic-data">同じ合成データに対する GLS フィットと対角重み付きフィット</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gls-residuals-from-one-fit">1つのフィットからの GLS 残差</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#high-level-integration">3. 高レベル統合パイプライン</a></li>
