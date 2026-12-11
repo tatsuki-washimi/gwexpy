@@ -11,14 +11,20 @@ name: Docs Notebook Shadow Trial
 # books and the snapshot's changed books execute fresh in EN; JA reads
 # the current run's EN records. Never triggered by pull requests and
 # never runs untrusted PR code.
+#
+# snapshot=head studies the dispatched protected-main HEAD itself
+# (github.sha). It requires a seed from docs-notebook-seed-shadow.yml run
+# with snapshot=head on the very same main commit: seed source == producer
+# run head == study == this run's harness HEAD (dispatch-head binding).
+# 1038/1039 keep the original fixed-#1037 seed binding unchanged.
 
 on:
   workflow_dispatch:
     inputs:
       snapshot:
-        description: "Hardcoded merged main snapshot to study (PR number)"
+        description: "Merged main snapshot to study (PR number), or head = dispatched main HEAD with a same-SHA head seed"
         type: choice
-        options: ["1038", "1039"]
+        options: ["1038", "1039", "head"]
         default: "1038"
         required: true
       seed_run_id:
@@ -80,14 +86,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Resolve hardcoded snapshot SHA
+      - name: Resolve snapshot SHA
         id: resolve
         shell: bash -euo pipefail {0}
         env:
           SNAPSHOT_INPUT: ${{ inputs.snapshot }}
+          DISPATCH_SHA: ${{ github.sha }}
         run: |
           python3 harness/scripts/ci/notebook_shadow_trial.py resolve-snapshot \
-            --snapshot "${SNAPSHOT_INPUT}" --allowed "1038,1039" >> "${GITHUB_OUTPUT}"
+            --snapshot "${SNAPSHOT_INPUT}" --allowed "1038,1039,head" \
+            --head-sha "${DISPATCH_SHA}" >> "${GITHUB_OUTPUT}"
 
       - name: Checkout study snapshot source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -160,6 +168,7 @@ jobs:
       - name: Verify seed provenance and build eligibility plan
         env:
           TRIAL_MODE: ${{ inputs.mode }}
+          SEED_BINDING: ${{ steps.resolve.outputs.seed_binding }}
         run: |
           date "+plan_start %s" >> "${SHADOW_TIMINGS}"
           python study/scripts/prepare_public_docs.py "${SHADOW_WORK}/plan-input/docs_redesign"
@@ -169,6 +178,7 @@ jobs:
             --study-root study \
             --harness-root harness \
             --mode "${TRIAL_MODE}" \
+            --binding "${SEED_BINDING}" \
             --plan-out "${SHADOW_WORK}/plan.json"
           date "+plan_end %s" >> "${SHADOW_TIMINGS}"
 
