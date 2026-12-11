@@ -460,7 +460,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/204a8691e3959494380c4457019abd3ae3489753">204a8691</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/d03951a32347e053ad7618f389812fcbf8e05120">d03951a3</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -482,6 +482,7 @@
 
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.noise.wave</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian</span><span class="p">,</span> <span class="n">sine</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.spectrogram</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpectrogramDict</span><span class="p">,</span> <span class="n">SpectrogramList</span>
@@ -500,11 +501,13 @@
 
 <span class="c1"># Create sine waves at 10Hz, 30Hz, 50Hz (+noise)</span>
 <span class="n">noise_amp</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="c1"># One seeded generator: the noise is reproducible and independent between signals</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">make_signal</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">sine</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="n">freq</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="n">gaussian</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">std</span><span class="o">=</span><span class="n">noise_amp</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">gaussian</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">std</span><span class="o">=</span><span class="n">noise_amp</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
     <span class="n">ts</span> <span class="o">=</span> <span class="n">s</span> <span class="o">+</span> <span class="n">n</span>
     <span class="n">ts</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
     <span class="n">ts</span><span class="o">.</span><span class="n">override_unit</span><span class="p">(</span><span class="s2">&quot;strain&quot;</span><span class="p">)</span>
@@ -552,7 +555,7 @@ Freq range: [0.0 ... 65.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/5799d3e7874a246d2ec5dc38971f75bff5c0e4548dfd9c0a008fe3a5903e1a9d.png" src="../_images/5799d3e7874a246d2ec5dc38971f75bff5c0e4548dfd9c0a008fe3a5903e1a9d.png" />
+<img alt="../_images/44efcf116d6eb1eba1ff5320c944b9f72714d4fcc4b62678f5edf28a2e47979e.png" src="../_images/44efcf116d6eb1eba1ff5320c944b9f72714d4fcc4b62678f5edf28a2e47979e.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> 10 Hz 信号のスペクトログラム（<code class="docutils literal notranslate"><span class="pre">spec1</span></code>）です。横軸は時間（秒、0〜20 s、2 秒ごとの 10 区間）、縦軸は周波数（Hz、対数軸で 1〜64 Hz。0 Hz のビンは対数軸には描けません）で、カラーバーはパワースペクトル密度を strain²/Hz の対数スケール（1e-6〜1）で示しています。10 Hz の正弦波は、どの区間でも同じ周波数に現れる 1 本の明るい横帯になり、最も明るいビンは約 0.4 strain²/Hz に達します。それ以外は加えた白色ノイズによる背景で、ビンごとにばらつき、大半は約 5e-5〜3e-4 strain²/Hz の範囲（8〜12 Hz を除いたビンの中央値は約 1.4e-4）で、1e-3 には達しません。</p>
@@ -628,7 +631,7 @@ Cropped range: [4.0 ... 14.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/2584bb961e485ab3335a2591939bf8cef7d003aef73c978abdcee746cdb91102.png" src="../_images/2584bb961e485ab3335a2591939bf8cef7d003aef73c978abdcee746cdb91102.png" />
+<img alt="../_images/90856a1f6c38bb3634650806965fce1eda3ea822ad378053ce910d1c04fc19d1.png" src="../_images/90856a1f6c38bb3634650806965fce1eda3ea822ad378053ce910d1c04fc19d1.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> 最初のスペクトログラムを <code class="docutils literal notranslate"><span class="pre">spec_list.crop(5,</span> <span class="pre">15)</span></code> の前（上）と後（下）で、軸を共有し同じカラースケール（1e-6〜1 strain²/Hz）で並べています。違いは時間ビンがどれだけ残るかだけです。切り出し後のパネルは 10 個ある 2 秒ビンのうち 5 個だけを残し、残りは空白になります。残したビンの 10 Hz の帯とノイズフロアは変わりません。切り出しは 2 秒のビン境界に沿って行われるため、端は上に表示された 'Cropped range' の値であり、ちょうど 5 s と 15 s にはなりません。周波数軸は <code class="docutils literal notranslate"><span class="pre">crop</span></code> では変わりません。</p>
@@ -681,7 +684,7 @@ Cropped yspan: [0.0 ... 40.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/6e8e4666dfb821b7c29702eb17c530cdfbbb594914fc50aaadf7e57c0d771bcb.png" src="../_images/6e8e4666dfb821b7c29702eb17c530cdfbbb594914fc50aaadf7e57c0d771bcb.png" />
+<img alt="../_images/78bbd0fef9d0a9be341e195c377d32b5138b6ad93757b31aecf83213b3e7f57d.png" src="../_images/78bbd0fef9d0a9be341e195c377d32b5138b6ad93757b31aecf83213b3e7f57d.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> 3 番目のスペクトログラム（50 Hz 信号）を <code class="docutils literal notranslate"><span class="pre">spec_list.crop_frequencies(0,</span> <span class="pre">40)</span></code> の前（上）と後（下）で、周波数軸を線形（0〜64 Hz）にし、軸を共有し同じカラースケール（1e-6〜1 strain²/Hz）で並べています。元の図には 50 Hz の帯が見えます。切り出し後のパネルは 0 Hz から 40 Hz の上限まで（上に表示された 'Cropped yspan'）のビンだけを残します。縦軸を共有しているため 40 Hz より上は空白になり、50 Hz の帯は残す範囲の外にあるため消えます。残るのはノイズフロアだけで、時間軸は変わりません。</p>
@@ -718,7 +721,7 @@ Cropped yspan: [0.0 ... 40.0)
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/05ff2f2dcaa1ab4dc500feccb3bca8a10b7b5cb9d868bf16096072503476d5fe.png" src="../_images/05ff2f2dcaa1ab4dc500feccb3bca8a10b7b5cb9d868bf16096072503476d5fe.png" />
+<img alt="../_images/e67dd5984c075b80329b5d44c966f5a9fd042bb0ce138141a635980b60b27e40.png" src="../_images/e67dd5984c075b80329b5d44c966f5a9fd042bb0ce138141a635980b60b27e40.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> この呼び出しは 3 つのスペクトログラムをキーごとのパネルではなく、1 組の軸にまとめて描きます。<code class="docutils literal notranslate"><span class="pre">SpectrogramDict</span></code> は指定しない限り <code class="docutils literal notranslate"><span class="pre">separate=True</span></code> にならないため、ここでは <code class="docutils literal notranslate"><span class="pre">sharex</span></code> / <code class="docutils literal notranslate"><span class="pre">sharey</span></code> が共有する相手がありません。スペクトログラムはキーの順に重ねて描かれるので、見えている帯（約 50 Hz）は最後のキー <code class="docutils literal notranslate"><span class="pre">high_freq</span></code> のもので、<code class="docutils literal notranslate"><span class="pre">low_freq</span></code> と <code class="docutils literal notranslate"><span class="pre">mid_freq</span></code> の 10 Hz と 30 Hz の帯は下に隠れています。カラーバーの単位は strain²/Hz です。次の図では <code class="docutils literal notranslate"><span class="pre">separate=True</span></code> を指定して、キーごとに別のパネルで表示します。</p>
@@ -747,7 +750,7 @@ Cropped yspan: [0.0 ... 40.0)
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0.5, 0, &#39;Time [s]&#39;)
 </pre></div>
 </div>
-<img alt="../_images/520a218be49eccd6cfd30e442166cdc78d76756b54802c8a2faba7906d1350c7.png" src="../_images/520a218be49eccd6cfd30e442166cdc78d76756b54802c8a2faba7906d1350c7.png" />
+<img alt="../_images/a8dc4109076ebb9a873be200dc32eb85e0ac04564e81a871207a0ef48df467b2.png" src="../_images/a8dc4109076ebb9a873be200dc32eb85e0ac04564e81a871207a0ef48df467b2.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> <code class="docutils literal notranslate"><span class="pre">spec_dict</span></code> のキーごとに 1 パネルで、上から <code class="docutils literal notranslate"><span class="pre">low_freq</span></code>、<code class="docutils literal notranslate"><span class="pre">mid_freq</span></code>、<code class="docutils literal notranslate"><span class="pre">high_freq</span></code> の順に並べています。時間軸（0〜20 s）、対数周波数軸（1〜64 Hz）、カラースケール（1e-6〜1 strain²/Hz）は共通です。各パネルには、それぞれの信号周波数（順に 10 Hz、30 Hz、50 Hz）に時間によらず一定の明るい横帯が 1 本あり、その下に、ビンごとにばらつく同じ背景（大半は約 5e-5〜3e-4 strain²/Hz）が見えるため、3 つのスペクトログラムを直接比較できます。</p>
@@ -801,15 +804,12 @@ Freq axis shape: (65,)
 <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">3e-5</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Time-averaged PSD of each channel in matrix&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper right&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper right&quot;</span><span class="p">);</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x787549cea510&gt;
-</pre></div>
-</div>
-<img alt="../_images/a12865c5a3aabc0809fbaef3831a7a328dbbd4640c7c03ad5852e75914694ac1.png" src="../_images/a12865c5a3aabc0809fbaef3831a7a328dbbd4640c7c03ad5852e75914694ac1.png" />
+<img alt="../_images/0c927fd767392d7a740afc4b4e06a09252b73a565b367b2b8786cadf2fa6ebfd.png" src="../_images/0c927fd767392d7a740afc4b4e06a09252b73a565b367b2b8786cadf2fa6ebfd.png" />
 </div>
 </div>
 <p><strong>図の見方：</strong> <code class="docutils literal notranslate"><span class="pre">matrix</span></code> の各チャンネルについて、<code class="docutils literal notranslate"><span class="pre">matrix.value.mean(axis=1)</span></code> で求めた時間平均のパワースペクトル密度を示しています。配列は <code class="docutils literal notranslate"><span class="pre">(Channels,</span> <span class="pre">Time,</span> <span class="pre">Frequency)</span></code> の順なので、軸 1 で平均すると時間軸が消え、チャンネルごとに 65 ビン（0〜64 Hz、間隔 1 Hz）のスペクトルが 1 本ずつ残ります。横軸は周波数（Hz、線形）、縦軸はパワースペクトル密度（strain²/Hz、対数）です。チャンネル 0、1、2 はそれぞれ 10 Hz、30 Hz、50 Hz にピークを持ち、行列のチャンネル順が <code class="docutils literal notranslate"><span class="pre">spec_list</span></code> に従っていることを確認できます。軸 1 が時間軸であることは、このピークからではなく、配列の形 <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">10,</span> <span class="pre">65)</span></code> と、<code class="docutils literal notranslate"><span class="pre">mean(axis=1)</span></code> が平均を取った軸から分かります。ピークから離れた部分の時間平均スペクトルは約 1.5e-4 strain²/Hz（ピークのビンを除いた 3 チャンネルの中央値は 1.4e-4〜1.6e-4）です。これは 10 区間の平均なので、スペクトログラムでのビンごとのばらつきより滑らかで、σ = 0.1、サンプリング 128 Hz の白色ノイズの水準 2σ²/fs（約 1.6e-4）と一致します。</p>

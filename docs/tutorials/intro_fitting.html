@@ -461,7 +461,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/204a8691e3959494380c4457019abd3ae3489753">204a8691</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/d03951a32347e053ad7618f389812fcbf8e05120">d03951a3</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -546,10 +546,6 @@
 <span class="n">m</span> <span class="o">=</span> <span class="n">Minuit</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">A</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">migrad</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;GLS fit (accounts for the correlated noise):&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">errors</span><span class="p">)</span>
-
 <span class="c1"># Compare against an OLS fit on the *same* data, using the *same* per-point</span>
 <span class="c1"># variance (the diagonal of `cov`) but ignoring the off-diagonal correlation.</span>
 <span class="c1"># This isolates the effect of the correlation alone.</span>
@@ -559,9 +555,9 @@
     <span class="n">psd_corr</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">sigma_diag</span><span class="p">,</span> <span class="n">p0</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;A&quot;</span><span class="p">:</span> <span class="mf">100.0</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">}</span>
 <span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">OLS fit on the same data using only the diagonal of `cov` (ignores correlation):&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Fits on the same data (OLS uses the covariance diagonal, GLS the full covariance):&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">&quot;  A=</span><span class="si">{</span><span class="n">res_ols_on_corr</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> +/- </span><span class="si">{</span><span class="n">res_ols_on_corr</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;  OLS: A=</span><span class="si">{</span><span class="n">res_ols_on_corr</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> +/- </span><span class="si">{</span><span class="n">res_ols_on_corr</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
     <span class="sa">f</span><span class="s2">&quot;alpha=</span><span class="si">{</span><span class="n">res_ols_on_corr</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;alpha&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> +/- </span><span class="si">{</span><span class="n">res_ols_on_corr</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s1">&#39;alpha&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span>
@@ -572,12 +568,8 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>GLS fit (accounts for the correlated noise):
-&lt;ValueView A=908.960879383731 alpha=-1.4988207218966207&gt;
-&lt;ErrorView A=332.11791032869723 alpha=0.14281485260130117&gt;
-
-OLS fit on the same data using only the diagonal of `cov` (ignores correlation):
-  A=860.762 +/- 205.568, alpha=-1.481 +/- 0.087
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Fits on the same data (OLS uses the covariance diagonal, GLS the full covariance):
+  OLS: A=860.762 +/- 205.568, alpha=-1.481 +/- 0.087
   GLS: A=908.961 +/- 332.118, alpha=-1.499 +/- 0.143
 </pre></div>
 </div>
@@ -641,8 +633,8 @@ OLS fit on the same data using only the diagonal of `cov` (ignores correlation):
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.fitting.highlevel</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_bootstrap_spectrum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.noise.wave</span><span class="w"> </span><span class="kn">import</span> <span class="n">colored</span>
 
-<span class="c1"># Generate 10 seconds of pink noise</span>
-<span class="n">data</span> <span class="o">=</span> <span class="n">colored</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">exponent</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mf">1e-21</span><span class="p">)</span>
+<span class="c1"># Generate 10 seconds of pink noise (seed fixed for a reproducible realization)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">colored</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">exponent</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mf">1e-21</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">power_law</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">A</span> <span class="o">*</span> <span class="n">f</span><span class="o">**</span><span class="n">alpha</span>
@@ -660,7 +652,7 @@ OLS fit on the same data using only the diagonal of `cov` (ignores correlation):
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/14192c28ae370f3b76922bfce867dcc650b644eef9db016eaccfd5837b07efc5.png" src="../_images/14192c28ae370f3b76922bfce867dcc650b644eef9db016eaccfd5837b07efc5.png" />
+<img alt="../_images/027219c870daeae01ce8697d5053b52220cdc3c4431d96141eb79caf892359f7.png" src="../_images/027219c870daeae01ce8697d5053b52220cdc3c4431d96141eb79caf892359f7.png" />
 </div>
 </div>
 </section>

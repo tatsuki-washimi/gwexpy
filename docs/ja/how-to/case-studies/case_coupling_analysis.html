@@ -553,7 +553,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/204a8691e3959494380c4457019abd3ae3489753">204a8691</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/d03951a32347e053ad7618f389812fcbf8e05120">d03951a3</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -569,7 +569,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 5.9 s · GWexpy 0.3.0b1
+      成功 · 6.0 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -611,8 +611,8 @@
 <span class="n">wit_inj</span> <span class="o">+=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span> <span class="n">t0</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">V</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">wit_name</span><span class="p">)</span><span class="o">.</span><span class="n">bandpass</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">600</span><span class="p">)</span>
 
 <span class="n">cf_true</span> <span class="o">=</span> <span class="mf">2e-23</span> <span class="o">*</span> <span class="n">asd_target</span><span class="o">.</span><span class="n">unit</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">/</span> <span class="n">wit_bkg</span><span class="o">.</span><span class="n">unit</span>
-<span class="n">data_bkg</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">asd_target</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">from_asd</span><span class="p">(</span><span class="n">asd_target</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">highpass</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">notch</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="n">cf_true</span> <span class="o">*</span> <span class="n">wit_bkg</span><span class="p">,</span> <span class="n">wit_bkg</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">wit_bkg</span><span class="p">})</span>
-<span class="n">data_inj</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">asd_target</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">from_asd</span><span class="p">(</span><span class="n">asd_target</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="n">duration</span><span class="p">)</span><span class="o">.</span><span class="n">highpass</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">notch</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="n">cf_true</span> <span class="o">*</span> <span class="n">wit_inj</span><span class="p">,</span> <span class="n">wit_inj</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">wit_inj</span><span class="p">})</span>
+<span class="n">data_bkg</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">asd_target</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">from_asd</span><span class="p">(</span><span class="n">asd_target</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2307</span><span class="p">)</span><span class="o">.</span><span class="n">highpass</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">notch</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="n">cf_true</span> <span class="o">*</span> <span class="n">wit_bkg</span><span class="p">,</span> <span class="n">wit_bkg</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">wit_bkg</span><span class="p">})</span>
+<span class="n">data_inj</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">asd_target</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">from_asd</span><span class="p">(</span><span class="n">asd_target</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2308</span><span class="p">)</span><span class="o">.</span><span class="n">highpass</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">notch</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="n">cf_true</span> <span class="o">*</span> <span class="n">wit_inj</span><span class="p">,</span> <span class="n">wit_inj</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">wit_inj</span><span class="p">})</span>
 </pre></div>
 </div>
 </div>
@@ -668,7 +668,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/f5f7af9d00ba6525b960ceebe0bd1a5c152e52629d4e97371a18f858b02de05c.png" src="../../_images/f5f7af9d00ba6525b960ceebe0bd1a5c152e52629d4e97371a18f858b02de05c.png" />
+<img alt="../../_images/ec75bd1d1e266bd2c4a6e51b55e5df9e9aa9f94dd674863aeee72d1b431c230f.png" src="../../_images/ec75bd1d1e266bd2c4a6e51b55e5df9e9aa9f94dd674863aeee72d1b431c230f.png" />
 </div>
 </div>
 </section>
@@ -691,8 +691,8 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/e82ce3366bddbf0eec18e3fce26906492eb310b4e16fcf2747e7c30d59d92fca.png" src="../../_images/e82ce3366bddbf0eec18e3fce26906492eb310b4e16fcf2747e7c30d59d92fca.png" />
-<img alt="../../_images/3ef031999c00adf710b57bc286cf900161e0b72c2a2e08c034e9f0a7f3765ed5.png" src="../../_images/3ef031999c00adf710b57bc286cf900161e0b72c2a2e08c034e9f0a7f3765ed5.png" />
+<img alt="../../_images/6a3e55673f0e96de9c8d45a2b64e5c7304418ea4292f32d03caaf2fe149e4acd.png" src="../../_images/6a3e55673f0e96de9c8d45a2b64e5c7304418ea4292f32d03caaf2fe149e4acd.png" />
+<img alt="../../_images/dcc3bd4eb263bb601286f793c27f859d588a2c09c797dcd604ca2df97b16681b.png" src="../../_images/dcc3bd4eb263bb601286f793c27f859d588a2c09c797dcd604ca2df97b16681b.png" />
 </div>
 </div>
 </section>
@@ -751,13 +751,13 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Both valid: all bins=547, 20-600 Hz=546
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Both valid: all bins=550, 20-600 Hz=548
 Sigma only: all bins=0, 20-600 Hz=0
 Percentile only: all bins=0, 20-600 Hz=0
-Neither valid: all bins=478, 20-600 Hz=35
+Neither valid: all bins=475, 20-600 Hz=33
 </pre></div>
 </div>
-<img alt="../../_images/29f133196bac9209b3d3db63fa0886fb3a0f41cc54a066efcd4deb09c44f9f02.png" src="../../_images/29f133196bac9209b3d3db63fa0886fb3a0f41cc54a066efcd4deb09c44f9f02.png" />
+<img alt="../../_images/a76b7bd4ba6dc33ce92507f96eab80aa7580af19697c61f1d7eb1f8afa2f537b.png" src="../../_images/a76b7bd4ba6dc33ce92507f96eab80aa7580af19697c61f1d7eb1f8afa2f537b.png" />
 </div>
 </div>
 </section>
