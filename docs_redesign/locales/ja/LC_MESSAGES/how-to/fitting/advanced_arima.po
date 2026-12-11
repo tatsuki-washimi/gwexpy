@@ -152,8 +152,8 @@ msgid ""
 msgstr "6\\. 重力波データ解析における応用: ARIMAによるノイズ除去 (ホワイトニング)"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:150004
-msgid "In gravitational wave data analysis, whitening is used to describe operations that reduce the correlation structure of stationary \"colored noise\" so that short-lived features can be examined more clearly. In the example below, the ARIMA model is fitted to a synthetic series that already contains the injected sine-Gaussian. The residuals are therefore in-sample residuals from that fit: they are not obtained by training on background-only data, and displaying them does not by itself show that a signal has been detected or that the injected waveform has been recovered."
-msgstr "重力波データ解析では、定常的な「有色ノイズ」の相関構造を弱め、短時間の特徴を調べやすくする操作をホワイトニングと呼ぶことがあります。下の例では、注入したサインガウシアンを含む合成系列に ARIMA モデルを当てはめます。そのため残差はこのフィットに対する標本内残差であり、背景だけを学習して得たものではありません。残差を表示しただけでは、信号が検出されたことや注入波形が回復されたことは示されません。"
+msgid "In gravitational wave data analysis, whitening reduces the correlation structure of stationary \"colored noise\" so short-lived features can be examined more clearly. This example fits an ARIMA model to a synthetic series containing colored noise and an injected sine-Gaussian. We compare the original series with its in-sample residuals."
+msgstr "重力波データ解析ではホワイトニングにより定常的な「有色ノイズ」の相関構造を弱め、短時間の特徴を調べやすくします。この例では、有色ノイズと注入したサインガウシアンを含む合成系列に ARIMA モデルを当てはめます。元の系列と標本内残差を比べます。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:160002
 #: dda567a67d774becbedde9cafbce7963
@@ -177,8 +177,8 @@ msgid "Step 2: Noise Modeling with ARIMA"
 msgstr "Step 2: ARIMAによるノイズモデリング"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:180003
-msgid "Using `auto=True`, we search for a model that describes the autocorrelation structure of the synthetic series containing the injection. The fit is performed on the same series whose residuals are examined below."
-msgstr "`auto=True` を使って、注入を含む合成系列の自己相関構造を表すモデルを探索します。フィットは、後で残差を調べるのと同じ系列に対して行います。"
+msgid "Using `auto=True`, we search for a model for the autocorrelation structure of the synthetic series containing the injection."
+msgstr "`auto=True` を使って、注入を含む合成系列の自己相関構造に合うモデルを探索します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:200002
 #: 07e3222934aa46279dc8875799afbc77
@@ -187,12 +187,12 @@ msgstr "Step 3: 残差（Residuals）の抽出と可視化"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:200003
 #, python-brace-format
-msgid "Subtracting the fitted values from the series it was fitted to gives the in-sample residuals $x_r = x - \\hat{x}$. Because the fitted series contains the injection, these residuals are specific to this synthetic example; they do not by themselves show complete whitening, independence of the residuals, or preservation of the injected waveform."
-msgstr "フィットに使った系列からフィット値を引くことで標本内残差 $x_r = x - \\hat{x}$ を得ます。フィットした系列には注入が含まれているため、これらの残差はこの合成例に限られます。完全なホワイトニング、残差の独立性、注入波形の保存を、それだけでは示しません。"
+msgid "Subtracting fitted values from the fitted series gives in-sample residuals $x_r = x - \\hat{x}$ for this synthetic example."
+msgstr "フィットに使った系列からフィット値を引くことで、この合成例の標本内残差 $x_r = x - \\hat{x}$ を得ます。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:210002
-msgid "To compare the correlation structure before and after fitting, the next figure shows the sample autocorrelation function (ACF), computed with `statsmodels` using the same definition for both series. Only positive lags 1 through 64 are displayed. The horizontal axis converts lag number to elapsed time in milliseconds using the sampling interval returned with the series, and the vertical axis is dimensionless. Both series use the full 10,240 returned samples; no initialization samples are trimmed. The lag-1 values printed by the cell are calculated at run time from this fit, and the residual correlations at the displayed short lags should be read only as a diagnostic for this in-sample fit, not as evidence that the residuals are fully white or independent."
-msgstr "フィット前後の相関構造を比べるため、次の図は標本自己相関関数 (ACF) を示します。計算には `statsmodels` を使い、両系列で同じ定義を用います。表示するのは正のラグ 1 から 64 だけです。横軸はラグ番号に、系列とともに返されるサンプリング間隔を使って経過時間 [ms] へ換算したもので、縦軸は無次元です。両系列とも返された 10240 点すべてを使い、初期化部分は除きません。セルが出力するラグ 1 の値はこのフィットから実行時に計算されます。表示した短いラグでの残差の相関はこの標本内フィットに対する診断として読み、残差が完全に白色で独立である証拠としては扱いません。"
+msgid "To compare correlations before and after fitting, we calculate the same `statsmodels` sample ACF for the original series and the in-sample residuals. The calculation uses all 10,240 samples and positive lags 1 through 64. The horizontal axis shows elapsed lag time in milliseconds from the returned sampling interval. The vertical axis is dimensionless. The figure is a diagnostic for this fit at these short lags."
+msgstr "フィット前後の相関を比べるため、元の系列と標本内残差に同じ `statsmodels` 標本 ACF を計算します。計算には 10240 点すべてを使い、正のラグ 1 から 64 を表示します。横軸は返されたサンプリング間隔から換算した経過ラグ時間 [ms] です。縦軸は無次元です。この図はこのフィットを短いラグで診断します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:220002
 #: 389872def2b84d7bafcfd9bcdc39dc77
@@ -200,8 +200,8 @@ msgid "Step 4: Evaluation in the Frequency Domain"
 msgstr "Step 4: 周波数領域での評価"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:220003
-msgid "We calculate and compare the PSDs of the original synthetic series and the in-sample residuals. The residual PSD describes this fit to data containing the injection; it does not by itself demonstrate signal detection or waveform recovery."
-msgstr "元の合成系列と標本内残差の PSD を計算して比較します。残差の PSD は注入を含むデータへのこのフィットを表すものであり、それだけでは信号検出や波形回復を示しません。"
+msgid "We calculate and compare PSDs of the original synthetic series and the in-sample residuals."
+msgstr "元の合成系列と標本内残差の PSD を計算して比較します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:240002
 #: b5698b14fb5548f9a95c0f36cce48dc6
@@ -209,9 +209,9 @@ msgid "Summary"
 msgstr "まとめ"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:240003
-msgid "Using `model.residuals()`, in-sample residuals from a fitted ARIMA model can be inspected without writing the residual calculation explicitly."
-msgstr "`model.residuals()` を用いると、フィット済み ARIMA モデルの標本内残差を、残差計算を明示的に書かずに調べることができます。"
+msgid "Using `model.residuals()`, we obtain in-sample residuals from a fitted ARIMA model."
+msgstr "`model.residuals()` でフィット済み ARIMA モデルの標本内残差を得ます。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:240004
-msgid "In this synthetic example, the model is fitted to data containing the injection. The displayed autocorrelation and PSD comparisons describe this in-sample fit at the shown lags and frequencies, and do not by themselves show that the residuals are fully white or independent, that the fit generalizes to other data, that a signal is detected, or that the injected waveform is recovered."
-msgstr "この合成例では、モデルは注入を含むデータに当てはめられています。表示した自己相関と PSD の比較は、この標本内フィットを、表示したラグと周波数で表すものであり、残差が完全に白色で独立であること、フィットが他のデータへ一般化すること、信号が検出されたこと、注入波形が回復されたことを、それだけでは示しません。"
+msgid "The autocorrelation and PSD comparisons describe this synthetic example with its fitted residuals at the displayed lags and frequencies."
+msgstr "自己相関と PSD の比較は、表示したラグと周波数におけるこの合成例とフィット済み残差を表します。"
