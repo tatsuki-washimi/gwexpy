@@ -237,6 +237,9 @@ spec = mag.spectrogram2(fftlength=16.0, overlap=8.0, window='hann')
 print(f"Spectrogram shape: {spec.shape}  (n_times × n_freqs)")
 
 # Bootstrap resampling — returns (PSD, covariance BifrequencyMap)
+# bootstrap_spectrogram draws its resampling indices from NumPy's global RNG
+# (the local `rng` above does not reach it), so seed it for a reproducible result.
+np.random.seed(42)
 psd_boot, cov_map = bootstrap_spectrogram(
     spec,
     n_boot=500,
@@ -676,6 +679,9 @@ spec = mag.spectrogram2(fftlength=16.0, overlap=8.0, window='hann')
 print(f"スペクトログラム shape: {spec.shape}  (n_times × n_freqs)")
 
 # ブートストラップ — (PSD, 共分散 BifrequencyMap) を返す
+# bootstrap_spectrogram は NumPy の大域乱数でリサンプリング番号を引く
+# (上の局所 `rng` は届かない) ため、再現できるよう seed を固定する。
+np.random.seed(42)
 psd_boot, cov_map = bootstrap_spectrogram(
     spec,
     n_boot=500,

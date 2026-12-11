@@ -142,7 +142,14 @@ except ImportError:
     result = train_data.fit_arima(order=(3, 0, 1), trend="c")
     print("\\nARIMA Fit Summary (Fixed Order):")
 
-print(result.summary())
+# Keep the model summary and diagnostics, including the sample range and
+# condition number. The date and time refer only to when the table was printed.
+summary = result.summary()
+for row in summary.tables[0]:
+    for label, value in zip(row, row[1:]):
+        if str(label.data).strip() in ("Date:", "Time:"):
+            label.data = value.data = ""
+print(summary)
 """
 
     # Cell 6: Residual Analysis
