@@ -196,6 +196,16 @@ msgstr "元の `ch00` と標準化後の `ch00`"
 msgid "The two panels show the first 0.25 s on the same time grid. For each matrix cell, `standardize(method=\"zscore\")` subtracts the mean and divides by the population standard deviation (`ddof=0`) computed over all 1024 samples."
 msgstr "2 つのパネルは、同じ時間グリッド上の先頭 0.25 秒を示します。各行列セルについて、`standardize(method=\"zscore\")` は全 1024 サンプルから計算した平均を引き、母標準偏差（`ddof=0`）で割ります。"
 
+#: ../../tutorials/matrix_timeseries.ipynb:140006
+#: matrix_timeseries-b24-caption-en
+msgid "Covariance before and after whitening"
+msgstr "白色化前後の共分散"
+
+#: ../../tutorials/matrix_timeseries.ipynb:140008
+#: matrix_timeseries-b24-caption-en
+msgid "Both panels use the sample covariance `np.cov(..., ddof=1)` across the 1024 time samples (dimensionless). The left panel flattens the standardized matrix in row-major order (`ch00`, `ch01`, `ch10`, `ch11`); its diagonal is slightly above 1 because standardization used the population standard deviation (`ddof=0`). The right panel shows the four PCA-whitened components (`comp0`-`comp3`). Whitening approximately decorrelates them: the largest absolute off-diagonal falls from about 0.87 to about 1.5e-14, while the diagonal stays near 1 (about 0.99995-1.00000), giving an approximate identity covariance as `eps=\"auto\"` lightly regularizes the covariance eigenvalues."
+msgstr "両パネルとも、1024 サンプルの時間方向についてサンプル共分散 `np.cov(..., ddof=1)` を計算しています（無次元）。左パネルは標準化行列を行優先順序（`ch00`、`ch01`、`ch10`、`ch11`）で平坦化したもので、対角要素は標準化で母標準偏差（`ddof=0`）を使ったためわずかに 1 を超えます。右パネルは PCA で白色化した 4 成分（`comp0`-`comp3`）です。白色化により成分は近似的に無相関化され、非対角要素の絶対値の最大値は約 0.87 から約 1.5e-14 まで低下し、対角要素は約 0.99995-1.00000 と 1 の近傍に留まります。`eps=\"auto\"` が共分散の固有値をわずかに正則化するため、共分散は近似的に単位行列となります。"
+
 #: ../../tutorials/matrix_timeseries.ipynb:150002
 #: 02d3936a52cd40fc91f3d797ef6dd4a3
 msgid "Decomposition (PCA / ICA)"
