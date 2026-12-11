@@ -152,18 +152,8 @@ msgid ""
 msgstr "6\\. 重力波データ解析における応用: ARIMAによるノイズ除去 (ホワイトニング)"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:150004
-#: f438b31acc4645c6bbe372c50c8ced2e
-msgid ""
-"In gravitational wave data analysis, a process called **whitening** is "
-"performed to extract burst signals or ringdown waveforms from stationary "
-"\"colored noise\". By training an ARIMA model as a predictive model for "
-"background noise and subtracting the predicted values from the measured "
-"values (taking residuals), it is possible to remove noise and enhance the "
-"signal."
-msgstr ""
-"重力波データ解析では、定常的な「有色ノイズ」の中から突発的なバースト信号やリングダウン波形を抽出するために、**白色化 (ホワイトニング)** "
-"という処理が行われます。 "
-"ARIMAモデルを背景ノイズの予測モデルとして学習させ、実測値からその予測値を引く（残差をとる）ことで、ノイズを除去し信号を強調することが可能です。"
+msgid "In gravitational wave data analysis, whitening reduces the correlation structure of stationary \"colored noise\" so short-lived features can be examined more clearly. This example fits an ARIMA model to a synthetic series containing colored noise and an injected sine-Gaussian. We compare the original series with its in-sample residuals."
+msgstr "重力波データ解析ではホワイトニングにより定常的な「有色ノイズ」の相関構造を弱め、短時間の特徴を調べやすくします。この例では、有色ノイズと注入したサインガウシアンを含む合成系列に ARIMA モデルを当てはめます。元の系列と標本内残差を比べます。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:160002
 #: dda567a67d774becbedde9cafbce7963
@@ -187,11 +177,8 @@ msgid "Step 2: Noise Modeling with ARIMA"
 msgstr "Step 2: ARIMAによるノイズモデリング"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:180003
-#: 7e2711eaa0dd4032a6e258f5849122b8
-msgid ""
-"Using `auto=True`, we search for the optimal model that expresses the "
-"autocorrelation structure of the background noise."
-msgstr "`auto=True` を使って、背景ノイズの自己相関構造を表現する最適なモデルを探索します。"
+msgid "Using `auto=True`, we search for a model for the autocorrelation structure of the synthetic series containing the injection."
+msgstr "`auto=True` を使って、注入を含む合成系列の自己相関構造に合うモデルを探索します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:200002
 #: 07e3222934aa46279dc8875799afbc77
@@ -199,12 +186,13 @@ msgid "Step 3: Extracting and Visualizing Residuals"
 msgstr "Step 3: 残差（Residuals）の抽出と可視化"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:200003
-#: 95a435ce7d6a425bba3be606d284486c
 #, python-brace-format
-msgid ""
-"By subtracting the \"stationary noise\" predicted by the model, we obtain "
-"the residuals $x_r = x - \\hat{x}$. This is the whitened data."
-msgstr "モデルが予測した「定常ノイズ」を引くことで、残差 $x_r = x - \\hat{x}$ を求めます。これが白色化されたデータとなります。"
+msgid "Subtracting fitted values from the fitted series gives in-sample residuals $x_r = x - \\hat{x}$ for this synthetic example."
+msgstr "フィットに使った系列からフィット値を引くことで、この合成例の標本内残差 $x_r = x - \\hat{x}$ を得ます。"
+
+#: ../../how-to/fitting/advanced_arima.ipynb:210002
+msgid "The sample autocorrelation function (ACF) compares the original series and the residuals at lags 1–64. Both estimates use all 10,240 samples with the same `statsmodels` settings. The returned sampling interval converts lag to milliseconds. The ACF is dimensionless. The printed lag-1 values and plotted curves describe the short-lag behavior of this in-sample fit."
+msgstr "標本自己相関関数 (ACF) は元の系列と残差をラグ 1–64 で比べます。両方の推定には 10240 点すべてを使い、同じ `statsmodels` 設定を用います。返されたサンプリング間隔がラグをミリ秒へ換算します。ACF は無次元です。出力されるラグ 1 の値とプロット曲線は、この標本内フィットの短いラグでの振る舞いを表します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:220002
 #: 389872def2b84d7bafcfd9bcdc39dc77
@@ -212,9 +200,8 @@ msgid "Step 4: Evaluation in the Frequency Domain"
 msgstr "Step 4: 周波数領域での評価"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:220003
-#: df4950afca9e4519a02acdb0fc7dbd13
-msgid "We calculate and compare the Power Spectral Density (PSD)."
-msgstr "パワースペクトル密度 (PSD) を計算して比較します。"
+msgid "We calculate and compare PSDs of the original synthetic series and the in-sample residuals."
+msgstr "元の合成系列と標本内残差の PSD を計算して比較します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:240002
 #: b5698b14fb5548f9a95c0f36cce48dc6
@@ -222,16 +209,9 @@ msgid "Summary"
 msgstr "まとめ"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:240003
-#: 1a8932b6cbf049cfb14ce3c9a34114a6
-msgid ""
-"Using `model.residuals()`, whitening can be easily performed without writing"
-" complex mathematical formulas."
-msgstr "`model.residuals()` を用いることで、複雑な数式を書かずに簡単に白色化処理が実行できます。"
+msgid "Using `model.residuals()`, we obtain in-sample residuals from a fitted ARIMA model."
+msgstr "`model.residuals()` でフィット済み ARIMA モデルの標本内残差を得ます。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:240004
-#: 5d5a9a92dbe340cd857e57ffae279400
-msgid ""
-"This technique is very powerful for searching for burst signals in "
-"gravitational wave analysis and for extracting ringdown waveforms "
-"(exponentially decaying sinusoids) immediately after events."
-msgstr "この手法は、重力波解析におけるバースト信号の探索や、イベント直後のリングダウン波形（指数減衰する正弦波）の抽出に非常に強力です。"
+msgid "The autocorrelation and PSD comparisons describe this synthetic example with its fitted residuals at the displayed lags and frequencies."
+msgstr "自己相関と PSD の比較は、表示したラグと周波数におけるこの合成例とフィット済み残差を表します。"
