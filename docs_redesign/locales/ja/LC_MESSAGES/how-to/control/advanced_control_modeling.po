@@ -81,9 +81,9 @@ msgstr "3\\. 測定とモデルを比較する"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80004
 #: 19ad10e74a5442c5a97f964772880b69
-msgid "The top panel compares measured and fitted magnitudes in m/V across the fitted 1 to 200 Hz range. The dashed curve gives the fitted magnitude. Agreement near the resonance peak checks the peak location and width for the low-frequency gain `K`, the natural-frequency parameter `f0`, and the width parameter `Q`."
-msgstr "上のパネルはフィット範囲 1～200 Hz における測定した大きさとフィットした大きさ m/V を比較します。破線はフィットされた大きさを示します。共振ピーク近くの一致は、低周波ゲイン `K`、固有周波数パラメータ `f0`、幅パラメータ `Q` についてピーク位置と幅を確認します。"
+msgid "The top panel compares measured and fitted magnitudes in m/V. The curves match closely around the resonance, which checks the peak location and width in the fitted band."
+msgstr "上のパネルは測定した大きさとフィットした大きさ m/V を比較します。曲線は共振付近でよく一致し、フィット帯域でのピーク位置と幅を確認します。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80006
-msgid "The bottom panel compares unwrapped measured phase with fitted model phase. Both curves are continuous in this display. Phase agreement near the resonance provides a diagnostic check on the fitted resonance. Differences grow at higher frequencies within the displayed range. The plant simulation uses a discrete-time system. The fitted model uses a continuous second-order transfer function. The increasing lag at higher frequencies is consistent with a sampled zero-order-hold fixture compared with a continuous model. Near the resonance the measured and fitted phases retain some estimation and model difference. This comparison gives diagnostic information for this synthetic example. Controller design readiness and causal or physical validity require evidence beyond coherence values and this single comparison plot."
-msgstr "下のパネルはアンラップした測定位相とフィットモデルの位相を比較します。この表示では両曲線は連続です。共振近くの位相一致はフィットされた共振への診断的な確認を与えます。表示範囲内の高い周波数では差が大きくなります。プラントのシミュレーションは離散時間系を使います。フィットモデルは連続時間の2次伝達関数を使います。より高い周波数での遅れの増大は、連続時間モデルと比較したサンプル化されたゼロ次ホールド保持フィクスチャと整合します。共振付近でも測定位相とフィット位相には推定とモデルの差が残ります。この比較はこの合成例への診断情報を与えます。制御器設計の準備性や因果性・物理的な妥当性には、コヒーレンス値とこの1つの比較図を超える証拠が必要です。"
+msgid "The bottom panel compares unwrapped phase. Phase agreement near the resonance is a diagnostic check. The measured lag grows at higher frequencies, consistent with the discretely simulated plant compared with the continuous fitted model. Near the resonance some estimation and model difference remains."
+msgstr "下のパネルはアンラップした位相を比較します。共振近くの位相一致は診断的な確認です。測定した遅れはより高い周波数で大きくなり、連続時間のフィットモデルと比較した離散時間シミュレーションのプラントと整合します。共振近傍でも推定とモデルの差は残ります。"
