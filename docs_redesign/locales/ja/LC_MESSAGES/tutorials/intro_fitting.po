@@ -40,8 +40,8 @@ msgid "1. Simple OLS Fit"
 msgstr "1\\. 単純な OLS フィット"
 
 #: ../../tutorials/intro_fitting.ipynb:20004 4d4587a264814c19a5e61dd0b83c5172
-msgid "We start with a simple power-law fit. No `sigma` is passed to `fit_series`, so this is unweighted ordinary least squares (OLS) (`sigma=None`): every point contributes equally, with no per-point weighting."
-msgstr "単純なべき乗則フィットから始めます。`fit_series` には `sigma` を渡していないため、これは重み付けなしの通常最小二乗法（OLS）（`sigma=None`）です。各点は重み付けされずに等しく寄与します。"
+msgid "We start with a simple power-law fit. The power-law fit uses equal weights because `sigma` defaults to `None`."
+msgstr "単純なべき乗則フィットから始めます。このフィットは `sigma` の既定値が `None` のため等しい重みを使います。"
 
 #: ../../tutorials/intro_fitting.ipynb:40002 824ab4978da14b6ca55840c86519d8c9
 msgid "2. Generalized Least Squares (GLS)"
@@ -56,32 +56,24 @@ msgid "GLS and diagonal-weighted fits to the same synthetic data"
 msgstr "同じ合成データに対する GLS フィットと対角重み付きフィット"
 
 #: ../../tutorials/intro_fitting.ipynb:50004
-msgid "The figure below plots the same `y_obs_corr` data against frequency on linear axes, with per-point error bars of `sigma_diag`, together with the GLS fit (`m.values`, using the full covariance) and the diagonal-weighted fit on the same data (`res_ols_on_corr.params`, from `fit_series(..., sigma=sigma_diag)`, using only the diagonal of the covariance). That reference fit is a diagonal-weighted least-squares fit, not the unweighted OLS of Section 1 (where `sigma=None`); the figure and the printed summary above keep its existing \"OLS\" label for continuity. The error bars show the per-point marginal standard deviation, `sqrt(diag(cov))`, only; they do not visualize the off-diagonal correlations in `cov`. For this single synthetic draw the two fitted curves lie almost on top of each other, even though the uncertainties they report differ (see below); one draw alone does not show that either fit must in general trace the data more closely."
-msgstr "下の図は、同じ `y_obs_corr` データを周波数に対して線形軸でプロットし、各点に `sigma_diag` の誤差バーを付けた上で、GLS フィット（`m.values`、共分散全体を使用）と、同じデータに対する対角重み付きフィット（`res_ols_on_corr.params`、`fit_series(..., sigma=sigma_diag)` によるもので、共分散の対角成分のみを使用）を重ねたものです。この参照フィットは対角重み付き最小二乗フィットであり、セクション 1 の重み付けなし OLS（`sigma=None`）ではありません。図と上記の印刷された要約では、継続性のために従来の「OLS」というラベルを保持しています。誤差バーは各点の周辺標準偏差 `sqrt(diag(cov))` のみを示し、`cov` の非対角相関を可視化するものではありません。この1回の合成データの実現では、報告される不確かさが異なる（後述）にもかかわらず、2つのフィット曲線はほぼ重なっています。1回の実現だけから、いずれかのフィットが一般にデータをよりよく再現すると結論することはできません。"
+msgid "The figure below plots the same `y_obs_corr` data against frequency on linear axes with per-point error bars of `sigma_diag`, the square root of the diagonal of `cov`. It also shows the GLS fit from `m.values` using the full covariance and the diagonal-weighted fit from `res_ols_on_corr.params` using the marginal `sigma_diag` values. The plot and printed summary retain the existing OLS label for the diagonal-weighted fit. The two fitted curves lie almost on top of each other in this single synthetic draw."
+msgstr "下の図は、同じ `y_obs_corr` データを周波数に対して線形軸でプロットし、各点に `cov` の対角成分の平方根である `sigma_diag` の誤差バーを付けたものです。あわせて、共分散全体を使う GLS フィット（`m.values`）と、周辺的な `sigma_diag` 値を使う対角重み付きフィット（`res_ols_on_corr.params`）を示します。プロットと印刷された要約では、対角重み付きフィットに既存の OLS ラベルを保持しています。この1回の合成データの実現では、2つのフィット曲線はほぼ重なっています。"
 
 #: ../../tutorials/intro_fitting.ipynb:60002 d9dc90490ea1423db74987f800a361b4
-msgid "Both fits above use the *same* `y_obs_corr` data, the *same* model, and the *same* per-point observation uncertainty (`sigma_diag`, the square root of the diagonal of `cov`). The diagonal-weighted fit (labelled \"OLS\" in the figure and in the printed summary, and called `res_ols_on_corr` in the code) uses only the diagonal of the covariance, weighting each point by `1/sigma_diag**2`, while the GLS fit uses the full covariance including the off-diagonal correlation terms — so the two fits differ only in whether the correlation is taken into account, not in the assumed size of the per-point errors. This diagonal-weighted fit is not the unweighted OLS of Section 1, where no `sigma` is passed (`sigma=None`). `m.errors` and `res_ols_on_corr.errors` are both Hesse-based parameter uncertainties from iminuit under a least-squares cost function (`errordef = Minuit.LEAST_SQUARES = 1.0`), so they are directly comparable."
-msgstr "上記の 2 つのフィットは、いずれも*同じ* `y_obs_corr` データ、*同じ*モデル、*同じ*各点の観測誤差（`cov` の対角成分の平方根である `sigma_diag`）を使用しています。対角重み付きフィット（図と印刷された要約では「OLS」とラベル付けされ、コードでは `res_ols_on_corr` と呼ばれます）は共分散の対角成分のみを使い、各点を `1/sigma_diag**2` で重み付けします。一方、GLS フィットは非対角の相関項を含む共分散全体を使うため、両者の違いは相関を考慮するかどうかだけであり、各点の誤差の大きさの前提は同じです。この対角重み付きフィットは、セクション 1 の重み付けなし OLS（`sigma` を渡さない、すなわち `sigma=None`）ではありません。`m.errors` と `res_ols_on_corr.errors` は、いずれも最小二乗コスト関数（`errordef = Minuit.LEAST_SQUARES = 1.0`）のもとで iminuit が計算する Hesse 近似による不確かさなので、直接比較できます。"
-
-#: ../../tutorials/intro_fitting.ipynb:60004 451b1fbfc01746d081a52f9730b389a2
-msgid "For this correlation structure and this draw of the data, the GLS fit reports a larger uncertainty on both `A` and `alpha` than the diagonal-weighted fit that ignores the correlation — consistent with a fit that treats correlated noise as independent underestimating the uncertainty. This is a single realization, not a statistical guarantee: a rigorous check would look at parameter recovery and interval coverage across many random draws, which is beyond the scope of this introductory example."
-msgstr "この相関構造とこの1回のデータの実現では、GLS フィットは相関を無視した対角重み付きフィットよりも `A` と `alpha` の両方で不確かさを大きく見積もります。これは、相関のあるノイズを独立とみなすフィットが不確かさを過小評価するという説明と整合します。ただし、これは1回の実現に基づく結果であり、統計的な保証ではありません。より厳密な検証には、多数回の乱数試行にわたるパラメータ回収の精度や信頼区間の被覆率を調べる必要がありますが、それは本入門教材の範囲を超えます。"
+msgid "`m.errors` and `res_ols_on_corr.errors` are Hesse-based parameter uncertainties from iminuit under the least-squares cost (`errordef = Minuit.LEAST_SQUARES = 1.0`), so the reported uncertainties are directly comparable. In this draw the GLS fit reports larger uncertainties on both `A` and `alpha` than the diagonal-weighted fit."
+msgstr "`m.errors` と `res_ols_on_corr.errors` は、最小二乗コスト（`errordef = Minuit.LEAST_SQUARES = 1.0`）のもとで iminuit が計算する Hesse 近似によるパラメータ不確かさであり、報告される不確かさを直接比較できます。この実現では、GLS フィットは対角重み付きフィットよりも `A` と `alpha` の両方で大きな不確かさを報告します。"
 
 #: ../../tutorials/intro_fitting.ipynb:60006
-msgid "GLS residuals: two transforms of the same residual vector"
-msgstr "GLS 残差：同じ残差ベクトルの2つの変換"
+msgid "GLS residuals from one fit"
+msgstr "1つのフィットからの GLS 残差"
 
 #: ../../tutorials/intro_fitting.ipynb:60008
-msgid "The next figure uses the same 50 synthetic observations, in the same ascending-frequency order, and the same GLS fit as above. Form the residual vector $r = y\\_obs\\_corr - y\\_gls$. The left panel divides each component by $\\sqrt{cov_{ii}}$ (that is, by `sigma_diag`). The right panel solves $L z = r$, where $L$ is the Cholesky factor of the same `cov`, using `scipy.linalg.solve_triangular`. Both panels are alternative transforms of the single residual vector $r$, not two different fits. Components are plotted against sample order 1–50 in ascending-frequency order, on dimensionless axes with shared vertical limits."
-msgstr "次の図は、上と*同じ* 50 個の合成観測を同じ周波数昇順のまま使い、*同じ* GLS フィットを使います。残差ベクトル $r = y\\_obs\\_corr - y\\_gls$ を作ります。左パネルでは各成分を $\\sqrt{cov_{ii}}$（すなわち `sigma_diag`）で割ります。右パネルでは、*同じ* `cov` の Cholesky 因子 $L$ に対して $L z = r$ を解きます（`scipy.linalg.solve_triangular` を使用）。両パネルは単一の残差ベクトル $r$ の代替的な変換であり、2つの異なるフィットではありません。成分は周波数昇順のサンプル順序 1–50 に対してプロットされ、無次元軸と共通の縦軸範囲を使います。"
-
-#: ../../tutorials/intro_fitting.ipynb:60010
-msgid "The observations `y_obs_corr` are synthetic observations drawn with the chosen covariance `cov`; because the correlated noise can be comparatively large, individual values can be negative, and their unit metadata is dimensionless. They are not actual PSD estimates."
-msgstr "観測 `y_obs_corr` は、選んだ共分散 `cov` を使って描いた合成観測です。相関ノイズは比較的大きくなり得るため、個々の値は負になり得ます。また、単位メタデータは無次元です。これらは実際の PSD 推定値ではありません。"
+msgid "The next figure shows two transforms of one residual vector from the GLS fit explained above. The residual vector is `r = y_obs_corr - y_gls` for the same 50 synthetic observations in ascending-frequency order. The left panel shows diagonal scaling by `sigma_diag`. The right panel shows Cholesky whitening with the Cholesky factor of `cov` and `scipy.linalg.solve_triangular`. The observations are synthetic with signed values and dimensionless unit metadata."
+msgstr "次の図は、上で説明した GLS フィットからの1つの残差ベクトルの2つの変換を示します。残差ベクトルは、周波数昇順の同じ50個の合成観測に対する `r = y_obs_corr - y_gls` です。左パネルは `sigma_diag` による対角スケーリングを示します。右パネルは `cov` の Cholesky 因子と `scipy.linalg.solve_triangular` による Cholesky whitening を示します。観測は符号を持つ値を持つ合成データであり、単位メタデータは無次元です。"
 
 #: ../../tutorials/intro_fitting.ipynb:60012
-msgid "The printed line checks, at runtime, that $z \\cdot z$ reproduces the GLS objective `m.fval` for the same fit: the whitening in the right panel preserves that quadratic form, so the two panels describe the same fit rather than competing fits. The left panel only rescales each $r_i$ by its marginal standard deviation. The right panel mixes each component with the earlier components through $L$, so $z_i$ depends on the ordering and on the previous residuals; do not read $z_i$ as an independent measurement at one frequency. Neither panel should be read as showing that the residuals are independent and identically distributed, that they follow any particular distribution, or that one transform fits better — in particular, a smaller RMS in one panel does not by itself mean a better fit."
-msgstr "印刷される行は、実行時に $z \\cdot z$ が同じフィットに対する GLS 目的関数 `m.fval` を再現することを確認します。右パネルの whitening はその二次形式を保つため、2つのパネルは競合するフィットではなく、同じフィットを表します。左パネルは各 $r_i$ をその周辺標準偏差でスケーリングするだけです。右パネルでは、各成分は $L$ を通じてそれ以前の成分と混ざるため、$z_i$ は順序とそれ以前の残差に依存します。$z_i$ をある1つの周波数における独立な測定として読まないでください。どちらのパネルからも、残差が独立同一分布であること、特定の分布に従うこと、あるいは一方の変換の方がよくフィットしていることを読み取ってはいけません。特に、一方のパネルで RMS が小さいこと自体は、より良いフィットを意味しません。"
+msgid "The printed line shows that zᵀz equals the existing GLS objective `m.fval` from the same fit. Each Cholesky component can depend on earlier residuals through the triangular factor."
+msgstr "印刷される行は、zᵀz が同じフィットにおける既存の GLS 目的関数 `m.fval` と等しいことを示します。各 Cholesky 成分は三角因子を通じてそれ以前の残差に依存し得ます。"
 
 #: ../../tutorials/intro_fitting.ipynb:70002 b9cfb4d426a24fcdbdabf89902512a75
 msgid "3. High-level Integration"
