@@ -553,7 +553,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/853a6440846af0b600ddf08a062faa702b04bd32">853a6440</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/2fc7af74e192348db877fe83ed0b35547f249c58">2fc7af74</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -845,7 +845,9 @@ partial corr(x,y|z): 0.00441045286025
 <p>ターゲット時系列に対して行列の各チャンネルを評価し、エッジを作成します。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">association_edges</span><span class="p">,</span> <span class="n">build_graph</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">association_edges</span><span class="p">,</span> <span class="n">build_graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeriesMatrix</span>
 
 <span class="n">matrix</span> <span class="o">=</span> <span class="n">TimeSeriesMatrix</span><span class="p">(</span>
@@ -855,14 +857,15 @@ partial corr(x,y|z): 0.00441045286025
 <span class="p">)</span>
 
 <span class="n">edges</span> <span class="o">=</span> <span class="n">association_edges</span><span class="p">(</span><span class="n">ts_x</span><span class="p">,</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;pearson&quot;</span><span class="p">,</span> <span class="n">topk</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Association edges:</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">edges</span><span class="p">)</span>
-
 <span class="n">pcorr</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">partial_correlation_matrix</span><span class="p">(</span><span class="n">shrinkage</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Partial correlation matrix:</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">pcorr</span><span class="p">)</span>
 
-<span class="c1"># If networkx is available:</span>
-<span class="n">graph</span> <span class="o">=</span> <span class="n">build_graph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Graph built successfully.&quot;</span><span class="p">)</span>
+<span class="c1"># The &quot;none&quot; backend represents the graph as an edge table.</span>
+<span class="n">graph_edges</span> <span class="o">=</span> <span class="n">build_graph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">)</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Association edges:</span><span class="se">\n</span><span class="s2"> </span><span class="si">{</span><span class="n">graph_edges</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;Partial correlation matrix:</span><span class="se">\n</span><span class="s2"> </span><span class="si">{</span><span class="n">pcorr</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+    <span class="s2">&quot;Graph representation: edge table.</span><span class="se">\n</span><span class="s2">&quot;</span>
+<span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -876,7 +879,7 @@ Partial correlation matrix:
  [[1.         0.12171043 0.64439827]
  [0.12171043 1.         0.67130111]
  [0.64439827 0.67130111 1.        ]]
-Graph built successfully.
+Graph representation: edge table.
 </pre></div>
 </div>
 </div>
@@ -1166,24 +1169,23 @@ Granger Causality Y -&gt; X (p-value): 0.0907
 <p><code class="docutils literal notranslate"><span class="pre">fastmi</span></code> は、コピュラ（Copula）定式化、プロビット（Probit）変換、およびFFTベースの密度推定に基づく高速な相互情報量（Mutual Information）推定器です。Pearson相関が見逃す可能性のある複雑な非線形依存関係を捉えることができます。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ts_y_aligned</span> <span class="o">=</span> <span class="n">ts_y</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">ts_x</span><span class="o">.</span><span class="n">sample_rate</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># x and y share the same 1 Hz sampling rate; only z needs resampling.</span>
+<span class="k">assert</span> <span class="n">ts_y</span><span class="o">.</span><span class="n">sample_rate</span> <span class="o">==</span> <span class="n">ts_x</span><span class="o">.</span><span class="n">sample_rate</span>
 <span class="n">ts_z_aligned</span> <span class="o">=</span> <span class="n">ts_z</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">ts_x</span><span class="o">.</span><span class="n">sample_rate</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
 
-<span class="n">mi_xy</span> <span class="o">=</span> <span class="n">ts_x</span><span class="o">.</span><span class="n">fastmi</span><span class="p">(</span><span class="n">ts_y_aligned</span><span class="p">,</span> <span class="n">grid_size</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
+<span class="n">mi_xy</span> <span class="o">=</span> <span class="n">ts_x</span><span class="o">.</span><span class="n">fastmi</span><span class="p">(</span><span class="n">ts_y</span><span class="p">,</span> <span class="n">grid_size</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
 <span class="n">mi_xz</span> <span class="o">=</span> <span class="n">ts_x</span><span class="o">.</span><span class="n">fastmi</span><span class="p">(</span><span class="n">ts_z_aligned</span><span class="p">,</span> <span class="n">grid_size</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mutual Information (x, y): </span><span class="si">{</span><span class="n">mi_xy</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> nats&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mutual Information (x, z): </span><span class="si">{</span><span class="n">mi_xz</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> nats&quot;</span><span class="p">)</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Mutual Information (x, y): </span><span class="si">{</span><span class="n">mi_xy</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> nats</span><span class="se">\n</span><span class="s2">&quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;Mutual Information (x, z): </span><span class="si">{</span><span class="n">mi_xz</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> nats</span><span class="se">\n</span><span class="s2">&quot;</span>
+<span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Mutual Information (x, y): 0.0195 nats
 Mutual Information (x, z): 0.0000 nats
-</pre></div>
-</div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/work/gwexpy/gwexpy/gwexpy/timeseries/_resampling.py:627: UserWarning: resample() rate matches current sample_rate (1.0 Hz), returning input data unmodified; please double-check your parameters
-  result = BaseTimeSeries.resample(
 </pre></div>
 </div>
 </div>
