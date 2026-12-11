@@ -462,7 +462,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/20dff2fe8900ca321f7b7a64919ea3e77e53d6be">20dff2fe</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/3990bea67dbb3c7e4810bce09b7bbfb72e4c3c6a">3990bea6</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -635,10 +635,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.noise.wave</span><span class="w"> </span><span class="kn">import</span> <span class="n">colored</span>
 
 <span class="c1"># Generate 10 seconds of pink noise (seed fixed for a reproducible realization)</span>
-<span class="n">data</span> <span class="o">=</span> <span class="n">colored</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">exponent</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mf">1e-21</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">asd_at_1hz</span> <span class="o">=</span> <span class="mf">1e-21</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">colored</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">exponent</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="n">asd_at_1hz</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">power_law</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">A</span> <span class="o">*</span> <span class="n">f</span><span class="o">**</span><span class="n">alpha</span>
+<span class="c1"># Fit the amplitude as a ratio to the injected PSD at 1 Hz.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">power_law</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">amplitude_ratio</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">asd_at_1hz</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">amplitude_ratio</span> <span class="o">*</span> <span class="n">f</span><span class="o">**</span><span class="n">alpha</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">fit_bootstrap_spectrum</span><span class="p">(</span>
     <span class="n">data</span><span class="p">,</span>
@@ -646,14 +648,14 @@
     <span class="n">freq_range</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
     <span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
     <span class="n">overlap</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
-    <span class="n">initial_params</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;A&quot;</span><span class="p">:</span> <span class="mf">1e-21</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">},</span>
+    <span class="n">initial_params</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;amplitude_ratio&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">},</span>
     <span class="n">plot</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/11fa53e609feb0ad48ec3db86e80c5ef448a493310f4d29d4aac34cdbd7eec8a.png" src="../_images/11fa53e609feb0ad48ec3db86e80c5ef448a493310f4d29d4aac34cdbd7eec8a.png" />
+<img alt="../_images/0f495d610b21d4a780c8a52a8eebef063e9a845d1c7cb0aef2ffd8520b6ca1d9.png" src="../_images/0f495d610b21d4a780c8a52a8eebef063e9a845d1c7cb0aef2ffd8520b6ca1d9.png" />
 </div>
 </div>
 </section>
@@ -669,6 +671,10 @@
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">assert</span> <span class="s2">&quot;A&quot;</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">params</span>
+<span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">minuit</span><span class="o">.</span><span class="n">valid</span>
+<span class="c1"># Check the recovered PSD slope for this seeded pink-noise realization.</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s2">&quot;alpha&quot;</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;alpha&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">result</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s2">&quot;alpha&quot;</span><span class="p">]</span>
 <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">reduced_chi2</span> <span class="o">&gt;</span> <span class="mi">0</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Validation successful!&quot;</span><span class="p">)</span>
 </pre></div>
