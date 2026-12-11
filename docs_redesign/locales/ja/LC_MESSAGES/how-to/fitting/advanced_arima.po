@@ -191,8 +191,8 @@ msgid "Subtracting fitted values from the fitted series gives in-sample residual
 msgstr "フィットに使った系列からフィット値を引くことで、この合成例の標本内残差 $x_r = x - \\hat{x}$ を得ます。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:210002
-msgid "To compare correlations before and after fitting, we calculate the same `statsmodels` sample ACF for the original series and the in-sample residuals. The calculation uses all 10,240 samples and positive lags 1 through 64. The horizontal axis shows elapsed lag time in milliseconds from the returned sampling interval. The vertical axis is dimensionless. The figure is a diagnostic for this fit at these short lags."
-msgstr "フィット前後の相関を比べるため、元の系列と標本内残差に同じ `statsmodels` 標本 ACF を計算します。計算には 10240 点すべてを使い、正のラグ 1 から 64 を表示します。横軸は返されたサンプリング間隔から換算した経過ラグ時間 [ms] です。縦軸は無次元です。この図はこのフィットを短いラグで診断します。"
+msgid "The sample autocorrelation function (ACF) compares the original series and the residuals at lags 1–64. Both estimates use all 10,240 samples with the same `statsmodels` settings. The returned sampling interval converts lag to milliseconds. The ACF is dimensionless. The printed lag-1 values and plotted curves describe the short-lag behavior of this in-sample fit."
+msgstr "標本自己相関関数 (ACF) は元の系列と残差をラグ 1–64 で比べます。両方の推定には 10240 点すべてを使い、同じ `statsmodels` 設定を用います。返されたサンプリング間隔がラグをミリ秒へ換算します。ACF は無次元です。出力されるラグ 1 の値とプロット曲線は、この標本内フィットの短いラグでの振る舞いを表します。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:220002
 #: 389872def2b84d7bafcfd9bcdc39dc77
