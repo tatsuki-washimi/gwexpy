@@ -69,7 +69,7 @@ msgstr "1つのフィットからの GLS 残差"
 
 #: ../../tutorials/intro_fitting.ipynb:60008
 msgid "The next figure shows two transforms of one residual vector from the GLS fit explained above. The residual vector is `r = y_obs_corr - y_gls` for the same 50 synthetic observations in ascending-frequency order. The left panel shows diagonal scaling by `sigma_diag`. The right panel shows Cholesky whitening with the Cholesky factor of `cov` and `scipy.linalg.solve_triangular`. The observations are synthetic with signed values and dimensionless unit metadata."
-msgstr "次の図は、上で説明した GLS フィットからの1つの残差ベクトルの2つの変換を示します。残差ベクトルは、周波数昇順の同じ50個の合成観測に対する `r = y_obs_corr - y_gls` です。左パネルは `sigma_diag` による対角スケーリングを示します。右パネルは `cov` の Cholesky 因子と `scipy.linalg.solve_triangular` による Cholesky whitening を示します。観測は符号を持つ値を持つ合成データであり、単位メタデータは無次元です。"
+msgstr "次の図は、上で説明した GLS フィットからの1つの残差ベクトルの2つの変換を示します。残差ベクトルは、周波数昇順の同じ50個の合成観測に対する `r = y_obs_corr - y_gls` です。左パネルは `sigma_diag` による対角スケーリングを示します。右パネルは `cov` の Cholesky 因子と `scipy.linalg.solve_triangular` による Cholesky ホワイトニングを示します。観測は符号を持つ値を持つ合成データであり、単位メタデータは無次元です。"
 
 #: ../../tutorials/intro_fitting.ipynb:60012
 msgid "The printed line shows that zᵀz equals the existing GLS objective `m.fval` from the same fit. Each Cholesky component can depend on earlier residuals through the triangular factor."
