@@ -552,7 +552,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/75ccec366f1a1f91f42f904c3619445e820de00c">75ccec36</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/2164d4cbe59494c94d4ed727baed3afa988e0e56">2164d4cb</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -570,7 +570,7 @@
 <p>The <code class="docutils literal notranslate"><span class="pre">find_peaks</span></code> method returns the following two items:</p>
 <ul class="simple">
 <li><p><strong>Peak Series</strong>: A new Series object containing only the peak points</p></li>
-<li><p><strong>Properties</strong>: A dictionary of peak properties (such as prominence and width) returned by scipy</p></li>
+<li><p><strong>Properties</strong>: A dictionary of peak properties returned by scipy for the requested conditions, for example prominence or width when requested</p></li>
 </ul>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -624,8 +624,8 @@
 </div>
 </div>
 </section>
-<section id="constraints-using-physical-units-distance-width">
-<span id="2-constraints-using-physical-units-distance--width"></span><h2>2. Constraints Using Physical Units (Distance &amp; Width)<a class="headerlink" href="#constraints-using-physical-units-distance-width" title="Link to this heading">#</a></h2>
+<section id="constraints-using-physical-units-distance">
+<span id="2-constraints-using-physical-units-distance"></span><h2>2. Constraints Using Physical Units (Distance)<a class="headerlink" href="#constraints-using-physical-units-distance" title="Link to this heading">#</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">dist_constraint</span> <span class="o">=</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span>
@@ -651,6 +651,56 @@
 </div>
 </div>
 </div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Zoom on the two close seeded pairs after the 20 Hz distance constraint</span>
+<span class="n">retained_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">peaks</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">peaks_adv</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="n">excluded_peaks</span> <span class="o">=</span> <span class="n">peaks</span><span class="p">[</span><span class="o">~</span><span class="n">retained_mask</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+    <span class="n">axes</span><span class="p">,</span>
+    <span class="p">[(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">70.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">110.0</span><span class="p">,</span> <span class="mf">135.0</span><span class="p">)],</span>
+    <span class="p">[</span><span class="s2">&quot;50 and 60 Hz pair&quot;</span><span class="p">,</span> <span class="s2">&quot;120 and 125 Hz pair&quot;</span><span class="p">],</span>
+<span class="p">):</span>
+    <span class="n">in_window</span> <span class="o">=</span> <span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;=</span> <span class="n">lo</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">spec</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">in_window</span><span class="p">],</span>
+        <span class="n">spec</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">in_window</span><span class="p">],</span>
+        <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Spectrum&quot;</span><span class="p">,</span>
+        <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">cand</span><span class="p">,</span> <span class="n">marker</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">peaks_adv</span><span class="p">,</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="s2">&quot;orange&quot;</span><span class="p">,</span> <span class="s2">&quot;Retained after distance&quot;</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">excluded_peaks</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="s2">&quot;red&quot;</span><span class="p">,</span> <span class="s2">&quot;Excluded by distance&quot;</span><span class="p">),</span>
+    <span class="p">]:</span>
+        <span class="n">sel</span> <span class="o">=</span> <span class="p">(</span><span class="n">cand</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;=</span> <span class="n">lo</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">cand</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">sel</span><span class="p">):</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                <span class="n">cand</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span>
+                <span class="n">cand</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span>
+                <span class="n">marker</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+                <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Amplitude [V/Hz]&quot;</span><span class="p">)</span>
+<span class="n">handles</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_legend_handles_labels</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;Close pairs after a 20 Hz distance constraint&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.94</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/d35f302c663c19af6199d11a9fdc37d92a1bcbae493a887c196a2f6c3b83a8c5.png" src="../../_images/d35f302c663c19af6199d11a9fdc37d92a1bcbae493a887c196a2f6c3b83a8c5.png" />
+</div>
+</div>
+<p>The zoom shows the seeded close pairs at 50/60 Hz and 120/125 Hz on a common amplitude axis. Orange circles are the threshold candidates retained after the 20 Hz distance constraint, and red crosses are the threshold candidates excluded by that constraint. The 60 Hz and 120 Hz peaks remain in these two windows, while the 300 Hz peak lies outside both windows.</p>
+<p>The default <code class="docutils literal notranslate"><span class="pre">find_peaks</span></code> method uses the absolute amplitude. The threshold is the required vertical difference between a candidate and each adjacent sample, so a candidate must stand at least 0.5 V/Hz above both neighbors. The current wrapper converts the 20 Hz distance to samples by dividing the distance in the axis unit by the 0.5 Hz spacing and truncating the result with <code class="docutils literal notranslate"><span class="pre">int</span></code>, giving 40 samples, and candidates closer than that distance are resolved in favor of the larger peak amplitude. That leaves 60, 120 and 300 Hz in the full spectrum.</p>
 </section>
 <section id="peak-detection-in-timeseries">
 <span id="3-peak-detection-in-timeseries"></span><h2>3. Peak Detection in TimeSeries<a class="headerlink" href="#peak-detection-in-timeseries" title="Link to this heading">#</a></h2>
@@ -667,12 +717,12 @@
 
 <span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">ts_data</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;counts&quot;</span><span class="p">)</span>
 
-<span class="c1"># Ignore consecutive pulses within 0.1 seconds</span>
+<span class="c1"># Apply a nominal 0.1-second distance constraint</span>
 <span class="n">peaks_t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">find_peaks</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">peaks_t</span><span class="p">,</span> <span class="s2">&quot;v&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Detected pulses (&gt;100ms apart)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">peaks_t</span><span class="p">,</span> <span class="s2">&quot;v&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Detected pulses&quot;</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Pulse Detection in TimeSeries&quot;</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Raw Counts&quot;</span><span class="p">)</span>
@@ -682,9 +732,10 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/a8bfb11b65cb1587fd98e04117d3838a3c75263c0310839dd80c7ad2721c582e.png" src="../../_images/a8bfb11b65cb1587fd98e04117d3838a3c75263c0310839dd80c7ad2721c582e.png" />
+<img alt="../../_images/0f0f3107db173f2c0ec46b855181ce4c2b37a0b9d3f6b1894a3a343584a05837.png" src="../../_images/0f0f3107db173f2c0ec46b855181ce4c2b37a0b9d3f6b1894a3a343584a05837.png" />
 </div>
 </div>
+<p>The time-domain search uses <code class="docutils literal notranslate"><span class="pre">distance=0.1</span> <span class="pre">*</span> <span class="pre">u.s</span></code>. At a sample rate of 1024 Hz the current conversion truncates 0.1 s to 102 samples, about 99.6 ms. The retained pulses are at 0.5 s and about 1.2 s. The pulse placed at the nominal 0.55 s position is sample 563, at 0.5498046875 s, only 51 samples or about 49.8 ms after the 0.5 s pulse, and is suppressed by the distance condition.</p>
 </section>
 </section>
 
@@ -737,7 +788,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peak-detection-in-frequencyseries">1. Peak Detection in FrequencySeries</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#constraints-using-physical-units-distance-width">2. Constraints Using Physical Units (Distance &amp; Width)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#constraints-using-physical-units-distance">2. Constraints Using Physical Units (Distance)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peak-detection-in-timeseries">3. Peak Detection in TimeSeries</a></li>
 </ul>
   </nav></div>
