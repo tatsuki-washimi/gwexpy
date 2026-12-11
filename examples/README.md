@@ -49,7 +49,7 @@ Published/public versions already exist for the following duplicated case studie
 - `case_noise_budget.ipynb`
 - `case_transfer_function.ipynb`
 
-- **[case_signal_extraction.ipynb](case-studies/case_signal_extraction.ipynb)**: Extracting weak signals from noisy backgrounds using whitening and filtering.
+- **[case_signal_extraction.ipynb](case-studies/case_signal_extraction.ipynb)**: Extracting a weak tone from synthetic white noise using spectral analysis and bandpass filtering.
 - **[case_trend_analysis.ipynb](case-studies/case_trend_analysis.ipynb)**: Monitoring long-term stability and detecting impulsive glitches.
 - **[case_active_damping.ipynb](case-studies/case_active_damping.ipynb)**: Control system analysis and noise suppression verification.
 - **[case_noise_budget.ipynb](case-studies/case_noise_budget.ipynb)**: Multi-channel correlation analysis and noise projection.

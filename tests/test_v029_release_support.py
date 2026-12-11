@@ -177,12 +177,14 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
     # current review scope; do not change the historical release's reviewed lanes.
     current_documentation_paths = {
         "SUPPORTED_IO_MATRIX.md",
+        "examples/README.md",
         "examples/basic-new-methods/intro_FrequencySeriesMatrix.ipynb",
         "examples/basic-new-methods/intro_time-operations.ipynb",
         "examples/case-studies/case_active_damping.ipynb",
         "examples/case-studies/case_bootstrap_spectral.ipynb",
         "examples/case-studies/case_lockin_detection.ipynb",
         "examples/case-studies/case_response_analysis.ipynb",
+        "examples/case-studies/case_signal_extraction.ipynb",
         "examples/case-studies/case_transfer_function.ipynb",
     }
     uncovered = {
