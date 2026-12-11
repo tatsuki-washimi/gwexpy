@@ -39,8 +39,8 @@ msgid "Time-domain preview of the fixture"
 msgstr "フィクスチャの時間領域プレビュー"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:30004
-msgid "The next figure shows the first 1024 samples of the stationary broadband fixture. Elapsed time runs from 0 s to 1023/1024 s. The upper panel shows input voltage in V and the lower panel shows displacement in m, with separate vertical scales and a shared elapsed-time axis. The same fixture supplies the input and output series used for the transfer-function and coherence estimates in the sections that follow."
-msgstr "次の図は定常ブロードバンドフィクスチャの最初の 1024 サンプルを示します。経過時間は 0 s から 1023/1024 s です。上のパネルは入力電圧 [V] を示し、下のパネルは変位 [m] を示します。縦軸はパネルごとに独立で、横軸の経過時間を共有します。同じフィクスチャが後の節の伝達関数推定とコヒーレンス推定に使う入出力系列を与えます。"
+msgid "The next figure shows the first 1024 samples of the stationary broadband input and simulated response. The output starts from zero initial conditions. Elapsed time runs from 0 s to 1023/1024 s. The upper panel shows input voltage in V and the lower panel shows displacement in m, with separate vertical scales and a shared elapsed-time axis. The same input and simulated response supply the transfer-function and coherence estimates in the sections that follow."
+msgstr "次の図は定常ブロードバンド入力とシミュレーションした応答の最初の 1024 サンプルを示します。出力はゼロの初期条件から始まります。経過時間は 0 s から 1023/1024 s です。上のパネルは入力電圧 [V] を示し、下のパネルは変位 [m] を示します。縦軸はパネルごとに独立で、横軸の経過時間を共有します。同じ入力とシミュレーションした応答が後の節の伝達関数推定とコヒーレンス推定を与えます。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:40002
 #: 82a0cc05d3d348d3b8678adcf615739f
@@ -81,9 +81,9 @@ msgstr "3\\. 測定とモデルを比較する"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80004
 #: 19ad10e74a5442c5a97f964772880b69
-msgid "The top panel compares measured and fitted magnitudes in m/V. The curves match closely around the resonance, which checks the peak location and width in the fitted band."
-msgstr "上のパネルは測定した大きさとフィットした大きさ m/V を比較します。曲線は共振付近でよく一致し、フィット帯域でのピーク位置と幅を確認します。"
+msgid "The top panel compares the response estimate from the simulated data with fitted magnitudes in m/V. The curves match closely around the resonance, which checks the peak location and width in the fitted band."
+msgstr "上のパネルはシミュレーションしたデータからの応答推定とフィットした大きさ m/V を比較します。曲線は共振付近でよく一致し、フィット帯域でのピーク位置と幅を確認します。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80006
-msgid "The bottom panel compares unwrapped phase. Phase agreement near the resonance is a diagnostic check. The measured lag grows at higher frequencies, consistent with the discretely simulated plant compared with the continuous fitted model. Near the resonance some estimation and model difference remains."
-msgstr "下のパネルはアンラップした位相を比較します。共振近くの位相一致は診断的な確認です。測定した遅れはより高い周波数で大きくなり、連続時間のフィットモデルと比較した離散時間シミュレーションのプラントと整合します。共振近傍でも推定とモデルの差は残ります。"
+msgid "The bottom panel compares unwrapped phase. Phase agreement near the resonance is a diagnostic check. The simulated response lag grows at higher frequencies, consistent with the discretely simulated plant compared with the continuous fitted model. Near the resonance some estimation and model difference remains."
+msgstr "下のパネルはアンラップした位相を比較します。共振近くの位相一致は診断的な確認です。シミュレーションした応答の遅れはより高い周波数で大きくなり、連続時間のフィットモデルと比較した離散時間シミュレーションのプラントと整合します。共振近傍でも推定とモデルの差は残ります。"
