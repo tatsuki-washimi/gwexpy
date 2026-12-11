@@ -182,6 +182,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
         "examples/case-studies/case_active_damping.ipynb",
         "examples/case-studies/case_bootstrap_spectral.ipynb",
         "examples/case-studies/case_lockin_detection.ipynb",
+        "examples/case-studies/case_response_analysis.ipynb",
         "examples/case-studies/case_transfer_function.ipynb",
     }
     uncovered = {
