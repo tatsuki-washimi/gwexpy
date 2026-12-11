@@ -26,19 +26,13 @@ msgstr "制御解析: 実測応答からのプラントモデリング"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:20002
 #: 6aa48a1a4b4840b6952309524b29bbba
-msgid ""
-"This notebook promotes the legacy system-identification example into the "
-"public tutorial set. The modeling step matters because a controller should "
-"be designed against the part of the response that is both **physically "
-"meaningful** and **measured with high coherence**."
-msgstr ""
-"この notebook は legacy の system identification 例を公開 docs "
-"用に整理したものです。大切なのは、**高コヒーレンスで物理的に意味のある帯域だけを使ってモデルを当てる** ことです。"
+msgid "This notebook promotes the legacy system-identification example into the public tutorial set. The modeling step matters because a controller should be designed against the part of the response that is both **physically meaningful** and **measured with high coherence**."
+msgstr "この notebook は legacy の system identification 例を公開 docs 用に整理したものです。大切なのは、**高コヒーレンスで物理的に意味のある帯域だけを使ってモデルを当てる** ことです。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:20004
 #: 0ba7079db89b495ab696bb47acd9c296
-msgid "We regenerate a resonant plant with a stationary broadband input. The displacement response divided by the input voltage has the physical unit m/V. The package returns dimensionless unit metadata for this computed ratio. For this synthetic fixture, the input is in volts and the output is in metres, so the plotted magnitude represents the physical ratio in m/V. We estimate the transfer function, select bins from 1 to 200 Hz with coherence at least 0.9, and fit a compact second-order model to the magnitude at those selected bins. The phase enters the comparison after the fit as a diagnostic quantity. Coherence describes the strength of the linear relation between the input and output spectra in each frequency bin. Values close to unity support the selected bins for this fit, and the resonance model with its phase comparison gives the physical interpretation."
-msgstr "ここでは定常なブロードバンド入力で共振プラントを再生成します。変位応答を入力電圧で割った比は物理量として単位 m/V を持ちます。この計算された比について package が返す単位 metadata は無次元です。この合成フィクスチャでは入力はボルト、出力はメートルで表されるため、プロットされる大きさは物理的な比 m/V を表します。伝達関数を推定し、1～200 Hz でコヒーレンスが 0.9 以上のビンを選んで、その選ばれたビンの大きさだけから 2 次モデルを当てます。位相はフィット後の診断量として比較に入ります。コヒーレンスは各周波数ビンにおける入出力スペクトル間の線形関係の強さを示します。1 に近い値はこのフィットの選択ビンを支えます。共振モデルと位相比較が物理的な解釈を与えます。"
+msgid "We regenerate a resonant plant with a stationary broadband input in volts. The output displacement in metres gives a transfer-function ratio with the physical unit m/V. The sections below preview the fixture in time, select a coherent frequency band, fit the magnitude with a second-order resonator, and compare the fitted model with the measurement in magnitude and phase."
+msgstr "ここでは入力電圧ボルトで表される定常ブロードバンド入力により共振プラントを再生成します。出力変位はメートルで表され、伝達関数の比は物理単位 m/V を持ちます。以下の節ではフィクスチャを時間領域で確認し、コヒーレンスの高い周波数帯を選び、大きさで2次共振モデルを当て、大きさと位相でモデルと測定を比較します。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:30002
 msgid "Time-domain preview of the fixture"
@@ -63,8 +57,8 @@ msgid "The plot below shows the measured coherence (dimensionless) against frequ
 msgstr "下の図は、測定コヒーレンス（無次元）を周波数 [Hz] に対して示します。オレンジ色の点は `mask` で選択され `f_fit` に入る周波数ビンそのものです。条件は 1～200 Hz かつコヒーレンス 0.9 以上で、ガイド線は同じ周波数範囲としきい値を示します。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:40008
-msgid "High coherence shows a strong linear relation between the input and output spectra in a bin. High coherence alone gives a limited basis for interpreting the resonance parameters. The selected bins supply the magnitude values used in the fit in the next section."
-msgstr "高いコヒーレンスは、そのビンにおける入出力スペクトル間の強い線形関係を示します。高いコヒーレンスだけでは共振パラメータの解釈の根拠は限られます。選ばれたビンが次の節のフィットで使う大きさの値を与えます。"
+msgid "High coherence shows a strong linear relation between the input and output spectra in a bin. High coherence alone gives a limited basis for interpreting the resonance parameters or physical validity. It gives no causal conclusion. The selected bins supply the magnitude values used in the fit in the next section."
+msgstr "高いコヒーレンスは、そのビンにおける入出力スペクトル間の強い線形関係を示します。高いコヒーレンスだけでは共振パラメータや物理的な妥当性の解釈の根拠は限られます。因果的な結論は得られません。選ばれたビンが次の節のフィットで使う大きさの値を与えます。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:60002
 #: 2b2413972bd541a2bbcf9398af08f093
@@ -73,14 +67,12 @@ msgstr "2\\. 共振モデルを当てる"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:60004
 #: 5ac627bc746e4b899e1c86ca4cf3d900
-msgid ""
-"The fitted parameters have direct physical meaning: gain sets actuation "
-"scale, `f0` gives the resonance frequency, and `Q` gives the damping width."
-msgstr "フィットで得たいのはゲイン、共振周波数 `f0`、減衰幅を表す `Q` で、どれも制御設計にそのまま効くパラメータです。"
+msgid "The fitted parameters have direct meanings in this model. Gain `K` sets the low-frequency magnitude scale. Frequency `f0` is the natural-frequency parameter and lies near the amplitude peak for this high-`Q` case. `Q` is a dimensionless damping and width parameter for the resonance."
+msgstr "フィットパラメータはこのモデルで直接の意味を持ちます。ゲイン `K` は低周波での大きさのスケールを定めます。周波数 `f0` は固有周波数パラメータで、この高い `Q` の場合には振幅ピークの近くに位置します。`Q` は共振の減衰と幅を表す無次元パラメータです。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:60006
-msgid "The curve fit uses magnitude values at the selected bins from 1 to 200 Hz with coherence at least 0.9. The returned transfer-function series carries dimensionless unit metadata. The fitted magnitude represents the physical ratio in m/V for this synthetic displacement per input voltage. Phase values take no part in this fit. The phase comparison in the next section checks the fitted resonance against the measured phase."
-msgstr "曲線フィットは、1～200 Hz でコヒーレンスが 0.9 以上の選ばれたビンにおける大きさの値を使います。返される伝達関数系列の単位 metadata は無次元です。フィットされた大きさは、この合成フィクスチャにおける入力電圧あたりの変位という物理的な比 m/V を表します。位相値はこのフィットには入りません。次の節の位相比較は、フィットされた共振と測定した位相を照合します。"
+msgid "The curve fit uses magnitude values at the selected bins from 1 to 200 Hz with coherence at least 0.9. The returned transfer-function series carries dimensionless unit metadata. The fitted magnitude represents the physical ratio in m/V for this synthetic displacement per input voltage. Phase values take no part in this fit."
+msgstr "曲線フィットは、1～200 Hz でコヒーレンスが 0.9 以上の選ばれたビンにおける大きさの値を使います。返される伝達関数系列の単位 metadata は無次元です。フィットされた大きさは、この合成フィクスチャにおける入力電圧あたりの変位という物理的な比 m/V を表します。位相値はこのフィットには入りません。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80002
 #: 201d84d306894890b75ee56f7812cdb1
@@ -89,9 +81,9 @@ msgstr "3\\. 測定とモデルを比較する"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80004
 #: 19ad10e74a5442c5a97f964772880b69
-msgid "A credible plant model matches the peak location and the width of the measured resonance across the fitted band."
-msgstr "信頼できるプラントモデルは、フィットした帯域全体で測定された共振のピーク位置と幅を再現します。"
+msgid "The top panel compares measured and fitted magnitudes in m/V across the fitted 1 to 200 Hz range. The dashed curve gives the fitted magnitude. Agreement near the resonance peak checks the peak location and width for the low-frequency gain `K`, the natural-frequency parameter `f0`, and the width parameter `Q`."
+msgstr "上のパネルはフィット範囲 1～200 Hz における測定した大きさとフィットした大きさ m/V を比較します。破線はフィットされた大きさを示します。共振ピーク近くの一致は、低周波ゲイン `K`、固有周波数パラメータ `f0`、幅パラメータ `Q` についてピーク位置と幅を確認します。"
 
 #: ../../how-to/control/advanced_control_modeling.ipynb:80006
-msgid "The dashed curve in the magnitude panel shows the fitted magnitude in m/V. The fit used magnitude values at the selected bins from 1 to 200 Hz with coherence at least 0.9. The phase panel compares the measured phase with the fitted model phase as a diagnostic check after the magnitude fit. Agreement in peak location, width, and phase rotation supports use of the model for controller design in this frequency band."
-msgstr "大きさのパネルの破線は単位 m/V で表したフィットされた大きさを示します。フィットは 1～200 Hz でコヒーレンスが 0.9 以上の選ばれたビンの大きさの値を使いました。位相パネルは、大きさフィット後の診断として、測定した位相とフィットモデルの位相を比較します。ピーク位置、幅、位相回転の一致は、この周波数帯域における制御設計へのモデルの使用を支えます。"
+msgid "The bottom panel compares unwrapped measured phase with fitted model phase. Both curves are continuous in this display. Phase agreement near the resonance provides a diagnostic check on the fitted resonance. Differences grow at higher frequencies within the displayed range. The plant simulation uses a discrete-time system. The fitted model uses a continuous second-order transfer function. The increasing lag at higher frequencies is consistent with a sampled zero-order-hold fixture compared with a continuous model. Near the resonance the measured and fitted phases retain some estimation and model difference. This comparison gives diagnostic information for this synthetic example. Controller design readiness and causal or physical validity require evidence beyond coherence values and this single comparison plot."
+msgstr "下のパネルはアンラップした測定位相とフィットモデルの位相を比較します。この表示では両曲線は連続です。共振近くの位相一致はフィットされた共振への診断的な確認を与えます。表示範囲内の高い周波数では差が大きくなります。プラントのシミュレーションは離散時間系を使います。フィットモデルは連続時間の2次伝達関数を使います。より高い周波数での遅れの増大は、連続時間モデルと比較したサンプル化されたゼロ次ホールド保持フィクスチャと整合します。共振付近でも測定位相とフィット位相には推定とモデルの差が残ります。この比較はこの合成例への診断情報を与えます。制御器設計の準備性や因果性・物理的な妥当性には、コヒーレンス値とこの1つの比較図を超える証拠が必要です。"
