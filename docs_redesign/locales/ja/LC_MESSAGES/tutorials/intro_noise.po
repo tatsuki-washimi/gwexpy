@@ -118,9 +118,16 @@ msgstr "5\\. ケーススタディ：簡単なノイズバジェット"
 #: ../docs_redesign/tutorials/intro_noise.ipynb:120004
 #: 72e9e5fb7b804c2dbfdebfc4bc183c3f
 msgid ""
-"Combine multiple noise sources (seismic, thermal, shot noise) to create a "
-"total noise budget."
-msgstr "複数のノイズ源（地震、熱、ショットノイズ）を組み合わせて、合計ノイズバジェットを作成します。"
+"Combine two noise sources (seismic and shot noise) to create a total noise budget. "
+"This synthetic two-component model assumes zero cross terms. "
+"The seismic ASD varies as $f^{-2}$ and the shot ASD is constant in this model. "
+"The squared total ASD is therefore the sum of the squared component ASDs. "
+"The fraction panel shows the two dimensionless PSD fractions. "
+"The fractions sum to one at every plotted frequency. "
+"The dashed line marks equal fractions of 0.5. "
+"The dotted line and marker show the equality frequency. "
+"That frequency comes from log-log interpolation of the PSD ratio between the adjacent bracketing bins."
+msgstr "2つのノイズ源（地震ノイズとショットノイズ）を組み合わせて、合計ノイズバジェットを作成します。この合成2成分モデルでは、交差項がゼロであると仮定します。地震 ASD は $f^{-2}$ のように変化し、ショット ASD はこのモデルでは一定です。したがって、合計 ASD の二乗は成分 ASD の二乗の和です。割合のパネルでは、2つの無次元 PSD 割合を示します。割合は、プロットしたすべての周波数で合計が 1 になります。破線は等しい割合 0.5 を示します。点線とマーカーは等値周波数を示します。その周波数は、PSD 比が 1 を挟む隣り合う2つのビンの間を対数-対数補間して得られます。"
 
 #: ../docs_redesign/tutorials/intro_noise.ipynb:140002
 #: c7c4bd02c39247ad83000fbde461cb59
@@ -140,13 +147,12 @@ msgstr ""
 #: ../docs_redesign/tutorials/intro_noise.ipynb:140005
 #: 134d8ba95b0946f2a971680d46442d0c
 msgid ""
-"**Reading synthetic components as independent just because they were "
-"generated separately**: when you combine seismic, thermal, and shot-noise-"
-"like terms, the total curve is a modeling construction, not evidence that "
-"real detector subsystems are separable that way."
+"**Synthetic components and physical source relationships**: "
+"the model fixes the seismic and shot-noise-like component curves and the cross terms. "
+"Physical source relationships in measured data depend on cross spectra."
 msgstr ""
-"**別々に生成した成分をそのまま独立な物理源だと読むこと**: "
-"地震・熱・ショットノイズを合成した合計曲線は、数値モデルの例であり、実機で同じ分離が観測的に確立していることを意味しません。"
+"**合成成分と物理的な源の関係**: "
+"モデルは、地震ノイズとショットノイズ様の2つの成分曲線と交差項を固定します。測定データにおける物理的な源の関係は、クロススペクトルに依存します。"
 
 #: ../docs_redesign/tutorials/intro_noise.ipynb:140006
 #: 2ac3f41e9752459abe549d84ba9fffad
