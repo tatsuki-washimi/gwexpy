@@ -14,7 +14,13 @@ Two workflows use this harness:
 Safety invariants enforced here:
 
 * Snapshots are hardcoded full SHAs of already-merged commits; dispatch
-  inputs can only select among them, never supply arbitrary code.
+  inputs can only select among them, never supply arbitrary code.  The
+  one extra choice, ``head``, selects the dispatched protected-``main``
+  HEAD itself (``github.sha``, from the trusted context, not an input).
+  A ``head`` seed is then accepted only by a ``head`` trial dispatched on
+  the very same commit: seed source == REST producer head == trial study
+  == trial harness HEAD (``dispatch-head`` binding).  The original
+  ``fixed-1037`` binding for #1038/#1039 is unchanged.
 * The harness is checked out separately from the study source and only
   harness code (from the dispatched ``main`` ref) drives the trial.  The
   study checkout is the snapshot under test.
@@ -68,6 +74,14 @@ SNAPSHOTS = {
     "1039": "876d1c211d3eb75317160dd66df7095c76508083",
 }
 TRIAL_SNAPSHOTS = ("1038", "1039")
+# Pseudo-snapshot selecting the dispatched protected-main HEAD itself
+# (``github.sha``).  Seed and trial are then bound to one identical SHA:
+# seed source == REST producer head == trial study == trial harness HEAD.
+HEAD_SNAPSHOT = "head"
+FIXED_BINDING = "fixed-1037"
+HEAD_BINDING = "dispatch-head"
+SEED_BINDINGS = (FIXED_BINDING, HEAD_BINDING)
+FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 # Conservative cross-run reuse exclusions (17 books, by notebook stem).
 # These books use time/host/temp paths, randomness, or write/read sidecar
@@ -564,7 +578,10 @@ def extract_seed_bundle(
     seed_out: Path,
     producer: dict[str, Any],
     build_json: Path | None,
+    source_kind: str = FIXED_BINDING,
 ) -> dict[str, Any]:
+    if source_kind not in SEED_BINDINGS:
+        raise ValueError(f"unknown seed source kind: {source_kind!r}")
     # A seed may only be extracted from a verified all-miss cold build;
     # otherwise the producer must not upload an artifact at all.
     if build_json is not None and build_json.is_file():
@@ -573,6 +590,14 @@ def extract_seed_bundle(
             raise SystemExit(
                 "cold seed classification check failed: " + "; ".join(cold_problems)
             )
+    source_revision = git_head(study_root)
+    # A dispatch-head seed is valid only when the study source *is* the
+    # producer run's dispatched main HEAD (one SHA for source and harness).
+    if source_kind == HEAD_BINDING and source_revision != producer.get("head_sha"):
+        raise SystemExit(
+            f"dispatch-head seed source {source_revision!r} is not the producer "
+            f"dispatched head {producer.get('head_sha')!r}"
+        )
     cache_dir = discover_cache_dir(docs_src)
     executed = executed_map(cache_dir, docs_src)
     docs_root = study_root / "docs_redesign"
@@ -602,7 +627,7 @@ def extract_seed_bundle(
         "schema": SEED_SCHEMA,
         "fp_schema": FP_SCHEMA,
         "producer": producer,
-        "source": {"revision": git_head(study_root), "ref": "main"},
+        "source": {"revision": source_revision, "ref": "main", "kind": source_kind},
         "common_fingerprint": fingerprint,
         "excluded_stems": list(EXCLUDED_STEMS),
         "books": books,
@@ -720,10 +745,19 @@ def verify_seed_bindings(
     seed_ancestor_of_harness_head: bool,
     study_ancestor_of_harness_head: bool,
     run_head_ancestor_of_harness_head: bool,
+    binding: str = FIXED_BINDING,
 ) -> list[str]:
-    """Bind manifest, REST producer run, and hardcoded snapshots.
+    """Bind the manifest and REST producer run to the selected study revision.
 
-    Two different SHAs are involved and must not be conflated:
+    ``binding`` is chosen by the *consumer's* own dispatch input, never by
+    the manifest.  ``fixed-1037`` (default) keeps the original contract
+    below.  ``dispatch-head`` instead requires a single identical SHA:
+    manifest source revision == REST-verified producer ``run.head_sha`` ==
+    trial study SHA == consumer harness HEAD, and the manifest must
+    declare ``source.kind == "dispatch-head"``.  All other producer/REST
+    checks apply unchanged in both bindings.
+
+    For the fixed-1037 binding, the following SHAs have distinct roles:
 
     * ``producer.head_sha`` / REST ``run.head_sha``: the dispatched
       ``main`` HEAD (harness revision) of the producer run.  This is
@@ -737,6 +771,8 @@ def verify_seed_bindings(
     HEAD (protected-history membership).  Ancestry booleans are computed
     by the caller with a full-history harness checkout.
     """
+    if binding not in SEED_BINDINGS:
+        raise ValueError(f"unknown seed binding: {binding!r}")
     errors: list[str] = []
     if manifest.get("schema") != SEED_SCHEMA:
         errors.append(f"unexpected seed schema: {manifest.get('schema')!r}")
@@ -754,11 +790,38 @@ def verify_seed_bindings(
         errors.append("manifest producer ref_name is not main")
     if producer.get("ref") != "refs/heads/main":
         errors.append("manifest producer ref is not refs/heads/main")
-    seed_sha = manifest.get("source", {}).get("revision")
-    if seed_sha != SNAPSHOTS["1037"]:
-        errors.append(
-            f"manifest source revision is not the fixed baseline #1037 snapshot: {seed_sha!r}"
-        )
+    source = manifest.get("source", {})
+    seed_sha = source.get("revision")
+    source_kind = source.get("kind")
+    if binding == FIXED_BINDING:
+        # Seeds produced before ``source.kind`` existed carry no kind.
+        if source_kind not in (None, FIXED_BINDING):
+            errors.append(
+                f"manifest source kind {source_kind!r} cannot satisfy the fixed #1037 binding"
+            )
+        if seed_sha != SNAPSHOTS["1037"]:
+            errors.append(
+                f"manifest source revision is not the fixed baseline #1037 snapshot: {seed_sha!r}"
+            )
+    else:
+        if source_kind != HEAD_BINDING:
+            errors.append(
+                f"manifest source kind {source_kind!r} is not {HEAD_BINDING!r}"
+            )
+        if not seed_sha or seed_sha != run.get("head_sha"):
+            errors.append(
+                "manifest source revision is not the producer run head_sha "
+                f"(dispatch-head binding): {seed_sha!r}"
+            )
+        if study_sha != seed_sha:
+            errors.append(
+                f"study SHA {study_sha!r} is not the dispatch-head seed source {seed_sha!r}"
+            )
+        if harness_head != seed_sha:
+            errors.append(
+                f"consumer harness HEAD {harness_head!r} is not the dispatch-head seed "
+                f"source {seed_sha!r}; dispatch seed and trial on the same main commit"
+            )
     if not seed_ancestor_of_study:
         errors.append("seed snapshot SHA is not an ancestor of the study SHA")
     if not seed_ancestor_of_harness_head:
@@ -1918,10 +1981,16 @@ def build_report(
 
 def render_report_markdown(report: dict[str, Any], comparison: dict[str, Any]) -> str:
     timings = report["timings_seconds"]
+    snapshot = str(report["snapshot"])
+    snapshot_label = (
+        "dispatched main HEAD (same-SHA seed binding)"
+        if snapshot == HEAD_SNAPSHOT
+        else f"PR #{snapshot}"
+    )
     lines = [
         "# Docs notebook shadow trial (Step 1)",
         "",
-        f"- Verdict: **{report['verdict']}** (mode `{report['mode']}`, snapshot PR #{report['snapshot']})",
+        f"- Verdict: **{report['verdict']}** (mode `{report['mode']}`, snapshot {snapshot_label})",
         f"- Study SHA: `{report['study_sha']}`; seed SHA: `{report['seed_sha']}`; seed run: `{report['seed_run_id']}`",
         f"- Harness SHA (dispatched main): `{report.get('harness_sha')}`",
         f"- Cold/warm source revisions: `{report['cold_source_revision']}` / `{report['warm_source_revision']}`; "
@@ -1975,12 +2044,24 @@ def cmd_resolve_snapshot(args: argparse.Namespace) -> None:
         raise SystemExit(
             f"snapshot {args.snapshot} not allowed here (allowed: {allowed})"
         )
+    if args.snapshot == HEAD_SNAPSHOT:
+        # Only the dispatched protected-main HEAD (github.sha) is accepted;
+        # the workflow passes it from the trusted context, never an input.
+        head_sha = args.head_sha or ""
+        if not FULL_SHA_RE.fullmatch(head_sha):
+            raise SystemExit(
+                f"snapshot 'head' requires --head-sha as a full 40-hex SHA, got {head_sha!r}"
+            )
+        print(f"sha={head_sha}")
+        print(f"seed_binding={HEAD_BINDING}")
+        return
     sha = SNAPSHOTS.get(args.snapshot)
     if sha is None:
         raise SystemExit(
             f"unknown snapshot {args.snapshot!r}; known: {sorted(SNAPSHOTS)}"
         )
     print(f"sha={sha}")
+    print(f"seed_binding={FIXED_BINDING}")
 
 
 def cmd_fingerprint(args: argparse.Namespace) -> None:
@@ -2030,6 +2111,7 @@ def cmd_verify_seed(args: argparse.Namespace) -> None:
             ),
             run_head_ancestor_of_harness_head=bool(run_head_sha)
             and is_ancestor(harness_root, str(run_head_sha), harness_head),
+            binding=args.binding,
         )
     )
 
@@ -2092,6 +2174,7 @@ def cmd_extract_seed(args: argparse.Namespace) -> None:
         seed_out=Path(args.seed_out).resolve(),
         producer=producer,
         build_json=Path(args.build_json) if args.build_json else None,
+        source_kind=args.source_kind,
     )
     print(
         f"seed bundle: {len(manifest['books'])} books, fingerprint={manifest['common_fingerprint']['sha256']}"
@@ -2182,6 +2265,10 @@ def main() -> None:
     p = sub.add_parser("resolve-snapshot")
     p.add_argument("--snapshot", required=True)
     p.add_argument("--allowed", default="")
+    p.add_argument(
+        "--head-sha",
+        help="Dispatched main HEAD (github.sha); required for snapshot 'head'",
+    )
     p.set_defaults(func=cmd_resolve_snapshot)
 
     p = sub.add_parser("fingerprint")
@@ -2204,6 +2291,7 @@ def main() -> None:
     p.add_argument(
         "--mode", choices=["normal", "code-change-control"], default="normal"
     )
+    p.add_argument("--binding", choices=list(SEED_BINDINGS), default=FIXED_BINDING)
     p.add_argument("--plan-out", required=True)
     p.set_defaults(func=cmd_verify_seed)
 
@@ -2249,6 +2337,7 @@ def main() -> None:
         "--ref", required=True, help="Full producer ref (must be refs/heads/main)"
     )
     p.add_argument("--event-name", required=True)
+    p.add_argument("--source-kind", choices=list(SEED_BINDINGS), default=FIXED_BINDING)
     p.set_defaults(func=cmd_extract_seed)
 
     p = sub.add_parser("verify-bundle")

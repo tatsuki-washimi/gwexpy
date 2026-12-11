@@ -137,8 +137,13 @@ def test_shadow_workflows_are_manual_main_only_with_minimal_permissions(
 
 def test_trial_workflow_inputs_and_seed_retention() -> None:
     seed = _load_workflow(SEED_WORKFLOW)
-    # Seed snapshot is fixed to #1037: no dispatch input can widen it.
-    assert seed[True]["workflow_dispatch"] in (None, {})
+    # The only seed choice is the fixed #1037 baseline or the dispatched
+    # protected-main HEAD itself; no input can supply an arbitrary SHA.
+    seed_inputs = seed[True]["workflow_dispatch"]["inputs"]
+    assert set(seed_inputs) == {"snapshot"}
+    assert seed_inputs["snapshot"]["type"] == "choice"
+    assert seed_inputs["snapshot"]["options"] == ["1037", "head"]
+    assert seed_inputs["snapshot"]["default"] == "1037"
     upload_steps = [
         step
         for job in seed["jobs"].values()
@@ -149,11 +154,89 @@ def test_trial_workflow_inputs_and_seed_retention() -> None:
 
     trial = _load_workflow(TRIAL_WORKFLOW)
     trial_inputs = trial[True]["workflow_dispatch"]["inputs"]
-    assert trial_inputs["snapshot"]["options"] == ["1038", "1039"]
+    assert trial_inputs["snapshot"]["options"] == ["1038", "1039", "head"]
+    assert trial_inputs["snapshot"]["default"] == "1038"
     assert trial_inputs["seed_run_id"]["required"] is True
     assert trial_inputs["mode"]["options"] == ["normal", "code-change-control"]
     trial_job = next(iter(trial["jobs"].values()))
     assert trial_job["timeout-minutes"] >= 90
+
+
+def _steps_by_name(path: Path) -> dict[str, dict]:
+    workflow = _load_workflow(path)
+    job = next(iter(workflow["jobs"].values()))
+    return {step["name"]: step for step in job["steps"]}
+
+
+def test_head_snapshot_is_bound_to_dispatched_sha_in_both_workflows() -> None:
+    seed = _steps_by_name(SEED_WORKFLOW)
+    resolve = seed["Resolve snapshot SHA"]
+    assert resolve["env"]["SNAPSHOT_INPUT"] == "${{ inputs.snapshot }}"
+    assert resolve["env"]["DISPATCH_SHA"] == "${{ github.sha }}"
+    assert '--allowed "1037,head"' in resolve["run"]
+    assert '--head-sha "${DISPATCH_SHA}"' in resolve["run"]
+    study = seed["Checkout study snapshot source"]
+    assert study["with"]["ref"] == "${{ steps.resolve.outputs.sha }}"
+    extract = seed["Extract seed bundle from cold cache"]
+    assert extract["env"]["SEED_BINDING"] == "${{ steps.resolve.outputs.seed_binding }}"
+    assert extract["env"]["HARNESS_SHA"] == "${{ github.sha }}"
+    assert '--source-kind "${SEED_BINDING}"' in extract["run"]
+
+    trial = _steps_by_name(TRIAL_WORKFLOW)
+    resolve = trial["Resolve snapshot SHA"]
+    assert resolve["env"]["DISPATCH_SHA"] == "${{ github.sha }}"
+    assert '--allowed "1038,1039,head"' in resolve["run"]
+    assert '--head-sha "${DISPATCH_SHA}"' in resolve["run"]
+    verify = trial["Verify seed provenance and build eligibility plan"]
+    assert verify["env"]["SEED_BINDING"] == "${{ steps.resolve.outputs.seed_binding }}"
+    assert '--binding "${SEED_BINDING}"' in verify["run"]
+
+
+def _resolve(snapshot: str, *, allowed: str = "", head_sha: str | None = None):
+    import argparse
+
+    return shadow.cmd_resolve_snapshot(
+        argparse.Namespace(snapshot=snapshot, allowed=allowed, head_sha=head_sha)
+    )
+
+
+def test_resolve_snapshot_fixed_and_dispatch_head(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _resolve("1037", allowed="1037,head", head_sha="c" * 40)
+    assert capsys.readouterr().out.splitlines() == [
+        f"sha={shadow.SNAPSHOTS['1037']}",
+        "seed_binding=fixed-1037",
+    ]
+    _resolve("1039", allowed="1038,1039,head", head_sha="c" * 40)
+    assert capsys.readouterr().out.splitlines() == [
+        f"sha={shadow.SNAPSHOTS['1039']}",
+        "seed_binding=fixed-1037",
+    ]
+    _resolve("head", allowed="1038,1039,head", head_sha="c" * 40)
+    assert capsys.readouterr().out.splitlines() == [
+        f"sha={'c' * 40}",
+        "seed_binding=dispatch-head",
+    ]
+
+
+@pytest.mark.parametrize(
+    "snapshot,allowed,head_sha,match",
+    [
+        ("head", "1037,head", None, "full 40-hex"),
+        ("head", "1037,head", "c" * 39, "full 40-hex"),
+        ("head", "1037,head", "C" * 40, "full 40-hex"),
+        ("head", "1037,head", "main", "full 40-hex"),
+        ("head", "1038,1039", "c" * 40, "not allowed"),
+        ("1038", "1037,head", "c" * 40, "not allowed"),
+        ("deadbeef", "", "c" * 40, "unknown snapshot"),
+    ],
+)
+def test_resolve_snapshot_rejects_unsafe_selections(
+    snapshot: str, allowed: str, head_sha: str | None, match: str
+) -> None:
+    with pytest.raises(SystemExit, match=match):
+        _resolve(snapshot, allowed=allowed, head_sha=head_sha)
 
 
 # ---------------------------------------------------------------------------
@@ -853,6 +936,155 @@ def test_verify_seed_bindings_distinguishes_producer_head_from_snapshot() -> Non
         run_head_ancestor_of_harness_head=True,
     )
     assert any("fixed baseline #1037" in error for error in errors)
+
+    # A dispatch-head seed must never satisfy the fixed #1037 binding,
+    # even if it somehow carried the #1037 revision.
+    claims_head = json.loads(json.dumps(manifest))
+    claims_head["source"]["kind"] = "dispatch-head"
+    errors = shadow.verify_seed_bindings(
+        claims_head,
+        provenance,
+        study_sha=shadow.SNAPSHOTS["1038"],
+        harness_head=newer_main_head,
+        seed_ancestor_of_study=True,
+        seed_ancestor_of_harness_head=True,
+        study_ancestor_of_harness_head=True,
+        run_head_ancestor_of_harness_head=True,
+        binding="fixed-1037",
+    )
+    assert any("source kind" in error for error in errors)
+
+    with pytest.raises(ValueError, match="unknown seed binding"):
+        shadow.verify_seed_bindings(
+            manifest,
+            provenance,
+            study_sha=shadow.SNAPSHOTS["1038"],
+            harness_head=newer_main_head,
+            seed_ancestor_of_study=True,
+            seed_ancestor_of_harness_head=True,
+            study_ancestor_of_harness_head=True,
+            run_head_ancestor_of_harness_head=True,
+            binding="anything",
+        )
+
+
+def _dispatch_head_inputs(sha: str) -> tuple[dict, dict]:
+    manifest = {
+        "schema": shadow.SEED_SCHEMA,
+        "producer": {
+            "run_id": 321,
+            "run_attempt": 1,
+            "head_sha": sha,
+            "ref_name": "main",
+            "ref": "refs/heads/main",
+            "event_name": "workflow_dispatch",
+            "workflow_path": shadow.SEED_WORKFLOW_PATH,
+        },
+        "source": {"revision": sha, "ref": "main", "kind": "dispatch-head"},
+    }
+    provenance = {"run": {"id": 321, "run_attempt": 1, "head_sha": sha}}
+    return manifest, provenance
+
+
+def _bind_head(manifest: dict, provenance: dict, *, study: str, harness: str):
+    return shadow.verify_seed_bindings(
+        manifest,
+        provenance,
+        study_sha=study,
+        harness_head=harness,
+        seed_ancestor_of_study=True,
+        seed_ancestor_of_harness_head=True,
+        study_ancestor_of_harness_head=True,
+        run_head_ancestor_of_harness_head=True,
+        binding="dispatch-head",
+    )
+
+
+def test_verify_seed_bindings_dispatch_head_requires_one_identical_sha() -> None:
+    fixed_main = "d" * 40
+    manifest, provenance = _dispatch_head_inputs(fixed_main)
+    assert _bind_head(manifest, provenance, study=fixed_main, harness=fixed_main) == []
+
+    # Consumer dispatched on a newer main: harness differs from the seed's.
+    errors = _bind_head(manifest, provenance, study="e" * 40, harness="e" * 40)
+    assert any("study SHA" in error for error in errors)
+    assert any("consumer harness HEAD" in error for error in errors)
+
+    # Study pinned to the seed but harness newer: still rejected.
+    errors = _bind_head(manifest, provenance, study=fixed_main, harness="e" * 40)
+    assert any("consumer harness HEAD" in error for error in errors)
+
+    # Manifest source revision not equal to the REST-verified producer head.
+    forged = json.loads(json.dumps(manifest))
+    forged["source"]["revision"] = shadow.SNAPSHOTS["1037"]
+    errors = _bind_head(forged, provenance, study=fixed_main, harness=fixed_main)
+    assert any("producer run head_sha" in error for error in errors)
+
+    # A fixed-#1037 seed (no kind) cannot satisfy dispatch-head.
+    old_seed = json.loads(json.dumps(manifest))
+    old_seed["source"].pop("kind")
+    errors = _bind_head(old_seed, provenance, study=fixed_main, harness=fixed_main)
+    assert any("source kind" in error for error in errors)
+
+    # Existing producer/REST checks still apply in dispatch-head mode.
+    other_run = json.loads(json.dumps(provenance))
+    other_run["run"]["head_sha"] = "f" * 40
+    errors = _bind_head(manifest, other_run, study=fixed_main, harness=fixed_main)
+    assert any("head_sha does not match" in error for error in errors)
+    assert any("producer run head_sha" in error for error in errors)
+
+
+def test_extract_seed_dispatch_head_requires_study_at_producer_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    study = _fake_study(tmp_path)
+    monkeypatch.setattr(shadow, "git_head", lambda repo: "a" * 40)
+    with pytest.raises(SystemExit, match="dispatch-head seed source"):
+        shadow.extract_seed_bundle(
+            study_root=study,
+            docs_src=tmp_path / "docs_src",
+            seed_out=tmp_path / "seed-out",
+            producer={"run_id": 1, "head_sha": "b" * 40},
+            build_json=None,
+            source_kind="dispatch-head",
+        )
+    assert not (tmp_path / "seed-out").exists()
+
+    # Matching producer head: manifest records the kind and the one SHA.
+    monkeypatch.setattr(shadow, "discover_cache_dir", lambda docs_src: tmp_path)
+    monkeypatch.setattr(shadow, "executed_map", lambda cache_dir, docs_src: {})
+    monkeypatch.setattr(shadow, "list_public_books", lambda docs_src: [])
+    manifest = shadow.extract_seed_bundle(
+        study_root=study,
+        docs_src=tmp_path / "docs_src",
+        seed_out=tmp_path / "seed-ok",
+        producer={"run_id": 1, "head_sha": "a" * 40},
+        build_json=None,
+        source_kind="dispatch-head",
+    )
+    assert manifest["source"] == {
+        "revision": "a" * 40,
+        "ref": "main",
+        "kind": "dispatch-head",
+    }
+    fixed = shadow.extract_seed_bundle(
+        study_root=study,
+        docs_src=tmp_path / "docs_src",
+        seed_out=tmp_path / "seed-fixed",
+        producer={"run_id": 1, "head_sha": "b" * 40},
+        build_json=None,
+    )
+    assert fixed["source"]["kind"] == "fixed-1037"
+
+    with pytest.raises(ValueError, match="unknown seed source kind"):
+        shadow.extract_seed_bundle(
+            study_root=study,
+            docs_src=tmp_path / "docs_src",
+            seed_out=tmp_path / "seed-out",
+            producer={"run_id": 1, "head_sha": "a" * 40},
+            build_json=None,
+            source_kind="other",
+        )
 
 
 def test_seed_import_normalizes_blank_cells_and_string_sources(tmp_path: Path) -> None:
