@@ -169,9 +169,9 @@ msgstr ""
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:110004
 #: 56de1de1152e4122ae8550b42e36ae42
 msgid ""
-"`apply_response` is an extended method to apply complex/real frequency "
-"responses (dimensionless)"
-msgstr "`apply_response` は複素/実の周波数応答（dimensionless）を掛け合わせる拡張メソッド"
+"`apply_response` is an extended method that applies a real or complex "
+"response on the matrix frequency axis"
+msgstr "`apply_response` は行列の周波数軸上で実数または複素数の応答を適用する拡張メソッドです"
 
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:130002
 #: 5b858e918e8e48d296379ddb537fbb76
@@ -224,13 +224,13 @@ msgstr ""
 
 msgid ""
 "In this example the response is dimensionless and has unit magnitude, so "
-"the Fourier magnitudes stay unchanged while every channel becomes the "
-"circular `np.roll` of the original waveform by 16 samples on the finite "
-"sample grid. The timestamps stay fixed. Applying only `abs(response)` "
-"(unity here) instead returns the original waveform, confirming that this "
-"change comes from phase alone."
+"every channel is exactly the circular `np.roll` of the original waveform "
+"by 16 samples on the finite sample grid, and the Fourier magnitudes are "
+"unchanged to numerical precision. The timestamps stay fixed. Applying "
+"only `abs(response)` (unity here) instead returns the original waveform, "
+"confirming that this change comes from phase alone."
 msgstr ""
-"この例では応答は無次元で単位振幅であるため、Fourier振幅は変わらず、すべてのチャンネルは有限標本グリッド上で元の波形を16標本だけ循環シフト（`np.roll`）したものになります。タイムスタンプは固定されたままです。代わりに "
+"この例では応答は無次元で単位振幅であるため、すべてのチャンネルは有限標本グリッド上で元の波形を16標本だけ循環シフト（`np.roll`）したものそのものであり、Fourier振幅は数値精度の範囲で変わりません。タイムスタンプは固定されたままです。代わりに "
 "`abs(response)`（ここでは1）だけを適用すると元の波形に戻るため、この変化が位相だけによることが確認できます。"
 
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:170002
