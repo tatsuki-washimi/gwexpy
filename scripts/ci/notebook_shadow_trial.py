@@ -747,7 +747,7 @@ def verify_seed_bindings(
     run_head_ancestor_of_harness_head: bool,
     binding: str = FIXED_BINDING,
 ) -> list[str]:
-    """Bind manifest, REST producer run, and hardcoded snapshots.
+    """Bind the manifest and REST producer run to the selected study revision.
 
     ``binding`` is chosen by the *consumer's* own dispatch input, never by
     the manifest.  ``fixed-1037`` (default) keeps the original contract
@@ -757,7 +757,7 @@ def verify_seed_bindings(
     declare ``source.kind == "dispatch-head"``.  All other producer/REST
     checks apply unchanged in both bindings.
 
-    Two different SHAs are involved and must not be conflated:
+    For the fixed-1037 binding, the following SHAs have distinct roles:
 
     * ``producer.head_sha`` / REST ``run.head_sha``: the dispatched
       ``main`` HEAD (harness revision) of the producer run.  This is

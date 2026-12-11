@@ -5,7 +5,7 @@ name: Docs Notebook Seed (Shadow)
 # already-merged snapshot cold (empty jupyter-cache) and uploads the
 # executed notebook records as a seed artifact for the paired trial.
 # Never triggered by pull requests and never runs untrusted PR code: the
-# study source is checked out at a hardcoded full SHA, separately from
+# study source is checked out at the resolved main revision, separately from
 # the trusted harness checkout that drives this workflow.
 #
 # snapshot=1037 (default) keeps the fixed #1037 baseline seed. snapshot=head

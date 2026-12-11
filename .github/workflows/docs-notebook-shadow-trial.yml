@@ -1,7 +1,7 @@
 name: Docs Notebook Shadow Trial
 
 # Step 1 shadow trial only: manual dispatch on protected main, no required
-# status context and no trigger dependency. Runs one hardcoded,
+# status context and no trigger dependency. Runs one selected,
 # already-merged snapshot cold and warm back-to-back in a single job
 # (paired sequential), so both builds share one environment setup and
 # their phase timings are directly comparable. The warm build imports
