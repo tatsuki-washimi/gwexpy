@@ -209,6 +209,30 @@ msgstr ""
 "`TimeSeriesMatrix.fft()` の出力に対して `ifft()` を適用すると、元の `TimeSeriesMatrix` "
 "が再現されます（数値誤差の範囲）。"
 
+msgid "Phase-only delay with a unit-magnitude response"
+msgstr "単位振幅の応答による位相のみの遅延"
+
+msgid ""
+"Apply the dimensionless phase ramp `exp(-2*pi*i*f*delay)` to the "
+"existing four-channel `fft` with `apply_response`, where `f` is the "
+"existing frequency axis in Hz and `delay` is 16 samples (62.5 ms) "
+"derived from `dt` in seconds. Then convert back with `ifft()`."
+msgstr ""
+"既存の4チャンネルの `fft` に、無次元の位相ランプ `exp(-2*pi*i*f*delay)` を `apply_response` "
+"で適用します。ここで `f` は既存の周波数軸（Hz）、`delay` は `dt`（秒）から導かれる16標本（62.5 "
+"ms）です。その後、`ifft()` で時間領域に戻します。"
+
+msgid ""
+"In this example the response is dimensionless and has unit magnitude, so "
+"the Fourier magnitudes stay unchanged while every channel becomes the "
+"circular `np.roll` of the original waveform by 16 samples on the finite "
+"sample grid. The timestamps stay fixed. Applying only `abs(response)` "
+"(unity here) instead returns the original waveform, confirming that this "
+"change comes from phase alone."
+msgstr ""
+"この例では応答は無次元で単位振幅であるため、Fourier振幅は変わらず、すべてのチャンネルは有限標本グリッド上で元の波形を16標本だけ循環シフト（`np.roll`）したものになります。タイムスタンプは固定されたままです。代わりに "
+"`abs(response)`（ここでは1）だけを適用すると元の波形に戻るため、この変化が位相だけによることが確認できます。"
+
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:170002
 #: 9aa5245837024f8e9f67f7c166377a11
 msgid "Display Methods: repr / plot / step"
