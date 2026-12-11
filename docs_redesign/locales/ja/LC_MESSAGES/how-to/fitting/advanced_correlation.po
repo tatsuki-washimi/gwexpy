@@ -195,8 +195,8 @@ msgstr "**Skewness (歪度)**: 分布の非対称性。"
 
 #: ../../how-to/fitting/advanced_correlation.ipynb:240007
 #: 505b2feece204ba382ff8a0b9c92a0f9
-msgid "**Kurtosis**: Heaviness of distribution tails (presence of outliers)."
-msgstr "**Kurtosis (尖度)**: 分布の裾の重さ（外れ値の多さ）。"
+msgid "**Kurtosis**: Fisher excess kurtosis — the fourth standardized central moment minus 3 (zero for a normal population) — sensitive to extremes; it neither counts outliers nor guarantees detecting individual outliers."
+msgstr "**Kurtosis (尖度)**: フィッシャーの超過尖度（第4次標準化中心モーメントから3を差し引いたもので、正規母集団では0）で、極端な値に敏感です。外れ値を数えるものでも、個々の外れ値を検出することを保証するものでもありません。"
 
 #: ../../how-to/fitting/advanced_correlation.ipynb:240008
 #: 9a767528e22e4f19a8b86d031225c015
@@ -269,3 +269,7 @@ msgstr "棒グラフは、共有信号zを回帰で取り除いた後の残差�
 #: ../../how-to/fitting/advanced_correlation.ipynb
 msgid "The panels show the first 50 samples of the generated series `ts_x` (X) and `ts_y` (Y) on a shared relative-time axis, without shifting either series. By construction, after the initial sample, each Y value depends on the previous sample of Y and on the X value one sample earlier, but the individual traces alone do not establish a causal relationship. The Granger test below formalizes this predictive question by checking whether past X values improve prediction of Y beyond past Y values alone."
 msgstr "上下パネルは、生成した時系列 `ts_x`（X）と `ts_y`（Y）の冒頭50サンプルを、どちらもずらさずに共有の相対時間軸で示します。構成上、初期サンプル以降の各 Y の値は1つ前の Y と、1サンプル前の X に依存しますが、個々の軌跡だけから因果関係を断定することはできません。以下のGranger検定では、過去のYだけによる予測に過去のXを加えるとYの予測が改善するかどうかを形式的に調べます。"
+
+#: ../../how-to/fitting/advanced_correlation.ipynb
+msgid "The step outlines are density histograms of the same 1000 Gaussian and shifted-exponential samples shown above, using bin edges shared by both series so that overlapping shapes are comparable. Subtracting 1 centers the unit-scale exponential at the population level (population mean 0), whereas this particular sample has its own finite-sample mean. The printed skewness and Fisher excess kurtosis are likewise finite-sample estimates — gwexpy uses SciPy's default estimators (biased, without bias correction; Fisher subtracts 3 for kurtosis) — not exact population moments (Gaussian: 0 and 0; shifted exponential: 2 and 6)."
+msgstr "ステップ状の輪郭は、上の図と同じ1000個のガウスサンプルとシフトした指数サンプルを、両系列で共有するビン境界で描いた密度ヒストグラムです。1を引くことで、スケール1の指数分布は母集団レベルで中心がそろいます（母集団平均は0）が、このサンプル自体には有限サンプルとしての平均があります。印刷された歪度とフィッシャーの超過尖度も同様に有限サンプルの推定値です（gwexpyはSciPyのデフォルトの推定量、すなわちバイアス補正なしの推定量を使い、尖度ではフィッシャー定義により3を差し引きます）。正確な母集団モーメントではありません（ガウス分布では0と0、シフトした指数分布では2と6です）。"
