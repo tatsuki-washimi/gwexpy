@@ -76,12 +76,14 @@ msgstr "1\\. 結合関数を推定する"
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:40004
 #: 554ec629ad5f486cb8538b11bc2e5385
 msgid ""
-"The coupling function compares target excess to witness excess. If the "
-"witness injection does not produce significant target excess, the result "
-"becomes an upper limit rather than a direct estimate."
+"The coupling function compares target excess to witness excess. A bin "
+"receives an upper limit when the witness test passes with finite "
+"positive witness excess, the target test fails, and the target threshold "
+"PSD exceeds the target background PSD by a finite positive amount."
 msgstr ""
-"結合関数は target の excess と witness の excess を比で見ています。target 側に有意な excess "
-"が出なければ、推定値ではなく upper limit を返す帯域もあります。"
+"結合関数は target の excess と witness の excess を比で見ています。witness テストを満たし "
+"witness の超過が有限で正であり、target テストを満たさず、target のしきい値PSDが target の background "
+"PSDより有限で正の量だけ大きいbinに、上限値を返します。"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:60002
 #: 23c17d77914a4784889d5d1abd3f9d41
@@ -95,3 +97,37 @@ msgid ""
 "estimate is. This matters when injection lines are intermittent or when the "
 "target channel barely rises above background."
 msgstr "しきい値の選び方を変えると、どこまで保守的に coupling を見積もるかが変わります。注入線が弱い帯域ほど、その違いが効きます。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid "3. Compare the valid masks on a common grid"
+msgstr "3\\. 共通グリッドで valid mask を比べる"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid ""
+"The plot below compares the Sigma and Percentile `valid_mask` arrays "
+"above on their shared 1 Hz frequency axis. Each bin falls in one of four "
+"states: both valid, Sigma only, Percentile only, or neither valid. "
+"Dashed lines mark the nominal 20 Hz and 600 Hz band edges and shading "
+"marks the nominal injection band. The legend gives the all-bin count for "
+"each state and the printed output gives the 20-600 Hz count for each "
+"state in this run."
+msgstr ""
+"下の図は、上の Sigma と Percentile の `valid_mask` 配列を共有する1 "
+"Hzの周波数軸で比べたものです。各binは、両方で有効、Sigma のみ、Percentile "
+"のみ、いずれも無効の4状態のいずれかです。破線は名目帯域端の20 Hzと600 "
+"Hzを示し、網掛けは名目注入帯域を示します。凡例は全binの件数を示し、出力はこの実行における20-600 Hzの件数を各状態について示します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid ""
+"A valid bin passes the witness and target tests and has finite positive "
+"excess in both channels. Upper-limit bins use the separate upper-limit "
+"output. This synthetic run illustrates where the two selections agree. "
+"Agreement depends on the data and the thresholds applied, so this run "
+"gives no general ranking of the two strategies. The Percentile strategy "
+"here uses `factor=2.6`, matching the effective `percentile_factor=2.6` "
+"passed by `estimate_coupling`."
+msgstr ""
+"有効なbinは witness と target "
+"のテストを満たし、両チャンネルの超過が有限で正です。上限値のbinは別の上限出力を使います。この合成データの実行は、2つの選択が一致する場所を示します。一致はデータと適用するしきい値で決まるため、この実行から2つの戦略の一般的な順位は得られません。ここで "
+"Percentile 戦略は `factor=2.6` を使い、`estimate_coupling` が渡す実効値 "
+"`percentile_factor=2.6` と一致します。"
