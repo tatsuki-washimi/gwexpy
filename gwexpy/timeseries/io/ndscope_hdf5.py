@@ -391,7 +391,7 @@ def write_timeseriesdict_ndscope_hdf5(
 
 register_timeseries_format(
     "hdf.ndscope",
-    aliases=("ndscope-hdf5", "ndscope_hdf5", "ndscopehdf5"),
+    aliases=("ndscope-hdf5", "ndscope_hdf5", "ndscopehdf5", "hdf5.ndscope"),
     reader_dict=read_timeseriesdict_ndscope_hdf5,
     writer_dict=write_timeseriesdict_ndscope_hdf5,
     magic_identifier=identify_ndscope_hdf5,
