@@ -27,17 +27,12 @@ msgstr "HHT: 解析"
 #: ../../how-to/spectral/advanced_hht.ipynb:10004
 #: 6f2e7a6925e24f76a808e9c8297bd339
 msgid ""
-"This tutorial shows how to use **gwexpy**'s `TimeSeries.hht()` on a "
-"synthetic, noisy sine-Gaussian signal. It is used here to inspect the "
-"returned intrinsic mode functions (IMFs), instantaneous frequencies and "
-"amplitudes, an STFT display, and a Hilbert time-frequency map. This single "
-"synthetic example does not by itself establish a general advantage over "
-"Fourier or wavelet methods, and no astrophysical parameters are estimated."
+"This tutorial uses **gwexpy**'s `TimeSeries.hht()` on a synthetic, noisy "
+"sine-Gaussian signal and shows the returned IMFs, instantaneous frequencies "
+"and amplitudes, an STFT display, and a Hilbert time-frequency map."
 msgstr ""
-"このチュートリアルでは、合成したノイズ付きサイン・ガウシアン信号に **gwexpy** の `TimeSeries.hht()` "
-"を適用する方法を示します。ここでは、返却された固有モード関数（IMF）、瞬時周波数と瞬時振幅、STFT "
-"表示、ヒルベルト時間周波数マップを確認します。この単一の合成例だけでは、フーリエ法やウェーブレット法に対する一般的な優位性は確立されず、天体"
-"物理パラメーターも推定しません。"
+"このチュートリアルでは、合成したノイズ付きサイン・ガウシアン信号に **gwexpy** の `TimeSeries.hht()` を適用し、返却された "
+"IMF、瞬時周波数と瞬時振幅、STFT 表示、ヒルベルト時間周波数マップを示します。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:10008
 #: d8fd70fd305746ab835099a36a40e6ef
@@ -107,18 +102,12 @@ msgstr "従来の STFT との違い"
 #: ../../how-to/spectral/advanced_hht.ipynb:30012
 #: 10154736947843ca9410c48ba3dc4252
 msgid ""
-"Short-Time Fourier Transform (STFT) uses a fixed window, so one window "
-"length controls both time and frequency localization in the display. EMD "
-"instead adapts the modes to the signal, and the Hilbert transform then gives "
-"an instantaneous frequency and amplitude for each IMF. The displays in "
-"Section 3 show different quantities with different units, so this example "
-"does not by itself establish a general resolution advantage for HHT over "
-"STFT."
+"Short-Time Fourier Transform (STFT) applies a fixed window. EMD adapts its "
+"modes to the signal, and the Hilbert transform gives an instantaneous "
+"frequency and amplitude for each IMF."
 msgstr ""
-"短時間フーリエ変換（STFT）は固定の窓を用いるため、1つの窓の長さが表示における時間と周波数の局在の両方を決めます。EMD "
-"は代わりに信号に合わせてモードを適応させ、ヒルベルト変換によって各 IMF "
-"の瞬時周波数と瞬時振幅が得られます。第3節の表示は単位の異なる量を示すため、この例だけでは HHT が STFT "
-"より一般的に優れた分解能を持つことは示されません。"
+"短時間フーリエ変換（STFT）は固定の窓を用います。EMD は信号に合わせてモードを適応させ、ヒルベルト変換によって各 IMF "
+"の瞬時周波数と瞬時振幅が得られます。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30015
 #: c096b745031948a49884bef7ab29dbb6
@@ -128,14 +117,11 @@ msgstr "EEMD（アンサンブル EMD）"
 #: ../../how-to/spectral/advanced_hht.ipynb:30016
 #: ccc7bdf2ae49409195627d3765b715b7
 msgid ""
-"In standard EMD, \"mode mixing\" can occur where different frequency "
-"components are mixed within a single IMF due to intermittent signals or "
-"noise. **EEMD (Ensemble EMD)** addresses this by averaging over noise "
-"realizations."
+"In standard EMD, different frequency components can be mixed within a single "
+"IMF. **EEMD (Ensemble EMD)** averages IMFs over noise realizations."
 msgstr ""
-"標準的な EMD では、断続的な信号やノイズにより、1つの IMF "
-"に異なる周波数成分が混在する「モード混合」が生じることがあります。**EEMD（Ensemble EMD）** "
-"はノイズの実現に対する平均化によってこれに対処します。"
+"標準的な EMD では、異なる周波数成分が1つの IMF に混在する場合があります。**EEMD（Ensemble EMD）** はノイズの実現に対する "
+"IMF の平均を取ります。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30018
 #: e8832f3a03ec429b8d52662670eb89fa
@@ -159,14 +145,12 @@ msgstr ""
 #: ../../how-to/spectral/advanced_hht.ipynb:30022
 #: 42e049e8f46545f784e107c869b4c3ee
 msgid ""
-"**Caution**: in this synthetic example a sharp ridge is only a feature of "
-"this particular decomposition. It should not be read as evidence for a real "
-"oscillation mode without checking stability under changes to the analysis "
-"settings."
+"**Caution**: a sharp ridge in this decomposition is not by itself a physical "
+"mode. Check its stability under changes to the analysis settings before "
+"interpreting it as one."
 msgstr ""
 "**注意**: "
-"この合成例では、鋭いリッジはこの分解に固有の特徴でしかありません。解析設定を変えて安定性を確認するまで、実在する振動モードの証拠として解釈し"
-"ないでください。"
+"この分解における鋭いリッジ自体は物理モードではありません。1つのモードとして解釈する前に、解析設定の変更に対する安定性を確認してください。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:40002
 #: 8f7e53d57111464c98878cfc64eb48ee
@@ -178,14 +162,10 @@ msgstr ""
 #: ../../how-to/spectral/advanced_hht.ipynb:40004
 #: f0ee685c154d4bb59e7b7cd9955cc0be
 msgid ""
-"We use a synthetic **Sine-Gaussian** signal with added noise as a test "
-"signal for this tutorial. The functional form is a common descriptive model "
-"for a transient (cf. Takeda et al. 2021), but the signal below is not a "
-"measurement, and this example does not reproduce or validate a SASI "
-"analysis."
+"The fixture is a synthetic **Sine-Gaussian** signal with added noise, "
+"generated below with a fixed seed."
 msgstr ""
-"テスト信号として、ノイズを加えた合成 **サイン・ガウシアン** 信号を用います。この関数は過渡信号を表す一般的な記述モデルの一つですが（Takeda "
-"et al. 2021 を参照）、以下の信号は測定データではなく、この例は SASI 解析の再現や検証を行うものではありません。"
+"フィクスチャは、以下で固定した seed を用いて生成する、ノイズを加えた合成 **サイン・ガウシアン** 信号です。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:40007
 #: baad14b03e734e8b977bc8b8f40a967f
@@ -207,32 +187,23 @@ msgstr ""
 #: ../../how-to/spectral/advanced_hht.ipynb:60004
 #: d9dd79a995cf4cecac906dea4f2dd586
 msgid ""
-"The left panel shows a Short-Time Fourier Transform (STFT) power spectral "
-"density (PSD) computed from the original, unnormalized strain series. The "
-"right panel shows Hilbert-Huang Transform (HHT) points: instantaneous "
-"frequency against time, colored by instantaneous amplitude (IA) after "
-"multiplying the normalized IA back by `data_std`, so the IA scale is in "
-"strain. Only points whose restored IA exceeds 10% of the maximum restored IA "
-"are displayed. The two color scales have different units (PSD in strain²/Hz "
-"on the left, IA in strain on the right), so their color values must not be "
-"compared directly."
+"The left panel shows the STFT power spectral density (PSD) of the original "
+"strain series, in strain²/Hz. The right panel shows instantaneous frequency "
+"(Hz) against time (s), colored by instantaneous amplitude (IA) restored to "
+"strain by multiplying by `data_std`. Points with restored IA above 10% of "
+"the maximum restored IA are shown."
 msgstr ""
-"左のパネルは、元の非正規化 strain "
-"系列から計算した短時間フーリエ変換（STFT）のパワースペクトル密度（PSD）を示します。右のパネルはヒルベルト・ファン変換（HHT）の点を"
-"示します。横軸は時間、縦軸は瞬時周波数、色は正規化した瞬時振幅（IA）に `data_std` を掛け戻した値であり、IA の単位は strain "
-"です。表示されるのは、復元した IA が最大値の10%を超える点だけです。2つの色尺度は単位が異なります（左は strain²/Hz の PSD、右は "
-"strain の IA）ため、色の値を直接比較しないでください。"
+"左のパネルは元の strain 系列の STFT パワースペクトル密度（PSD）を示し、その単位は strain²/Hz "
+"です。右のパネルは時間（s）に対する瞬時周波数（Hz）を示し、色は `data_std` を掛けて strain "
+"に復元した瞬時振幅（IA）です。復元した IA が最大復元 IA の10%を超える点だけを表示します。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60006
 #: f51fb3a41be144b696732c145b48d386
 msgid ""
-"**Note**: EMD can be sensitive to noise in this example; the STFT panel may "
-"therefore look smoother. Section 4 runs EEMD on the same normalized series "
-"and displays its IMFs scaled back to strain. Neither display by itself shows "
-"that one method is generally superior."
+"**Note**: Section 4 applies EEMD to the same normalized series and displays "
+"its IMFs scaled back to strain."
 msgstr ""
-"**注意**: この例では EMD がノイズに敏感であり、STFT パネルの方が滑らかに見える場合があります。第4節では同じ正規化系列に EEMD "
-"を適用し、IMF を strain スケールに戻して表示します。どちらの表示も、一方の手法が常に優れていることを示すものではありません。"
+"**注意**: 第4節では同じ正規化系列に EEMD を適用し、IMF を strain スケールに戻して表示します。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60010
 #: 50f4a59c41e242f38335008c79516196
@@ -270,13 +241,9 @@ msgstr ""
 #: ../../how-to/spectral/advanced_hht.ipynb:80008
 #: c715be3a56814a49b5f93fc4edff029d
 msgid ""
-"Literature on core-collapse supernovae discusses EEMD/CEEMD for analysing "
-"oscillation modes (e.g. Sasaoka et al. 2024). No such signal, mode "
-"identification, or physical-parameter estimation is performed here; this "
-"section only shows the EEMD decomposition of the synthetic signal above."
+"Section 5 reuses these EEMD settings for the Hilbert map."
 msgstr ""
-"重力崩壊型超新星に関する文献では、振動モード解析への EEMD/CEEMD の利用が議論されています（Sasaoka et al. 2024 "
-"など）。ここではそのような信号、モード同定、物理パラメーター推定は行わず、この節では上記の合成信号に対する EEMD 分解のみを示します。"
+"第5節ではこの EEMD 設定をヒルベルトマップに再利用します。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:80010
 #: 291cb0a0ef154280aa522fa2eeddccef
@@ -306,18 +273,17 @@ msgstr "5\\. ヒルベルトスペクトル (HHTSpectrogram)"
 #: ../../how-to/spectral/advanced_hht.ipynb:100004
 #: 4be78d6e3a434a5295c768e76e3c57e8
 msgid ""
-"By specifying `output='spectrogram'`, you can obtain a time-frequency map. "
-"In this example the map is plotted directly from the returned times and "
-"frequencies. Each value is the sum, within that time-frequency bin, of "
-"squared instantaneous amplitudes from the dimensionless normalized series "
-"(`weight=\"ia2\"`). Only positive values are shown, on a logarithmic color "
-"scale labelled \"Sum of squared normalized amplitudes\"; no division by the "
-"frequency-bin width is applied, so these values are not a PSD."
+"By specifying `output='spectrogram'`, each returned map value is defined as "
+"$V_{ij} = \\sum_{k \\in \\mathrm{bin}_{ij}} IA_k^2$, where the sum runs over "
+"the samples in time-frequency bin $(i, j)$ and $IA_k$ is the instantaneous "
+"amplitude from the dimensionless normalized series (`weight=\"ia2\"`). No "
+"division by the frequency-bin width is applied. Positive values are shown on "
+"a logarithmic color scale labelled \"Sum of squared normalized amplitudes\"."
 msgstr ""
-"`output='spectrogram'` "
-"を指定すると時間-周波数マップを得られます。この例では、返却された時刻と周波数からそのマップを直接描きます。各値は、その時間周波数ビン内に入"
-"る、無次元の正規化系列の二乗瞬時振幅（`weight=\"ia2\"`）の和です。正の値だけを対数色尺度で表示し、色ラベルは「Sum of squared "
-"normalized amplitudes」です。周波数ビン幅による除算は行わないため、これらの値は PSD ではありません。"
+"`output='spectrogram'` を指定すると、返却される各マップ値は $V_{ij} = \\sum_{k \\in "
+"\\mathrm{bin}_{ij}} IA_k^2$ と定義されます。ここで和は時間周波数ビン $(i, j)$ 内の標本について行われ、$IA_k$ "
+"は無次元の正規化系列の瞬時振幅です（`weight=\"ia2\"`）。周波数ビン幅による除算は行いません。正の値だけを対数色尺度で表示し、色ラ"
+"ベルは「Sum of squared normalized amplitudes」です。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:120002
 #: 4ffc8f85ed9b4e10a62148daeacd5872
@@ -400,43 +366,28 @@ msgstr ""
 #: ../../how-to/spectral/advanced_hht.ipynb:140004
 #: dd62e0bae8d248959049ec70152c6067
 msgid ""
-"display a noisy sine-Gaussian signal against the returned times (Section 2);"
+"display a noisy sine-Gaussian signal against the returned times (Section 2)."
 msgstr ""
-"返却時刻に対してノイズ付きサイン・ガウシアン信号を表示する（第2節）；"
+"返却時刻に対してノイズ付きサイン・ガウシアン信号を表示します（第2節）。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140005
 #: e1737d51f153486a90e3693329eec654
 msgid ""
-"show an STFT PSD from the original strain series next to an HHT "
-"instantaneous-frequency/amplitude display with IA restored to strain and "
-"points above 10% of the maximum restored IA (Section 3);"
+"show the STFT PSD and the HHT instantaneous-frequency/amplitude display "
+"(Section 3)."
 msgstr ""
-"元の strain 系列の STFT PSD と、IA を strain に復元し最大復元 IA の10%を超える点だけを示した HHT "
-"瞬時周波数・振幅表示を並べる（第3節）；"
+"STFT PSD と HHT 瞬時周波数・振幅表示を示します（第3節）。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140006
 #: 0e1da62c90624017b37a2d6d194f3309
 msgid ""
-"run EEMD on the normalized series and display the IMFs scaled back to strain "
-"(Section 4);"
+"run EEMD and display the IMFs scaled back to strain (Section 4)."
 msgstr ""
-"正規化系列に EEMD を適用し、IMF を strain スケールに戻して表示する（第4節）；"
+"EEMD を実行し、IMF を strain スケールに戻して表示します（第4節）。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140007
 #: 5d5c0f2b7e4f4872aed257f0a9e04e19
 msgid ""
-"plot the returned Hilbert map as summed squared normalized amplitudes on a "
-"logarithmic color scale for positive values (Section 5)."
+"plot the Hilbert map on a logarithmic color scale (Section 5)."
 msgstr ""
-"返却されたヒルベルトマップを、正の値に対する対数色尺度で、二乗正規化振幅の和として描く（第5節）。"
-
-#: ../../how-to/spectral/advanced_hht.ipynb:140009
-#: cbadfb8247c04b5ea5181c8149fca21a
-msgid ""
-"These displays describe this synthetic signal only. The PSD, IA, and "
-"Hilbert-map color scales have different quantities and units, so do not "
-"compare their raw color values directly; check that any feature is stable "
-"under modest analysis changes before interpreting it further."
-msgstr ""
-"これらの表示はこの合成信号のみを表します。PSD、IA、ヒルベルトマップの色尺度は量と単位が異なるため、色の値を直接比較せず、特徴をさらに解"
-"釈する前に、控えめな解析条件の変更に対して安定であることを確認してください。"
+"ヒルベルトマップを対数色尺度で描きます（第5節）。"
