@@ -47,6 +47,8 @@
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=ccdb6887"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/spectral/time_frequency_analysis_comparison';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/spectral/time_frequency_analysis_comparison.html" />
@@ -552,7 +554,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/8e3de42393358457d64f973d2ad0d20a95f85fdf">8e3de423</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/275e045ab7872bfb07287a7d8b9c8dc6a6255333">275e045a</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -570,7 +572,7 @@
 <span id="1-introduction"></span><h2>1. Introduction<a class="headerlink" href="#introduction" title="Link to this heading">#</a></h2>
 <section id="purpose">
 <h3>Purpose<a class="headerlink" href="#purpose" title="Link to this heading">#</a></h3>
-<p>This notebook demonstrates when and why to choose specific time-frequency analysis methods for gravitational wave data. We use <strong>gwpy’s STFT and Q-transform as baselines</strong>, then show scenarios where gwexpy’s advanced methods (Wavelet, HHT, STLT, Cepstrum, DCT) clearly outperform.</p>
+<p>This notebook demonstrates when and why to choose specific time-frequency analysis methods for gravitational wave data. We use <strong>gwpy’s STFT and Q-transform as baselines</strong> and compare them with the other methods (Wavelet, HHT, STLT, Cepstrum) in their respective scenarios. Separately, we use <strong>SciPy’s DCT</strong> in a coefficient-retention example (Section 5.5).</p>
 </section>
 <section id="key-principle">
 <h3>Key Principle<a class="headerlink" href="#key-principle" title="Link to this heading">#</a></h3>
@@ -582,18 +584,19 @@
 <li><p><strong>HHT</strong>: Instantaneous frequency for non-stationary AM/FM signals</p></li>
 <li><p><strong>STLT</strong>: Damped oscillations with decay rate information</p></li>
 <li><p><strong>Cepstrum</strong>: Echo detection and periodicity in spectrum</p></li>
-<li><p><strong>DCT</strong>: Signal compression and smooth feature extraction</p></li>
+<li><p><strong>SciPy DCT</strong>: Coefficient-retention example for a smooth signal</p></li>
 </ul>
 </section>
 <section id="what-you-ll-learn">
 <span id="what-youll-learn"></span><h3>What You’ll Learn<a class="headerlink" href="#what-you-ll-learn" title="Link to this heading">#</a></h3>
-<p>For each method, we show:</p>
+<p>For the time-frequency comparisons, we show:</p>
 <ol class="arabic simple">
 <li><p><strong>Signal design</strong>: Why this signal challenges STFT/Q</p></li>
 <li><p><strong>Baseline limitations</strong>: What STFT/Q cannot show clearly</p></li>
 <li><p><strong>Target method results</strong>: Clear visual advantage</p></li>
 <li><p><strong>Takeaway</strong>: When to use this method</p></li>
 </ol>
+<p>Separately, the SciPy DCT section measures coefficient retention and residual RMS.</p>
 <div class="seealso admonition">
 <p class="admonition-title">Theory background</p>
 <p>For the theoretical background, usage guidelines, and decision matrices behind
@@ -1424,15 +1427,16 @@ Takeaway: Use Cepstrum for echo detection, pitch analysis, and periodic spectrum
 </div>
 </section>
 </section>
-<section id="dct-compression-and-smooth-feature-extraction">
-<span id="55-dct-compression-and-smooth-feature-extraction"></span><h2>5.5 DCT: Compression and Smooth Feature Extraction<a class="headerlink" href="#dct-compression-and-smooth-feature-extraction" title="Link to this heading">#</a></h2>
+<section id="scipy-dct-coefficient-retention-for-a-smooth-signal">
+<span id="55-scipy-dct-coefficient-retention-for-a-smooth-signal"></span><h2>5.5 SciPy DCT: Coefficient Retention for a Smooth Signal<a class="headerlink" href="#scipy-dct-coefficient-retention-for-a-smooth-signal" title="Link to this heading">#</a></h2>
 <section id="id9">
 <span id="signal-design-4"></span><h3>Signal Design<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
 <p>Smooth signal with small perturbations. Simulates slowly-varying background trend with fine structure.</p>
 </section>
-<section id="id10">
-<span id="what-stftq-cannot-show-clearly-4"></span><h3>What STFT/Q Cannot Show Clearly<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
-<p>STFT/Q provide full time-frequency information but no compression. DCT (Discrete Cosine Transform) reveals that <strong>most signal energy concentrates in a few low-frequency coefficients</strong>.</p>
+<section id="coefficient-retention">
+<h3>Coefficient retention<a class="headerlink" href="#coefficient-retention" title="Link to this heading">#</a></h3>
+<p>We keep only the first <span class="math notranslate nohighlight">\(k\)</span> DCT-II coefficients (<code class="docutils literal notranslate"><span class="pre">scipy.fftpack</span></code>, orthonormal), set the rest to zero, and measure the retained squared norm and the residual RMS.</p>
+<p>The traces show only the first 2048 samples (elapsed time 0 to &lt;1 s). The coefficient percentages, retained squared-norm percentages, and RMS residuals use the full 8-second record (16384 samples).</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create smooth signal with perturbations</span>
@@ -1462,84 +1466,110 @@ Takeaway: Use Cepstrum for echo detection, pitch analysis, and periodic spectrum
     <span class="n">recon</span> <span class="o">=</span> <span class="n">idct</span><span class="p">(</span><span class="n">coeffs_truncated</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="s1">&#39;ortho&#39;</span><span class="p">)</span>
     <span class="n">reconstructions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">recon</span><span class="p">)</span>
 
+<span class="c1"># Elapsed seconds returned by the TimeSeries itself; traces show the first 2048 samples (first 1 s)</span>
+<span class="n">elapsed_seconds</span> <span class="o">=</span> <span class="n">ts_smooth</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="s2">&quot;s&quot;</span><span class="p">)</span>
+<span class="n">display_seconds</span> <span class="o">=</span> <span class="n">elapsed_seconds</span><span class="p">[:</span><span class="mi">2048</span><span class="p">]</span>
+
+<span class="c1"># Metrics derived from the executed arrays: count fraction, retained squared norm, full-record RMS</span>
+<span class="n">total_squared_norm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dct_coeffs</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">dct_metrics</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">n_coeffs</span><span class="p">,</span> <span class="n">recon</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">n_coeffs_list</span><span class="p">,</span> <span class="n">reconstructions</span><span class="p">):</span>
+    <span class="n">count_percent</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">n_coeffs</span> <span class="o">/</span> <span class="n">nt</span>
+    <span class="n">retained_percent</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dct_coeffs</span><span class="p">[:</span><span class="n">n_coeffs</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">total_squared_norm</span>
+    <span class="n">full_residual</span> <span class="o">=</span> <span class="n">smooth_signal</span> <span class="o">-</span> <span class="n">recon</span>
+    <span class="n">full_record_rms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">full_residual</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+    <span class="n">dct_metrics</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">&quot;n_coeffs&quot;</span><span class="p">:</span> <span class="n">n_coeffs</span><span class="p">,</span>
+        <span class="s2">&quot;count_percent&quot;</span><span class="p">:</span> <span class="n">count_percent</span><span class="p">,</span>
+        <span class="s2">&quot;retained_percent&quot;</span><span class="p">:</span> <span class="n">retained_percent</span><span class="p">,</span>
+        <span class="s2">&quot;full_record_rms&quot;</span><span class="p">:</span> <span class="n">full_record_rms</span><span class="p">,</span>
+    <span class="p">})</span>
+
+<span class="c1"># Shared scales so the reconstruction panels and the residual panels are comparable</span>
+<span class="n">signal_limit</span> <span class="o">=</span> <span class="mf">1.05</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">smooth_signal</span><span class="p">[:</span><span class="mi">2048</span><span class="p">]))</span>
+<span class="n">residual_limit</span> <span class="o">=</span> <span class="mf">1.05</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">smooth_signal</span><span class="p">[:</span><span class="mi">2048</span><span class="p">]</span> <span class="o">-</span> <span class="n">recon</span><span class="p">[:</span><span class="mi">2048</span><span class="p">]))</span> <span class="k">for</span> <span class="n">recon</span> <span class="ow">in</span> <span class="n">reconstructions</span>
+<span class="p">)</span>
+
 <span class="c1"># Plot</span>
 <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
 
-<span class="c1"># Original signal</span>
+<span class="c1"># Original signal (first 1 s only)</span>
 <span class="n">ax1</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">smooth_signal</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Original&#39;</span><span class="p">)</span>
-<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Amplitude&#39;</span><span class="p">)</span>
-<span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;Original Signal (smooth + perturbations)&#39;</span><span class="p">)</span>
-<span class="n">ax1</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">,</span> <span class="n">smooth_signal</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Original&#39;</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">display_seconds</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">signal_limit</span><span class="p">,</span> <span class="n">signal_limit</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Elapsed time (s)&#39;</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Signal (dimensionless)&#39;</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;Original Signal (first 1 s)&#39;</span><span class="p">)</span>
 
-<span class="c1"># DCT coefficients (log scale)</span>
+<span class="c1"># DCT coefficients, indices 0-500</span>
 <span class="n">ax2</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">ax2</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">dct_coeffs</span><span class="p">),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;blue&#39;</span><span class="p">)</span>
+<span class="n">coeff_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">501</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">coeff_indices</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">dct_coeffs</span><span class="p">[:</span><span class="mi">501</span><span class="p">]),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;blue&#39;</span><span class="p">)</span>
 <span class="n">ax2</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
-<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;|DCT Coefficient|&#39;</span><span class="p">)</span>
-<span class="n">ax2</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;DCT Coefficients: Rapid decay (most energy in low indices)&#39;</span><span class="p">)</span>
-<span class="n">ax2</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;r&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;--&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;50 coeffs&#39;</span><span class="p">)</span>
-<span class="n">ax2</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Coefficient index&#39;</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;|DCT-II coefficient| (dimensionless)&#39;</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;DCT-II coefficients (orthonormal, indices 0-500)&#39;</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">49.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;r&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;--&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;50 retained: indices 0-49&#39;</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper right&#39;</span><span class="p">)</span>
 
-<span class="c1"># Reconstructions</span>
-<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">n_coeffs</span><span class="p">,</span> <span class="n">recon</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">n_coeffs_list</span><span class="p">,</span> <span class="n">reconstructions</span><span class="p">)):</span>
+<span class="c1"># Reconstructions (first 1 s traces) with signed residuals on a shared scale</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">n_coeffs</span><span class="p">,</span> <span class="n">recon</span><span class="p">,</span> <span class="n">metric</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">n_coeffs_list</span><span class="p">,</span> <span class="n">reconstructions</span><span class="p">,</span> <span class="n">dct_metrics</span><span class="p">)):</span>
     <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">i</span><span class="o">*</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">smooth_signal</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">,</span> <span class="n">smooth_signal</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span>
            <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Original&#39;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">recon</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;red&#39;</span><span class="p">,</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">,</span> <span class="n">recon</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;red&#39;</span><span class="p">,</span>
            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s1">&#39;Reconstructed (</span><span class="si">{</span><span class="n">n_coeffs</span><span class="si">}</span><span class="s1"> coeffs)&#39;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Amplitude&#39;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Reconstruction with </span><span class="si">{</span><span class="n">n_coeffs</span><span class="si">}</span><span class="s1"> coefficients&#39;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">display_seconds</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">signal_limit</span><span class="p">,</span> <span class="n">signal_limit</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Elapsed time (s)&#39;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Signal (dimensionless)&#39;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Reconstruction with </span><span class="si">{</span><span class="n">n_coeffs</span><span class="si">}</span><span class="s1"> coefficients &#39;</span>
+                 <span class="sa">f</span><span class="s1">&#39;(</span><span class="si">{</span><span class="n">metric</span><span class="p">[</span><span class="s2">&quot;count_percent&quot;</span><span class="p">]</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">% of coefficients)&#39;</span><span class="p">)</span>
 
-    <span class="c1"># Error</span>
+    <span class="c1"># Signed residual: original minus reconstruction, first 1 s trace on shared scale</span>
     <span class="n">ax_err</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span> <span class="o">+</span> <span class="n">i</span><span class="o">*</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">error</span> <span class="o">=</span> <span class="n">smooth_signal</span> <span class="o">-</span> <span class="n">recon</span>
-    <span class="n">ax_err</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">error</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;orange&#39;</span><span class="p">)</span>
-    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Error&#39;</span><span class="p">)</span>
-    <span class="n">rmse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">error</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
-    <span class="n">compression_ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">nt</span> <span class="o">/</span> <span class="n">n_coeffs</span><span class="p">)</span>
-    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Reconstruction Error (RMSE=</span><span class="si">{</span><span class="n">rmse</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">, &#39;</span>
-                    <span class="sa">f</span><span class="s1">&#39;Compression=</span><span class="si">{</span><span class="n">compression_ratio</span><span class="si">:</span><span class="s1">.0f</span><span class="si">}</span><span class="s1">×)&#39;</span><span class="p">)</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">smooth_signal</span> <span class="o">-</span> <span class="n">recon</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">,</span> <span class="n">residual</span><span class="p">[:</span><span class="mi">2048</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;orange&#39;</span><span class="p">)</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">display_seconds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">display_seconds</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">residual_limit</span><span class="p">,</span> <span class="n">residual_limit</span><span class="p">)</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Elapsed time (s)&#39;</span><span class="p">)</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Residual (dimensionless)&#39;</span><span class="p">)</span>
+    <span class="n">ax_err</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Original - reconstruction (</span><span class="si">{</span><span class="n">n_coeffs</span><span class="si">}</span><span class="s1"> coeffs)</span><span class="se">\n</span><span class="s1">&#39;</span>
+                     <span class="sa">f</span><span class="s1">&#39;Full-record RMS = </span><span class="si">{</span><span class="n">metric</span><span class="p">[</span><span class="s2">&quot;full_record_rms&quot;</span><span class="p">]</span><span class="si">:</span><span class="s1">.5f</span><span class="si">}</span><span class="s1"> (dimensionless)&#39;</span><span class="p">)</span>
 
-<span class="n">axes_all</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">get_axes</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes_all</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">2</span><span class="p">]:</span>  <span class="c1"># Every other axis starting from 3rd</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Time (s)&#39;</span><span class="p">)</span>
+<span class="c1"># One shared legend outside all axes, so no legend overlays a trace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="n">legend_handles</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Line2D</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">),</span>
+    <span class="n">Line2D</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;red&#39;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">legend_handles</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;Original&#39;</span><span class="p">,</span> <span class="s1">&#39;Reconstruction&#39;</span><span class="p">],</span>
+           <span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper center&#39;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">get_axes</span><span class="p">():</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s1">&#39;major&#39;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s1">&#39;minor&#39;</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.96</span><span class="p">])</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 
-<span class="c1"># Compute energy captured</span>
-<span class="n">total_energy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dct_coeffs</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">n_coeffs</span> <span class="ow">in</span> <span class="n">n_coeffs_list</span><span class="p">:</span>
-    <span class="n">energy_kept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dct_coeffs</span><span class="p">[:</span><span class="n">n_coeffs</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">percent</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">energy_kept</span> <span class="o">/</span> <span class="n">total_energy</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;With </span><span class="si">{</span><span class="n">n_coeffs</span><span class="si">}</span><span class="s2"> coefficients: </span><span class="si">{</span><span class="n">percent</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%&quot;</span> <span class="s2">&quot; energy captured&quot;</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;DCT Result:&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  ✓ Only 50 coefficients (3%&quot;</span> <span class="s2">&quot; of data) capture &gt;99%&quot;</span> <span class="s2">&quot; energy&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  ✓ Compression ratio ~30× with negligible error&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  ✓ Smooth signals = sparse DCT representation&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  ✓ Perfect for feature extraction and denoising&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Takeaway: Use DCT for signal compression, smooth background modeling, and feature extraction.&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;DCT-II coefficient retention (full 8 s record, traces show the first 2048 samples):&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="n">dct_metrics</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;With </span><span class="si">{</span><span class="n">metric</span><span class="p">[</span><span class="s1">&#39;n_coeffs&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> coefficients: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">metric</span><span class="p">[</span><span class="s1">&#39;count_percent&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">% of coefficients, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">metric</span><span class="p">[</span><span class="s1">&#39;retained_percent&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">% of squared norm retained, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;full-record RMS residual = </span><span class="si">{</span><span class="n">metric</span><span class="p">[</span><span class="s1">&#39;full_record_rms&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2"> (dimensionless)&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/38466a8e94aa2648e0e40d1099fd2329a434415c69a3f84955d9613c898db235.png" src="../../_images/38466a8e94aa2648e0e40d1099fd2329a434415c69a3f84955d9613c898db235.png" />
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>With 10 coefficients: 0.46% energy captured
-With 50 coefficients: 69.39% energy captured
-With 200 coefficients: 98.45% energy captured
-
-DCT Result:
-  ✓ Only 50 coefficients (3% of data) capture &gt;99% energy
-  ✓ Compression ratio ~30× with negligible error
-  ✓ Smooth signals = sparse DCT representation
-  ✓ Perfect for feature extraction and denoising
-
-Takeaway: Use DCT for signal compression, smooth background modeling, and feature extraction.
+<img alt="../../_images/bfbee0584cf78794ed6481a87327b2b6205a3f850958c172fc14d516bcc1b0f1.png" src="../../_images/bfbee0584cf78794ed6481a87327b2b6205a3f850958c172fc14d516bcc1b0f1.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>DCT-II coefficient retention (full 8 s record, traces show the first 2048 samples):
+With 10 coefficients: 0.061% of coefficients, 0.455% of squared norm retained, full-record RMS residual = 0.82215 (dimensionless)
+With 50 coefficients: 0.305% of coefficients, 69.390% of squared norm retained, full-record RMS residual = 0.45590 (dimensionless)
+With 200 coefficients: 1.221% of coefficients, 98.448% of squared norm retained, full-record RMS residual = 0.10265 (dimensionless)
 </pre></div>
 </div>
 </div>
@@ -1555,7 +1585,7 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
     <span class="s1">&#39;Method&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;STFT&#39;</span><span class="p">,</span> <span class="s1">&#39;Q-transform&#39;</span><span class="p">,</span> <span class="s1">&#39;Wavelet (CWT)&#39;</span><span class="p">,</span> <span class="s1">&#39;HHT&#39;</span><span class="p">,</span> <span class="s1">&#39;STLT&#39;</span><span class="p">,</span> <span class="s1">&#39;Cepstrum&#39;</span><span class="p">,</span> <span class="s1">&#39;DCT&#39;</span><span class="p">],</span>
     <span class="s1">&#39;Time Resolution&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;High (f&gt;100Hz)&#39;</span><span class="p">,</span> <span class="s1">&#39;Scale-adaptive&#39;</span><span class="p">,</span> <span class="s1">&#39;Excellent&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;N/A&#39;</span><span class="p">,</span> <span class="s1">&#39;N/A&#39;</span><span class="p">],</span>
     <span class="s1">&#39;Frequency Resolution&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;High (f&lt;50Hz)&#39;</span><span class="p">,</span> <span class="s1">&#39;Scale-adaptive&#39;</span><span class="p">,</span> <span class="s1">&#39;Excellent&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;Excellent&#39;</span><span class="p">,</span> <span class="s1">&#39;N/A&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;Computational Cost&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;Low&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium-High&#39;</span><span class="p">,</span> <span class="s1">&#39;Very High&#39;</span><span class="p">,</span> <span class="s1">&#39;High&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;Low&#39;</span><span class="p">],</span>
+    <span class="s1">&#39;Computational Cost&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;Low&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium-High&#39;</span><span class="p">,</span> <span class="s1">&#39;Very High&#39;</span><span class="p">,</span> <span class="s1">&#39;High&#39;</span><span class="p">,</span> <span class="s1">&#39;Medium&#39;</span><span class="p">,</span> <span class="s1">&#39;N/A&#39;</span><span class="p">],</span>
     <span class="s1">&#39;Best For&#39;</span><span class="p">:</span> <span class="p">[</span>
         <span class="s1">&#39;General purpose&#39;</span><span class="p">,</span>
         <span class="s1">&#39;Transients/bursts&#39;</span><span class="p">,</span>
@@ -1563,7 +1593,7 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
         <span class="s1">&#39;Instantaneous frequency&#39;</span><span class="p">,</span>
         <span class="s1">&#39;Damped oscillations&#39;</span><span class="p">,</span>
         <span class="s1">&#39;Echo detection&#39;</span><span class="p">,</span>
-        <span class="s1">&#39;Compression&#39;</span>
+        <span class="s1">&#39;Coefficient retention example&#39;</span>
     <span class="p">],</span>
     <span class="s1">&#39;Key Advantage&#39;</span><span class="p">:</span> <span class="p">[</span>
         <span class="s1">&#39;Fast &amp; well-understood&#39;</span><span class="p">,</span>
@@ -1572,7 +1602,7 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
         <span class="s1">&#39;No time-freq tradeoff&#39;</span><span class="p">,</span>
         <span class="s1">&#39;Reveals decay rates σ&#39;</span><span class="p">,</span>
         <span class="s1">&#39;Quefrency peaks&#39;</span><span class="p">,</span>
-        <span class="s1">&#39;Sparse representation&#39;</span>
+        <span class="s1">&#39;Retained squared norm quantified below&#39;</span>
     <span class="p">]</span>
 <span class="p">}</span>
 
@@ -1644,14 +1674,25 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <span class="k">except</span> <span class="ne">NameError</span><span class="p">:</span>
     <span class="k">pass</span>
 
-<span class="c1"># DCT (from cell 18 - if variables not available, report typical values)</span>
-<span class="n">quant_results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-    <span class="s1">&#39;Method&#39;</span><span class="p">:</span> <span class="s1">&#39;DCT&#39;</span><span class="p">,</span>
-    <span class="s1">&#39;Test Signal&#39;</span><span class="p">:</span> <span class="s1">&#39;Smooth + bumps&#39;</span><span class="p">,</span>
-    <span class="s1">&#39;Metric&#39;</span><span class="p">:</span> <span class="s1">&#39;Compression (50 coeffs)&#39;</span><span class="p">,</span>
-    <span class="s1">&#39;Value&#39;</span><span class="p">:</span> <span class="s1">&#39;&gt;99</span><span class="si">% e</span><span class="s1">nergy&#39;</span><span class="p">,</span>
-    <span class="s1">&#39;Comparison&#39;</span><span class="p">:</span> <span class="s1">&#39;~30× compression ratio&#39;</span>
-<span class="p">})</span>
+<span class="c1"># DCT: reuse dct_metrics computed in Section 5.5 (no second calculation)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">_dct_parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">_dct_rms</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_metric</span> <span class="ow">in</span> <span class="n">dct_metrics</span><span class="p">:</span>
+        <span class="n">_dct_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">_metric</span><span class="p">[</span><span class="s1">&#39;n_coeffs&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> coeffs: </span><span class="si">{</span><span class="n">_metric</span><span class="p">[</span><span class="s1">&#39;count_percent&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">% of coefficients, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">_metric</span><span class="p">[</span><span class="s1">&#39;retained_percent&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">% retained squared norm&quot;</span>
+        <span class="p">)</span>
+        <span class="n">_dct_rms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">_metric</span><span class="p">[</span><span class="s1">&#39;full_record_rms&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">quant_results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s1">&#39;Method&#39;</span><span class="p">:</span> <span class="s1">&#39;SciPy DCT&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;Test Signal&#39;</span><span class="p">:</span> <span class="s1">&#39;Smooth + perturbations (full 8 s record)&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;Metric&#39;</span><span class="p">:</span> <span class="s1">&#39;DCT-II coefficient retention: 10/50/200 coeffs&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;Value&#39;</span><span class="p">:</span> <span class="s1">&#39;; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_dct_parts</span><span class="p">),</span>
+        <span class="s1">&#39;Comparison&#39;</span><span class="p">:</span> <span class="s1">&#39;Full-record RMS residual (dimensionless): &#39;</span> <span class="o">+</span> <span class="s1">&#39;/&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_dct_rms</span><span class="p">)</span>
+    <span class="p">})</span>
+<span class="k">except</span> <span class="ne">NameError</span><span class="p">:</span>
+    <span class="k">pass</span>
 
 <span class="k">if</span> <span class="n">quant_results</span><span class="p">:</span>
     <span class="n">df_quant</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">quant_results</span><span class="p">)</span>
@@ -1673,7 +1714,7 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <span class="s2">- **HHT**: Best for extracting instantaneous frequency as a single-valued function. No time-frequency uncertainty tradeoff.</span>
 <span class="s2">- **STLT**: Unique ability to separate modes by **both** frequency and decay rate (σ). Essential for ringdown quality factor estimation.</span>
 <span class="s2">- **Cepstrum**: Ideal for echo/delay detection and periodic structures in the spectrum (quefrency analysis).</span>
-<span class="s2">- **DCT**: Excellent compression for smooth signals. Sparse representation enables efficient feature extraction.</span>
+<span class="s2">- **SciPy DCT**: See the coefficient-retention example in §5.5 for the derived retention and residual values.</span>
 
 <span class="s2">**For routine GW analysis**: Start with STFT/Q-transform as baselines, then apply specialized methods where their unique capabilities are needed.</span>
 <span class="s2">&quot;&quot;&quot;</span><span class="p">))</span>
@@ -1766,9 +1807,9 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
       <td id="T_metrics_row6_col0" class="data row6 col0" >DCT</td>
       <td id="T_metrics_row6_col1" class="data row6 col1" >N/A</td>
       <td id="T_metrics_row6_col2" class="data row6 col2" >N/A</td>
-      <td id="T_metrics_row6_col3" class="data row6 col3" >Low</td>
-      <td id="T_metrics_row6_col4" class="data row6 col4" >Compression</td>
-      <td id="T_metrics_row6_col5" class="data row6 col5" >Sparse representation</td>
+      <td id="T_metrics_row6_col3" class="data row6 col3" >N/A</td>
+      <td id="T_metrics_row6_col4" class="data row6 col4" >Coefficient retention example</td>
+      <td id="T_metrics_row6_col5" class="data row6 col5" >Retained squared norm quantified below</td>
     </tr>
   </tbody>
 </table>
@@ -1826,11 +1867,11 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
       <td id="T_quant_row3_col4" class="data row3 col4" >Delay invisible in STFT</td>
     </tr>
     <tr>
-      <td id="T_quant_row4_col0" class="data row4 col0" >DCT</td>
-      <td id="T_quant_row4_col1" class="data row4 col1" >Smooth + bumps</td>
-      <td id="T_quant_row4_col2" class="data row4 col2" >Compression (50 coeffs)</td>
-      <td id="T_quant_row4_col3" class="data row4 col3" >>99% energy</td>
-      <td id="T_quant_row4_col4" class="data row4 col4" >~30× compression ratio</td>
+      <td id="T_quant_row4_col0" class="data row4 col0" >SciPy DCT</td>
+      <td id="T_quant_row4_col1" class="data row4 col1" >Smooth + perturbations (full 8 s record)</td>
+      <td id="T_quant_row4_col2" class="data row4 col2" >DCT-II coefficient retention: 10/50/200 coeffs</td>
+      <td id="T_quant_row4_col3" class="data row4 col3" >10 coeffs: 0.061% of coefficients, 0.455% retained squared norm; 50 coeffs: 0.305% of coefficients, 69.390% retained squared norm; 200 coeffs: 1.221% of coefficients, 98.448% retained squared norm</td>
+      <td id="T_quant_row4_col4" class="data row4 col4" >Full-record RMS residual (dimensionless): 0.82215/0.45590/0.10265</td>
     </tr>
   </tbody>
 </table>
@@ -1841,7 +1882,7 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <li><p><strong>HHT</strong>: Best for extracting instantaneous frequency as a single-valued function. No time-frequency uncertainty tradeoff.</p></li>
 <li><p><strong>STLT</strong>: Unique ability to separate modes by <strong>both</strong> frequency and decay rate (σ). Essential for ringdown quality factor estimation.</p></li>
 <li><p><strong>Cepstrum</strong>: Ideal for echo/delay detection and periodic structures in the spectrum (quefrency analysis).</p></li>
-<li><p><strong>DCT</strong>: Excellent compression for smooth signals. Sparse representation enables efficient feature extraction.</p></li>
+<li><p><strong>SciPy DCT</strong>: See the coefficient-retention example in §5.5 for the derived retention and residual values.</p></li>
 </ul>
 <p><strong>For routine GW analysis</strong>: Start with STFT/Q-transform as baselines, then apply specialized methods where their unique capabilities are needed.</p>
 </div>
@@ -1884,9 +1925,9 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <td><p>Cepstrum</p></td>
 <td><p>Quefrency peaks show delay times</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Compression / features</strong></p></td>
+<tr class="row-even"><td><p><strong>Prefix truncation check</strong></p></td>
 <td><p>DCT</p></td>
-<td><p>Sparse representation, excellent for smooth signals</p></td>
+<td><p>In §5.5, 50 of 16384 DCT-II coefficients (0.305%) retain 69.390% of the squared norm</p></td>
 </tr>
 </tbody>
 </table>
@@ -1902,7 +1943,7 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 ├─ AM/FM with varying frequency? → HHT
 ├─ Ringdown with quality factors? → STLT
 ├─ Has echoes/reflections? → Cepstrum
-└─ Smooth with few features? → DCT
+└─ Coefficient retention vs. residual? → DCT-II prefix truncation
 </pre></div>
 </div>
 </section>
@@ -1910,7 +1951,6 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <h3>Computational Cost Ranking<a class="headerlink" href="#computational-cost-ranking" title="Link to this heading">#</a></h3>
 <ol class="arabic simple">
 <li><p><strong>STFT</strong>: Fast (FFT-based)</p></li>
-<li><p><strong>DCT</strong>: Fast (FFT-like)</p></li>
 <li><p><strong>Q-transform</strong>: Medium (adaptive windowing)</p></li>
 <li><p><strong>Wavelet</strong>: Medium-High (scale convolutions)</p></li>
 <li><p><strong>Cepstrum</strong>: Medium (double FFT)</p></li>
@@ -1936,8 +1976,8 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <li><p><strong>HHT</strong>: Instantaneous frequency as single-valued curve</p></li>
 <li><p><strong>STLT</strong>: Decay rates (damping) in addition to frequencies</p></li>
 <li><p><strong>Cepstrum</strong>: Echo delays via quefrency peaks</p></li>
-<li><p><strong>DCT</strong>: Extreme compression for smooth signals</p></li>
 </ul>
+<p>In the SciPy DCT example, retaining the first 200 of 16,384 coefficients preserves 98.448% of the squared norm.</p>
 <p><strong>Choose your method based on what information you need</strong>, not just “better resolution.”</p>
 <p>For more details on individual methods:</p>
 <ul class="simple">
@@ -2030,9 +2070,9 @@ Takeaway: Use DCT for signal compression, smooth background modeling, and featur
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">What STFT/Q Cannot Show Clearly</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dct-compression-and-smooth-feature-extraction">5.5 DCT: Compression and Smooth Feature Extraction</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scipy-dct-coefficient-retention-for-a-smooth-signal">5.5 SciPy DCT: Coefficient Retention for a Smooth Signal</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Signal Design</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">What STFT/Q Cannot Show Clearly</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#coefficient-retention">Coefficient retention</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-how-to-choose-your-method">6. Summary: How to Choose Your Method</a><ul class="pst-show_toc_level nav section-nav flex-column">
