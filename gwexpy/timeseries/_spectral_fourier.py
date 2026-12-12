@@ -374,7 +374,7 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
             unit=self.unit,
             name=self.name,
             channel=self.channel,
-            epoch=self.epoch,
+            epoch=float(self.t0.to_value(u.s)),
         )
         return result
 
