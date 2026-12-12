@@ -68,8 +68,8 @@ msgstr "**データ品質フラグ**：拒否区間（veto セグメント）の
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:10012
 #: f3cf3219c9754c428e87d57464ef01a8
-msgid "**Evaluation & Visualization**: Composite dashboard of the maps above."
-msgstr "**評価と可視化**：上記のマップをまとめた複合ダッシュボード。"
+msgid "**Evaluation & Visualization**: Dashboard showing the GauCh p-value map, the GauCh KS statistic map and the `ts_glitch` waveform."
+msgstr "**評価と可視化**：GauCh の p 値マップ、GauCh の KS 統計量マップ、`ts_glitch` 波形を表示するダッシュボード。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:30002
 #: e059defc4d2347989319e6231e3c470b
@@ -109,12 +109,10 @@ msgstr "2\\. レイリースペクトログラム"
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:50003
 #: 5299d122e2e64b53b542cd41f2464153
 msgid ""
-"The Rayleigh statistic $R$ measures the consistency of the ASD distribution "
-"with a Rayleigh distribution. We use the `rayleigh_test` method to get a "
-"p-value map."
-msgstr ""
-"レイリー統計量 $R$ は、ASD 分布がレイリー分布とどれだけ整合するかを測ります。`rayleigh_test` メソッドを使って p "
-"値マップを取得します。"
+"The Rayleigh statistic is the coefficient of variation of periodogram "
+"power in each column. `rayleigh_test` compares it with an "
+"exponential-power null distribution and returns a p-value map."
+msgstr "Rayleigh 統計量は、各列におけるピリオドグラムパワーの変動係数です。`rayleigh_test` はこれを指数パワーの帰無分布と比較し、p 値マップを返します。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:70002
 #: dd098891502b43fdb1d032bcf151c64f
@@ -125,8 +123,9 @@ msgstr "3\\. GauCh（修正 KS 検定）"
 #: d61c8c20705148a08f671cb129440f1a
 msgid ""
 "GauCh applies a modified Kolmogorov-Smirnov test to each time-frequency "
-"bin. The cell below returns its p-value map for `ts_glitch`."
-msgstr "GauCh は各時間–周波数ビンに修正コルモゴロフ–スミルノフ検定を適用します。次のセルは `ts_glitch` に対する p 値マップを返します。"
+"bin. The cell below shows the p-value map from the `GauChResult`, "
+"which contains the two maps."
+msgstr "GauCh は各時間–周波数ビンに修正コルモゴロフ–スミルノフ検定を適用します。次のセルは、2つのマップを含む `GauChResult` から p 値マップを表示します。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:90002
 #: 30e9e9ee9b914783aa9b9626bc86b0af
@@ -178,5 +177,7 @@ msgstr "6\\. 複合ダッシュボード"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:130003
 #: 2d21140a353d455998832f5d42ce44c8
-msgid "Finally, we can visualize everything in a single dashboard."
-msgstr "最後に、すべてを単一のダッシュボードで可視化できます。"
+msgid ""
+"Finally, `plot_gauch_dashboard` shows the GauCh p-value map, the GauCh "
+"KS statistic map and the `ts_glitch` waveform in one figure."
+msgstr "最後に、`plot_gauch_dashboard` は GauCh の p 値マップ、GauCh の KS 統計量マップ、`ts_glitch` 波形を1図に表示します。"
