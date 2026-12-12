@@ -189,7 +189,9 @@ def _try_parse_unit(unit_str: str) -> Any:
         from astropy import units as u  # noqa: PLC0415
 
         return u.Unit(unit_str)
-    except Exception:
+    except (ValueError, TypeError, OverflowError):
+        # astropy signals an unusable unit with ValueError (including UnitsError
+        # and UnicodeDecodeError), TypeError, or OverflowError.
         warnings.warn(
             f"Could not parse unit string {unit_str!r} as an astropy Unit. "
             "Unit will be set to None.",
@@ -239,6 +241,13 @@ def from_xarray_field(
         When *da* is a DataArray or *cls* is ScalarField.
     VectorField
         When *da* is a Dataset or *cls* is VectorField with a DataArray.
+
+    Notes
+    -----
+    Each variable supplies its physical unit through ``attrs["units"]``.
+    A missing or empty unit is accepted without a warning. An unparseable
+    unit emits a UserWarning and passes ``unit=None`` to the constructor.
+    The sample values are preserved.
 
     """
     xr = require_optional("xarray")
