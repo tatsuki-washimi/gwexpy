@@ -40,11 +40,13 @@ msgstr "目的"
 msgid ""
 "This notebook demonstrates when and why to choose specific time-frequency "
 "analysis methods for gravitational wave data. We use **gwpy's STFT and "
-"Q-transform as baselines**, then show scenarios where gwexpy's advanced "
-"methods (Wavelet, HHT, STLT, Cepstrum, DCT) clearly outperform."
+"Q-transform as baselines** and compare them with the other methods "
+"(Wavelet, HHT, STLT, Cepstrum) in their respective scenarios. Separately, "
+"we use **SciPy's DCT** in a coefficient-retention example (Section 5.5)."
 msgstr ""
 "このノートブックでは、重力波データに対して特定の時間周波数解析手法を「いつ」「なぜ」選ぶべきかを示します。**gwpy の STFT と Q "
-"変換をベースライン**とし、gwexpy の高度な手法（ウェーブレット、HHT、STLT、ケプストラム、DCT）が明確に優れる場面を示します。"
+"変換をベースライン**とし、各場面で他の手法（ウェーブレット、HHT、STLT、ケプストラム）と比較します。別に、**SciPy の DCT** "
+"を係数保持の例（5.5 節）で使います。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10010
 #: a314bf4e6b674c56857a329060ec424b
@@ -90,8 +92,8 @@ msgstr "**ケプストラム**：エコー検出とスペクトルの周期性"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10020
 #: d7788cf79f594f79812b5e9a51d293ff
-msgid "**DCT**: Signal compression and smooth feature extraction"
-msgstr "**DCT**：信号圧縮と滑らかな特徴抽出"
+msgid "**SciPy DCT**: Coefficient-retention example for a smooth signal"
+msgstr "**SciPy DCT**：滑らかな信号に対する係数保持の例"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10022
 #: 6695701ef64d4977ab9d409900ca7ef2
@@ -100,8 +102,8 @@ msgstr "学べること"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10024
 #: e407fcfb442844259721371054099e27
-msgid "For each method, we show:"
-msgstr "各手法について、以下を示します："
+msgid "For the time-frequency comparisons, we show:"
+msgstr "時間周波数比較については、以下を示します："
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10025
 #: 8132336f840f4cf79084b90ac6f07ba5
@@ -122,6 +124,14 @@ msgstr "**対象手法の結果**：明確な視覚的優位性"
 #: cdfac024241047e39e661ff7ccb43d75
 msgid "**Takeaway**: When to use this method"
 msgstr "**まとめ**：この手法をいつ使うか"
+
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10030
+#: dct-section-measures-retention-residuals
+msgid ""
+"Separately, the SciPy DCT section measures coefficient retention and "
+"residual RMS."
+msgstr ""
+"別に、SciPy DCT の節では係数保持と残差 RMS を測定します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: a6552eed647b49a0bdd6f8396234d38a
@@ -242,6 +252,11 @@ msgstr "チャープはウェーブレットのスケールと自然に一致し
 msgid "What STFT/Q Cannot Show Clearly"
 msgstr "STFT/Q が明確に示せないもの"
 
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190008
+#: dct-coefficient-retention-heading
+msgid "Coefficient retention"
+msgstr "係数保持"
+
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:110012
 #: 802a739c019b4d42be8590b166087ba1
 msgid ""
@@ -315,8 +330,8 @@ msgstr ""
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190002
 #: e33e6c27074546278075fa21f3b9d815
-msgid "5.5 DCT: Compression and Smooth Feature Extraction"
-msgstr "5.5 DCT：圧縮と滑らかな特徴抽出"
+msgid "5.5 SciPy DCT: Coefficient Retention for a Smooth Signal"
+msgstr "5.5 SciPy DCT：滑らかな信号の係数保持"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190006
 #: f3dce13779b1426e898170e78f85f0a1
@@ -328,12 +343,22 @@ msgstr "小さな摂動を伴う滑らかな信号です。微細構造を持つ
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190010
 #: d4a82248934344928d2b3ddbd3220a41
 msgid ""
-"STFT/Q provide full time-frequency information but no compression. DCT "
-"(Discrete Cosine Transform) reveals that **most signal energy concentrates "
-"in a few low-frequency coefficients**."
+"We keep only the first $k$ DCT-II coefficients (`scipy.fftpack`, "
+"orthonormal), set the rest to zero, and measure the retained squared norm "
+"and the residual RMS."
 msgstr ""
-"STFT/Q "
-"は完全な時間周波数情報を与えますが、圧縮はしません。DCT（離散コサイン変換）は、**信号エネルギーの大半が少数の低周波係数に集中する**ことを明らかにします。"
+"最初の $k$ 個の DCT-II 係数（`scipy.fftpack`、直交規格化）だけを保持し、残りをゼロにして、保持される二乗ノルムと残差 RMS "
+"を測定します。"
+
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190014
+#: dct-prefix-traces-vs-full-record
+msgid ""
+"The traces show only the first 2048 samples (elapsed time 0 to <1 s). The "
+"coefficient percentages, retained squared-norm percentages, and RMS "
+"residuals use the full 8-second record (16384 samples)."
+msgstr ""
+"トレースは最初の 2048 サンプル（経過時間 0 ～ 1 秒未満）だけを示します。係数の割合、保持される二乗ノルムの割合、RMS "
+"残差は全 8 秒記録（16384 サンプル）に対するものです。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220002
 #: 913b917c204742f28eba7446047a68f4
@@ -447,8 +472,8 @@ msgstr "ケフレンシのピークが遅延時間を示す"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 10b3692c6fcf4ae284608c5162dfc5d0
-msgid "**Compression / features**"
-msgstr "**圧縮／特徴抽出**"
+msgid "**Prefix truncation check**"
+msgstr "**前方打ち切り確認**"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 3f369b975aa54e7d8ff1288325977927
@@ -457,8 +482,11 @@ msgstr "DCT"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 7e86fd7722ff40ddbf5031d0604d1644
-msgid "Sparse representation, excellent for smooth signals"
-msgstr "スパース表現、滑らかな信号に最適"
+msgid ""
+"In §5.5, 50 of 16384 DCT-II coefficients (0.305%) retain 69.390% of the "
+"squared norm"
+msgstr ""
+"§5.5 では、16384 個の DCT-II 係数のうち 50 個（0.305%）で二乗ノルムの 69.390% が保持されます"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220016
 #: 62c4d226a3464733a851e76990b0118a
@@ -479,11 +507,6 @@ msgstr "計算コストのランキング"
 #: 632cc6020a564f259992f9e75a78f946
 msgid "**STFT**: Fast (FFT-based)"
 msgstr "**STFT**：高速（FFT ベース）"
-
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220034
-#: 11f17b2f6684444b9868b2c11bd5067e
-msgid "**DCT**: Fast (FFT-like)"
-msgstr "**DCT**：高速（FFT 類似）"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220035
 #: 2eb4f98cee8644b0a2905d6b5fba1030
@@ -570,10 +593,13 @@ msgstr "**STLT**：周波数に加えて減衰率（ダンピング）"
 msgid "**Cepstrum**: Echo delays via quefrency peaks"
 msgstr "**ケプストラム**：ケフレンシのピークによるエコー遅延"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220056
-#: 8ec7c3ffa0ee4796b913c1fa88286753
-msgid "**DCT**: Extreme compression for smooth signals"
-msgstr "**DCT**：滑らかな信号の極端な圧縮"
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220057
+#: dct-conclusion-first-200
+msgid ""
+"In the SciPy DCT example, retaining the first 200 of 16,384 coefficients "
+"preserves 98.448% of the squared norm."
+msgstr ""
+"SciPy DCT の例では、16,384 個の係数の最初の 200 個を保持することで二乗ノルムの 98.448% が保持されます。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220058
 #: dad5c36c792e4cbba862c8d45936e641
