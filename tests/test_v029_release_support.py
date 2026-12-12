@@ -192,6 +192,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
         "examples/case-studies/case_cagmon_noise_diagnostics.ipynb",
         "examples/case-studies/case_coupling_analysis.ipynb",
         "examples/case-studies/case_lockin_detection.ipynb",
+        "examples/case-studies/case_noise_budget.ipynb",
         "examples/case-studies/case_response_analysis.ipynb",
         "examples/case-studies/case_signal_extraction.ipynb",
         "examples/case-studies/case_transfer_function.ipynb",
