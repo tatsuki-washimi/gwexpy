@@ -725,7 +725,7 @@ class FrequencySeries(
         Parameters
         ----------
         mode : {"auto", "gwpy", "transient"}
-            auto: use transient restoration if `_gwex_fft_mode=="transient"` is detected, otherwise GWpy compatible.
+            Auto detects transient spectra (rfft/N with positive bins doubled except Nyquist) and otherwise uses GWpy.
         trim : bool
             Whether to remove padding and trim to original length during transient mode.
         original_n : int, optional
@@ -734,13 +734,6 @@ class FrequencySeries(
             Specify padding lengths for transient mode to override defaults.
         **kwargs : Any
             Additional arguments passed to parent ifft.
-
-        Notes
-        -----
-        The transient transform divides the real FFT by the padded length
-        and doubles positive frequencies except an even-length Nyquist bin.
-        Its inverse halves only those doubled bins. GWpy mode keeps GWpy's
-        own normalization.
 
         """
         TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
