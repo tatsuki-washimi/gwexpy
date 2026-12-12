@@ -368,8 +368,6 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         values = values * scale
 
         frequency_series_class = ConverterRegistry.get_constructor("FrequencySeries")
-        # Pass numeric seconds to avoid a lossy Astropy Time conversion in the
-        # GWpy constructor for some epochs.
         result = frequency_series_class(
             values,
             frequencies=frequencies * u.Hz,
