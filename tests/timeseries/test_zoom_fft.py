@@ -193,3 +193,84 @@ def test_zoom_fft_rejects_unrepresentable_frequency_spacing():
 
     with pytest.raises(ValueError, match="strictly increasing"):
         series.zoom_fft(1e16, 1e16 + 2, m=8, endpoint=False)
+
+
+@pytest.mark.parametrize(
+    "t0",
+    [0.0, 10.0, 1000.0, 1000.125, 1000.000000001, 1234567890.25],
+    ids=["zero", "ten", "gps1000", "gps1000-frac", "gps1000-1ns", "large-frac"],
+)
+def test_zoom_fft_retains_epoch_for_absolute_t0(t0):
+    series = TimeSeries(np.arange(64, dtype=float), dt=1 / 64, t0=t0, unit="m")
+
+    result = series.zoom_fft(1 * u.Hz, 8 * u.Hz, m=8)
+
+    # Compare against the source's public epoch projection, which is the
+    # contract for near-nanosecond values (pure float t0 has ~ns rounding).
+    assert result.epoch == series.epoch
+    assert result.time_reference == series.time_reference == "absolute"
+
+
+@pytest.mark.parametrize("origin", [0.0, 10.0, 1000.0, 1000.125])
+def test_zoom_fft_retains_epoch_for_explicit_times(origin):
+    times = origin + np.arange(64) / 64
+    series = TimeSeries(np.arange(64, dtype=float), times=times, unit="m")
+
+    result = series.zoom_fft(1 * u.Hz, 8 * u.Hz, m=8)
+
+    assert result.epoch == series.epoch
+    assert result.time_reference == series.time_reference == "absolute"
+
+
+def test_zoom_fft_retains_relative_epoch():
+    series = TimeSeries(np.arange(64, dtype=float), dt=1 / 64, t0=None, unit="m")
+    assert series.time_reference == "relative"
+
+    result = series.zoom_fft(1 * u.Hz, 8 * u.Hz, m=8)
+
+    assert result.epoch == series.epoch
+    assert result.time_reference == "relative"
+
+
+def test_zoom_fft_retains_nonzero_shifted_relative_epoch():
+    times = 10.0 + np.arange(64) / 64
+    series = TimeSeries(np.arange(64, dtype=float), times=times, t0=None, unit="m")
+    assert series.time_reference == "relative"
+    assert float(series.t0.to_value(u.s)) == 10.0
+
+    result = series.zoom_fft(1 * u.Hz, 8 * u.Hz, m=8)
+
+    assert result.epoch == series.epoch
+    assert result.time_reference == "relative"
+
+
+def test_zoom_fft_retains_epoch_for_t0_ns_near_nanosecond():
+    series = TimeSeries(
+        np.arange(64, dtype=float), dt=1 / 64, t0_ns=1_000_000_000_001, unit="m"
+    )
+
+    result = series.zoom_fft(1 * u.Hz, 8 * u.Hz, m=8)
+
+    assert result.epoch == series.epoch
+    assert result.time_reference == series.time_reference == "absolute"
+
+
+def test_zoom_fft_shifted_signals_have_equal_values_and_grid():
+    values = np.sin(np.arange(64) * 0.3) + 0.2 * np.cos(np.arange(64) * 1.1)
+    origins = [
+        TimeSeries(values, dt=1 / 64, t0=0.0, unit="m"),
+        TimeSeries(values, dt=1 / 64, t0=1000.0, unit="m"),
+        TimeSeries(values, dt=1 / 64, t0=1000.125, unit="m"),
+        TimeSeries(values, times=10.0 + np.arange(64) / 64, t0=None, unit="m"),
+    ]
+    expected_refs = ["absolute", "absolute", "absolute", "relative"]
+
+    results = [series.zoom_fft(1 * u.Hz, 8 * u.Hz, m=16) for series in origins]
+
+    for series, result, ref in zip(origins, results, expected_refs, strict=True):
+        assert result.epoch == series.epoch
+        assert result.time_reference == ref
+        np.testing.assert_array_equal(result.value, results[0].value)
+        np.testing.assert_array_equal(
+            result.frequencies.to_value(u.Hz), results[0].frequencies.to_value(u.Hz)
+        )
