@@ -553,7 +553,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/457b1bbff50e71ca483e305c9d4905cee0ccf8e4">457b1bbf</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fcca1b87f4edeccf7bfaae0520ab555f3c96cb83">fcca1b87</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -569,7 +569,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 8.8 s · GWexpy 0.3.0b1
+      成功 · 10.2 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -589,10 +589,10 @@
 <p><strong>このチュートリアルで学ぶこと：</strong></p>
 <ol class="arabic simple">
 <li><p>ノイズ背景に合成グリッチを注入する</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">q_scan()</span></code> と <code class="docutils literal notranslate"><span class="pre">QTiling</span></code> による Q 変換の計算</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_scan()</span></code> による Q 変換の計算</p></li>
 <li><p>時間周波数マップ（Omega スキャン）の可視化</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">QGram</span></code> からピーク SNR・時刻・周波数を抽出する</p></li>
-<li><p>グリッチ形態（継続時間、帯域幅、Q）の特徴づけ</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">QGram</span></code> からピークエネルギー・SNR・時刻・周波数・Q を抽出する</p></li>
+<li><p>ローカル窓でグリッチを比較する（ピーク周波数、SNR、Q）</p></li>
 </ol>
 <p><strong>関連チュートリアル:</strong></p>
 <ul class="simple">
@@ -608,6 +608,7 @@
 
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">SymLogNorm</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">kstest</span> <span class="k">as</span> <span class="n">_kstest</span>
@@ -629,7 +630,7 @@
 </section>
 <section id="synthetic-data-with-injected-glitches">
 <span id="1-synthetic-data-with-injected-glitches"></span><h2>1. グリッチを含む合成データの生成<a class="headerlink" href="#synthetic-data-with-injected-glitches" title="Link to this heading">#</a></h2>
-<p>KAGRA 類似の DARM ノイズの 4 秒間セグメントに、実際に観測される典型的な形態を代表する 3 種類のグリッチを注入して合成します：</p>
+<p>典型的な形態を持つ注入グリッチ3つを含む4秒セグメントを作成します。背景は短い合成有色背景で、固定したスペクトル振幅とランダムな位相を持ち、RMSを 1に正規化しています：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>グリッチ</p></th>
@@ -662,7 +663,7 @@
 <span class="n">t0</span>   <span class="o">=</span> <span class="mi">1_300_000_000</span>
 <span class="n">rng</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="c1"># --- Gaussian noise coloured to LIGO-like O3 sensitivity ---</span>
+<span class="c1"># --- Synthetic coloured background: fixed spectral amplitudes, randomised phases ---</span>
 <span class="n">freqs_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftfreq</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">fs</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span>
 <span class="c1"># Simplified ASD: f^{-2} below 30 Hz, flat above (units: normalised)</span>
 <span class="n">asd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">freqs_n</span> <span class="o">&lt;</span> <span class="mi">30</span><span class="p">,</span> <span class="p">(</span><span class="mf">30.0</span> <span class="o">/</span> <span class="n">freqs_n</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
@@ -678,7 +679,7 @@
 <span class="n">envelope_blip</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">t</span> <span class="o">-</span> <span class="n">t_blip</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau_blip</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">glitch_blip</span> <span class="o">=</span> <span class="mf">15.0</span> <span class="o">*</span> <span class="n">envelope_blip</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="n">f_blip</span><span class="o">*</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">t_blip</span><span class="p">))</span>
 
-<span class="c1"># --- Glitch 2: Scattered-light arch at t=2.0–2.5 s ---</span>
+<span class="c1"># --- Glitch 2: Scattered-light arch at t=1.8–2.6 s (500 phase samples) ---</span>
 <span class="c1"># Frequency sweeps as f(t) = f0 * |sin(pi*t/P)|  (mirror pendulum)</span>
 <span class="n">t_sl</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
 <span class="n">f_sl</span> <span class="o">=</span> <span class="mf">50.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">t_sl</span> <span class="o">-</span> <span class="mf">1.8</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.8</span><span class="p">))</span>
@@ -720,12 +721,12 @@
 </section>
 <section id="q-transform-omega-scan">
 <span id="2-q-transform-omega-scan"></span><h2>2. Q-変換（Omega スキャン）<a class="headerlink" href="#q-transform-omega-scan" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">q_scan()</span></code> は Q 値の範囲を探索し、最高正規化エネルギーを持つタイルと プロット用の完全な <code class="docutils literal notranslate"><span class="pre">QGram</span></code> オブジェクトを返します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">q_scan()</span></code> は Q 値の範囲を探索し、最高エネルギーを持つタイルについて <code class="docutils literal notranslate"><span class="pre">(QGram,</span> <span class="pre">FAR)</span></code> ペアを返します。ピークメタデータは <code class="docutils literal notranslate"><span class="pre">qgram.peak</span></code> にあり、<code class="docutils literal notranslate"><span class="pre">energy</span></code> は無次元正規化 Q エネルギー、<code class="docutils literal notranslate"><span class="pre">snr</span></code> はその SNR（SNR = sqrt(2 * energy)）で、時刻と周波数も含まれます。選択された Q は <code class="docutils literal notranslate"><span class="pre">qgram.plane.q</span></code> です。このフィクスチャでは、元の指数関数がこのピークでアンダーフローするため、数値的な FAR 推定値はゼロになります。</p>
 <p>主要パラメータ：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">qrange</span></code> — 探索する Q 値の範囲（デフォルト: 4〜64）</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">frange</span></code> — 周波数範囲 [Hz]</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mismatch</span></code> — タイルオーバーラップの割合（小さいほど細かいグリッド）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mismatch</span></code> — 隣接タイル間の許容最大の割合ミスマッチ（小さいほど細かいグリッドで遅くなります）</p></li>
 </ul>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -741,21 +742,23 @@
 <span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Q-scan result:&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak SNR      : </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;energy&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak time     : t0 + </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;time&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak frequency: </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak Q        : </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;q&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;N/A&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Estimated FAR : </span><span class="si">{</span><span class="n">far</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak normalised Q energy: </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;energy&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> (dimensionless)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak SNR                : </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;snr&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak time               : t0 + </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;time&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Peak frequency          : </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Selected Q              : </span><span class="si">{</span><span class="n">qgram</span><span class="o">.</span><span class="n">plane</span><span class="o">.</span><span class="n">q</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Estimated FAR (displayed): </span><span class="si">{</span><span class="n">far</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Q-scan result:
-  Peak SNR      : 4565141.5
-  Peak time     : t0 + 1.000 s
-  Peak frequency: 97.8 Hz
-  Peak Q        : N/A
-  Estimated FAR : 0.00e+00 Hz
+  Peak normalised Q energy: 4565141.5 (dimensionless)
+  Peak SNR                : 3021.6
+  Peak time               : t0 + 1.000 s
+  Peak frequency          : 97.8 Hz
+  Selected Q              : 22.63
+  Estimated FAR (displayed): 0.00e+00 Hz
 </pre></div>
 </div>
 </div>
@@ -763,35 +766,56 @@
 </section>
 <section id="time-frequency-map-omega-scan-plot">
 <span id="3-time-frequency-map-omega-scan-plot"></span><h2>3. 時間周波数マップ（Omega スキャンプロット）<a class="headerlink" href="#time-frequency-map-omega-scan-plot" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">QGram.interpolate()</span></code> は、不規則な Q タイルを imshow に適した規則的な時間周波数グリッドへ再サンプリングします。</p>
+<p><code class="docutils literal notranslate"><span class="pre">QGram.interpolate()</span></code> は <code class="docutils literal notranslate"><span class="pre">Spectrogram</span></code> を返し、その <code class="docutils literal notranslate"><span class="pre">.value</span></code> 配列に、不規則な Q タイルを imshow 向けの規則的な時間周波数グリッドへ再サンプリングした値が入ります。画像範囲はその規則格子上の返却中心から作ります：外側のビン端は中心間隔から推定します。プロットは、全記録のエポック <code class="docutils literal notranslate"><span class="pre">t0</span></code> からの秒数を示します。各ローカルグリッドは、そのスライスが <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> としてラップされたときに割り当てられたエポックを引き継ぎます。配列は実値として <code class="docutils literal notranslate"><span class="pre">.value.T</span></code> をプロットします。両表示とも <code class="docutils literal notranslate"><span class="pre">SymLogNorm</span></code>（0から1までは線形、それ以上は対数）を使います：概要図は0から1e6、共有ローカルマップは0から3000の範囲で、範囲外の値には色帯の拡張が付きます。補間のオーバーシュートによりセルが負になることがあり、そのセルは下側の色で示されます。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Interpolate to a regular (time, freq) grid</span>
 <span class="c1"># duration and sampling control the output resolution</span>
 <span class="n">qscan_interp</span> <span class="o">=</span> <span class="n">qgram</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="mf">1.0</span><span class="o">/</span><span class="n">fs</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="c1"># SymLogNorm: linear 0-1, log above. Overview 0-1e6; local maps share 0-3000.</span>
+<span class="c1"># Interpolation overshoot can produce negative cells, shown in the lower colour.</span>
+<span class="n">_overview_norm</span> <span class="o">=</span> <span class="n">SymLogNorm</span><span class="p">(</span><span class="n">linthresh</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mf">1e6</span><span class="p">)</span>
+<span class="n">_local_norm</span> <span class="o">=</span> <span class="n">SymLogNorm</span><span class="p">(</span><span class="n">linthresh</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_grid_extent</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;imshow extent from returned centres, with times relative to t0.&quot;&quot;&quot;</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="s2">&quot;s&quot;</span><span class="p">)</span> <span class="o">-</span> <span class="n">t0</span>
+    <span class="n">freqs</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="s2">&quot;Hz&quot;</span><span class="p">)</span>
+    <span class="n">t_step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">times</span><span class="p">)))</span>
+    <span class="n">f_step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">freqs</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">t_step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">t_step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="n">freqs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">f_step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">freqs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">f_step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]</span>
+
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">5.4</span><span class="p">))</span>
 <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
-    <span class="n">qscan_interp</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
+    <span class="n">qscan_interp</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
     <span class="n">origin</span><span class="o">=</span><span class="s2">&quot;lower&quot;</span><span class="p">,</span>
     <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span>
-    <span class="n">extent</span><span class="o">=</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">2000</span><span class="p">],</span>
-    <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
+    <span class="n">extent</span><span class="o">=</span><span class="n">_grid_extent</span><span class="p">(</span><span class="n">qscan_interp</span><span class="p">),</span>
+    <span class="n">norm</span><span class="o">=</span><span class="n">_overview_norm</span><span class="p">,</span>
+    <span class="n">interpolation</span><span class="o">=</span><span class="s2">&quot;nearest&quot;</span><span class="p">,</span>
     <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time [s relative to epoch]&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time [s relative to t0]&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Omega Scan — 4 s DARM segment&quot;</span><span class="p">)</span>
 
-<span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
-<span class="n">cb</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Normalised energy (SNR²)&quot;</span><span class="p">)</span>
+<span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">cb</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Normalised Q energy (dimensionless)&quot;</span><span class="p">)</span>
 
-<span class="c1"># Annotate glitch locations</span>
+<span class="c1"># Annotate the selected tile and the injected glitch locations</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;time&#39;</span><span class="p">]</span> <span class="o">-</span> <span class="n">t0</span><span class="p">,</span> <span class="n">qgram</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;X&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span>
+        <span class="n">mfc</span><span class="o">=</span><span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">mew</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Selected tile&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">t_blip</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span>   <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Blip&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">2.2</span><span class="p">,</span>    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;orange&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Scattered light&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">t_koi</span><span class="p">,</span>  <span class="n">color</span><span class="o">=</span><span class="s2">&quot;lime&quot;</span><span class="p">,</span>   <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Koi fish&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper right&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper left&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.12</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+          <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -799,13 +823,17 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/b2339fd467ea69a9aa0e95030e172054c3260a72224ce6650c9d460cfa60aa7d.png" src="../../_images/b2339fd467ea69a9aa0e95030e172054c3260a72224ce6650c9d460cfa60aa7d.png" />
+<img alt="../../_images/177fcda379c6ce8a73d17be1a129310c6c6f0020e00cb5e0a3da6f6ad8c31d15.png" src="../../_images/177fcda379c6ce8a73d17be1a129310c6c6f0020e00cb5e0a3da6f6ad8c31d15.png" />
 </div>
 </div>
 </section>
-<section id="glitch-characterisation-with-qtiling">
-<span id="4-glitch-characterisation-with-qtiling"></span><h2>4. QTiling によるグリッチ特性評価<a class="headerlink" href="#glitch-characterisation-with-qtiling" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">QTiling</span></code> を使うと、特定の Q 平面を探索し、各候補イベントについてグリッチパラメータ（ピーク時刻、周波数、継続時間、帯域幅）を抽出できます。</p>
+<section id="glitch-characterisation-with-q-scan-in-local-windows">
+<span id="4-glitch-characterisation-with-q_scan-in-local-windows"></span><h2>4. ローカル窓での q_scan によるグリッチ特性評価<a class="headerlink" href="#glitch-characterisation-with-q-scan-in-local-windows" title="Link to this heading">#</a></h2>
+<p>For this fixture, <code class="docutils literal notranslate"><span class="pre">q_scan</span></code> is run in a window around each injected glitch.
+The selected tile is the highest-energy tile found in that searched window;
+its time, frequency, and Q can differ from the injected centre. Compare the
+selected tile with the input only as a fixture check for this example. The
+local maps share one colour scale (0 to 3000), shown in the shared colour bar.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Search around each expected glitch location</span>
@@ -815,7 +843,7 @@
     <span class="p">(</span><span class="s2">&quot;Koi fish&quot;</span><span class="p">,</span>        <span class="mf">2.8</span><span class="p">,</span>  <span class="mf">3.3</span><span class="p">,</span>  <span class="mi">10</span><span class="p">,</span>  <span class="mi">150</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">64</span><span class="p">)),</span>
 <span class="p">]</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">t_lo</span><span class="p">,</span> <span class="n">t_hi</span><span class="p">,</span> <span class="n">f_lo</span><span class="p">,</span> <span class="n">f_hi</span><span class="p">,</span> <span class="n">qr</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">glitch_windows</span><span class="p">):</span>
     <span class="c1"># Extract sub-segment</span>
@@ -826,28 +854,31 @@
     <span class="n">qg</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">q_scan</span><span class="p">(</span><span class="n">ts_seg</span><span class="p">,</span> <span class="n">qrange</span><span class="o">=</span><span class="n">qr</span><span class="p">,</span> <span class="n">frange</span><span class="o">=</span><span class="p">(</span><span class="n">f_lo</span><span class="p">,</span> <span class="n">f_hi</span><span class="p">),</span> <span class="n">mismatch</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
     <span class="n">qi</span> <span class="o">=</span> <span class="n">qg</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="mf">2.0</span><span class="o">/</span><span class="n">fs</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">qi</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">&quot;lower&quot;</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;inferno&quot;</span><span class="p">,</span>
-              <span class="n">extent</span><span class="o">=</span><span class="p">[</span><span class="n">t_lo</span><span class="p">,</span> <span class="n">t_hi</span><span class="p">,</span> <span class="n">f_lo</span><span class="p">,</span> <span class="n">f_hi</span><span class="p">],</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">qi</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">&quot;lower&quot;</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span><span class="p">,</span>
+              <span class="n">extent</span><span class="o">=</span><span class="n">_grid_extent</span><span class="p">(</span><span class="n">qi</span><span class="p">),</span> <span class="n">norm</span><span class="o">=</span><span class="n">_local_norm</span><span class="p">,</span>
+              <span class="n">interpolation</span><span class="o">=</span><span class="s2">&quot;nearest&quot;</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time [s relative to t0]&quot;</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="se">\n</span><span class="s2">Peak SNR=</span><span class="si">{</span><span class="n">qg</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;energy&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, &quot;</span>
-                 <span class="sa">f</span><span class="s2">&quot;f=</span><span class="si">{</span><span class="n">qg</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="se">\n</span><span class="s2">SNR=</span><span class="si">{</span><span class="n">qg</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;snr&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, &quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;f=</span><span class="si">{</span><span class="n">qg</span><span class="o">.</span><span class="n">peak</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> Hz, Q=</span><span class="si">{</span><span class="n">qg</span><span class="o">.</span><span class="n">plane</span><span class="o">.</span><span class="n">q</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
+<span class="n">cb</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">fraction</span><span class="o">=</span><span class="mf">0.025</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.015</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">cb</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Normalised Q energy (dimensionless)&quot;</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;Glitch Morphology Comparison&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/d8f94ffe0c63cfd2ff7ab78b120b4a54b92d0a391a1f21c42b24c8970c9de1ee.png" src="../../_images/d8f94ffe0c63cfd2ff7ab78b120b4a54b92d0a391a1f21c42b24c8970c9de1ee.png" />
+<img alt="../../_images/7acb56a42c8fc8ee7ecffcd5fda524ad8530220ad5fd1d06c954f7af15dd2c75.png" src="../../_images/7acb56a42c8fc8ee7ecffcd5fda524ad8530220ad5fd1d06c954f7af15dd2c75.png" />
 </div>
 </div>
 </section>
-<section id="statistical-significance-rayleigh-test">
-<span id="5-statistical-significance--rayleigh-test"></span><h2>5. 統計的有意性 — Rayleigh 検定<a class="headerlink" href="#statistical-significance-rayleigh-test" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">rayleigh_test</span></code> は、時間周波数エネルギー分布がどれだけ非ガウス的かを測定します。静穏な背景で p 値が 0.01 を下回る場合、そのデータセグメントに有意な非ガウス的トランジェントが含まれていることを示唆します。</p>
+<section id="descriptive-rayleigh-distance-ks-statistic">
+<span id="5-descriptive-rayleigh-distance--ks-statistic"></span><h2>5. 記述的 Rayleigh 距離 — KS 統計量<a class="headerlink" href="#descriptive-rayleigh-distance-ks-statistic" title="Link to this heading">#</a></h2>
+<p>KS 統計量は、正の補間エネルギーセルとフィットした Rayleigh 分布との記述的な距離です。このフィクスチャのエネルギーセルがその参照分布とどう違うかを要約します。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Compare a clean segment vs. a glitchy segment</span>
@@ -858,8 +889,7 @@
 <span class="n">qg_clean</span><span class="p">,</span>  <span class="n">_</span> <span class="o">=</span> <span class="n">q_scan</span><span class="p">(</span><span class="n">ts_clean_w</span><span class="p">,</span>  <span class="n">qrange</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">64</span><span class="p">),</span> <span class="n">frange</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">500</span><span class="p">))</span>
 <span class="n">qg_glitch</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">q_scan</span><span class="p">(</span><span class="n">ts_glitch_w</span><span class="p">,</span> <span class="n">qrange</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">64</span><span class="p">),</span> <span class="n">frange</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">500</span><span class="p">))</span>
 
-<span class="c1"># Rayleigh test on normalised energies across tiles</span>
-<span class="c1"># (simulated as white chi-squared background)</span>
+<span class="c1"># KS distance of positive interpolated cells against the fitted Rayleigh CDF</span>
 <span class="c1"># interpolate QGram to regular grid first, then extract energy values</span>
 <span class="n">_qi_clean</span>  <span class="o">=</span> <span class="n">qg_clean</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="mf">1.0</span><span class="o">/</span><span class="n">fs</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
 <span class="n">_qi_glitch</span> <span class="o">=</span> <span class="n">qg_glitch</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="mf">1.0</span><span class="o">/</span><span class="n">fs</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
@@ -869,23 +899,16 @@
 <span class="n">r_clean</span>  <span class="o">=</span> <span class="n">rayleigh_test</span><span class="p">(</span><span class="n">energies_clean</span><span class="p">[</span><span class="n">energies_clean</span>  <span class="o">&gt;</span> <span class="mi">0</span><span class="p">])</span>
 <span class="n">r_glitch</span> <span class="o">=</span> <span class="n">rayleigh_test</span><span class="p">(</span><span class="n">energies_glitch</span><span class="p">[</span><span class="n">energies_glitch</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">])</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Clean segment  — Rayleigh statistic: </span><span class="si">{</span><span class="n">r_clean</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, &quot;</span>
-      <span class="sa">f</span><span class="s2">&quot;p-value: </span><span class="si">{</span><span class="n">r_clean</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Glitchy segment — Rayleigh statistic: </span><span class="si">{</span><span class="n">r_glitch</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, &quot;</span>
-      <span class="sa">f</span><span class="s2">&quot;p-value: </span><span class="si">{</span><span class="n">r_glitch</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">()</span>
-<span class="k">if</span> <span class="n">r_glitch</span><span class="o">.</span><span class="n">pvalue</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Non-Gaussian transient detected (p &lt; 0.01)&quot;</span><span class="p">)</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Segment appears Gaussian at 1</span><span class="si">% le</span><span class="s2">vel&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Clean segment  — KS distance: </span><span class="si">{</span><span class="n">r_clean</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Glitchy segment — KS distance: </span><span class="si">{</span><span class="n">r_glitch</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Descriptive KS distances for this fixture&#39;s interpolated cells.&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Clean segment  — Rayleigh statistic: 0.4346, p-value: 0.0000
-Glitchy segment — Rayleigh statistic: 0.9220, p-value: 0.000000
-
-Non-Gaussian transient detected (p &lt; 0.01)
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Clean segment  — KS distance: 0.4346
+Glitchy segment — KS distance: 0.9220
+Descriptive KS distances for this fixture&#39;s interpolated cells.
 </pre></div>
 </div>
 </div>
@@ -902,24 +925,24 @@ Non-Gaussian transient detected (p &lt; 0.01)
 </thead>
 <tbody>
 <tr class="row-even"><td><p>データのホワイトニング</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">whiten(ts,</span> <span class="pre">fftlength,</span> <span class="pre">overlap)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ts.whiten(fftlength=...,</span> <span class="pre">overlap=...)</span></code></p></td>
 <td><p>ホワイトニング済み TimeSeries</p></td>
 </tr>
 <tr class="row-odd"><td><p>Q スキャン</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">q_scan(ts,</span> <span class="pre">qrange,</span> <span class="pre">frange,</span> <span class="pre">mismatch)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">q_scan(ts,</span> <span class="pre">qrange=...,</span> <span class="pre">frange=...,</span> <span class="pre">mismatch=...)</span></code></p></td>
 <td><p>QGram, FAR</p></td>
 </tr>
 <tr class="row-even"><td><p>Omega スキャンプロット</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">qgram.interpolate(dt,</span> <span class="pre">df)</span></code></p></td>
-<td><p>2D エネルギー配列</p></td>
+<td><p>Spectrogram（<code class="docutils literal notranslate"><span class="pre">.value</span></code> 配列）</p></td>
 </tr>
 <tr class="row-odd"><td><p>グリッチパラメータ</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qgram.peak</span></code></p></td>
-<td><p>時刻、周波数、SNR、Q</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qgram.peak</span></code>, <code class="docutils literal notranslate"><span class="pre">qgram.plane.q</span></code></p></td>
+<td><p>エネルギー、SNR、時刻、周波数、Q</p></td>
 </tr>
-<tr class="row-even"><td><p>統計検定</p></td>
+<tr class="row-even"><td><p>Rayleigh KS 距離</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rayleigh_test(energies)</span></code></p></td>
-<td><p>統計量、p 値</p></td>
+<td><p>記述的 KS 統計量</p></td>
 </tr>
 </tbody>
 </table>
@@ -957,7 +980,7 @@ Non-Gaussian transient detected (p &lt; 0.01)
 </tbody>
 </table>
 </div>
-<p><strong>ヒント</strong>: 実運用のグリッチカタログ作成では、デフォルトの <code class="docutils literal notranslate"><span class="pre">qrange=(4,64)</span></code> で <code class="docutils literal notranslate"><span class="pre">q_scan</span></code> を実行し、SNR &gt; 8 のタイルを手動で確認してください。</p>
+<p><strong>ヒント：</strong> マップと一緒に <code class="docutils literal notranslate"><span class="pre">qgram.peak</span></code> の返却ピークタイルを確認してください。そのエネルギー、SNR、時刻、周波数、Q がこのフィクスチャを要約します。</p>
 </section>
 </section>
 
@@ -1013,8 +1036,8 @@ Non-Gaussian transient detected (p &lt; 0.01)
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#synthetic-data-with-injected-glitches">1. グリッチを含む合成データの生成</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#q-transform-omega-scan">2. Q-変換（Omega スキャン）</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-frequency-map-omega-scan-plot">3. 時間周波数マップ（Omega スキャンプロット）</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#glitch-characterisation-with-qtiling">4. QTiling によるグリッチ特性評価</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#statistical-significance-rayleigh-test">5. 統計的有意性 — Rayleigh 検定</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#glitch-characterisation-with-q-scan-in-local-windows">4. ローカル窓での q_scan によるグリッチ特性評価</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#descriptive-rayleigh-distance-ks-statistic">5. 記述的 Rayleigh 距離 — KS 統計量</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">まとめ</a></li>
 </ul>
   </nav></div>
