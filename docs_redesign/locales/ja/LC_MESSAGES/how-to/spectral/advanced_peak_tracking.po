@@ -71,9 +71,11 @@ msgstr "1\\. 合成データの準備"
 msgid "Two spectral lines embedded in white Gaussian noise:"
 msgstr "白色ガウスノイズに埋め込まれた 2 本のスペクトル線："
 
-msgid "The panels below plot the configured frequency trajectories `f1_t` and `f2_t` against elapsed time in seconds, with frequency in hertz. Line 1 drifts linearly, while Line 2 wobbles sinusoidally. These curves are the synthetic truth and provide a reference for comparison with the later peak-tracking results."
-msgstr "下の各パネルは、設定した周波数軌跡 `f1_t` と `f2_t` を、経過時間（秒）に対する周波数（Hz）として示します。ライン 1 は線形にドリフトし、ライン 2 は正弦波状にウォブルします。これらの曲線は合成データの真値であり、後半のピーク追跡結果を比較するための基準です。"
-
+msgid ""
+"The panels below show the nominal injected trajectories `f1_t` and `f2_t` "
+"against elapsed time in seconds, with frequency in hertz."
+msgstr ""
+"下のパネルは、名目上の注入軌跡 `f1_t` と `f2_t` を経過時間（秒）に対する周波数（Hz）として示します。"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb
 #: a11c0801b87c484eae9e5c46b82dae1c
 msgid "Line"
@@ -127,19 +129,14 @@ msgstr "2\\. スペクトログラム概観"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:50004
 #: 894891d07a344a7f9d4768d612419d62
 msgid ""
-"`ts.spectrogram2(fftlength, overlap)` returns a time–frequency power map. "
-"Here a 4 s FFT with a 2 s overlap advances the window by 2 s, so the "
-"returned spectrogram has 60 time stamps from 0 s to 118 s in 2 s steps and "
-"1025 frequencies from 0 Hz to 256 Hz (`df` = 0.25 Hz). The diagonal streak "
-"(Line 1 drift) and slightly wavy horizontal stripe (Line 2 wobble) are "
-"already visible. Plot against the returned stamps in seconds and frequencies"
-" in hertz."
+"`ts.spectrogram2(fftlength, overlap)` returns a time–frequency PSD map. A 4 "
+"s FFT with a 2 s overlap gives returned times from 0 s to 118 s in 2 s "
+"steps. The plots use returned times in seconds, frequencies in hertz and PSD"
+" in strain²/Hz."
 msgstr ""
-"`ts.spectrogram2(fftlength, overlap)` で時間-周波数パワーマップを取得します。ここでは 4 秒の FFT と 2 "
-"秒の重なりによりウィンドウが 2 秒ずつ進むため、返却されるスペクトログラムは 0 秒から 118 秒まで 2 秒刻みの 60 時点と、0 Hz から "
-"256 Hz までの 1025 周波数（`df` = 0.25 Hz）からなります。斜めのストリーク（ライン 1 "
-"のドリフト）とわずかに波打つ水平ストライプ（ライン 2 のウォブル）がすでに見えています。返却された時点（秒）と周波数（Hz）に対してプロットします。"
-
+"`ts.spectrogram2(fftlength, overlap)` は時間–周波数 PSD マップを返します。4 秒の FFT と 2 "
+"秒の重なりでは返却時刻は 0 秒から 118 秒まで 2 "
+"秒刻みになります。プロットは返却時刻（秒）、周波数（Hz）、PSD（strain²/Hz）を使います。"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:70002
 #: 6f405389d3084e77aa18483a5411ef29
 msgid "3. Frame-by-Frame Peak Detection"
@@ -175,13 +172,10 @@ msgstr "各ステップで seed を更新することが重要です。 これ�
 
 
 msgid ""
-"A candidate counts only when its distance is strictly less than `max_jump` "
-"(`< max_jump`). On a miss the recorded value stays `NaN` and the seed "
-"remains at the last accepted frequency for the next frame."
+"A peak counts only when its distance is strictly less than `max_jump`. On a "
+"miss the seed stays at the last accepted frequency."
 msgstr ""
-"候補が数えられるのは、その距離が `max_jump` より厳密に小さい場合（`< max_jump`）のみです。検出できない場合は記録値が `NaN`"
-" のままで、seed は最後に受理された周波数のまま次のフレームに持ち越されます。"
-
+"ピークは距離が `max_jump` を厳密に下回る場合にのみ数えられます。検出できない場合 seed は最後に受理された周波数のままです。"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:110002
 #: 0b002d12a8fb4c1bbc19ad4fb90d14ea
 msgid "5. Multi-Line Tracking"
@@ -190,14 +184,11 @@ msgstr "5\\. 複数ライン同時追跡"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:110004
 #: c751d1e883604d3f9808a4cdbf8c43c2
 msgid ""
-"Run one tracker per seed frequency (58.5 Hz and 120 Hz) and overlay both "
-"tracked series on the spectrogram for visual verification against the "
-"nominal injected trajectories in Section 1. In this example both tracks "
-"return a finite frequency in all 60 returned frames."
+"Run one tracker per seed frequency and overlay both series on the "
+"spectrogram. Both series return finite frequencies in all 60 frames in this "
+"example."
 msgstr ""
-"seed 周波数（58.5 Hz と 120 Hz）ごとにトラッカーを走らせ、両方の追跡系列をスペクトログラムに重ねて、第 1 "
-"節の名目上の注入軌跡と比較します。この例では、両トラックとも返却された全 60 フレームで有限の周波数を返します。"
-
+"seed 周波数ごとにトラッカーを走らせ、両系列をスペクトログラムに重ねます。この例では両系列とも全 60 フレームで有限の周波数を返します。"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:130002
 #: a3dc8b8dca1244608e95ff5f1f0a57ac
 msgid "6. Frequency Drift Visualisation"
@@ -206,12 +197,9 @@ msgstr "6\\. 周波数ドリフトの可視化"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:130004
 #: e0e3414955c64650b63b9b755ecbfc03
 msgid ""
-"Plot each track against the spectrogram's returned elapsed times (2 s steps)"
-" with frequency in hertz. `NaN` values leave visible gaps in the lines. For "
-"this synthetic example both tracks are finite in all 60 frames: Line 1 spans"
-" 58.000–62.000 Hz and Line 2 spans 119.500–120.500 Hz, matching the nominal "
-"injected trajectories in Section 1 within the 0.25 Hz frequency grid."
+"Plot each track against the returned elapsed times with frequency in hertz. "
+"`NaN` values leave visible gaps in the lines. The observed ranges are "
+"58.000–62.000 Hz for Line 1 and 119.500–120.500 Hz for Line 2."
 msgstr ""
-"各トラックをスペクトログラムの返却された経過時間（2 秒刻み）に対して周波数（Hz）でプロットします。`NaN` "
-"値は線に目に見える隙間を残します。この合成例では、両トラックとも全 60 フレームで有限です。ライン 1 は 58.000–62.000 Hz、ライン "
-"2 は 119.500–120.500 Hz の範囲で、0.25 Hz の周波数格子の範囲内で第 1 節の名目上の注入軌跡に一致します。"
+"各トラックを返却された経過時間に対して周波数（Hz）でプロットします。`NaN` 値は線に目に見える隙間を残します。観測範囲はライン 1 が "
+"58.000–62.000 Hz、ライン 2 が 119.500–120.500 Hz です。"
