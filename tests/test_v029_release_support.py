@@ -198,6 +198,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
         "examples/case-studies/case_signal_extraction.ipynb",
         "examples/case-studies/case_transfer_function.ipynb",
         "examples/case-studies/case_trend_analysis.ipynb",
+        "examples/case-studies/case_wiener_filter.ipynb",
     }
     uncovered = {
         path
