@@ -95,13 +95,11 @@ msgstr "**モデル II**：散乱光ノイズ（定常的な非ガウス性）�
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:30005
 msgid ""
-"Only `ts_glitch` (Model I, with the injected transient) is passed to the "
-"Rayleigh, GauCh and Student-t calculations below. The scattered-light "
-"series generated here (`ts_scatter`, Model II) is not analyzed in those "
-"sections, and the dashboard also uses `ts_glitch`."
+"The next cell generates both series. The transient series (`ts_glitch`) "
+"is the input to the Rayleigh, GauCh and Student-t analyses below and "
+"to the dashboard."
 msgstr ""
-"以下の Rayleigh、GauCh、Student-t の計算に渡されるのは `ts_glitch`（モデル I、過渡信号を注入したもの）だけです。"
-"ここで生成する散乱光系列（`ts_scatter`、モデル II）はそれらの節では解析されず、ダッシュボードも `ts_glitch` を使います。"
+"次のセルで両系列を生成します。過渡系列（`ts_glitch`）が、以下の Rayleigh、GauCh、Student-t 解析とダッシュボードの入力です。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:50002
 #: 8d5dbe442b414d47890f219072404a7d
@@ -126,11 +124,9 @@ msgstr "3\\. GauCh（修正 KS 検定）"
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:70003
 #: d61c8c20705148a08f671cb129440f1a
 msgid ""
-"GauCh applies a modified Kolmogorov-Smirnov test in each time-frequency "
-"bin and returns a p-value map. The map below is for `ts_glitch`, the "
-"generated signal with the injected transient; it does not by itself "
-"measure sensitivity relative to another test."
-msgstr "GauCh は各時間–周波数ビンに修正コルモゴロフ–スミルノフ検定を適用し、p 値マップを返します。以下のマップは、過渡信号を注入して生成した `ts_glitch` に対するものであり、それ自体で別の検定に対する感度を測るものではありません。"
+"GauCh applies a modified Kolmogorov-Smirnov test to each time-frequency "
+"bin. The cell below returns its p-value map for `ts_glitch`."
+msgstr "GauCh は各時間–周波数ビンに修正コルモゴロフ–スミルノフ検定を適用します。次のセルは `ts_glitch` に対する p 値マップを返します。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:90002
 #: 30e9e9ee9b914783aa9b9626bc86b0af
@@ -158,34 +154,22 @@ msgstr "p 値がしきい値を下回る区間を、拒否区間（veto セグ�
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:110003
 msgid ""
-"`to_segments(..., alpha=0.001)` marks a GauCh time as active when at "
-"least one frequency bin has p < 0.001 at that time. The figure below "
-"shows, for each returned GauCh time, how many frequency bins have a "
-"finite p-value below 0.001, plotted against elapsed time from the start "
-"of the waveform (`ts_glitch`). Shading shows the returned "
-"`dq_flag.active` segments over the returned `dq_flag.known` range; the "
-"known range is the support covered by the GauCh times plus half a time "
-"step at each end."
+"For each returned GauCh time, the figure counts the frequency bins "
+"whose finite p-values are strictly below `alpha` (0.001). Times are "
+"elapsed seconds from the start of `ts_glitch`. Grey shading is the "
+"returned `dq_flag.known` support. Red shading is the returned "
+"`dq_flag.active` spans."
 msgstr ""
-"`to_segments(..., alpha=0.001)` は、その時刻のいずれかの周波数ビンで p < 0.001 となるときに GauCh の時刻を active とします。"
-"以下の図は、返却された各 GauCh 時刻について、有限な p 値が 0.001 を下回る周波数ビンの数を、波形（`ts_glitch`）の開始からの経過時間に対して示したものです。"
-"陰影は、返却された `dq_flag.known` の範囲の上に `dq_flag.active` 区間を示します。known 範囲は GauCh 時刻がカバーする範囲の両端に半ステップを加えたものです。"
+"返却された各 GauCh 時刻について、図は有限な p 値が `alpha`（0.001）を厳密に下回る周波数ビンの数を数えます。時刻は `ts_glitch` の開始からの経過秒です。灰色の陰影は返却された `dq_flag.known` の範囲、赤色の陰影は返却された `dq_flag.active` 区間です。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:110004
 msgid ""
-"The count is an uncorrected any-bin count: it does not correct for "
-"searching over many frequency bins (or times), and it is not a "
-"corrected time-level p-value. A time with a small count is still "
-"active if the count is at least one, because activation uses the "
-"any-bin rule. The axis is linear and includes zero; times with no "
-"finite p-values are missing and are not plotted (not zero). The "
-"active segments therefore are not, by themselves, a detection "
-"efficiency or a false-alarm rate, and no ROC curve is calculated here."
+"In this run the active times are the times with a positive count. A "
+"zero count appears as a marker on the axis. A time with no finite "
+"p-values appears as missing. The count searches all frequency bins "
+"at a time and is reported without adjustment."
 msgstr ""
-"このカウントは補正されていない「いずれかのビン」のカウントです。多数の周波数ビン（または時刻）を探索することに対する補正はされておらず、補正済みの時刻レベルの p 値ではありません。"
-"カウントが小さくても少なくとも 1 であれば、その時刻は active です。活性化にはいずれかのビンの規則を用いるためです。"
-"軸は線形でゼロを含みます。有限な p 値のない時刻は欠測として描かれません（ゼロではありません）。"
-"したがって active 区間それ自体は検出効率でも誤警報率でもなく、ここでは ROC 曲線は計算されません。"
+"この実行では、カウントが正である時刻が active です。カウント 0 は軸上のマーカーで示します。有限な p 値のない時刻は欠測として示します。カウントは各時刻の全周波数ビンを対象とし、補正なしで報告されます。"
 
 #: ../../how-to/fitting/rayleigh_gauch_tutorial.ipynb:130002
 #: e89c89f5f0e5436d89e78328629af26e
