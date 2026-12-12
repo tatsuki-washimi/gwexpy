@@ -78,6 +78,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Schumann resonance analysis <case_schumann_resonance>`
 - {doc}`Glitch analysis: Q-transform and Omega-scan <case_glitch_analysis>`
 - {doc}`Environmental spectral statistics: PSD percentiles by wind condition <case_environmental_spectral_statistics>`
+- {doc}`RT60 from a synthetic impulse response: backward squared-pressure integration <case_acoustic_rt60>`
 
 :::{note}
 Thumbnails are shown for the featured case studies above; the remaining
@@ -113,4 +114,5 @@ case_violin_mode
 case_schumann_resonance
 case_glitch_analysis
 case_environmental_spectral_statistics
+case_acoustic_rt60
 ```
