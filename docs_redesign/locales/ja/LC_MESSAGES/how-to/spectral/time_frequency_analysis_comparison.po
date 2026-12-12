@@ -315,8 +315,8 @@ msgstr ""
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190002
 #: e33e6c27074546278075fa21f3b9d815
-msgid "5.5 DCT: Compression and Smooth Feature Extraction"
-msgstr "5.5 DCT：圧縮と滑らかな特徴抽出"
+msgid "5.5 DCT: Prefix Truncation of a Smooth Signal"
+msgstr "5.5 DCT：滑らかな信号の前方打ち切り"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190006
 #: f3dce13779b1426e898170e78f85f0a1
@@ -328,12 +328,26 @@ msgstr "小さな摂動を伴う滑らかな信号です。微細構造を持つ
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190010
 #: d4a82248934344928d2b3ddbd3220a41
 msgid ""
-"STFT/Q provide full time-frequency information but no compression. DCT "
-"(Discrete Cosine Transform) reveals that **most signal energy concentrates "
-"in a few low-frequency coefficients**."
+"STFT and Q-transform are not used in this section. We check one narrow "
+"question: if only the first $k$ DCT-II coefficients (`scipy.fftpack`, "
+"orthonormal) are kept and the rest are set to zero, how much of the squared "
+"norm is retained and how large is the residual?"
 msgstr ""
-"STFT/Q "
-"は完全な時間周波数情報を与えますが、圧縮はしません。DCT（離散コサイン変換）は、**信号エネルギーの大半が少数の低周波係数に集中する**ことを明らかにします。"
+"この節では STFT と Q 変換は使いません。次の限定的な問いを確認します：最初の $k$ 個の DCT-II 係数"
+"（`scipy.fftpack`、直交規格化）だけを保持し、残りをゼロにすると、二乗ノルムのどれだけが保持され、残差はどの程度になるか。"
+
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190014
+#: dct-prefix-traces-vs-full-record
+msgid ""
+"The traces below show only the first 2048 samples (elapsed time 0 to <1 s). "
+"The coefficient counts, retained squared-norm percentages, and RMS "
+"residuals are for the full 8-second record (16384 samples). This is a "
+"prefix-truncation example only: it does not demonstrate file compression, "
+"general superiority, denoising, or a research reproduction."
+msgstr ""
+"以下のトレースは最初の 2048 サンプル（経過時間 0 ～ 1 秒未満）だけを示します。係数個数の割合、保持される二乗ノルムの割合、"
+"RMS 残差は、全 8 秒記録（16384 サンプル）に対するものです。これは前方打ち切りの例にすぎず、ファイル圧縮、一般的な優位性、"
+"ノイズ除去、研究の再現を示すものではありません。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220002
 #: 913b917c204742f28eba7446047a68f4
@@ -447,8 +461,8 @@ msgstr "ケフレンシのピークが遅延時間を示す"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 10b3692c6fcf4ae284608c5162dfc5d0
-msgid "**Compression / features**"
-msgstr "**圧縮／特徴抽出**"
+msgid "**Prefix truncation check**"
+msgstr "**前方打ち切り確認**"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 3f369b975aa54e7d8ff1288325977927
@@ -457,8 +471,11 @@ msgstr "DCT"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 7e86fd7722ff40ddbf5031d0604d1644
-msgid "Sparse representation, excellent for smooth signals"
-msgstr "スパース表現、滑らかな信号に最適"
+msgid ""
+"In §5.5, 50 of 16384 DCT-II coefficients (0.305%) retain 69.390% of the "
+"squared norm"
+msgstr ""
+"§5.5 では、16384 個の DCT-II 係数のうち 50 個（0.305%）で二乗ノルムの 69.390% が保持されます"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220016
 #: 62c4d226a3464733a851e76990b0118a
@@ -572,8 +589,11 @@ msgstr "**ケプストラム**：ケフレンシのピークによるエコー�
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220056
 #: 8ec7c3ffa0ee4796b913c1fa88286753
-msgid "**DCT**: Extreme compression for smooth signals"
-msgstr "**DCT**：滑らかな信号の極端な圧縮"
+msgid ""
+"**DCT**: Prefix DCT-II truncation retains 98.448% of the squared norm with "
+"200 of 16384 coefficients in §5.5"
+msgstr ""
+"**DCT**：§5.5 では 16384 個の係数のうち 200 個で二乗ノルムの 98.448% が保持されます"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220058
 #: dad5c36c792e4cbba862c8d45936e641
