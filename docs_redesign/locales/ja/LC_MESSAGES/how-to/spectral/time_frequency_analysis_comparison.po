@@ -40,11 +40,13 @@ msgstr "目的"
 msgid ""
 "This notebook demonstrates when and why to choose specific time-frequency "
 "analysis methods for gravitational wave data. We use **gwpy's STFT and "
-"Q-transform as baselines**, then show scenarios where gwexpy's advanced "
-"methods (Wavelet, HHT, STLT, Cepstrum, DCT) clearly outperform."
+"Q-transform as baselines** and compare them with the other methods "
+"(Wavelet, HHT, STLT, Cepstrum) in their respective scenarios. Separately, "
+"we use **SciPy's DCT** in a coefficient-retention example (Section 5.5)."
 msgstr ""
 "このノートブックでは、重力波データに対して特定の時間周波数解析手法を「いつ」「なぜ」選ぶべきかを示します。**gwpy の STFT と Q "
-"変換をベースライン**とし、gwexpy の高度な手法（ウェーブレット、HHT、STLT、ケプストラム、DCT）が明確に優れる場面を示します。"
+"変換をベースライン**とし、各場面で他の手法（ウェーブレット、HHT、STLT、ケプストラム）と比較します。別に、**SciPy の DCT** "
+"を係数保持の例（5.5 節）で使います。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10010
 #: a314bf4e6b674c56857a329060ec424b
@@ -90,8 +92,8 @@ msgstr "**ケプストラム**：エコー検出とスペクトルの周期性"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10020
 #: d7788cf79f594f79812b5e9a51d293ff
-msgid "**DCT**: Signal compression and smooth feature extraction"
-msgstr "**DCT**：信号圧縮と滑らかな特徴抽出"
+msgid "**SciPy DCT**: Coefficient-retention example for a smooth signal"
+msgstr "**SciPy DCT**：滑らかな信号に対する係数保持の例"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10022
 #: 6695701ef64d4977ab9d409900ca7ef2
@@ -242,6 +244,11 @@ msgstr "チャープはウェーブレットのスケールと自然に一致し
 msgid "What STFT/Q Cannot Show Clearly"
 msgstr "STFT/Q が明確に示せないもの"
 
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190008
+#: dct-coefficient-retention-heading
+msgid "Coefficient retention"
+msgstr "係数保持"
+
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:110012
 #: 802a739c019b4d42be8590b166087ba1
 msgid ""
@@ -315,8 +322,8 @@ msgstr ""
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190002
 #: e33e6c27074546278075fa21f3b9d815
-msgid "5.5 DCT: Prefix Truncation of a Smooth Signal"
-msgstr "5.5 DCT：滑らかな信号の前方打ち切り"
+msgid "5.5 SciPy DCT: Coefficient Retention for a Smooth Signal"
+msgstr "5.5 SciPy DCT：滑らかな信号の係数保持"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190006
 #: f3dce13779b1426e898170e78f85f0a1
@@ -328,26 +335,22 @@ msgstr "小さな摂動を伴う滑らかな信号です。微細構造を持つ
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190010
 #: d4a82248934344928d2b3ddbd3220a41
 msgid ""
-"STFT and Q-transform are not used in this section. We check one narrow "
-"question: if only the first $k$ DCT-II coefficients (`scipy.fftpack`, "
-"orthonormal) are kept and the rest are set to zero, how much of the squared "
-"norm is retained and how large is the residual?"
+"We keep only the first $k$ DCT-II coefficients (`scipy.fftpack`, "
+"orthonormal), set the rest to zero, and measure the retained squared norm "
+"and the residual RMS."
 msgstr ""
-"この節では STFT と Q 変換は使いません。次の限定的な問いを確認します：最初の $k$ 個の DCT-II 係数"
-"（`scipy.fftpack`、直交規格化）だけを保持し、残りをゼロにすると、二乗ノルムのどれだけが保持され、残差はどの程度になるか。"
+"最初の $k$ 個の DCT-II 係数（`scipy.fftpack`、直交規格化）だけを保持し、残りをゼロにして、保持される二乗ノルムと残差 RMS "
+"を測定します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190014
 #: dct-prefix-traces-vs-full-record
 msgid ""
-"The traces below show only the first 2048 samples (elapsed time 0 to <1 s). "
-"The coefficient counts, retained squared-norm percentages, and RMS "
-"residuals are for the full 8-second record (16384 samples). This is a "
-"prefix-truncation example only: it does not demonstrate file compression, "
-"general superiority, denoising, or a research reproduction."
+"The traces show only the first 2048 samples (elapsed time 0 to <1 s). The "
+"coefficient percentages, retained squared-norm percentages, and RMS "
+"residuals use the full 8-second record (16384 samples)."
 msgstr ""
-"以下のトレースは最初の 2048 サンプル（経過時間 0 ～ 1 秒未満）だけを示します。係数個数の割合、保持される二乗ノルムの割合、"
-"RMS 残差は、全 8 秒記録（16384 サンプル）に対するものです。これは前方打ち切りの例にすぎず、ファイル圧縮、一般的な優位性、"
-"ノイズ除去、研究の再現を示すものではありません。"
+"トレースは最初の 2048 サンプル（経過時間 0 ～ 1 秒未満）だけを示します。係数の割合、保持される二乗ノルムの割合、RMS "
+"残差は全 8 秒記録（16384 サンプル）に対するものです。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220002
 #: 913b917c204742f28eba7446047a68f4
