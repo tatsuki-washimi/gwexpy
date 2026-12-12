@@ -27,16 +27,17 @@ msgstr "HHT: 解析"
 #: ../../how-to/spectral/advanced_hht.ipynb:10004
 #: 6f2e7a6925e24f76a808e9c8297bd339
 msgid ""
-"This tutorial explains the procedure for **Hilbert-Huang Transform (HHT)** "
-"analysis using **gwexpy**. HHT is well-suited for analyzing nonlinear and "
-"non-stationary signals, and is a powerful method for extracting local "
-"frequency variations (instantaneous frequency) that cannot be captured by "
-"traditional Fourier or wavelet transforms. The sample code in this tutorial "
-"uses `TimeSeries.hht()`."
+"This tutorial shows how to use **gwexpy**'s `TimeSeries.hht()` on a "
+"synthetic, noisy sine-Gaussian signal. It is used here to inspect the "
+"returned intrinsic mode functions (IMFs), instantaneous frequencies and "
+"amplitudes, an STFT display, and a Hilbert time-frequency map. This single "
+"synthetic example does not by itself establish a general advantage over "
+"Fourier or wavelet methods, and no astrophysical parameters are estimated."
 msgstr ""
-"このチュートリアルでは、**gwexpy** を用いた **ヒルベルト・ファン変換 (HHT)** 解析の手順を解説します。HHT "
-"は非線形・非定常な信号の解析に適しており、従来のフーリエ変換やウェーブレット変換では捉えられない局所的な周波数変動（瞬時周波数）を抽出する強力な手法です。このチュートリアルのサンプルコードは"
-" `TimeSeries.hht()` を使用します。"
+"このチュートリアルでは、合成したノイズ付きサイン・ガウシアン信号に **gwexpy** の `TimeSeries.hht()` "
+"を適用する方法を示します。ここでは、返却された固有モード関数（IMF）、瞬時周波数と瞬時振幅、STFT "
+"表示、ヒルベルト時間周波数マップを確認します。この単一の合成例だけでは、フーリエ法やウェーブレット法に対する一般的な優位性は確立されず、天体"
+"物理パラメーターも推定しません。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:10008
 #: d8fd70fd305746ab835099a36a40e6ef
@@ -66,8 +67,10 @@ msgstr "**注意**: この機能を使うには、`PyEMD` (EMD-signal) パッケ
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30002
 #: 00088fdbbfc8405096f35fa64acbaf75
-msgid "1. Theoretical Background and Advantages of HHT"
-msgstr "1\\. HHTの理論的背景と利点"
+msgid ""
+"1. Theoretical Background of HHT"
+msgstr ""
+"1\\. HHTの理論的背景"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30004
 #: 7e51f56baedf450ea26567605a3b3f2f
@@ -77,9 +80,10 @@ msgstr "HHT（ヒルベルト–黄変換）とは？"
 #: ../../how-to/spectral/advanced_hht.ipynb:30005
 #: ef9d30a8e36844e5962cf2487cc590bc
 msgid ""
-"HHT is a powerful method for analyzing nonlinear and non-stationary signal "
-"data. It consists of two main processes:"
-msgstr "HHT は非線形・非定常な信号データを解析するための強力な手法です。 主に2つのプロセスで構成されます:"
+"HHT is a method for analyzing nonlinear and non-stationary signal data. It "
+"consists of two main processes:"
+msgstr ""
+"HHT は非線形・非定常な信号データを解析する手法です。主に2つのプロセスで構成されます:"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30008
 #: 5bf3eb5a9d8844779a21f0cfaf045b9a
@@ -103,14 +107,18 @@ msgstr "従来の STFT との違い"
 #: ../../how-to/spectral/advanced_hht.ipynb:30012
 #: 10154736947843ca9410c48ba3dc4252
 msgid ""
-"Short-Time Fourier Transform (STFT) and wavelet transforms have a trade-off "
-"between time resolution and frequency resolution (limited by the uncertainty"
-" principle). In contrast, HHT adaptively generates basis functions based on "
-"local time scales, so it is not subject to this limitation and can achieve "
-"**high time and frequency resolution** simultaneously."
+"Short-Time Fourier Transform (STFT) uses a fixed window, so one window "
+"length controls both time and frequency localization in the display. EMD "
+"instead adapts the modes to the signal, and the Hilbert transform then gives "
+"an instantaneous frequency and amplitude for each IMF. The displays in "
+"Section 3 show different quantities with different units, so this example "
+"does not by itself establish a general resolution advantage for HHT over "
+"STFT."
 msgstr ""
-"短時間フーリエ変換（STFT）やウェーブレット変換では、時間分解能と周波数分解能の間にトレードオフ（不確定性原理による制限）があります。 一方、HHT "
-"は局所的な時間スケールに基づいて適応的に基底関数を生成するため、この制限を受けず、**高い時間・周波数分解能を同時に実現**できます。"
+"短時間フーリエ変換（STFT）は固定の窓を用いるため、1つの窓の長さが表示における時間と周波数の局在の両方を決めます。EMD "
+"は代わりに信号に合わせてモードを適応させ、ヒルベルト変換によって各 IMF "
+"の瞬時周波数と瞬時振幅が得られます。第3節の表示は単位の異なる量を示すため、この例だけでは HHT が STFT "
+"より一般的に優れた分解能を持つことは示されません。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30015
 #: c096b745031948a49884bef7ab29dbb6
@@ -122,10 +130,12 @@ msgstr "EEMD（アンサンブル EMD）"
 msgid ""
 "In standard EMD, \"mode mixing\" can occur where different frequency "
 "components are mixed within a single IMF due to intermittent signals or "
-"noise. To solve this, **EEMD (Ensemble EMD)** has been proposed."
+"noise. **EEMD (Ensemble EMD)** addresses this by averaging over noise "
+"realizations."
 msgstr ""
-"標準的な EMD では、断続的な信号やノイズにより、1つの IMF に異なる周波数成分が混在する「モード混合」が生じることがあります。 "
-"これを解決するため、**EEMD（Ensemble EMD）** が提案されています。"
+"標準的な EMD では、断続的な信号やノイズにより、1つの IMF "
+"に異なる周波数成分が混在する「モード混合」が生じることがあります。**EEMD（Ensemble EMD）** "
+"はノイズの実現に対する平均化によってこれに対処します。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30018
 #: e8832f3a03ec429b8d52662670eb89fa
@@ -142,36 +152,40 @@ msgstr "各信号に EMD を実行する"
 #: ../../how-to/spectral/advanced_hht.ipynb:30020
 #: 5c759ac6056142f98f930825d20501fd
 msgid ""
-"Take the ensemble average of the resulting IMFs to cancel out the noise and "
-"stably extract physically meaningful modes."
-msgstr "得られた IMF のアンサンブル平均を取り、ノイズをキャンセルして物理的に意味のあるモードを安定して抽出する"
+"Take the ensemble average of the resulting IMFs."
+msgstr ""
+"得られた IMF のアンサンブル平均を取る"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:30022
 #: 42e049e8f46545f784e107c869b4c3ee
 msgid ""
-"**Physical intent**: in CCSN-like signals we care about whether an extracted"
-" ridge tracks a real mode family, such as SASI or a proto-neutron-star "
-"oscillation, rather than a basis artefact created by a fixed window."
+"**Caution**: in this synthetic example a sharp ridge is only a feature of "
+"this particular decomposition. It should not be read as evidence for a real "
+"oscillation mode without checking stability under changes to the analysis "
+"settings."
 msgstr ""
-"**物理的意図**: CCSN 由来の信号では、固定窓が作る見かけの筋ではなく、SASI "
-"や原始中性子星振動のような実在するモード族を追跡できるかが重要です。"
+"**注意**: "
+"この合成例では、鋭いリッジはこの分解に固有の特徴でしかありません。解析設定を変えて安定性を確認するまで、実在する振動モードの証拠として解釈し"
+"ないでください。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:40002
 #: 8f7e53d57111464c98878cfc64eb48ee
-msgid "2. Simulation: Reproducing SASI Modes"
-msgstr "2\\. シミュレーション：SASIモードの再現"
+msgid ""
+"2. Simulation: a synthetic sine-Gaussian example"
+msgstr ""
+"2\\. シミュレーション：合成サイン・ガウシアン例"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:40004
 #: f0ee685c154d4bb59e7b7cd9955cc0be
 msgid ""
-"In gravitational wave analysis of core-collapse supernovae (CCSN), the "
-"instability called **SASI (Standing Accretion Shock Instability)** is an "
-"important observation target. Here, we create a **Sine-Gaussian** signal "
-"simulating gravitational waves from SASI and analyze it (Reference: Takeda "
-"et al. 2021)."
+"We use a synthetic **Sine-Gaussian** signal with added noise as a test "
+"signal for this tutorial. The functional form is a common descriptive model "
+"for a transient (cf. Takeda et al. 2021), but the signal below is not a "
+"measurement, and this example does not reproduce or validate a SASI "
+"analysis."
 msgstr ""
-"重力崩壊型超新星（CCSN）の重力波解析において、**SASI（定在降着衝撃不安定性）** と呼ばれる不安定性は重要な観測対象です。 "
-"ここでは、SASIからの重力波を模した **サイン・ガウシアン** 信号を生成して解析します（参考文献: Takeda et al. 2021）。"
+"テスト信号として、ノイズを加えた合成 **サイン・ガウシアン** 信号を用います。この関数は過渡信号を表す一般的な記述モデルの一つですが（Takeda "
+"et al. 2021 を参照）、以下の信号は測定データではなく、この例は SASI 解析の再現や検証を行うものではありません。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:40007
 #: baad14b03e734e8b977bc8b8f40a967f
@@ -185,28 +199,40 @@ msgstr ""
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60002
 #: 579a94db72d144ee915fadabd88ee863
-msgid "3. Comparative Analysis: STFT vs HHT"
-msgstr "3\\. 比較分析：STFT vs HHT"
+msgid ""
+"3. STFT and HHT displays of the same synthetic signal"
+msgstr ""
+"3\\. 同じ合成信号に対する STFT と HHT の表示"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60004
 #: d9dd79a995cf4cecac906dea4f2dd586
 msgid ""
-"We apply STFT (spectrogram) and HHT (Hilbert spectrum) to the same signal "
-"and compare their resolution differences."
-msgstr "同じ信号に STFT（スペクトログラム）と HHT（ヒルベルトスペクトル）を適用し、分解能の違いを比較します。"
+"The left panel shows a Short-Time Fourier Transform (STFT) power spectral "
+"density (PSD) computed from the original, unnormalized strain series. The "
+"right panel shows Hilbert-Huang Transform (HHT) points: instantaneous "
+"frequency against time, colored by instantaneous amplitude (IA) after "
+"multiplying the normalized IA back by `data_std`, so the IA scale is in "
+"strain. Only points whose restored IA exceeds 10% of the maximum restored IA "
+"are displayed. The two color scales have different units (PSD in strain²/Hz "
+"on the left, IA in strain on the right), so their color values must not be "
+"compared directly."
+msgstr ""
+"左のパネルは、元の非正規化 strain "
+"系列から計算した短時間フーリエ変換（STFT）のパワースペクトル密度（PSD）を示します。右のパネルはヒルベルト・ファン変換（HHT）の点を"
+"示します。横軸は時間、縦軸は瞬時周波数、色は正規化した瞬時振幅（IA）に `data_std` を掛け戻した値であり、IA の単位は strain "
+"です。表示されるのは、復元した IA が最大値の10%を超える点だけです。2つの色尺度は単位が異なります（左は strain²/Hz の PSD、右は "
+"strain の IA）ため、色の値を直接比較しないでください。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60006
 #: f51fb3a41be144b696732c145b48d386
 msgid ""
-"**Note**: In the following results, STFT may appear more robust to noise and"
-" the signal may look cleaner. This is because standard EMD is susceptible to"
-" noise and causes \"mode mixing.\" This problem is dramatically improved by "
-"using **EEMD**, which we will introduce in the next section, but let's first"
-" check the basic behavior of HHT."
+"**Note**: EMD can be sensitive to noise in this example; the STFT panel may "
+"therefore look smoother. Section 4 runs EEMD on the same normalized series "
+"and displays its IMFs scaled back to strain. Neither display by itself shows "
+"that one method is generally superior."
 msgstr ""
-"**注意**: 以下の結果では、STFT の方がノイズに対してロバストに見え、信号がよりクリアに見える場合があります。 これは、標準的な EMD "
-"がノイズの影響を受けやすく「モード混合」を起こすためです。 この問題は、次のセクションで紹介する **EEMD** "
-"を使用することで大幅に改善されますが、まずは HHT の基本的な動作を確認しましょう。"
+"**注意**: この例では EMD がノイズに敏感であり、STFT パネルの方が滑らかに見える場合があります。第4節では同じ正規化系列に EEMD "
+"を適用し、IMF を strain スケールに戻して表示します。どちらの表示も、一方の手法が常に優れていることを示すものではありません。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60010
 #: 50f4a59c41e242f38335008c79516196
@@ -221,8 +247,10 @@ msgstr ""
 
 #: ../../how-to/spectral/advanced_hht.ipynb:80002
 #: 6ab223192559467ba0343233e9f52e35
-msgid "4. Application: Mode Extraction and Parameter Estimation with EEMD"
-msgstr "4\\. 応用：EEMDによるモード抽出とパラメータ推定"
+msgid ""
+"4. Running EEMD on the same synthetic signal"
+msgstr ""
+"4\\. 同じ合成信号への EEMD の適用"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:80004
 #: e7ef8ea7875d46e58a10501debd7e646
@@ -232,23 +260,23 @@ msgstr "EEMDの適用"
 #: ../../how-to/spectral/advanced_hht.ipynb:80005
 #: a25b279d1850485ea8ab9e9120473a7d
 msgid ""
-"In the simple EMD results above, the frequency may oscillate due to the "
-"influence of noise, or the original 130Hz signal may be split into multiple "
-"IMFs (mode mixing). Using **EEMD (Ensemble EMD)** can improve this."
+"We now run **EEMD (Ensemble EMD)** on the normalized series from Section 3. "
+"The IMFs below are multiplied back by `data_std` for display, so they are "
+"shown on the original strain scale."
 msgstr ""
-"上記の単純な EMD の結果では、ノイズの影響により周波数が振動したり、本来の 130Hz 信号が複数の IMF "
-"に分割される（モード混合）ことがあります。 **EEMD（Ensemble EMD）** を使用することでこれを改善できます。"
+"次に、第3節の正規化系列に **EEMD（Ensemble EMD）** を適用します。以下の IMF は表示のために `data_std` "
+"を掛け戻したもので、元の strain スケールで示されています。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:80008
 #: c715be3a56814a49b5f93fc4edff029d
 msgid ""
-"In **Sasaoka et al. (2024)**, it was shown that in gravitational wave "
-"analysis from CCSN, using EEMD (or CEEMD) can accurately extract the "
-"oscillation modes of the proto-neutron star (PNS) and estimate PNS physical "
-"quantities (mass-to-radius ratio $M/R^2$) from the frequency evolution."
+"Literature on core-collapse supernovae discusses EEMD/CEEMD for analysing "
+"oscillation modes (e.g. Sasaoka et al. 2024). No such signal, mode "
+"identification, or physical-parameter estimation is performed here; this "
+"section only shows the EEMD decomposition of the synthetic signal above."
 msgstr ""
-"**Sasaoka et al. (2024)** では、CCSN からの重力波解析において、EEMD（または CEEMD）を用いることで原始中性子星 "
-"(PNS) の振動モードを正確に抽出し、その周波数進化から PNS の物理量（質量・半径比 $M/R^2$）を推定できることが示されました。"
+"重力崩壊型超新星に関する文献では、振動モード解析への EEMD/CEEMD の利用が議論されています（Sasaoka et al. 2024 "
+"など）。ここではそのような信号、モード同定、物理パラメーター推定は行わず、この節では上記の合成信号に対する EEMD 分解のみを示します。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:80010
 #: 291cb0a0ef154280aa522fa2eeddccef
@@ -279,10 +307,17 @@ msgstr "5\\. ヒルベルトスペクトル (HHTSpectrogram)"
 #: 4be78d6e3a434a5295c768e76e3c57e8
 msgid ""
 "By specifying `output='spectrogram'`, you can obtain a time-frequency map. "
-"By default, `HHTSpectrogram.plot()` uses a logarithmic scale."
+"In this example the map is plotted directly from the returned times and "
+"frequencies. Each value is the sum, within that time-frequency bin, of "
+"squared instantaneous amplitudes from the dimensionless normalized series "
+"(`weight=\"ia2\"`). Only positive values are shown, on a logarithmic color "
+"scale labelled \"Sum of squared normalized amplitudes\"; no division by the "
+"frequency-bin width is applied, so these values are not a PSD."
 msgstr ""
-"`output='spectrogram'` を指定すると時間-周波数マップを得られます。`HHTSpectrogram.plot()` "
-"は既定で対数スケールです。"
+"`output='spectrogram'` "
+"を指定すると時間-周波数マップを得られます。この例では、返却された時刻と周波数からそのマップを直接描きます。各値は、その時間周波数ビン内に入"
+"る、無次元の正規化系列の二乗瞬時振幅（`weight=\"ia2\"`）の和です。正の値だけを対数色尺度で表示し、色ラベルは「Sum of squared "
+"normalized amplitudes」です。周波数ビン幅による除算は行わないため、これらの値は PSD ではありません。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:120002
 #: 4ffc8f85ed9b4e10a62148daeacd5872
@@ -358,40 +393,50 @@ msgstr "まとめ"
 #: ../../how-to/spectral/advanced_hht.ipynb:140003
 #: fdc97308a827498e99e375d9d79996d6
 msgid ""
-"Using `TimeSeries.hht()` allows you to practically apply the theoretical "
-"power of HHT:"
-msgstr "`TimeSeries.hht()` を使うと、理論的な強力さを持つ HHT を実践的に活用できます:"
+"In this synthetic example, `TimeSeries.hht()` was used to:"
+msgstr ""
+"この合成例では、`TimeSeries.hht()` を次の目的で使いました:"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140004
 #: dd62e0bae8d248959049ec70152c6067
 msgid ""
-"Tracking instantaneous frequencies of non-stationary signals like SASI "
-"(Section 2)."
-msgstr "SASI などの非定常重力波信号の瞬時周波数追跡（§2）"
+"display a noisy sine-Gaussian signal against the returned times (Section 2);"
+msgstr ""
+"返却時刻に対してノイズ付きサイン・ガウシアン信号を表示する（第2節）；"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140005
 #: e1737d51f153486a90e3693329eec654
-msgid "Confirming superior resolution compared to STFT (Section 3)."
-msgstr "STFT との比較による分解能の優位性確認（§3）"
+msgid ""
+"show an STFT PSD from the original strain series next to an HHT "
+"instantaneous-frequency/amplitude display with IA restored to strain and "
+"points above 10% of the maximum restored IA (Section 3);"
+msgstr ""
+"元の strain 系列の STFT PSD と、IA を strain に復元し最大復元 IA の10%を超える点だけを示した HHT "
+"瞬時周波数・振幅表示を並べる（第3節）；"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140006
 #: 0e1da62c90624017b37a2d6d194f3309
 msgid ""
-"Resolving mode mixing and estimating physical quantities using EEMD (Section"
-" 4)."
-msgstr "EEMD によるモード混合の解消と物理量推定（§4）"
+"run EEMD on the normalized series and display the IMFs scaled back to strain "
+"(Section 4);"
+msgstr ""
+"正規化系列に EEMD を適用し、IMF を strain スケールに戻して表示する（第4節）；"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140007
 #: 5d5c0f2b7e4f4872aed257f0a9e04e19
-msgid "Obtaining time-frequency maps with `output='spectrogram'` (Section 5)."
-msgstr "`output='spectrogram'` で時間-周波数マップを取得（§5）"
+msgid ""
+"plot the returned Hilbert map as summed squared normalized amplitudes on a "
+"logarithmic color scale for positive values (Section 5)."
+msgstr ""
+"返却されたヒルベルトマップを、正の値に対する対数色尺度で、二乗正規化振幅の和として描く（第5節）。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140009
 #: cbadfb8247c04b5ea5181c8149fca21a
 msgid ""
-"In practice, the reliable workflow is: isolate the physics you care about, "
-"verify that the IMF/ridge is stable under modest analysis changes, and only "
-"then interpret the instantaneous frequency as a mode tracker."
+"These displays describe this synthetic signal only. The PSD, IA, and "
+"Hilbert-map color scales have different quantities and units, so do not "
+"compare their raw color values directly; check that any feature is stable "
+"under modest analysis changes before interpreting it further."
 msgstr ""
-"実運用では、狙う物理を先に切り出し、IMF や ridge "
-"が小さな解析条件変更に対して安定かを確かめ、その後ではじめて瞬時周波数をモード追跡へ解釈するのが安全です。"
+"これらの表示はこの合成信号のみを表します。PSD、IA、ヒルベルトマップの色尺度は量と単位が異なるため、色の値を直接比較せず、特徴をさらに解"
+"釈する前に、控えめな解析条件の変更に対して安定であることを確認してください。"
