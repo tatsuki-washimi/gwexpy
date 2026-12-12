@@ -182,6 +182,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
         "examples/advanced-methods/tutorial_Control_01_Basics.ipynb",
         "examples/advanced-methods/tutorial_Control_02_Modeling.ipynb",
         "examples/advanced-methods/tutorial_Control_03_Design.ipynb",
+        "examples/advanced-methods/tutorial_Correlation.ipynb",
         "examples/advanced-methods/tutorial_ShortTimeLaplaceTransformation.ipynb",
         "examples/basic-new-methods/intro_BifrequencyMap.ipynb",
         "examples/basic-new-methods/intro_FrequencySeries.ipynb",
