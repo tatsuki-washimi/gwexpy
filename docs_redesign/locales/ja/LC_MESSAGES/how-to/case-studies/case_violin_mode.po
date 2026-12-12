@@ -185,11 +185,18 @@ msgstr "フィットパラメータ $(f_0, Q)$ からすべての関連量を導
 #: ../../how-to/case-studies/case_violin_mode.ipynb:80006
 #: c7d256f114a64165aca877435b7669ef
 msgid ""
-"Use these derived values as physics cross-checks: implausibly short ring-"
-"down times or mode frequencies that jump between harmonics usually indicate "
-"a poor fit, not a surprising suspension state."
+"Use these derived values as physics cross-checks: implausibly short "
+"ring-down times or mode frequencies that jump between harmonics "
+"usually indicate a poor fit, not a surprising suspension state. For "
+"this synthetic ASD (10 mHz frequency spacing), the fit gives a FWHM of "
+"16.85 mHz and a ring-down time of 18.89 s; these are outcomes for this "
+"synthetic spacing. The wide-band plot adds the estimated local "
+"baseline back to the fitted excess curve and compares it with the "
+"wide-band observations on the same axes."
 msgstr ""
-"導出量は報告値であるだけでなく物理クロスチェックにも使えます。極端に短いリングダウン時間や倍音間で飛び跳ねる周波数は、興味深い懸架状態ではなくフィット不良を示していることが多いです。"
+"導出量は報告値であるだけでなく物理クロスチェックにも使えます。極端に短いリングダウン時間や倍音間で飛び跳ねる周波数は、興味深い懸架状態ではなくフィット不良を示していることが多いです。この合成 "
+"ASD（周波数間隔 10 mHz）では、フィットで FWHM 16.85 mHz、リングダウン時間 18.89 s "
+"が得られます。これらはこの合成間隔に対する結果です。広帯域プロットは、推定した局所ベースラインをフィットした過剰分カーブに戻し入れ、同じ軸上で広帯域観測と比較します。"
 
 #: ../../how-to/case-studies/case_violin_mode.ipynb:100002
 #: 21c8a1fa1cfc4b46b7b5d6095eaa807d
@@ -218,17 +225,20 @@ msgstr "バイオリンモード周波数は温度とともにゆっくりドリ
 
 #: ../../how-to/case-studies/case_violin_mode.ipynb:120008
 #: 0170deecfec240edb6aa1bcbb1110e6d
-#, python-format
 msgid ""
-"**Resolution guardrail**: the spectrogram bin width must be small enough for"
-" the claimed drift. A 4 s FFT gives only 0.25 Hz bins, so a 20 mHz drift is "
-"invisible to raw `argmax`. This example uses a 16 s FFT (`df = 62.5 mHz`) "
-"plus a quadratic sub-bin interpolation step, then checks that the recovered "
-"drift stays within about 20% of the injected drift."
+"**Resolution guardrail**: the spectrogram bin width must be small "
+"enough for the claimed drift. A 4 s FFT gives only 0.25 Hz bins, so a "
+"20 mHz drift is invisible to raw `argmax`. This example uses a 16 s "
+"FFT (`df = 62.5 mHz`) plus a quadratic sub-bin interpolation step. The "
+"injected drift is 80.0 mHz over the full 120 s, while the returned "
+"spectrogram grid spans 0–112 s in 8 s steps and the tracked peak range "
+"on that grid is 66.4 mHz; this comparison is specific to this example."
 msgstr ""
-"**分解能のガードレール**: スペクトログラムのビン幅は、主張するドリフトに対して十分小さくなければなりません。4 秒 FFT ではビンが 0.25 "
-"Hz しかなく、20 mHz のドリフトは生の `argmax` では見えません。この例では 16 秒 FFT（`df = 62.5 "
-"mHz`）に加え、二次関数によるサブビン補間を行い、回復したドリフトが注入したドリフトの約 20% 以内に収まることを確認します。"
+"**分解能のガードレール**: スペクトログラムのビン幅は、主張するドリフトに対して十分小さくなければなりません。4 秒 FFT ではビンが "
+"0.25 Hz しかなく、20 mHz のドリフトは生の `argmax` では見えません。この例では 16 秒 FFT（`df = "
+"62.5 mHz`）に加え、二次関数によるサブビン補間を行います。注入ドリフトは全 120 s で 80.0 mHz "
+"ですが、返却されたスペクトログラム格子は 8 s ステップで 0–112 s にわたり、その格子上での追跡ピーク範囲は 66.4 mHz "
+"です。この比較はこの例固有のものです。"
 
 #: ../../how-to/case-studies/case_violin_mode.ipynb:120010
 #: 29705138b0da4543a8ecd666ea63b5f8
