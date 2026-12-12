@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: GWexpy\n"
+"Project-Id-Version: GWexpy \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-13 07:52+0000\n"
 "PO-Revision-Date: 2026-12-13 00:00+0000\n"
@@ -17,273 +17,216 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-
-#: case_environmental_spectral_statistics.ipynb:0
+#: case_environmental_spectral_statistics.ipynb:10002
 msgid "Case Study: Environmental Spectral Statistics"
 msgstr "ケーススタディ: 環境スペクトル統計"
 
-#: case_environmental_spectral_statistics.ipynb:10
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:10004
+msgid ""
 "This case compares synthetic ground-velocity spectra for two wind "
 "conditions, `calm` and `windy`, with a fixed seed. Each condition has "
 "equal-length, non-overlapping windows. A one-sided Welch PSD is computed "
 "for each window and summarised across windows at each frequency with the "
 "10th, 50th, and 90th percentiles."
-msgstr
-""
+msgstr ""
 "このケースでは、固定シードの合成地動速度スペクトルを2つの風条件 `calm` と `windy` "
 "で比較します。各条件には、等長で重ならない窓があります。各窓について一側 Welch PSD "
 "を計算し、各周波数で窓を横断して10パーセンタイル、50パーセンタイル、90パーセンタイルにより要約します。"
 
-#: case_environmental_spectral_statistics.ipynb:10000
+#: case_environmental_spectral_statistics.ipynb:20002
 msgid "Setup"
 msgstr "セットアップ"
 
-#: case_environmental_spectral_statistics.ipynb:10010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:20004
+msgid ""
 "The sample rate is 100 Hz. The outer windows are 4.0 s (400 samples) and "
 "do not overlap. Window start times use one global index across both "
 "conditions, so the `calm` and `windy` windows occupy disjoint epoch "
 "intervals."
-msgstr
-""
+msgstr ""
 "サンプルレートは 100 Hz です。外側の窓は 4.0 "
 "s（400サンプル）で、重なりません。窓の開始時刻は両条件にわたる1つのグローバルなインデックスを用いるため、`calm` 窓と `windy` "
-"窓は素な epoch 区間を占有します。"
+"窓は重なりのない時刻区間に収まります。"
 
-#: case_environmental_spectral_statistics.ipynb:10020
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:20006
+msgid ""
 "The Welch settings are explicit in the helper used below: "
 "`detrend=\"constant\"`, Hann window, FFT length 1.0 s, overlap 0.5 s, and "
 "mean averaging with `method=\"welch\"`. The FFT length is 100 samples, so "
 "the returned spacing is 1 Hz. The fixed band is `1 <= f < 5` Hz (`f_lo = "
 "1 Hz`, `f_hi = 5 Hz`)."
-msgstr
-""
+msgstr ""
 "Welch の設定は、以下で使うヘルパーに明示されています。`detrend=\"constant\"`、Hann 窓、FFT 長 1.0 "
 "s、重なり 0.5 s、`method=\"welch\"` による平均化です。FFT 長は100サンプルなので、返される間隔は 1 Hz "
 "です。固定帯域は `1 <= f < 5` Hz（`f_lo = 1 Hz`、`f_hi = 5 Hz`）です。"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Quantity | Value |"
-msgstr "| 量 | 値 |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Quantity"
 msgstr "量"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Value"
 msgstr "値"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Sample rate | 100 Hz |"
-msgstr "| サンプルレート | 100 Hz |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Sample rate"
 msgstr "サンプルレート"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "100 Hz"
 msgstr "100 Hz"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Outer window | 4.0 s, 400 samples, non-overlapping |"
-msgstr "| 外側の窓 | 4.0 s、400サンプル、非重複 |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Outer window"
 msgstr "外側の窓"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "4.0 s, 400 samples, non-overlapping"
 msgstr "4.0 s、400サンプル、非重複"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Welch FFT length | 1.0 s (100 samples) |"
-msgstr "| Welch FFT 長 | 1.0 s（100サンプル）|"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Welch FFT length"
 msgstr "Welch FFT 長"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "1.0 s (100 samples)"
 msgstr "1.0 s（100サンプル）"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Welch overlap | 0.5 s |"
-msgstr "| Welch の重なり | 0.5 s |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Welch overlap"
 msgstr "Welch の重なり"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "0.5 s"
 msgstr "0.5 s"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Welch window | Hann |"
-msgstr "| Welch 窓 | Hann |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Welch window"
 msgstr "Welch 窓"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Hann"
 msgstr "Hann"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Welch detrend | constant |"
-msgstr "| Welch のデトレンド | constant |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Welch detrend"
 msgstr "Welch のデトレンド"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "constant"
 msgstr "constant"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Welch averaging | mean (`method=\"welch\"`) |"
-msgstr "| Welch の平均化 | mean（`method=\"welch\"`）|"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Welch averaging"
 msgstr "Welch の平均化"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "mean (`method=\"welch\"`)"
 msgstr "mean（`method=\"welch\"`）"
 
-#: case_environmental_spectral_statistics.ipynb:10030
-msgid "| Frequency spacing | 1 Hz |"
-msgstr "| 周波数間隔 | 1 Hz |"
-
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "Frequency spacing"
 msgstr "周波数間隔"
 
-#: case_environmental_spectral_statistics.ipynb:10030
+#: case_environmental_spectral_statistics.ipynb:0
 msgid "1 Hz"
 msgstr "1 Hz"
 
-#: case_environmental_spectral_statistics.ipynb:30000
+#: case_environmental_spectral_statistics.ipynb:40002
 msgid "Synthetic windows and exclusions"
 msgstr "合成窓と除外"
 
-#: case_environmental_spectral_statistics.ipynb:30010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:40004
+msgid ""
 "Each window is a synthetic velocity waveform in m/s, made from sinusoids "
 "at 1 Hz, 2 Hz, and 4 Hz plus white noise. The `windy` fixture uses "
 "larger amplitudes. One window in each condition has a non-finite sample "
 "and is excluded before PSD computation."
-msgstr
-""
+msgstr ""
 "各窓は m/s 単位の合成速度波形で、1 Hz、2 Hz、4 Hz の正弦波と白色ノイズから構成されます。`windy` "
 "フィクスチャでは振幅を大きくしています。各条件の1つの窓には非有限サンプルが含まれ、PSD 計算の前に除外されます。"
 
-#: case_environmental_spectral_statistics.ipynb:50000
+#: case_environmental_spectral_statistics.ipynb:60002
 msgid "Input comparison"
 msgstr "入力の比較"
 
-#: case_environmental_spectral_statistics.ipynb:50010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:60004
+msgid ""
 "The first figure shows the first three retained windows per condition, "
 "plotted against each window's time relative to its own first sample. "
 "Both axes use one shared vertical scale."
 msgstr "最初の図は、各条件で保持された最初の3窓を、それぞれの最初のサンプルからの相対時刻に対してプロットしたものです。両軸で1つの共通の縦スケールを使います。"
 
-#: case_environmental_spectral_statistics.ipynb:70000
+#: case_environmental_spectral_statistics.ipynb:80002
 msgid "Per-window Welch PSD and band RMS"
 msgstr "窓ごとの Welch PSD と帯域 RMS"
 
-#: case_environmental_spectral_statistics.ipynb:70010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:80004
+msgid ""
 "The `welch_psd` helper returns frequency in Hz and PSD values converted "
 "to (m/s)^2/Hz. For each window, the band RMS is"
-msgstr
-""
+msgstr ""
 "`welch_psd` ヘルパーは、Hz 単位の周波数と (m/s)^2/Hz に変換された PSD 値を返します。各窓の帯域 RMS "
 "は次のとおりです。"
 
-#: case_environmental_spectral_statistics.ipynb:70020
-msgid "$$\\mathrm{RMS} = \\sqrt{\\sum_{f:\\,1 \\le f < 5} P(f)\\,\\Delta f}$$"
-msgstr "$$\\mathrm{RMS} = \\sqrt{\\sum_{f:\\,1 \\le f < 5} P(f)\\,\\Delta f}$$"
+#: case_environmental_spectral_statistics.ipynb:80006
+msgid "\\mathrm{RMS} = \\sqrt{\\sum_{f:\\,1 \\le f < 5} P(f)\\,\\Delta f}"
+msgstr "\\mathrm{RMS} = \\sqrt{\\sum_{f:\\,1 \\le f < 5} P(f)\\,\\Delta f}"
 
-#: case_environmental_spectral_statistics.ipynb:70030
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:80008
+msgid ""
 "where `Delta f` is the positive common spacing of the returned grid. The "
 "RMS unit is m/s. The checks confirm finite, nonnegative PSD values on "
 "one shared grid, with at least one bin in the band."
-msgstr
-""
+msgstr ""
 "ここで `Delta f` は、返された格子の正の共通間隔です。RMS の単位は m/s です。チェックにより、1つの共有格子上で PSD "
 "値が有限かつ非負であり、帯域内に少なくとも1つのビンがあることを確認します。"
 
-#: case_environmental_spectral_statistics.ipynb:90000
+#: case_environmental_spectral_statistics.ipynb:100002
 msgid "Percentiles across windows"
 msgstr "窓を横断するパーセンタイル"
 
-#: case_environmental_spectral_statistics.ipynb:90010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:100004
+msgid ""
 "At each frequency, the 10th, 50th, and 90th percentiles are computed "
 "across the retained windows of a condition. These percentiles describe "
 "the pointwise spread across windows at that frequency."
-msgstr
-""
+msgstr ""
 "各周波数で、条件の保持窓を横断して10パーセンタイル、50パーセンタイル、90パーセンタイルを計算します。これらのパーセンタイルは、その周波数における窓間の点ごとの広がりを表します。"
 
-#: case_environmental_spectral_statistics.ipynb:110000
+#: case_environmental_spectral_statistics.ipynb:120002
 msgid "Scaling control"
 msgstr "スケーリング対照"
 
-#: case_environmental_spectral_statistics.ipynb:110010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:120004
+msgid ""
 "One retained `calm` waveform is multiplied by `a = 2.5`. On positive "
 "base-PSD bins, the scaled PSD must be `a**2` times the base PSD, and the "
 "band RMS must be `|a|` times the base band RMS."
-msgstr
-""
+msgstr ""
 "保持された `calm` 波形の1つに `a = 2.5` を掛けます。正のベース PSD ビンでは、スケールされた PSD はベース PSD "
 "の `a**2` 倍になり、帯域 RMS はベース帯域 RMS の `|a|` 倍になるはずです。"
 
-#: case_environmental_spectral_statistics.ipynb:130000
+#: case_environmental_spectral_statistics.ipynb:140002
 msgid "Spectrum and band-RMS comparison"
 msgstr "スペクトルと帯域 RMS の比較"
 
-#: case_environmental_spectral_statistics.ipynb:130010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:140004
+msgid ""
 "The second figure shows the PSD percentiles per condition (excluding the "
 "DC bin) and, below, the per-window band RMS values with their median."
 msgstr "2番目の図は、条件ごとの PSD パーセンタイル（DC ビンを除く）と、その下に窓ごとの帯域 RMS 値とその中央値を示します。"
 
-#: case_environmental_spectral_statistics.ipynb:150000
+#: case_environmental_spectral_statistics.ipynb:160002
 msgid "Summary"
 msgstr "まとめ"
 
-#: case_environmental_spectral_statistics.ipynb:150010
-msgid
-""
+#: case_environmental_spectral_statistics.ipynb:160004
+msgid ""
 "The workflow is: generate synthetic windows, exclude non-finite windows, "
 "compute a one-sided Welch PSD per retained window, summarise percentiles "
 "across windows, and compute the fixed-band RMS per window. Reuse it on "
 "measured velocity windows with the same setup and reporting."
-msgstr
-""
+msgstr ""
 "ワークフローは次のとおりです。合成窓を生成し、非有限窓を除外し、保持された各窓について一側 Welch PSD "
 "を計算し、窓を横断してパーセンタイルを要約し、窓ごとに固定帯域 RMS を計算します。実測速度窓に対しても同じ設定と報告で再利用できます。"
