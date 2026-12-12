@@ -58,8 +58,8 @@ msgstr "ノイズ背景に合成グリッチを注入する"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:10015
 #: 977394e60953496aa7a8a24bcb34836c
-msgid "Computing the Q-transform with `q_scan()` and `QTiling`"
-msgstr "`q_scan()` と `QTiling` による Q 変換の計算"
+msgid "Computing the Q-transform with `q_scan()`"
+msgstr "`q_scan()` による Q 変換の計算"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:10016
 #: 8dab17c42a86437b917a7092aef27c17
@@ -68,8 +68,8 @@ msgstr "時間周波数マップ（Omega スキャン）の可視化"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:10017
 #: 8af99f4e76d74d82b178a867d3e145ce
-msgid "Extracting peak SNR, time, and frequency from `QGram`"
-msgstr "`QGram` からピーク SNR・時刻・周波数を抽出する"
+msgid "Extracting peak energy, SNR, time, frequency, and Q from `QGram`"
+msgstr "`QGram` からピークエネルギー・SNR・時刻・周波数・Q を抽出する"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:10018
 #: 39920603a5eb4be6940187f3743d7986
@@ -110,9 +110,14 @@ msgstr "1\\. グリッチを含む合成データの生成"
 #: 11ed9f4a4be24a08ab7fe8feb312d849
 msgid ""
 "We create a 4 s segment of KAGRA-like DARM noise with three injected "
-"glitches representative of common morphologies seen in practice:"
+"glitches representative of common morphologies seen in practice. The "
+"background is a synthetic coloured background built from fixed spectral "
+"amplitudes with randomised phases and normalised to unit RMS. It is a "
+"controlled fixture for this example, not a detector calibration:"
 msgstr ""
-"KAGRA 類似の DARM ノイズの 4 秒間セグメントに、実際に観測される典型的な形態を代表する 3 種類のグリッチを注入して合成します："
+"KAGRA 類似の DARM ノイズの 4 秒間セグメントに、実際に観測される典型的な形態を代表する 3 "
+"種類のグリッチを注入して合成します。背景は、固定したスペクトル振幅とランダムな位相で作り、RMS を 1 "
+"に正規化した合成有色背景です。この例のための制御されたフィクスチャであり、検出器の校正ではありません："
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb
 #: 954dfb08c8e84bcc94e8119f0e0ea01f
@@ -184,9 +189,17 @@ msgstr "2\\. Q-変換（Omega スキャン）"
 msgid ""
 "`q_scan()` searches over a range of Q values and returns the tile with the "
 "highest normalised energy together with the full `QGram` object for "
-"plotting."
+"plotting. `qgram.peak['energy']` is the dimensionless normalised Q energy "
+"of that tile, `qgram.peak['snr']` is its SNR (SNR = sqrt(2 * energy)), and "
+"the selected Q is `qgram.plane.q`. The returned FAR displays as 0.00e+00 "
+"Hz in this fixture; that rounded value does not establish a physically "
+"zero false-alarm rate."
 msgstr ""
-"`q_scan()` は Q 値の範囲を探索し、最高正規化エネルギーを持つタイルと プロット用の完全な `QGram` オブジェクトを返します。"
+"`q_scan()` は Q 値の範囲を探索し、最高正規化エネルギーを持つタイルとプロット用の完全な `QGram` "
+"オブジェクトを返します。`qgram.peak['energy']` はそのタイルの無次元正規化 Q "
+"エネルギー、`qgram.peak['snr']` はその SNR（SNR = sqrt(2 * energy)）であり、選択された Q は "
+"`qgram.plane.q` です。このフィクスチャでは返却 FAR は 0.00e+00 Hz "
+"と表示されますが、この丸めた値は物理的な偽警報率がゼロであることを示すものではありません。"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:60007
 #: 69c229c67dca4cf48ab60b09a710fde3
@@ -216,38 +229,54 @@ msgstr "3\\. 時間周波数マップ（Omega スキャンプロット）"
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:80004
 #: e6639000ebce44fba5164d2b040d5208
 msgid ""
-"`QGram.interpolate()` resamples the irregular Q tiles onto a regular time-"
-"frequency grid suitable for imshow."
+"`QGram.interpolate()` resamples the irregular Q tiles onto a regular time- "
+"frequency grid suitable for imshow. The image extent is built from the "
+"returned centres on that regular grid: outer bin edges are inferred from "
+"the centre spacing, times are seconds relative to the common epoch `t0`, "
+"and the array is plotted with its real values as `.value.T`. The shared "
+"display bound below is 32 in normalised Q energy (SNR = 8); brighter "
+"pixels saturate at that bound, while the peak energy and SNR are reported "
+"in the text."
 msgstr ""
-"`QGram.interpolate()` は、不規則な Q タイルを imshow に適した規則的な時間周波数グリッドへ再サンプリングします。"
+"`QGram.interpolate()` は、不規則な Q タイルを imshow に適した規則的な時間周波数グリッドへ再サンプリングします。画像 "
+"範囲はその規則格子上の返却中心から作ります：外側のビン端は中心間隔から推定し、時刻は共通エポック `t0` からの秒数で示し、配列は実値として "
+"`.value.T` をプロットします。共有表示上限は正規化 Q エネルギーで 32（SNR = "
+"8）です。明るいピクセルはこの上限で飽和しますが、ピークエネルギーと SNR は本文に報告します。"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:100002
 #: 77a4c5f13dcb474abae9022c39fd1532
-msgid "4. Glitch Characterisation with QTiling"
-msgstr "4\\. QTiling によるグリッチ特性評価"
+msgid "4. Glitch Characterisation with q_scan in Local Windows"
+msgstr "4\\. ローカル窓での q_scan によるグリッチ特性評価"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:100004
 #: 3c28464ba1fe401a99837a9a37aeea41
 msgid ""
-"`QTiling` lets us search a specific Q plane and extract glitch parameters "
-"(peak time, frequency, duration, bandwidth) for each candidate event."
+"For this fixture, `q_scan` is run in a window around each injected glitch. "
+"The selected tile is the highest-energy tile found in that searched "
+"window; its time, frequency, and Q can differ from the injected centre. "
+"Compare the selected tile with the input only as a fixture check for this "
+"example. The local maps share the overview display bound and colour scale "
+"described above."
 msgstr ""
-"`QTiling` を使うと、特定の Q 平面を探索し、各候補イベントについてグリッチパラメータ（ピーク時刻、周波数、継続時間、帯域幅）を抽出できます。"
+"このフィクスチャでは、注入した各グリッチの周りの窓で `q_scan` "
+"を実行します。選択タイルは探索窓で見つかった最高エネルギーを持つタイルであり、その時刻・周波数・Q は注入中心と異なる場合があります。選択タイルと入 "
+"力の比較は、この例のフィクスチャ確認としてのみ行います。ローカルマップは上で述べた概要図と同じ表示上限と色尺度を共有します。"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:120002
 #: d985637e8a5f4bc2b9493cda05db0813
-msgid "5. Statistical Significance — Rayleigh Test"
-msgstr "5\\. 統計的有意性 — Rayleigh 検定"
+msgid "5. Descriptive Rayleigh Distance — KS Statistic"
+msgstr "5\\. 記述的 Rayleigh 距離 — KS 統計量"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:120004
 #: d8d88e1f46d24281bfcfb02e2d092e7e
 msgid ""
-"The `rayleigh_test` measures how non-Gaussian the time-frequency energy "
-"distribution is.  A p-value below 0.01 in a quiet background suggests the "
-"data segment contains a significant non-Gaussian transient."
+"The KS statistic below is reported as a descriptive distance between the "
+"positive interpolated energy cells and the fitted Rayleigh distribution. "
+"Interpolated cells are correlated, so this example reports the distance "
+"only and does not convert it into a calibrated detection verdict."
 msgstr ""
-"`rayleigh_test` は、時間周波数エネルギー分布がどれだけ非ガウス的かを測定します。静穏な背景で p 値が 0.01 "
-"を下回る場合、そのデータセグメントに有意な非ガウス的トランジェントが含まれていることを示唆します。"
+"下の KS 統計量は、正の補間エネルギーセルとフィットした Rayleigh "
+"分布との記述的な距離として報告します。補間セルには相関があるため、この例では距離だけを報告し、校正された検出判定には変換しません。"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:140002
 #: 452768d63b7a44d68584bde9eb66915b
@@ -321,18 +350,18 @@ msgstr "グリッチパラメータ"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb
 #: 23b2a23848634f6c9c11f1b2ad39b600
-msgid "`qgram.peak`"
-msgstr "`qgram.peak`"
+msgid "`qgram.peak`, `qgram.plane.q`"
+msgstr "`qgram.peak`, `qgram.plane.q`"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb
 #: b7d9375aa871476eaf98c0794d62ff2b
-msgid "time, frequency, SNR, Q"
-msgstr "時刻、周波数、SNR、Q"
+msgid "energy, SNR, time, frequency, Q"
+msgstr "エネルギー、SNR、時刻、周波数、Q"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb
 #: 8e6d4ebf5982496da47038225f3706bd
-msgid "Statistical test"
-msgstr "統計検定"
+msgid "Rayleigh KS distance"
+msgstr "Rayleigh KS 距離"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb
 #: 335aba76754e41ca956ef24da9d7dbe3
@@ -341,8 +370,8 @@ msgstr "`rayleigh_test(energies)`"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb
 #: 1243e9169c114ae9b8729cd6a61333b8
-msgid "statistic, p-value"
-msgstr "統計量、p 値"
+msgid "descriptive KS statistic"
+msgstr "記述的 KS 統計量"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:140012
 #: 3e2c8ccf5dd44ca493572186cf967e84
@@ -438,7 +467,8 @@ msgstr "20–100"
 #: 56f96a7362c1414ca11598dd2b4e5ac2
 msgid ""
 "**Tip**: For production glitch cataloguing, use `q_scan` with the default "
-"`qrange=(4,64)` and then manually inspect tiles with SNR > 8."
+"`qrange=(4,64)` and then manually inspect tiles with SNR > 8 (normalised Q "
+"energy > 32)."
 msgstr ""
-"**ヒント**: 実運用のグリッチカタログ作成では、デフォルトの `qrange=(4,64)` で `q_scan` を実行し、SNR > 8 "
-"のタイルを手動で確認してください。"
+"**ヒント**: 実運用のグリッチカタログ作成では、デフォルトの `qrange=(4,64)` で `q_scan` を実行し、SNR > "
+"8（正規化 Q エネルギー > 32）のタイルを手動で確認してください。"
