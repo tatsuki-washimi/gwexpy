@@ -222,7 +222,7 @@ def validate_candidate_run(
     tag: str,
     source_sha: str,
 ) -> None:
-    """Bind a completed dispatch run to its manifest and annotated release tag."""
+    """Bind the latest successful run attempt to attempt-one candidate evidence."""
     promotion = release_contract.get("promotion")
     _require(isinstance(promotion, Mapping), "release contract has no promotion block")
     workflow_path = promotion.get("workflow_path")
@@ -289,10 +289,9 @@ def validate_candidate_run(
         "candidate run must be completed successfully",
     )
     _require(
-        type(candidate_run.get("run_attempt")) is int
-        and candidate_run["run_attempt"] == 1
+        _positive_int(candidate_run.get("run_attempt"))
         and manifest.get("run_attempt") == 1,
-        "candidate run must use attempt 1",
+        "candidate run must have a positive current attempt and attempt-one evidence",
     )
 
 
@@ -854,12 +853,30 @@ def _local_module(name: str) -> Any:
     return module
 
 
-def load_candidate_review_document(path: Path, *, version: str) -> Any:
+def load_candidate_review_document(
+    path: Path,
+    *,
+    version: str | None = None,
+    release_contract: Mapping[str, Any] | None = None,
+) -> Any:
     """Use the readiness validator's shared loader for candidate evidence."""
     validator = _local_module("validate_release_review_evidence")
+    registry = _local_module("release_contract")
     try:
-        return validator.load_review_document(path, allow_v026_size=version == "0.2.6")
-    except validator.ReleaseReviewEvidenceError as exc:
+        selected_contract = release_contract
+        if selected_contract is None:
+            if version is None:
+                raise PromotionManifestError("release contract is required")
+            selected_contract = registry.release_contract(f"v{version}")
+        profile = registry.review_evidence_profile(
+            selected_contract["review_evidence_schema"]
+        )
+        return validator.load_review_document(path, allow_v026_size=profile == "v2")
+    except (
+        validator.ReleaseReviewEvidenceError,
+        registry.ReleaseContractError,
+        KeyError,
+    ) as exc:
         raise PromotionManifestError(f"invalid review evidence: {exc}") from exc
 
 
@@ -1369,7 +1386,9 @@ def verify_tag_candidate(
     )
 
     review_path = source_root / contract["review_evidence_path"]
-    review_document = load_candidate_review_document(review_path, version=version)
+    review_document = load_candidate_review_document(
+        review_path, release_contract=contract
+    )
     review = review_document.data
     release_notes = source_root / "release_notes" / f"v{version}.md"
     expected = {
@@ -1397,7 +1416,9 @@ def verify_tag_candidate(
         manifest,
         contract,
         expected,
-        run_attempt=candidate_run.get("run_attempt"),
+        # Qualification jobs and immutable artifacts are bound to attempt 1;
+        # the run-level API record above may describe a successful finalizer retry.
+        run_attempt=1,
         jobs=jobs,
         artifact_api=api_records,
         observed_files=observed_files,
@@ -1511,7 +1532,7 @@ def verify_tag_candidate(
 
 
 def finalize_candidate(root: Path, version: str, output: Path) -> None:
-    """Read existing current-run artifacts by ID and emit one validated manifest."""
+    """Read first-attempt evidence and create or verify its immutable manifest."""
     import os
     import tempfile
 
@@ -1521,16 +1542,28 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
     token = os.environ["GITHUB_TOKEN"]
     run_id = int(os.environ["GITHUB_RUN_ID"])
     attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
-    _require(attempt == 1, "promotion manifest requires run attempt 1")
+    _require(_positive_int(attempt), "workflow run attempt must be positive")
     source = os.environ["SOURCE_SHA"]
     run = _api_json(repository, token, f"actions/runs/{run_id}")
     _require(
-        run["event"] == "workflow_dispatch" and run["run_attempt"] == 1,
-        "candidate must be a first-attempt dispatch",
+        run["event"] == "workflow_dispatch" and run["run_attempt"] == attempt,
+        "finalizer attempt does not match the dispatch run",
     )
-    run_started_at = _parse_api_timestamp(run.get("run_started_at"), "run_started_at")
+    original_run = (
+        run
+        if attempt == 1
+        else _api_json(repository, token, f"actions/runs/{run_id}/attempts/1")
+    )
     _require(
-        run["head_sha"] == os.environ["GITHUB_WORKFLOW_SHA"], "workflow SHA mismatch"
+        original_run["event"] == "workflow_dispatch"
+        and original_run["run_attempt"] == 1
+        and original_run["head_sha"] == source
+        and original_run["head_sha"] == os.environ["GITHUB_WORKFLOW_SHA"]
+        and run["head_sha"] == original_run["head_sha"],
+        "original candidate source or workflow identity mismatch",
+    )
+    run_started_at = _parse_api_timestamp(
+        original_run.get("run_started_at"), "original run_started_at"
     )
     needs = json.loads(os.environ["GATE_RESULTS"])
     _require(
@@ -1542,6 +1575,18 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
     )
     actual_jobs = _api_pages(
         repository, token, f"actions/runs/{run_id}/attempts/1/jobs", "jobs"
+    )
+    finalizer_jobs = [
+        job
+        for job in actual_jobs
+        if job.get("name") == "Finalize immutable candidate promotion manifest"
+    ]
+    _require(
+        len(finalizer_jobs) == 1,
+        "original candidate finalizer job is missing or ambiguous",
+    )
+    finalizer_started_at = _parse_api_timestamp(
+        finalizer_jobs[0].get("started_at"), "original finalizer started_at"
     )
     prefixes = {
         "verify": "Verify immutable release source",
@@ -1617,6 +1662,13 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
             api.update(artifact_id=record["id"], run_id=record["workflow_run"]["id"])
             _require(api["run_id"] == run_id, "artifact belongs to another run")
             _validate_artifact_retention(record, run_started_at, retention_policy)
+            created_at = _parse_api_timestamp(
+                record.get("created_at"), "candidate artifact created_at"
+            )
+            _require(
+                created_at < finalizer_started_at,
+                "candidate artifact was not present before original finalization",
+            )
             request = urllib.request.Request(
                 f"https://api.github.com/repos/{repository}/actions/artifacts/{record['id']}/zip",
                 headers={"Authorization": "Bearer " + token},
@@ -1691,7 +1743,9 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
             "source_sha": source,
             "release_sha": source,
             "run_id": run_id,
-            "run_attempt": attempt,
+            # Qualification and all reusable evidence remain bound to attempt 1.
+            # A later attempt can only re-finalize those same immutable artifacts.
+            "run_attempt": 1,
             "gates": [
                 {"job": job, "conclusion": "success"}
                 for job in profile["required_jobs"]
@@ -1699,7 +1753,9 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
         }
         review = root / contract["review_evidence_path"]
         notes = root / f"release_notes/v{version}.md"
-        review_document = load_candidate_review_document(review, version=version)
+        review_document = load_candidate_review_document(
+            review, release_contract=contract
+        )
         review_data = review_document.data
         for schema, evidence in aggregates:
             _require(
@@ -1736,14 +1792,44 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
             manifest,
             contract,
             expected,
-            run_attempt=attempt,
+            run_attempt=1,
             jobs=jobs,
             artifact_api=observations,
             observed_files=observed,
             declared_package_hashes=declared,
         )
+        manifest_bytes = serialize_manifest(manifest)
+        manifest_name = naming["manifest_prefix"] + source
+        prior_manifests = [
+            item for item in available if item.get("name") == manifest_name
+        ]
+        upload_manifest = not prior_manifests
+        if prior_manifests:
+            _require(
+                len(prior_manifests) == 1,
+                "candidate has multiple promotion manifest artifacts",
+            )
+            prior = prior_manifests[0]
+            prior_api = _artifact_observation(prior)
+            validate_manifest_artifact_metadata(prior_api, source, run_id)
+            _validate_artifact_retention(prior, run_started_at, retention_policy)
+            prior_archive = _download_artifact_archive(
+                repository, token, prior_api["artifact_id"]
+            )
+            validate_manifest_artifact(
+                prior_api,
+                prior_archive,
+                manifest_bytes,
+                source,
+                run_id,
+                sha256(manifest_bytes),
+            )
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_bytes(serialize_manifest(manifest))
+        output.write_bytes(manifest_bytes)
+        github_output = os.environ.get("GITHUB_OUTPUT")
+        if github_output:
+            with Path(github_output).open("a", encoding="utf-8") as stream:
+                stream.write(f"upload_manifest={str(upload_manifest).lower()}\n")
 
 
 def main() -> None:

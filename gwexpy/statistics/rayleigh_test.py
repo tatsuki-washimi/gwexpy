@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import threading
-import warnings
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -18,6 +17,8 @@ except ImportError as _exc:
 
 from ..spectrogram import Spectrogram
 from ..spectrogram.provenance import analysis_provenance
+from ._common import UniformRandomSource, warn_at_user_call
+from ._monte_carlo import two_sided_rank_pvalue
 
 if TYPE_CHECKING:
     pass
@@ -29,7 +30,7 @@ def rayleigh_pvalue(
     n_monte_carlo: int = 1000,
     *,
     nfft: int | None = None,
-    rng: np.random.Generator | None = None,
+    rng: UniformRandomSource | None = None,
     seed: int | None = None,
 ) -> Spectrogram:
     """Convert Rayleigh statistic spectrogram to p-value spectrogram.
@@ -94,15 +95,24 @@ def rayleigh_pvalue(
     is an ordinary interior bin and is *not* masked. Recovering detection
     power at these bins with a chi2_1 null is tracked separately.
 
+    The p-value is two-sided and doubles the smaller one-sided tail:
+    ``p = min(1, 2 * (min(r_upper, r_lower) + 1) / (N + 1))`` with
+    ``N = n_monte_carlo``, ``r_upper`` the number of simulated statistics
+    ``>=`` the observed one and ``r_lower`` the number ``<=`` it. Counting
+    the observed statistic among ``N + 1`` exchangeable values keeps the
+    test size at or below the nominal level; the smallest reportable value
+    is ``2 / (N + 1)``, so ``p < 0.001`` requires ``n_monte_carlo >= 2000``.
+    Through v0.2.9 the estimate was ``2 * min(r_upper, r_lower) / N``, which
+    could return exactly 0 (#507).
+
     """
     _validate_n_samples(n_samples)
 
     if rng is not None and seed is not None:
-        warnings.warn(
+        warn_at_user_call(
             "rayleigh_pvalue: both rng and seed were given; seed is "
             "ignored because rng takes priority",
             UserWarning,
-            stacklevel=2,
         )
 
     # 1. Get background distribution of Rayleigh statistic for n_samples
@@ -116,16 +126,9 @@ def rayleigh_pvalue(
 
     r_vals = rayleigh_spec.value
 
-    # Vectorized p-value calculation (both-sided)
-    # count of dist >= r
-    upper_counts = len(dist) - np.searchsorted(dist, r_vals, side="left")
-    # count of dist <= r
-    lower_counts = np.searchsorted(dist, r_vals, side="right")
-
-    p_vals = 2.0 * np.minimum(upper_counts, lower_counts) / len(dist)
-
-    # Clip p-values to [0, 1]
-    p_vals = np.clip(p_vals, 0.0, 1.0).astype(float)
+    # Double the smaller one-sided tail, ranking the observed statistic among
+    # the N + 1 exchangeable values (#507). The minimum is 2/(N+1), never 0.
+    p_vals = two_sided_rank_pvalue(dist, r_vals)
 
     # A real-input FFT's DC and (for an even nfft) Nyquist coefficients are
     # purely real, so their power follows chi2_1, not the Exp(1) the null
@@ -148,12 +151,11 @@ def rayleigh_pvalue(
         which = " and ".join(
             [n for n, f in (("DC", has_dc), ("Nyquist", has_nyquist)) if f]
         )
-        warnings.warn(
+        warn_at_user_call(
             f"rayleigh_pvalue: {which} bin(s) set to NaN p-value (excluded "
             "from veto) because their power follows chi2_1, not the Exp(1) "
             "used for the null distribution",
             RuntimeWarning,
-            stacklevel=2,
         )
         p_vals[:, real_only] = np.nan
 
@@ -164,11 +166,10 @@ def rayleigh_pvalue(
     nonfinite = ~np.isfinite(r_vals)
     if np.any(nonfinite):
         n_bad = int(np.count_nonzero(nonfinite))
-        warnings.warn(
+        warn_at_user_call(
             f"rayleigh_pvalue: {n_bad} non-finite Rayleigh statistic value(s) "
             "set to NaN p-value (excluded from veto) instead of a false p=0",
             RuntimeWarning,
-            stacklevel=2,
         )
         p_vals[nonfinite] = np.nan
 
@@ -261,7 +262,7 @@ def _get_rayleigh_stat_null_distribution(
     n: int,
     n_trials: int = 1000,
     *,
-    rng: np.random.Generator | None = None,
+    rng: UniformRandomSource | None = None,
     seed: int | None = None,
 ) -> np.ndarray:
     """Generate the null distribution of the Rayleigh statistic for `n` segments.

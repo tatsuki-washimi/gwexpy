@@ -252,7 +252,7 @@ class TimeSeries(
             return read_timeseries_csv(source, **reader_kwargs)
 
         source, gwf_format = _prepare_gwf_parallel_source(
-            source, kwargs.get("format"), kwargs
+            source, kwargs.get("format"), kwargs, True
         )
         if gwf_format is not None:
             channels, start, end, gwf_kwargs = _extract_gwf_read_args(

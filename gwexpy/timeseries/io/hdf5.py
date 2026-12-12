@@ -40,6 +40,15 @@ from gwpy.timeseries.io.hdf5 import (
     write_hdf5_series,
 )
 
+from gwexpy.io.hdf5_series import (
+    IRREGULAR_AXIS_LIBVER,
+    _explicit_axis_attrs,
+    needs_explicit_axis,
+    raise_for_attribute_limit,
+    write_hdf5_series_any_axis,
+)
+from gwexpy.timeseries._read import mark_irregular_hdf5_read
+
 from ._hdf5_exact_epoch import (
     EpochMarker,
     SidecarDocument,
@@ -768,6 +777,21 @@ def _write_core(
     path: Any,
     kwargs: dict[str, Any],
 ) -> h5py.Dataset:
+    if needs_explicit_axis(array):
+        # Use the existing xindex layout whenever x0/dx would change any time
+        # coordinate, including axes misclassified as regular by GWpy.
+        explicit_kwargs = {
+            **kwargs,
+            "attrs": _explicit_axis_attrs(array, kwargs.get("attrs")),
+        }
+        try:
+            dataset = _native_writer()(array, container, path=path, **explicit_kwargs)
+            if "dx" in dataset.attrs:
+                del dataset.attrs["dx"]
+            return dataset
+        except OSError as exc:
+            raise_for_attribute_limit(array, container, path, exc)
+            raise
     return _native_writer()(array, container, path=path, **kwargs)
 
 
@@ -797,7 +821,11 @@ def _write_disposable_stage(
     mode: str,
 ) -> h5py.Dataset:
     """Write a disposable HDF5 image without in-file recovery objects."""
-    with h5py.File(stage, mode) as h5file:
+    # An explicit time axis is stored as a dataset attribute, which needs
+    # dense attribute storage once it exceeds 64 KiB. Compact affine axes keep
+    # the default format bound.
+    libver = IRREGULAR_AXIS_LIBVER if needs_explicit_axis(array) else None
+    with h5py.File(stage, mode, libver=libver) as h5file:
         _reject_private_resolution(array, h5file, path)
         _reject_external_link_traversal(array, h5file, path)
         _read_v2_sidecar(h5file)
@@ -1774,13 +1802,15 @@ def _read_open_container(
     if marker is not None:
         result._gwex_t0_gps_ns = marker.epoch_ns
 
-    if start is not None:
-        start = max(start, result.span[0])
-    if end is not None:
-        end = min(end, result.span[1])
-    if start is not None or end is not None:
+    explicit_axis = needs_explicit_axis(result)
+    if (start is not None or end is not None) and not explicit_axis:
+        bounds = result.span
+        if start is not None:
+            start = max(start, bounds[0])
+        if end is not None:
+            end = min(end, bounds[1])
         result = result.crop(start, end)
-    return result
+    return mark_irregular_hdf5_read(result)
 
 
 def register_hdf5_exact_t0_io() -> None:
@@ -2007,6 +2037,12 @@ def register_hdf5_exact_t0_io() -> None:
     )
     registry.register_identifier("hdf5", GwexTimeSeries, identify_hdf5, force=True)
     registry.register_identifier("hdf5", GwexTimeSeriesDict, identify_hdf5, force=True)
+    # ``StateVector`` is GWpy's own class.  Its writer is GWpy's for a regular
+    # axis and for explicit ``attrs``; axes that cannot be represented exactly
+    # by x0/dx take the ``xindex`` layout.
+    registry.register_writer(
+        "hdf5", StateVector, write_hdf5_series_any_axis, force=True
+    )
 
 
 register_hdf5_exact_t0_io()

@@ -28,10 +28,28 @@ PUBLISHED_V024_HISTORY_ENTRY = f"[{PUBLISHED_V024_VERSION}] - {PUBLISHED_V024_DA
 PUBLISHED_V025_VERSION = "0.2.5"
 PUBLISHED_V025_DATE = "2026-10-04"
 PUBLISHED_V025_HISTORY_ENTRY = f"[{PUBLISHED_V025_VERSION}] - {PUBLISHED_V025_DATE}"
-CANDIDATE_V026_VERSION = "0.2.6"
-CANDIDATE_V026_METADATA_DATE = "2026-10-24"
-CANDIDATE_V026_HISTORY_ENTRY = (
-    f"[{CANDIDATE_V026_VERSION}] - {CANDIDATE_V026_METADATA_DATE}"
+PUBLISHED_V026_VERSION = "0.2.6"
+PUBLISHED_V026_DATE = "2026-10-27"
+PUBLISHED_V026_METADATA_DATE = "2026-10-24"
+PUBLISHED_V026_HISTORY_ENTRY = (
+    f"[{PUBLISHED_V026_VERSION}] - {PUBLISHED_V026_METADATA_DATE}"
+)
+PUBLISHED_V028_VERSION = "0.2.8"
+PUBLISHED_V028_DATE = "2026-11-04"
+PUBLISHED_V028_HISTORY_ENTRY = f"[{PUBLISHED_V028_VERSION}] - {PUBLISHED_V028_DATE}"
+SOURCE_V0210_VERSION = "0.2.10"
+SOURCE_V0210_METADATA_DATE = "2026-11-14"
+SOURCE_V0210_HISTORY_ENTRY = f"[{SOURCE_V0210_VERSION}] - {SOURCE_V0210_METADATA_DATE}"
+PUBLISHED_V029_VERSION = "0.2.9"
+PUBLISHED_V029_METADATA_DATE = "2026-11-07"
+PUBLISHED_V029_HISTORY_ENTRY = (
+    f"[{PUBLISHED_V029_VERSION}] - {PUBLISHED_V029_METADATA_DATE}"
+)
+PUBLISHED_V027_VERSION = "0.2.7"
+PUBLISHED_V027_DATE = "2026-10-31"
+PUBLISHED_V027_METADATA_DATE = "2026-11-03"
+PUBLISHED_V027_HISTORY_ENTRY = (
+    f"[{PUBLISHED_V027_VERSION}] - {PUBLISHED_V027_METADATA_DATE}"
 )
 RELEASE_DOI_URL = "https://doi.org/10.5281/zenodo.22228340"
 ACTIVITY_RELEASE_VERSION = "0.2.2"
@@ -59,6 +77,38 @@ flowchart LR
     median_mean --> source[\"v0.2.0 release-source metadata\"]
 ```
 """
+
+
+def load_v027_review_validator():
+    path = REPO_ROOT / "scripts/ci/validate_release_review_evidence.py"
+    spec = importlib.util.spec_from_file_location(
+        "v027_review_evidence_for_docs_test", path
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_v027_release_contract():
+    path = REPO_ROOT / "scripts/ci/release_contract.py"
+    spec = importlib.util.spec_from_file_location("v027_contract_for_docs_test", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_v027_release_validator():
+    path = REPO_ROOT / "scripts/validate_release.py"
+    spec = importlib.util.spec_from_file_location("v027_release_for_docs_test", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.mark.historical_audit
@@ -155,7 +205,7 @@ def test_current_activity_matches_the_published_v024_tag() -> None:
         (REPO_ROOT / "docs_redesign/release_status.json").read_text(encoding="utf-8")
     )
     version = PUBLISHED_V024_VERSION
-    assert release_status["latest_release"] == PUBLISHED_V025_VERSION
+    assert release_status["latest_release"] == SOURCE_V0210_VERSION
     source = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
         encoding="utf-8"
     )
@@ -217,8 +267,8 @@ def test_v022_activity_snapshot_has_japanese_public_copy() -> None:
         assert message.string == translation
 
 
-def test_published_history_and_v026_candidate_metadata_remain_distinct():
-    """Keep published history distinct from the current v0.2.6 candidate."""
+def test_published_history_and_v0210_source_metadata_remain_distinct():
+    """Keep actual publication facts distinct from frozen source metadata."""
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     citation = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
     zenodo = json.loads((REPO_ROOT / ".zenodo.json").read_text(encoding="utf-8"))
@@ -236,10 +286,13 @@ def test_published_history_and_v026_candidate_metadata_remain_distinct():
         PUBLISHED_V023_HISTORY_ENTRY,
         PUBLISHED_V024_HISTORY_ENTRY,
         PUBLISHED_V025_HISTORY_ENTRY,
+        PUBLISHED_V026_HISTORY_ENTRY,
+        PUBLISHED_V027_HISTORY_ENTRY,
+        PUBLISHED_V028_HISTORY_ENTRY,
     ):
         assert re.search(rf"^## {re.escape(history_entry)}$", changelog, re.MULTILINE)
     assert re.search(
-        rf"^version: {re.escape(CANDIDATE_V026_VERSION)}$",
+        rf"^version: {re.escape(SOURCE_V0210_VERSION)}$",
         citation,
         re.MULTILINE,
     )
@@ -352,28 +405,66 @@ def test_published_history_and_v026_candidate_metadata_remain_distinct():
         "they do not identify or authorize the current `S` or `R`" in release_plan_text
     )
     assert re.search(
-        rf"^date-released: {re.escape(CANDIDATE_V026_METADATA_DATE)}$",
+        rf"^date-released: {re.escape(SOURCE_V0210_METADATA_DATE)}$",
         citation,
         re.MULTILINE,
     )
-    assert zenodo["version"] == CANDIDATE_V026_VERSION
-    assert zenodo["publication_date"] == CANDIDATE_V026_METADATA_DATE
+    assert zenodo["version"] == SOURCE_V0210_VERSION
+    assert zenodo["publication_date"] == SOURCE_V0210_METADATA_DATE
     candidate_plan = (
-        REPO_ROOT / "docs/developers/plans/20261019_v0.2.6_release_plan.md"
+        REPO_ROOT / "docs/developers/plans/20261101_v0.2.8_release_plan.md"
     ).read_text(encoding="utf-8")
     candidate_plan_text = " ".join(candidate_plan.split())
     assert (
-        "Target release date: **2026-10-24 UTC (conditional target only)**"
+        "Target release date: **2026-11-04 (conditional target only; not a completion date or publication authorization).**"
         in candidate_plan_text
     )
-    assert "by 2026-10-25 09:00 JST (the end of 2026-10-24 UTC)" in candidate_plan_text
-    assert "Release decision: **HOLD**" in candidate_plan_text
+    assert "Status: **Preparation only.**" in candidate_plan_text
+    assert "Tracking Issue [#855]" in candidate_plan_text
+    candidate_checkboxes = re.findall(r"^- \[([ xX])\]", candidate_plan, re.MULTILINE)
+    assert candidate_checkboxes
+    candidate_readiness = yaml.safe_load(
+        (
+            REPO_ROOT
+            / "docs/developers/plans/manifests/audit-manifest-v0.2.8-release-readiness.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    candidate_evidence = json.loads(candidate_readiness["review_evidence_json"])
+    assert candidate_evidence["schema"] == "gwexpy-v028-review-evidence-v2"
+    candidate_manifest_path = (
+        REPO_ROOT
+        / "docs/developers/plans/manifests/audit-manifest-v0.2.8-release-readiness.yaml"
+    )
+    contract = load_v027_release_contract().release_contract("v0.2.8")
+    expected_placeholder = (
+        load_v027_release_validator()._empty_v2_review_evidence_placeholder(
+            contract["review_evidence_schema"], contract["review_base_sha"]
+        )
+    )
+    if candidate_evidence["source_sha"] == "":
+        # Source S retains the empty evidence placeholder and no completed steps.
+        assert candidate_manifest_path.read_bytes() == expected_placeholder
+        assert set(candidate_checkboxes) == {" "}
+    else:
+        # Preserve the Candidate R readiness manifest as a pre-publication
+        # phase snapshot; later qualification and publication evidence is tracked
+        # separately and must not rewrite the tagged source.
+        load_v027_review_validator().validate_review_evidence(
+            candidate_manifest_path,
+            None,
+            None,
+            REPO_ROOT,
+            expected_tag="v0.2.8",
+            phase="candidate",
+        )
+        assert candidate_checkboxes == ["x"] * 4 + [" "] * 4
     releasing_text = " ".join(
         (REPO_ROOT / "RELEASING.md").read_text(encoding="utf-8").split()
     )
+    assert "A planned date does not expire a qualified candidate." in releasing_text
     assert (
-        "For v0.2.6 the conditional target is 2026-10-24 UTC; if the gates cannot "
-        "complete by that date (the window ends 2026-10-25 09:00 JST)" in releasing_text
+        "Record GitHub Release and PyPI times from their service readbacks"
+        in releasing_text
     )
     release_note = (REPO_ROOT / "release_notes/v0.2.5.md").read_text(encoding="utf-8")
     release_note_text = " ".join(release_note.split())
@@ -388,7 +479,7 @@ def test_published_history_and_v026_candidate_metadata_remain_distinct():
     )
     assert "candidate records are historical" not in release_note_text.lower()
 
-    assert release_status["latest_release"] == PUBLISHED_V025_VERSION
+    assert release_status["latest_release"] == SOURCE_V0210_VERSION
     assert release_status["intro_examples_release"] == PUBLISHED_V024_VERSION
     for language in ("en", "ja"):
         public_changelog = (
@@ -403,9 +494,27 @@ def test_published_history_and_v026_candidate_metadata_remain_distinct():
     redesigned_changelog = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
         encoding="utf-8"
     )
-    assert "Published on 2026-09-26 UTC" in redesigned_changelog
+    assert f"Published on {PUBLISHED_V026_DATE} UTC" in redesigned_changelog
+    assert "conda-forge feedstock [PR #16]" in redesigned_changelog
+    assert "merged on 2026-10-28 UTC" in redesigned_changelog
+    assert "0.2.6 is available on conda-forge" in redesigned_changelog
+    assert "open for review" not in redesigned_changelog
+    assert "development-activity-v0.2.7.svg" in redesigned_changelog
+    assert "development-activity-v0.2.6.svg" in redesigned_changelog
+    japanese_po = (
+        REPO_ROOT / "docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po"
+    ).read_text(encoding="utf-8")
+    assert (
+        'msgid "[0.2.7] - 2026-11-03"\nmsgstr "[0.2.7] - 2026-11-03"'
+    ) in japanese_po
+    assert (
+        'msgid "[0.2.6] - 2026-10-24"\nmsgstr "[0.2.6] - 2026-10-24"'
+    ) in japanese_po
     assert "development-activity-v0.2.4.svg" in redesigned_changelog
-    assert ":end-before:" not in redesigned_changelog
+    assert ':start-after: "## [0.2.7] - 2026-11-03"' in redesigned_changelog
+    assert ':end-before: "## [0.2.6] - 2026-10-24"' in redesigned_changelog
+    assert ':start-after: "## [0.2.6] - 2026-10-24"' in redesigned_changelog
+    assert ':end-before: "## [0.2.5] - 2026-10-04"' in redesigned_changelog
     assert ':start-after: "[#778]' in redesigned_changelog
 
     release_message = catalogue.get(RELEASE_HISTORY_ENTRY)
@@ -421,6 +530,265 @@ def test_published_history_and_v026_candidate_metadata_remain_distinct():
     assert "Publication remains on HOLD" not in release_note_text
     assert "Published on PyPI" in release_note_text
     assert RELEASE_DOI_URL in release_note_text
+
+    # The redesign follows the actual publication readback while the frozen
+    # source metadata retains its original planned date of 2026-11-03.
+    assert release_status["latest_release"] == SOURCE_V0210_VERSION
+    assert release_status["intro_examples_release"] == PUBLISHED_V024_VERSION
+    assert PUBLISHED_V029_HISTORY_ENTRY in changelog
+    assert PUBLISHED_V028_HISTORY_ENTRY in changelog
+    assert PUBLISHED_V027_HISTORY_ENTRY in changelog
+    assert PUBLISHED_V026_HISTORY_ENTRY in changelog
+    assert f"Published on {PUBLISHED_V027_DATE} UTC" in redesigned_changelog
+    assert "planned date of 2026-11-03" in redesigned_changelog
+    assert f"Published on {PUBLISHED_V026_DATE} UTC" in redesigned_changelog
+    assert "10.5281/zenodo.23680359" in redesigned_changelog
+    assert "conda-forge" in redesigned_changelog
+    assert "0.2.6 is available on conda-forge" in redesigned_changelog
+    activity_csv = REPO_ROOT / (
+        "docs_redesign/_static/downloads/development-activity-v0.2.6-weekly.csv"
+    )
+    activity_sha = "a1e0f56593545c6aa0f8e5916b681edabc6f1b85cb640fbc08811be8932fbe26"
+    assert hashlib.sha256(activity_csv.read_bytes()).hexdigest() == activity_sha
+    for suffix in ("", "-ja"):
+        svg = (
+            REPO_ROOT
+            / f"docs_redesign/_static/images/development-activity-v0.2.6{suffix}.svg"
+        ).read_text(encoding="utf-8")
+        assert (
+            "Target ref: v0.2.6; resolved SHA: a1ff8e2f18ef4e599727d6df6fdff61fce7019bd"
+            in svg
+        )
+        assert f"canonical CSV SHA-256: {activity_sha}" in svg
+        if suffix:
+            assert "週ごとのコミット数" in svg
+            assert "Commits per week" not in svg
+    activity_v027_csv = REPO_ROOT / (
+        "docs_redesign/_static/downloads/development-activity-v0.2.7-weekly.csv"
+    )
+    activity_v027_sha = (
+        "186fd03f1b46fe9a20193c731d0cfe929561487ad1c6d2db8bc53c35d300c5b6"
+    )
+    assert hashlib.sha256(activity_v027_csv.read_bytes()).hexdigest() == (
+        activity_v027_sha
+    )
+    for suffix in ("", "-ja"):
+        svg = (
+            REPO_ROOT
+            / f"docs_redesign/_static/images/development-activity-v0.2.7{suffix}.svg"
+        ).read_text(encoding="utf-8")
+        assert (
+            "Target ref: v0.2.7; resolved SHA: "
+            "bcf6e0c98b01249b742124676330d8f98a3adab2" in svg
+        )
+        assert f"canonical CSV SHA-256: {activity_v027_sha}" in svg
+
+
+def test_v026_changelog_reconciliation_manifest_is_valid_yaml() -> None:
+    manifest_path = (
+        REPO_ROOT
+        / "docs/developers/plans/manifests/audit-manifest-v0.2.6-changelog-reconcile.yaml"
+    )
+
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+
+    assert manifest["schema"] == "gwexpy-agent-audit-v1"
+    assert manifest["live_readback"]["status"] == (
+        "Docs correction review and Pages deployment remain pending."
+    )
+
+
+def test_japanese_inline_examples_preserve_matrix_and_pad_tokens() -> None:
+    modal_path = (
+        REPO_ROOT
+        / "docs_redesign/locales/ja/LC_MESSAGES/how-to/control/advanced_modal_analysis.po"
+    )
+    io_path = (
+        REPO_ROOT / "docs_redesign/locales/ja/LC_MESSAGES/reference/io_capabilities.po"
+    )
+    with modal_path.open(encoding="utf-8") as stream:
+        modal_catalogue = pofile.read_po(stream, locale="ja")
+    with io_path.open(encoding="utf-8") as stream:
+        io_catalogue = pofile.read_po(stream, locale="ja")
+
+    matrix_messages = [
+        message
+        for message in modal_catalogue
+        if isinstance(message.id, str) and "H[i,j](f)" in message.id
+    ]
+    pad_messages = [
+        message
+        for message in io_catalogue
+        if isinstance(message.id, str) and "pad=<value>" in message.id
+    ]
+
+    assert len(matrix_messages) == 1
+    assert "H[i,j](f)" in matrix_messages[0].string
+    assert len(pad_messages) == 1
+    assert pad_messages[0].string.count("pad=<値>") == 2
+    assert "pad= <値>" not in pad_messages[0].string
+
+
+def test_v029_history_and_v0210_release_status_are_current() -> None:
+    english = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
+        encoding="utf-8"
+    )
+    catalogue_path = (
+        REPO_ROOT / "docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po"
+    )
+    with catalogue_path.open(encoding="utf-8") as stream:
+        catalogue = pofile.read_po(stream, locale="ja")
+    message = catalogue.get(
+        "Published on 2026-10-27 UTC: [PyPI 0.2.6](https://pypi.org/project/gwexpy/0.2.6/), "
+        "[GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.6), "
+        "and [Zenodo DOI 10.5281/zenodo.23680359](https://zenodo.org/records/23680359). "
+        "The conda-forge feedstock [PR #16](https://github.com/conda-forge/gwexpy-feedstock/pull/16) "
+        "merged on 2026-10-28 UTC, and version 0.2.6 is available on conda-forge."
+    )
+
+    assert "merged on 2026-10-28 UTC" in english
+    assert "version 0.2.6 is available on conda-forge" in english
+    assert message is not None
+    assert message.string == (
+        "2026-10-27（UTC）に公開しました：[PyPI 0.2.6](https://pypi.org/project/gwexpy/0.2.6/)、"
+        "[GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.6)、"
+        "[Zenodo DOI 10.5281/zenodo.23680359](https://zenodo.org/records/23680359)。"
+        "conda-forge feedstock の [PR #16](https://github.com/conda-forge/gwexpy-feedstock/pull/16) は"
+        "2026-10-28（UTC）にマージされ、conda-forge では0.2.6のパッケージを利用できます。"
+    )
+
+    published_message = catalogue.get(
+        "Published on 2026-10-31 UTC: [PyPI 0.2.7](https://pypi.org/project/gwexpy/0.2.7/) "
+        "and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7). "
+        "The [Zenodo DOI 10.5281/zenodo.23828442](https://zenodo.org/records/23828442) record "
+        "was created on 2026-10-31 UTC and lists metadata `publication_date` 2026-11-03; "
+        "the Release Owner's date disposition remains pending. As of 2026-10-31 UTC, "
+        "no v0.2.7 conda-forge feedstock PR or package was observed, and the latest "
+        "conda-forge package is v0.2.6."
+    )
+    assert "Published on 2026-10-31 UTC" in english
+    assert published_message is not None
+    assert "2026-11-03" in published_message.string
+    assert "この日付に関するRelease Ownerの判断は未完了" in published_message.string
+    planned_date_message = catalogue.get(
+        "The detailed v0.2.7 release-notes heading below retains the release source's planned date of "
+        "2026-11-03; service readbacks show the actual publication date as "
+        "2026-10-31 UTC."
+    )
+    assert planned_date_message is not None
+    assert "実際の公開日は2026-10-31（UTC）です" in planned_date_message.string
+
+    roadmap = (REPO_ROOT / "docs_redesign/explanation/roadmap.md").read_text(
+        encoding="utf-8"
+    )
+    roadmap_catalogue_path = (
+        REPO_ROOT / "docs_redesign/locales/ja/LC_MESSAGES/explanation/roadmap.po"
+    )
+    with roadmap_catalogue_path.open(encoding="utf-8") as stream:
+        roadmap_catalogue = pofile.read_po(stream, locale="ja")
+    roadmap_msgid = (
+        "v0.2.7 was published on 2026-10-31 UTC to "
+        "[PyPI](https://pypi.org/project/gwexpy/0.2.7/) and "
+        "[GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7). "
+        "The [Zenodo record](https://zenodo.org/records/23828442) was created on "
+        "2026-10-31 UTC and lists metadata `publication_date` 2026-11-03; the "
+        "Release Owner's date disposition remains pending. As of 2026-10-31 UTC, "
+        "no v0.2.7 feedstock PR or package was observed on conda-forge; version "
+        "0.2.6 remains available. No next-minor release theme is committed; "
+        "future work remains directional."
+    )
+    roadmap_message = roadmap_catalogue.get(roadmap_msgid)
+
+    assert "v0.2.9 was published on 2026-11-07 UTC" in roadmap
+    assert "conda-forge feedstock [PR #19]" in roadmap
+    assert "Version 0.2.9 is available on conda-forge" in roadmap
+    assert "open for review" not in roadmap
+    assert "tops at 0.2.4" not in roadmap
+    assert roadmap_message is None
+    assert "Release Owner accepted Zenodo's `publication_date` of 2026-11-07" in roadmap
+    assert any(
+        isinstance(message.id, str)
+        and "v0.2.9 was published on 2026-11-07 UTC" in message.id
+        and "Release Ownerは2026-11-07T05:45:00Zに、Zenodoの`publication_date`として2026-11-07を承認しました"
+        in message.string
+        for message in roadmap_catalogue
+    )
+
+    installation = (REPO_ROOT / "docs_redesign/tutorials/installation.md").read_text(
+        encoding="utf-8"
+    )
+    installation_catalogue_path = (
+        REPO_ROOT / "docs_redesign/locales/ja/LC_MESSAGES/tutorials/installation.po"
+    )
+    with installation_catalogue_path.open(encoding="utf-8") as stream:
+        installation_catalogue = pofile.read_po(stream, locale="ja")
+    installation_messages = [
+        message
+        for message in installation_catalogue
+        if isinstance(message.id, str) and "The [v0.2.10 GitHub Release]" in message.id
+    ]
+    assert len(installation_messages) == 1
+    installation_message = installation_messages[0]
+    installation_text = " ".join(installation.split())
+
+    assert "The [v0.2.10 GitHub Release]" in installation_text
+    assert (
+        "[PyPI package](https://pypi.org/project/gwexpy/0.2.10/)" in installation_text
+    )
+    assert "publication date 2026-11-14" in installation_text
+    assert (
+        "Release Owner's disposition of this Zenodo date is pending"
+        in installation_text
+    )
+    assert (
+        "no v0.2.10 conda-forge feedstock PR or package was observed"
+        in installation_text
+    )
+    assert "the latest package was v0.2.9" in installation_text
+    assert "https://zenodo.org/records/24224264" in installation_text
+    assert "v0.2.10 GitHub Release" in installation_message.id
+    assert "https://zenodo.org/records/24224264" in installation_message.id
+    assert "v0.2.10" in installation_message.string
+    assert "この Zenodo 日付に対する Release Owner の判断は保留中です" in (
+        installation_message.string
+    )
+    assert "v0.2.10 の conda-forge feedstock PR とパッケージは確認されておらず" in (
+        installation_message.string
+    )
+    assert "最新パッケージは v0.2.9 でした" in installation_message.string
+
+
+def test_v029_activity_snapshot_matches_immutable_release_tag() -> None:
+    static = REPO_ROOT / "docs_redesign/_static"
+    source = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
+        encoding="utf-8"
+    )
+    csv_path = static / "downloads/development-activity-v0.2.9-weekly.csv"
+    expected_sha = "2d793952c4aa6004257e280b76a757e8ef4532fdd586525be4d631d8afddcf3b"
+
+    assert "## v0.2.9 weekly development activity" in source
+    assert "development-activity-v0.2.9.svg" in source
+    assert "development-activity-v0.2.9-weekly.csv" in source
+    assert hashlib.sha256(csv_path.read_bytes()).hexdigest() == expected_sha
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert {row["target_ref"] for row in rows} == {"v0.2.9"}
+    assert {row["target_sha"] for row in rows} == {
+        "4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e"
+    }
+    assert sum(int(row["commit_count"]) for row in rows) == 2326
+    for suffix in ("", "-ja"):
+        svg = (static / f"images/development-activity-v0.2.9{suffix}.svg").read_text(
+            encoding="utf-8"
+        )
+        assert (
+            "Target ref: v0.2.9; resolved SHA: 4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e"
+            in svg
+        )
+        assert f"canonical CSV SHA-256: {expected_sha}" in svg
+        if suffix:
+            assert "週ごとのコミット数" in svg
+            assert "Commits per week" not in svg
 
 
 def test_legacy_web_changelogs_publish_v022_in_each_language() -> None:
@@ -528,33 +896,31 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
     canonical = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
     published_heading = f"## {PUBLISHED_V023_HISTORY_ENTRY}"
-    current_heading = f"## {PUBLISHED_V024_HISTORY_ENTRY}"
+    latest_history_heading = f"## {PUBLISHED_V028_HISTORY_ENTRY}"
+    previous_heading = f"## {PUBLISHED_V027_HISTORY_ENTRY}"
     assert ":::{include} ../../CHANGELOG.md" in source
-    include_anchor = re.search(r':start-after: "(.+)"', source).group(1)
+    assert latest_history_heading in source
+    assert f':start-after: "{latest_history_heading}"' in source
+    assert f':end-before: "{previous_heading}"' in source
+    assert ':start-after: "[#778]' in source
     canonical_lines = canonical.splitlines()
-    anchor_hits = [
-        i for i, line in enumerate(canonical_lines) if include_anchor in line
-    ]
-    assert len(anchor_hits) == 1
-    anchor_line = anchor_hits[0]
-    # The include starts after a whole line: the anchor line ends with the anchor,
-    # then a blank line, then the published 0.2.5 heading.
-    assert canonical_lines[anchor_line].endswith(include_anchor)
-    assert canonical_lines[anchor_line + 1] == ""
-    assert canonical_lines[anchor_line + 2].startswith("## [0.2.5]")
-    assert ":end-before:" not in source
-    assert current_heading not in source
+    latest_line = canonical_lines.index(latest_history_heading)
+    previous_line = canonical_lines.index(previous_heading)
+    assert latest_line < previous_line
+    assert "Physical unit validation in PercentileThreshold" in "\n".join(
+        canonical_lines[latest_line:previous_line]
+    )
     assert published_heading not in source
-    current_section = canonical.split(current_heading, 1)[1].split(
+    current_section = canonical.split(latest_history_heading, 1)[1].split(
         published_heading, 1
     )[0]
     assert "Release status: candidate." not in current_section
     assert "Publication is on HOLD" not in current_section
-    candidate_section = canonical.split(f"## {CANDIDATE_V026_HISTORY_ENTRY}", 1)[
+    published_section = canonical.split(f"## {PUBLISHED_V028_HISTORY_ENTRY}", 1)[
         1
-    ].split(f"## {PUBLISHED_V025_HISTORY_ENTRY}", 1)[0]
-    assert "Release status: candidate." not in candidate_section
-    assert "Publication is on HOLD" not in candidate_section
+    ].split(f"## {PUBLISHED_V027_HISTORY_ENTRY}", 1)[0]
+    assert "Release status: candidate." not in published_section
+    assert "Publication is on HOLD" not in published_section
 
     rendered_history = canonical.split("# Changelog", 1)[1]
     rendered_headings = re.findall(
@@ -562,18 +928,25 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
         rendered_history,
         re.MULTILINE,
     )
-    assert rendered_headings[:3] == [
-        CANDIDATE_V026_HISTORY_ENTRY,
+    assert rendered_headings[:6] == [
+        SOURCE_V0210_HISTORY_ENTRY,
+        PUBLISHED_V029_HISTORY_ENTRY,
+        PUBLISHED_V028_HISTORY_ENTRY,
+        PUBLISHED_V027_HISTORY_ENTRY,
+        PUBLISHED_V026_HISTORY_ENTRY,
         PUBLISHED_V025_HISTORY_ENTRY,
-        PUBLISHED_V024_HISTORY_ENTRY,
     ]
     canonical_releases = re.findall(
         r"^## (\[[^\]]+\] - (?:TBD|\d{4}-\d{2}-\d{2}))$",
         canonical,
         re.MULTILINE,
     )
-    assert canonical_releases[0] == CANDIDATE_V026_HISTORY_ENTRY
+    assert canonical_releases[0] == SOURCE_V0210_HISTORY_ENTRY
     assert canonical_releases[1:] == [
+        PUBLISHED_V029_HISTORY_ENTRY,
+        PUBLISHED_V028_HISTORY_ENTRY,
+        PUBLISHED_V027_HISTORY_ENTRY,
+        PUBLISHED_V026_HISTORY_ENTRY,
         PUBLISHED_V025_HISTORY_ENTRY,
         PUBLISHED_V024_HISTORY_ENTRY,
         PUBLISHED_V023_HISTORY_ENTRY,
@@ -622,7 +995,7 @@ def test_redesign_changelog_japanese_catalogue_translates_every_source_message()
         (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
-    assert release_entries[0] == CANDIDATE_V026_HISTORY_ENTRY
+    assert release_entries[0] == SOURCE_V0210_HISTORY_ENTRY
     for release in release_entries[1:]:
         release_message = catalogue.get(release)
         assert release_message is not None
@@ -633,8 +1006,8 @@ def test_redesign_changelog_japanese_catalogue_translates_every_source_message()
     current_release = (
         (REPO_ROOT / "CHANGELOG.md")
         .read_text(encoding="utf-8")
-        .split(f"## {CANDIDATE_V026_HISTORY_ENTRY}", 1)[1]
-        .split(f"## {PUBLISHED_V025_HISTORY_ENTRY}", 1)[0]
+        .split(f"## {PUBLISHED_V029_HISTORY_ENTRY}", 1)[1]
+        .split(f"## {PUBLISHED_V028_HISTORY_ENTRY}", 1)[0]
     )
     # This release uses headings, paragraphs and list items. Split those
     # blocks without requiring a docs-only Markdown parser in the PR gate.

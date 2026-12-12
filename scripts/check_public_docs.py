@@ -4,11 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import URLError
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 ENTRY_PAGES = (
@@ -27,6 +31,7 @@ ENTRY_PAGES = (
     "reference/io_capabilities.html",
     "reference/interop_capabilities.html",
     "about/index.html",
+    "about/changelog.html",
     "about/documentation_version.html",
     "about/developer.html",
     "about/known_limitations.html",
@@ -42,6 +47,7 @@ ENTRY_PAGES = (
     "how-to/calibration/calibration_units_contract.html",
     "how-to/interop/root_to_python_migration.html",
 )
+CHANGELOG_PAGE = "about/changelog.html"
 
 AUDIENCE_ROUTES = (
     "tutorials/first_analysis.html",
@@ -76,6 +82,14 @@ WORKFLOW_NOTEBOOK_PAGES = {
     "how-to/calibration/calibration_units_contract.html": "calibration_units_contract.ipynb",
     "how-to/interop/root_to_python_migration.html": "root_to_python_migration.ipynb",
 }
+
+DOCS_ARTIFACT_SCHEMA = "gwexpy-docs-pages-artifact-v1"
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+MANIFEST_READBACK_MAX_ATTEMPTS = 4
+MANIFEST_READBACK_RETRY_DELAY_SECONDS = 1.0
+ARTIFACT_REQUIRED_FILES = frozenset(
+    {"index.html", "build-info.json", "ja/index.html", "ja/build-info.json"}
+)
 
 
 LEGACY_ANCHORS = {
@@ -140,6 +154,31 @@ class Links(HTMLParser):
             src = str(values["src"])
             self.links.append(src)
             self.images.append(src)
+
+
+class Headings(HTMLParser):
+    """Collect rendered heading levels and text for release-section checks."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.items: list[tuple[int, str]] = []
+        self._level: int | None = None
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if len(tag) == 2 and tag[0] == "h" and tag[1].isdigit():
+            self._level = int(tag[1])
+            self._text = []
+
+    def handle_data(self, data: str) -> None:
+        if self._level is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self._level is not None and tag == f"h{self._level}":
+            self.items.append((self._level, " ".join("".join(self._text).split())))
+            self._level = None
+            self._text = []
 
 
 def has_japanese_text(text: str) -> bool:
@@ -261,6 +300,56 @@ def workflow_page_errors(
     return errors
 
 
+def changelog_page_errors(
+    page_html: str, language: str, latest_release: str | None
+) -> list[str]:
+    """Require the latest release details and language-specific activity SVG."""
+    errors: list[str] = []
+    if not latest_release:
+        return ["missing latest release metadata"]
+    parsed = Links()
+    parsed.feed(page_html)
+    image_names = {Path(unquote(urlsplit(src).path)).name for src in parsed.images}
+    suffix = "-ja" if language == "ja/" else ""
+    other_suffix = "" if language == "ja/" else "-ja"
+    expected_svg = f"development-activity-v{latest_release}{suffix}.svg"
+    other_svg = f"development-activity-v{latest_release}{other_suffix}.svg"
+    if expected_svg not in image_names:
+        errors.append(f"missing language-specific activity SVG {expected_svg}")
+    if other_svg in image_names:
+        errors.append("wrong language activity SVG")
+    headings = Headings()
+    headings.feed(page_html)
+    release_heading = f"[{latest_release}]"
+    latest_index = next(
+        (
+            index
+            for index, (level, text) in enumerate(headings.items)
+            if level == 2 and release_heading in text
+        ),
+        None,
+    )
+    if latest_index is None:
+        errors.append(f"missing detailed v{latest_release} release history")
+    else:
+        next_release_index = next(
+            (
+                index
+                for index in range(latest_index + 1, len(headings.items))
+                if headings.items[index][0] == 2
+            ),
+            len(headings.items),
+        )
+        if not any(
+            level == 3
+            for level, _text in headings.items[latest_index + 1 : next_release_index]
+        ):
+            errors.append(f"missing detailed v{latest_release} release history")
+    if language == "ja/" and not has_japanese_text(page_html):
+        errors.append("JA changelog lacks Japanese translation")
+    return errors
+
+
 def check(root: Path, expected_revision: str | None = None) -> list[str]:
     root = root.resolve()
     errors: list[str] = []
@@ -292,6 +381,11 @@ def check(root: Path, expected_revision: str | None = None) -> list[str]:
                 or info["source_revision"][:8] not in text
             ):
                 errors.append(f"Missing build identity: {language}{name}")
+            if name == CHANGELOG_PAGE:
+                for error in changelog_page_errors(
+                    text, language, info.get("latest_release")
+                ):
+                    errors.append(f"{language}{name}: {error}")
             for anchor in LEGACY_ANCHORS.get(name, ()):
                 if anchor == "io-formats-ja-supported-classes":
                     continue
@@ -322,9 +416,14 @@ def check(root: Path, expected_revision: str | None = None) -> list[str]:
                 elif url.fragment and target.suffix == ".html":
                     if unquote(url.fragment) not in parse(target).ids:
                         errors.append(f"{language}{name}: missing anchor {href}")
+        public_notebooks = info.get("public_notebooks")
+        if public_notebooks is None:
+            # Read build metadata emitted before public notebooks became their
+            # own source of executable cells.
+            public_notebooks = info.get("notebook_sources", {}).keys()
         cases = [
             name.removesuffix(".ipynb")
-            for name in info.get("notebook_sources", {})
+            for name in public_notebooks
             if name.startswith("how-to/case-studies/")
         ]
         if not cases:
@@ -402,7 +501,7 @@ def check_remote(base_url: str, expected_revision: str) -> list[str]:
                     f"{prefix}: deployed revision is not the clean expected commit"
                 )
             pages = dict.fromkeys(
-                ("index.html", "tutorials/quickstart.html")
+                ("index.html", "tutorials/quickstart.html", CHANGELOG_PAGE)
                 + tuple(urlsplit(route).path for route in AUDIENCE_ROUTES)
             )
             for name in pages:
@@ -414,6 +513,42 @@ def check_remote(base_url: str, expected_revision: str) -> list[str]:
                     errors.append(f"{prefix}{name}: missing expected build identity")
                 parsed = Links()
                 parsed.feed(page)
+                if name == CHANGELOG_PAGE:
+                    for error in changelog_page_errors(
+                        page, language, info.get("latest_release")
+                    ):
+                        errors.append(f"{prefix}{name}: {error}")
+                    counterpart = (
+                        base_url.rstrip("/")
+                        + ("/ja/" if language == "" else "/")
+                        + CHANGELOG_PAGE
+                    )
+                    if counterpart not in parsed.links:
+                        errors.append(f"{prefix}{name}: missing language switch link")
+                    expected_svg = (
+                        f"development-activity-v{info.get('latest_release')}-ja.svg"
+                        if language == "ja/"
+                        else f"development-activity-v{info.get('latest_release')}.svg"
+                    )
+                    chart_sources = [
+                        src
+                        for src in parsed.images
+                        if Path(unquote(urlsplit(src).path)).name == expected_svg
+                    ]
+                    if chart_sources:
+                        try:
+                            image, content_type = fetch_url(
+                                urljoin(prefix + name, chart_sources[0])
+                            )
+                        except (URLError, TimeoutError, ValueError) as exc:
+                            errors.append(
+                                f"{prefix}{name}: activity SVG readback failed: {exc}"
+                            )
+                        else:
+                            if not is_image_payload(
+                                image, content_type, chart_sources[0]
+                            ):
+                                errors.append(f"{prefix}{name}: invalid activity SVG")
                 if name == "index.html":
                     for route in AUDIENCE_ROUTES:
                         if route not in parsed.links:
@@ -493,20 +628,113 @@ def check_remote(base_url: str, expected_revision: str) -> list[str]:
     return errors
 
 
+def check_remote_manifest(
+    base_url: str, expected_revision: str, manifest: dict
+) -> list[str]:
+    """Compare every deployed EN/JA site file with the verified build manifest."""
+    if (
+        not isinstance(manifest, dict)
+        or set(manifest) != {"schema", "source_revision", "files"}
+        or manifest.get("schema") != DOCS_ARTIFACT_SCHEMA
+        or manifest.get("source_revision") != expected_revision
+        or not isinstance(manifest.get("files"), dict)
+    ):
+        return ["expected artifact manifest is malformed or bound to another revision"]
+
+    files = manifest["files"]
+    if not ARTIFACT_REQUIRED_FILES.issubset(files):
+        missing = sorted(ARTIFACT_REQUIRED_FILES - set(files))
+        return [f"expected artifact manifest is missing required files: {missing}"]
+    for path, digest in files.items():
+        if (
+            not isinstance(path, str)
+            or path.startswith("/")
+            or "\\" in path
+            or "?" in path
+            or "#" in path
+            or any(part in {"", ".", ".."} for part in path.split("/"))
+        ):
+            return ["expected artifact manifest contains an unsafe relative path"]
+        if not isinstance(digest, str) or SHA256_RE.fullmatch(digest) is None:
+            return [f"expected artifact manifest has an invalid SHA-256 for {path}"]
+
+    root_url = base_url.rstrip("/") + "/"
+
+    def verify_file(item: tuple[str, str]) -> tuple[str, str | None]:
+        path, expected_digest = item
+        request = Request(
+            root_url + quote(path, safe="/") + "?revision=" + expected_revision,
+            headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"},
+        )
+        for attempt in range(1, MANIFEST_READBACK_MAX_ATTEMPTS + 1):
+            try:
+                with urlopen(request, timeout=20) as response:
+                    digest = hashlib.sha256()
+                    while chunk := response.read(1024 * 64):
+                        digest.update(chunk)
+            except HTTPError as exc:
+                retryable = exc.code in {408, 425, 429} or 500 <= exc.code <= 599
+                exc.close()
+                if not retryable or attempt == MANIFEST_READBACK_MAX_ATTEMPTS:
+                    return path, f"{path}: deployed artifact readback failed: {exc}"
+                time.sleep(MANIFEST_READBACK_RETRY_DELAY_SECONDS * 2 ** (attempt - 1))
+                continue
+            except (URLError, TimeoutError, OSError, ValueError) as exc:
+                return path, f"{path}: deployed artifact readback failed: {exc}"
+            if digest.hexdigest() == expected_digest:
+                return path, None
+            # A Pages edge can briefly serve the prior file after a deploy.
+            # Retry against the same digest; stale or altered bytes never pass.
+            if attempt == MANIFEST_READBACK_MAX_ATTEMPTS:
+                return path, f"{path}: deployed bytes differ from the verified artifact"
+            time.sleep(MANIFEST_READBACK_RETRY_DELAY_SECONDS * 2 ** (attempt - 1))
+        return path, f"{path}: deployed bytes differ from the verified artifact"
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        failures = [
+            error
+            for _path, error in executor.map(verify_file, files.items())
+            if error is not None
+        ]
+    return failures
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html_root", type=Path, nargs="?")
     parser.add_argument("--url", help="Read back a deployed site instead of local HTML")
     parser.add_argument("--expected-revision")
+    parser.add_argument("--expected-manifest", type=Path)
+    parser.add_argument(
+        "--manifest-only",
+        action="store_true",
+        help="Compare every deployed file with --expected-manifest without route checks",
+    )
     args = parser.parse_args()
     if args.url:
         if not args.expected_revision:
             parser.error("--url requires --expected-revision")
-        failures = check_remote(args.url, args.expected_revision)
+        if args.manifest_only:
+            if not args.expected_manifest:
+                parser.error("--manifest-only requires --expected-manifest")
+            try:
+                manifest = json.loads(
+                    args.expected_manifest.read_text(encoding="utf-8")
+                )
+            except (OSError, json.JSONDecodeError) as exc:
+                parser.error(f"cannot read expected artifact manifest: {exc}")
+            failures = check_remote_manifest(args.url, args.expected_revision, manifest)
+        else:
+            failures = check_remote(args.url, args.expected_revision)
     else:
+        if args.manifest_only or args.expected_manifest:
+            parser.error("--expected-manifest and --manifest-only require --url")
         if not args.html_root:
             parser.error("provide html_root or --url")
         failures = check(args.html_root, args.expected_revision)
     if failures:
         raise SystemExit("\n".join(failures))
-    print("Public docs: requested EN/JA checks passed")
+    if args.manifest_only:
+        print("Public docs: all EN/JA artifact files match the verified manifest")
+    else:
+        print("Public docs: requested EN/JA checks passed")

@@ -17,6 +17,9 @@ from typing import cast
 RELEASE_TAG_PATTERN = re.compile(
     r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"
 )
+POST_RELEASE_AUDIT_MANIFEST = re.compile(
+    r"^docs/developers/plans/manifests/audit-manifest-.+-post-release\.yaml$"
+)
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 V023_EMPTY_REVIEW_EVIDENCE_PLACEHOLDER = b"""\
@@ -89,6 +92,43 @@ review_evidence_json: |
 """
 
 
+def _empty_v2_review_evidence_placeholder(schema: str, review_base_sha: str) -> bytes:
+    """Build the exact empty v2 evidence wrapper for a frozen review base."""
+    document = {
+        "schema": schema,
+        "source_sha": "",
+        "review_base_sha": review_base_sha,
+        "changed_path_map": {
+            "documentation": [],
+            "release-security": [],
+            "scientific-data-model": [],
+        },
+        "entries": [],
+        "owner_risk_decisions": [],
+        "human_approval": {
+            "approver_login": "",
+            "role": "",
+            "reviewed_commit": "",
+            "scope_paths": [],
+            "scope_digest": "",
+            "timestamp_utc": "",
+            "verdict": "",
+            "comment_id": 0,
+            "risk_decisions_sha256": "",
+        },
+    }
+    encoded = json.dumps(document, indent=2, ensure_ascii=False)
+    indented = "\n".join(f"  {line}" for line in encoded.splitlines())
+    return f"review_evidence_json: |\n{indented}\n".encode()
+
+
+def _v027_empty_review_evidence_placeholder(review_base_sha: str) -> bytes:
+    """Keep the v0.2.7 placeholder helper for existing release tests."""
+    return _empty_v2_review_evidence_placeholder(
+        "gwexpy-v027-review-evidence-v2", review_base_sha
+    )
+
+
 class ReleaseValidationError(ValueError):
     """Raised when a release candidate violates a required invariant."""
 
@@ -98,7 +138,7 @@ class ValidationResult:
     mode: str
     source_sha: str
     version: str
-    release_date: str
+    metadata_dates: dict[str, str]
     artifact_prefix: str
 
 
@@ -170,7 +210,7 @@ def _read_changelog_date(repo_root: Path, version: str) -> str:
     return matches[0]
 
 
-def _read_metadata(repo_root: Path, version: str) -> str:
+def _read_metadata(repo_root: Path, version: str) -> dict[str, str]:
     py_match = re.search(
         r'__version__\s*=\s*["\']([^"\']+)["\']',
         (repo_root / "gwexpy" / "_version.py").read_text(encoding="utf-8"),
@@ -217,11 +257,15 @@ def _read_metadata(repo_root: Path, version: str) -> str:
             raise ReleaseValidationError(
                 f"{name} release date is invalid: {value}"
             ) from exc
-    if len(set(dates.values())) != 1:
+    contract = _release_contract(version)
+    date_policy = str(contract.get("source_metadata_date_policy", "consistent"))
+    if date_policy not in {"consistent", "independent"}:
+        raise ReleaseValidationError("unsupported source metadata date policy")
+    if date_policy == "consistent" and len(set(dates.values())) != 1:
         raise ReleaseValidationError(
             "release dates differ: " + ", ".join(f"{k}={v}" for k, v in dates.items())
         )
-    return next(iter(dates.values()))
+    return dates
 
 
 def _ref_exists(repo_root: Path, ref: str) -> bool:
@@ -238,7 +282,10 @@ def _ref_exists(repo_root: Path, ref: str) -> bool:
 
 
 def _branch_ref(repo_root: Path, branch: str) -> str:
-    for ref in (f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"):
+    # Validation must use the fetched protected tip when it is available.
+    # A local branch may intentionally lag a remote-tracking ref in a
+    # detached release checkout and must not create a false rejection.
+    for ref in (f"refs/remotes/origin/{branch}", f"refs/heads/{branch}"):
         if _ref_exists(repo_root, ref):
             return ref
     raise ReleaseValidationError(f"required ancestry branch {branch!r} is unavailable")
@@ -461,7 +508,17 @@ def validate_s_to_r(
     """Bind Terra's reviewed S to R through only coordinator-owned deltas."""
     root = Path(repo_root).resolve()
     if (
-        expected_tag in {"v0.2.3", "v0.2.4", "v0.2.5", "v0.2.6"}
+        expected_tag
+        in {
+            "v0.2.3",
+            "v0.2.4",
+            "v0.2.5",
+            "v0.2.6",
+            "v0.2.7",
+            "v0.2.8",
+            "v0.2.9",
+            "v0.2.10",
+        }
         and reviewed_commit == source_sha
     ):
         raise ReleaseValidationError(
@@ -484,6 +541,7 @@ def validate_s_to_r(
         "--",
     )
     paths = _parse_git_name_only_paths(changed)
+    paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
     contract = _release_contract(expected_tag)
     if expected_tag == "v0.2.3":
         _validate_v023_review_source_placeholder(
@@ -498,6 +556,29 @@ def validate_s_to_r(
             str(contract["review_evidence_path"]),
             expected_tag,
         )
+    elif expected_tag in {"v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10"}:
+        try:
+            source = _git_bytes(
+                root,
+                "show",
+                f"{reviewed_commit}:{contract['review_evidence_path']}",
+            )
+        except ReleaseValidationError as exc:
+            raise ReleaseValidationError(
+                f"{expected_tag} reviewed source must contain the exact empty review evidence placeholder"
+            ) from exc
+        review_base_sha = str(contract["review_base_sha"])
+        placeholder = (
+            _v027_empty_review_evidence_placeholder(review_base_sha)
+            if expected_tag == "v0.2.7"
+            else _empty_v2_review_evidence_placeholder(
+                str(contract["review_evidence_schema"]), review_base_sha
+            )
+        )
+        if source != placeholder:
+            raise ReleaseValidationError(
+                f"{expected_tag} reviewed source must contain the exact empty review evidence placeholder"
+            )
     allowed_paths = set(cast(list[str], contract["s_to_r_allowed_paths"]))
     if not paths <= allowed_paths:
         raise ReleaseValidationError(
@@ -534,7 +615,11 @@ def validate_release(
         )
     contract = _release_contract(expected_tag)
     artifact_prefix = str(contract["artifact_prefix"])
-    if expected_tag in {"v0.2.4", "v0.2.5", "v0.2.6"} and review_evidence is None:
+    if (
+        expected_tag
+        in {"v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10"}
+        and review_evidence is None
+    ):
         raise ReleaseValidationError(f"{expected_tag} requires release review evidence")
 
     if is_release_tag(release_ref):
@@ -554,11 +639,19 @@ def validate_release(
             raise ReleaseValidationError(
                 "checked-out source SHA does not match the tag peel"
             )
-        release_date = _read_metadata(root, expected_tag)
-        if _tagger_utc_date(root, release_ref) != release_date:
+        metadata_dates = _read_metadata(root, expected_tag)
+        tagger_date_policy = str(
+            contract.get("tagger_date_policy", "must_match_metadata")
+        )
+        if (
+            tagger_date_policy == "must_match_metadata"
+            and _tagger_utc_date(root, release_ref) != metadata_dates["CITATION.cff"]
+        ):
             raise ReleaseValidationError(
                 "annotated tagger date does not match release metadata"
             )
+        if tagger_date_policy not in {"must_match_metadata", "independent"}:
+            raise ReleaseValidationError("unsupported tagger date policy")
         _require_ancestry(root, source_sha, expected_tag)
         if review_evidence is not None:
             validate_review_evidence(
@@ -573,7 +666,7 @@ def validate_release(
             "strict",
             source_sha,
             expected_tag.removeprefix("v"),
-            release_date,
+            metadata_dates,
             artifact_prefix,
         )
 
@@ -592,7 +685,7 @@ def validate_release(
         raise ReleaseValidationError(
             "checked-out source SHA does not match release_ref"
         )
-    release_date = _read_metadata(root, expected_tag)
+    metadata_dates = _read_metadata(root, expected_tag)
     _require_ancestry(root, source_sha, expected_tag)
     if review_evidence is not None:
         validate_review_evidence(
@@ -607,7 +700,7 @@ def validate_release(
         "candidate",
         source_sha,
         expected_tag.removeprefix("v"),
-        release_date,
+        metadata_dates,
         artifact_prefix,
     )
 
@@ -660,7 +753,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"mode={result.mode}")
     print(f"source_sha={result.source_sha}")
     print(f"version={result.version}")
-    print(f"release_date={result.release_date}")
+    for name, value in result.metadata_dates.items():
+        output_name = {
+            "CITATION.cff": "citation_date",
+            ".zenodo.json": "zenodo_date",
+            "CHANGELOG.md": "changelog_date",
+        }[name]
+        print(f"{output_name}={value}")
     print(f"artifact_prefix={result.artifact_prefix}")
     return 0
 

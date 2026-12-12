@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version:  GWexpy\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-27 16:50+0900\n"
-"PO-Revision-Date: 2026-09-29 00:00+0000\n"
+"PO-Revision-Date: 2026-10-31 04:21+0000\n"
 "Last-Translator: GWexpy Developers\n"
 "Language: ja\n"
 "Language-Team: Japanese\n"
@@ -14,9 +14,178 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-# v0.2.6 source changelog; this source is a candidate, not a published release.
+# v0.2.10 publication record and pending conda-forge observation.
+msgid "Published on 2026-11-14 UTC: [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10). The [Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) lists publication date 2026-11-14 and archive `tatsuki-washimi/gwexpy-v0.2.10.zip`; the Release Owner's date disposition remains pending. As of 2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed, and the latest package was v0.2.9."
+msgstr "2026-11-14（UTC）に [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10) で公開されました。[Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) には公開日2026-11-14とアーカイブ `tatsuki-washimi/gwexpy-v0.2.10.zip` が記録されています。この日付に対するRelease Ownerの判断は保留中です。2026-11-14T16:51:37Z時点でv0.2.10のconda-forge feedstock PRとパッケージは確認されておらず、最新パッケージはv0.2.9でした。"
+
+# v0.2.9 publication record and current conda-forge observation.
+msgid "Published on 2026-11-07 UTC: [PyPI 0.2.9](https://pypi.org/project/gwexpy/0.2.9/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.9). The [Zenodo DOI 10.5281/zenodo.24025939](https://zenodo.org/records/24025939) lists publication date 2026-11-07 and archive `tatsuki-washimi/gwexpy-v0.2.9.zip`. The Release Owner accepted Zenodo's `publication_date` of 2026-11-07 at 2026-11-07T05:45:00Z. The conda-forge feedstock [PR #19](https://github.com/conda-forge/gwexpy-feedstock/pull/19) merged at 2026-11-07T05:45:59Z and its build succeeded. Version 0.2.9 is available on conda-forge."
+msgstr "2026-11-07（UTC）に [PyPI 0.2.9](https://pypi.org/project/gwexpy/0.2.9/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.9) で公開しました。[Zenodo DOI 10.5281/zenodo.24025939](https://zenodo.org/records/24025939) には公開日2026-11-07とアーカイブ `tatsuki-washimi/gwexpy-v0.2.9.zip` が記録されています。Release Ownerは2026-11-07T05:45:00Zに、Zenodoの`publication_date`として2026-11-07を承認しました。conda-forge feedstockの[PR #19](https://github.com/conda-forge/gwexpy-feedstock/pull/19)は2026-11-07T05:45:59Zにマージされ、ビルドは成功しました。バージョン 0.2.9 は conda-forge で利用可能です。"
+
+msgid "[0.2.10] - 2026-11-14"
+msgstr "[0.2.10] - 2026-11-14"
+
+msgid "This patch release consolidates scientific-data integrity fixes across numerical statistics, physical units, metadata, time and frequency coordinates, HDF5 and collection I/O, and diagnostic visibility. It retains existing public APIs and supported persistence schemas. The full before-and-after behavior is included from the canonical `CHANGELOG.md` below."
+msgstr "このパッチリリースでは、数値統計、物理単位、メタデータ、時間と周波数の座標、HDF5 とコレクション I/O、診断情報に関する科学データの整合性修正をまとめました。既存の公開 API と対応する永続化スキーマは維持しています。変更前後の詳細は、以下に正本の `CHANGELOG.md` から掲載します。"
+
+# v0.2.10 immutable activity snapshot.
+msgid "v0.2.10 weekly development activity"
+msgstr "v0.2.10 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.10, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.10 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.10 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.10."
+msgstr "不変の v0.2.10 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別の非マージコミット数と編集行数を示し、リリースマーカーは v0.2.10 を含む到達可能な安定版タグを示します。"
+
+msgid "The snapshot ends at commit `d92c8e4e442fe3d187d160a757e6bcbae2af5288`. It includes 2,353 non-merge commits. Both language versions use the same weekly data; its SHA-256 is `47080227fb261910f88e77b282743979738e010933ef0a25978cd5d7a9ff26b9`. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "このスナップショットはコミット `d92c8e4e442fe3d187d160a757e6bcbae2af5288` で終了します。非マージコミットを2,353件含みます。日英両言語版は同じ週次データを使用し、そのSHA-256は `47080227fb261910f88e77b282743979738e010933ef0a25978cd5d7a9ff26b9` です。棒の高さは週ごとの合計の対数を示し、色付きセグメントはカテゴリごとの割合を示します。編集行数は追加行と削除行の合計で、生成ファイルとバイナリ差分は除外します。"
+
+# v0.2.9 immutable activity snapshot.
+msgid "v0.2.9 weekly development activity"
+msgstr "v0.2.9 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.9, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.9 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.9 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.9."
+msgstr "不変の v0.2.9 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別の非マージコミット数と編集行数を示し、リリースマーカーは v0.2.9 を含む到達可能な安定版タグを示します。"
+
+msgid "Download the weekly CSV data"
+msgstr "週次 CSV データをダウンロード"
+
+msgid "The snapshot ends at commit `4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e`. It includes 2,326 non-merge commits. Both language versions use the same weekly data; its SHA-256 is `2d793952c4aa6004257e280b76a757e8ef4532fdd586525be4d631d8afddcf3b`. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "このスナップショットはコミット `4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e` で終了します。2,326件の非マージコミットを含みます。日英両言語版で同じ週次データを使用しており、そのSHA-256は `2d793952c4aa6004257e280b76a757e8ef4532fdd586525be4d631d8afddcf3b` です。棒グラフの高さは各週の合計値の対数を示し、色付きセグメントはカテゴリごとの割合を示します。編集行数は生成ファイルとバイナリ差分を除く追加行と削除行の合計です。"
+
+# v0.2.9 source candidate changelog.
+msgid "[0.2.9] - 2026-11-07"
+msgstr "[0.2.9] - 2026-11-07"
+
+msgid "Changed"
+msgstr "変更"
+
+msgid "Intentional Behavior Changes (Observable Divergence Disclosure)"
+msgstr "意図した挙動変更（観測可能な動作分岐の開示）"
+
+msgid "| Area | Before | After (v0.2.9) | Reference | |---|---|---|---| | **Matrix phase values and units** | `radian()` and `degree()` copied the input dtype before assigning phase values. Integer inputs truncated fractional values, complex inputs retained a complex result dtype, and element unit metadata could disagree with the converted values. | Both methods return real floating-point phase values and set the matrix, `meta.units`, and each element's `TimeSeries.unit` to the matching `rad` or `deg`. The source matrix is unchanged. | #770, PR #867 | | **Invalid HDF5 frequency units** | An invalid nonempty `frequency_unit` could be ignored when no explicit frequency samples were stored; dimensionally invalid units could also label a numeric axis as frequency. | Every nonempty attribute is parsed and must be frequency-equivalent to Hz, even when the axis is derived from `df`/`f0` or left implicit. Malformed or incompatible values raise; valid frequency units convert the axis, and a missing attribute keeps the existing fallback. | #774, PR #868 | | **WhitenTransform inverse units** | `inverse_transform()` reconstructed numerical values but returned dimensionless element units, including for mixed-unit inputs. | `fit()` records the input feature units and `inverse_transform()` restores them in feature order without changing the whitening calculation. | #778 | | **GWpy 4.1.0 imports** | Importing `gwexpy.detector.channel` or `gwexpy.plot.gps` failed because the proxy imported internal GWpy symbols removed in 4.1.0. | Both proxy modules import on GWpy 4.1.0 and retain their curated public re-exports. | #866 |"
+msgstr "| 領域 | 変更前 | 変更後 (v0.2.9) | 参照 | |---|---|---|---| | **行列の位相値と単位** | `radian()` と `degree()` は位相値を代入する前に入力 dtype を引き継いでいました。整数入力では小数の位相値が切り捨てられ、複素入力では結果 dtype が複素数のままになり、要素の単位メタデータが変換後の値と一致しない場合がありました。 | 両メソッドは実数の浮動小数点位相値を返し、行列、`meta.units`、各要素の `TimeSeries.unit` を `rad` または `deg` に一致させます。元の行列は変更しません。 | #770, PR #867 | | **不正な HDF5 周波数単位** | 明示的な周波数サンプルが保存されていない場合、不正な非空 `frequency_unit` が無視されることがありました。また、周波数次元でない単位でも数値軸が周波数として扱われる場合がありました。 | 非空属性はすべて解析し、軸が `df`/`f0` から導出される場合や暗黙の場合も含め、Hz と周波数次元が等価であることを要求します。不正または非互換な値は例外となり、有効な周波数単位は軸に適用されます。属性がない場合は従来のフォールバックを維持します。 | #774, PR #868 | | **WhitenTransform の逆変換単位** | `inverse_transform()` は数値を復元する一方で、混合単位入力を含め要素単位を無次元として返していました。 | `fit()` は入力特徴量の単位を記録し、`inverse_transform()` はホワイトニング計算を変えずに特徴量順に単位を復元します。 | #778 | | **GWpy 4.1.0 の import** | プロキシが GWpy 4.1.0 で削除された内部シンボルを読み込むため、`gwexpy.detector.channel` または `gwexpy.plot.gps` の import に失敗していました。 | 両プロキシモジュールは GWpy 4.1.0 で import でき、選定済みの公開再エクスポートを維持します。 | #866 |"
+
+msgid "Fixed"
+msgstr "修正"
+
+msgid "**Matrix phase values and units**: Return real floating-point results without integer truncation or a spurious complex dtype, and keep matrix and per-element unit metadata consistent with the returned radians or degrees (#770, PR #867)."
+msgstr "**行列の位相値と単位**：整数値の切り捨てや不要な複素 dtype を生じさせず、実数の浮動小数点結果を返します。行列と要素ごとの単位メタデータを、返されるラジアンまたは度に一致させます（#770、PR #867）。"
+
+msgid "**Invalid HDF5 frequency units**: Parse every nonempty `frequency_unit` attribute and reject malformed or non-frequency units, including when no explicit frequency samples are stored (#774, PR #868)."
+msgstr "**不正な HDF5 周波数単位**：すべての非空 `frequency_unit` 属性を解析し、明示的な周波数サンプルが保存されていない場合も含め、不正な単位や周波数次元でない単位を拒否します（#774、PR #868）。"
+
+msgid "**WhitenTransform inverse units**: Restore fit-time per-feature units after inverse whitening for matrix and collection inputs (#778)."
+msgstr "**WhitenTransform の逆変換単位**：行列およびコレクション入力の逆ホワイトニング後に、fit 時点の特徴量ごとの単位を復元します（#778）。"
+
+msgid "**GWpy 4.1.0 compatibility**: Keep the detector-channel and GPS plotting proxies importable across the supported GWpy 4.x range (#866)."
+msgstr "**GWpy 4.1.0 互換性**：サポート対象の GWpy 4.x で、検出器チャネルと GPS 描画のプロキシを import 可能に保ちます（#866）。"
+
+# v0.2.8 publication record and current conda-forge observation.
+msgid "Published on 2026-11-04 UTC: [PyPI 0.2.8](https://pypi.org/project/gwexpy/0.2.8/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.8). The [Zenodo DOI 10.5281/zenodo.23934903](https://zenodo.org/records/23934903) lists publication date 2026-11-04 and archive `tatsuki-washimi/gwexpy-v0.2.8.zip`. The Release Owner accepted Zenodo's `publication_date` of 2026-11-04 at 2026-11-04T07:17:17Z. The conda-forge feedstock [PR #18](https://github.com/conda-forge/gwexpy-feedstock/pull/18) merged at 2026-11-04T11:29:14Z and its build succeeded. Anaconda's package API listed the uploaded v0.2.8 artifact at 2026-11-04T11:30:53Z; as of 2026-11-04T11:38:24Z, both `current_repodata.json` and `repodata.json` lacked that artifact, so solver availability remained pending."
+msgstr "2026-11-04（UTC）に [PyPI 0.2.8](https://pypi.org/project/gwexpy/0.2.8/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.8) で公開しました。[Zenodo DOI 10.5281/zenodo.23934903](https://zenodo.org/records/23934903) には公開日2026-11-04とアーカイブ `tatsuki-washimi/gwexpy-v0.2.8.zip` が記録されています。Release Ownerは2026-11-04T07:17:17Zに、Zenodoの`publication_date`として2026-11-04を承認しました。conda-forge feedstockの[PR #18](https://github.com/conda-forge/gwexpy-feedstock/pull/18)は2026-11-04T11:29:14Zにマージされ、ビルドは成功しました。AnacondaのパッケージAPIには2026-11-04T11:30:53Zにアップロードされたv0.2.8成果物が記録されていますが、2026-11-04T11:38:24Z時点では`current_repodata.json`と`repodata.json`のどちらにも見当たらず、solver経由の利用は保留中です。"
+
+# v0.2.8 immutable activity snapshot.
+msgid "v0.2.8 weekly development activity"
+msgstr "v0.2.8 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.8, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.8 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.8 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.8."
+msgstr "不変の v0.2.8 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別の非マージコミット数と編集行数を示し、リリースマーカーは v0.2.8 を含む到達可能な安定版タグを示します。"
+
+msgid "[Download the weekly CSV data](/_static/downloads/development-activity-v0.2.8-weekly.csv)"
+msgstr "[週次 CSV データをダウンロード](/_static/downloads/development-activity-v0.2.8-weekly.csv)"
+
+msgid "The snapshot ends at commit `82c177d5dab221f15c9c7c81ad86bbd91e2c5e7f`. It includes 2,310 non-merge commits. Both language versions use the same weekly data; its SHA-256 is `196509a4cfb78a624ac2db62104d7718307abd6aa0769ca9e3e70e0b8db77fba`. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "スナップショットの終点はコミット `82c177d5dab221f15c9c7c81ad86bbd91e2c5e7f` です。非マージコミットを2,310件含みます。英語版と日本語版は同じ週次データを使用し、その SHA-256 は `196509a4cfb78a624ac2db62104d7718307abd6aa0769ca9e3e70e0b8db77fba` です。棒の高さは週ごとの合計の対数を示し、色分け部分はカテゴリ比率を示します。編集行数は追加行数と削除行数の合計で、生成ファイルとバイナリの変更は除外します。"
+
+# Post-publication v0.2.7 release facts and immutable activity snapshot.
+msgid "Published on 2026-10-31 UTC: [PyPI 0.2.7](https://pypi.org/project/gwexpy/0.2.7/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7). The [Zenodo DOI 10.5281/zenodo.23828442](https://zenodo.org/records/23828442) record was created on 2026-10-31 UTC and lists metadata `publication_date` 2026-11-03; the Release Owner's date disposition remains pending. As of 2026-10-31 UTC, no v0.2.7 conda-forge feedstock PR or package was observed, and the latest conda-forge package is v0.2.6."
+msgstr "2026-10-31（UTC）に [PyPI 0.2.7](https://pypi.org/project/gwexpy/0.2.7/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7) で公開しました。[Zenodo DOI 10.5281/zenodo.23828442](https://zenodo.org/records/23828442) のレコードは同日に作成され、メタデータの `publication_date` は2026-11-03です。この日付に関するRelease Ownerの判断は未完了です。2026-10-31（UTC）時点でv0.2.7のconda-forge feedstock PRとパッケージは確認されておらず、conda-forgeの最新パッケージはv0.2.6です。"
+
+# Keep the source-planned date distinct from the actual publication readback.
+msgid "The detailed v0.2.7 release-notes heading below retains the release source's planned date of 2026-11-03; service readbacks show the actual publication date as 2026-10-31 UTC."
+msgstr "詳細なv0.2.7リリースノートの見出しには、リリースソースが予定していた日付の2026-11-03が残っています。サービスのreadbackで確認した実際の公開日は2026-10-31（UTC）です。"
+
+# Immutable v0.2.7 activity snapshot.
+msgid "v0.2.7 weekly development activity"
+msgstr "v0.2.7 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.7, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.7 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.7 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.7."
+msgstr "不変の v0.2.7 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別にマージを除くコミット数と編集されたソース行数を示し、リリースマーカーは v0.2.7 を含む到達可能な安定タグを示します。"
+
+msgid "[Download the weekly CSV data](/_static/downloads/development-activity-v0.2.7-weekly.csv)"
+msgstr "[週次 CSV データをダウンロード](/_static/downloads/development-activity-v0.2.7-weekly.csv)"
+
+msgid "The snapshot ends at commit `bcf6e0c98b01249b742124676330d8f98a3adab2`. Both language versions use the same weekly data. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "このスナップショットはコミット `bcf6e0c98b01249b742124676330d8f98a3adab2` までを集計しています。英語版と日本語版は同じ週次データを使用します。棒の高さは週ごとの合計の対数を表し、色付きの区分はカテゴリの割合を示します。編集行数は追加行と削除行の合計で、生成ファイルとバイナリ変更は除外します。"
+
+# Post-publication v0.2.6 release facts and immutable activity snapshot.
+msgid "Published on 2026-10-27 UTC: [PyPI 0.2.6](https://pypi.org/project/gwexpy/0.2.6/), [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.6), and [Zenodo DOI 10.5281/zenodo.23680359](https://zenodo.org/records/23680359). The conda-forge feedstock [PR #16](https://github.com/conda-forge/gwexpy-feedstock/pull/16) merged on 2026-10-28 UTC, and version 0.2.6 is available on conda-forge."
+msgstr "2026-10-27（UTC）に公開しました：[PyPI 0.2.6](https://pypi.org/project/gwexpy/0.2.6/)、[GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.6)、[Zenodo DOI 10.5281/zenodo.23680359](https://zenodo.org/records/23680359)。conda-forge feedstock の [PR #16](https://github.com/conda-forge/gwexpy-feedstock/pull/16) は2026-10-28（UTC）にマージされ、conda-forge では0.2.6のパッケージを利用できます。"
+
+msgid "v0.2.6 weekly development activity"
+msgstr "v0.2.6 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.6, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.6 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.6 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.6."
+msgstr "不変の v0.2.6 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別にマージを除くコミット数と編集されたソース行数を示し、リリースマーカーは v0.2.6 を含む到達可能な安定タグを示します。"
+
+msgid "[Download the weekly CSV data](/_static/downloads/development-activity-v0.2.6-weekly.csv)"
+msgstr "[週次 CSV データをダウンロード](/_static/downloads/development-activity-v0.2.6-weekly.csv)"
+
+msgid "The snapshot ends at commit `a1ff8e2f18ef4e599727d6df6fdff61fce7019bd`. Both language versions use the same weekly data. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "このスナップショットはコミット `a1ff8e2f18ef4e599727d6df6fdff61fce7019bd` までを集計しています。英語版と日本語版は同じ週次データを使用します。棒の高さは週ごとの合計の対数を表し、色付きの区分はカテゴリの割合を示します。編集行数は追加行と削除行の合計で、生成ファイルとバイナリ変更は除外します。"
+
+# v0.2.8 published release history.
+msgid "[0.2.8] - 2026-11-04"
+msgstr "[0.2.8] - 2026-11-04"
+
+msgid "This maintenance release enforces physical unit consistency and collection/matrix restoration contracts across signal thresholding and time-series preprocessing pipelines."
+msgstr "このメンテナンスリリースでは、信号しきい値判定および時系列前処理パイプラインにおける物理単位の整合性とコレクション・行列復元契約を強化します。"
+
+msgid "Intentional Behavior Changes (Observable Divergence Disclosure)"
+msgstr "意図した挙動変更（観測可能な動作分岐の開示）"
+
+msgid "| Area | Before | After (v0.2.8) | Reference | |---|---|---|---| | **PercentileThreshold unit validation** | When `bkg_table` unit conversion failed, emitted a `UserWarning` and fell back to raw numeric values without conversion; exceptions were suppressed in Coupling analysis. | Raises `astropy.units.UnitConversionError` when `bkg_table` unit conversion fails. Explicitly converts compatible units before threshold comparison. Exception propagates through Coupling analysis. | #767, PR #856 | | **Matrix standardization element units** | `standardize_matrix` retained input element units in `meta.units` and `units` despite subtracting mean and dividing by scale. | `standardize_matrix` sets output element units to `dimensionless_unscaled`. Preserves input units in original matrix and preserves non-unit metadata. | #768, PR #857 | | **Matrix cross-channel pooling (`axis='channel'`)** | Mixed units in matrix caused arbitrary pooling or unhandled behavior. | Converts compatible units to first channel's unit before cross-channel pooling. Rejects incompatible units with `ValueError` (wrapping `UnitConversionError`). | #768, #769, PR #857, PR #858 | | **StandardizeTransform collection restoration** | While `_restore_collection()` restored collection types, restored collection elements (`TimeSeriesDict`, `TimeSeriesList`) lost their original physical units, metadata was degraded, and roundtrip contracts were not guaranteed. | `StandardizeTransform` preserves collection type, keys/order, original physical units, and metadata at fit. `inverse_transform` strictly restores original collection types, keys/order, original physical units, and metadata, guaranteeing roundtrip consistency. | #769, PR #858 | | **StandardizeTransform degeneracy handling** | Silently replaced zero scale (`scale == 0`) with 1.0, masking constant or zero-scale series without warning. | Finite constant series are centered to zero and standardized with scale forced to 1.0, emitting a `UserWarning`. Non-constant series with zero scale (MAD=0) or non-finite scales raise `ValueError`. `standardize_matrix` legacy path is preserved. | #769, PR #858 |"
+msgstr "| 領域 | 変更前 | 変更後 (v0.2.8) | 参照 | |---|---|---|---| | **PercentileThreshold の単位検証** | `bkg_table` の単位変換失敗時に `UserWarning` を発行して未換算の生数値へフォールバックし、Coupling 解析で例外が抑制されていました。 | `bkg_table` の単位変換失敗時に `astropy.units.UnitConversionError` を送出します。比較前に互換単位を明示的に換算します。例外は Coupling 解析に伝播します。 | #767, PR #856 | | **行列標準化の要素単位** | `standardize_matrix` は平均減算とスケール除算後も `meta.units` と `units` に入力要素単位を保持していました。 | `standardize_matrix` は出力要素単位を `dimensionless_unscaled` に設定します。元行列の入力単位と単位以外のメタデータは保持します。 | #768, PR #857 | | **行列のチャネル間プール (`axis='channel'`)** | 行列内の混在単位が任意にプールされるか未処理となっていました。 | チャネル間プール前に互換単位を先頭チャネルの単位へ換算します。非互換単位は `ValueError`（`UnitConversionError` をラップ）で拒否します。 | #768, #769, PR #857, PR #858 | | **StandardizeTransform のコレクション復元** | `_restore_collection()` によりコレクション型自体は復元されたものの、復元要素（`TimeSeriesDict`, `TimeSeriesList`）が元の物理単位を失い、メタデータが劣化し、往復変換契約が保証されていませんでした。 | `StandardizeTransform` は fit 時にコレクション型、キー/順序、元物理単位、メタデータを保存します。`inverse_transform` は元のコレクション型、キー/順序、元物理単位、メタデータを厳密に復元し、往復変換の整合性を保証します。 | #769, PR #858 | | **StandardizeTransform の退化時処理** | スケール 0（`scale == 0`）を暗黙に 1.0 へ置換し、定数系列やスケール 0 系列を警告なしに隠蔽していました。 | 有限定数系列を 0 に中心化し、スケール 1.0 で標準化して `UserWarning` を発行します。非定数でスケール 0（MAD=0）の系列や非有限スケールは `ValueError` を送出します。`standardize_matrix` の既存挙動は維持されます。 | #769, PR #858 |"
+
+msgid "**Physical unit validation in PercentileThreshold**: When `bkg_table` unit conversion fails, raises `astropy.units.UnitConversionError` instead of falling back to raw numeric values with a warning. Compatible units are explicitly converted, and exceptions propagate to Coupling analysis (#767, PR #856)."
+msgstr "**PercentileThreshold における物理単位検証**：`bkg_table` の単位変換失敗時に、警告を発して生数値へフォールバックする代わりに、`astropy.units.UnitConversionError` を送出します。互換単位は明示的に換算され、例外は Coupling 解析へ伝播します（#767、PR #856）。"
+
+msgid "**Dimensionless matrix standardization and cross-channel units**: `standardize_matrix` now sets output element units to `dimensionless_unscaled` while preserving input series units and non-unit metadata. For `axis='channel'`, compatible units are converted before pooling, and incompatible units raise `ValueError` (#768, PR #857)."
+msgstr "**無次元化行列標準化とチャネル間単位**：`standardize_matrix` の出力要素単位を `dimensionless_unscaled` に設定しつつ、入力系列の単位および単位以外のメタデータを保持します。`axis='channel'` では互換単位をプール前に換算し、非互換単位では `ValueError` を送出します（#768、PR #857）。"
+
+msgid "**Collection restoration in StandardizeTransform**: `StandardizeTransform` preserves original collection types, physical units, and metadata during fit. With `multivariate=True`, forward transformation yields `TimeSeriesMatrix`, and `inverse_transform` strictly restores the original collection type (`TimeSeriesDict`, `TimeSeriesList`), keys/order, physical units, and metadata. For `axis='channel'`, compatible units are converted and incompatible units raise `ValueError` (wrapping `UnitConversionError`). Finite constant series are standardized to zero with scale=1.0 and an informative warning, while non-constant series with zero scale (MAD=0) or non-finite scales raise `ValueError` (#769, PR #858)."
+msgstr "**StandardizeTransform におけるコレクション復元**：`StandardizeTransform` の fit 時に元のコレクション型、物理単位、メタデータを保持します。`multivariate=True` の順変換では `TimeSeriesMatrix` を返し、`inverse_transform` では元のコレクション型（`TimeSeriesDict`、`TimeSeriesList`）、キー・順序、物理単位、メタデータを厳密に復元します。`axis='channel'` では互換単位を換算し、非互換単位では `ValueError`（`UnitConversionError` をラップ）を送出します。有限定数系列はスケール 1.0 で 0 に標準化され警告を発行し、非定数でスケール 0（MAD=0）の系列や非有限スケールは `ValueError` を送出します（#769、PR #858）。"
+
+# v0.2.7 source changelog; this source is a candidate, not a published release.
+msgid "[0.2.7] - 2026-11-03"
+msgstr "[0.2.7] - 2026-11-03"
+
+msgid "This maintenance release prevents nonexistent local GWF paths from reaching native readers in `TimeSeries` and `TimeSeriesDict`."
+msgstr "このメンテナンスリリースでは、存在しないローカル GWF パスが `TimeSeries` と `TimeSeriesDict` のネイティブリーダーに渡ることを防ぎます。"
+
+msgid "**Missing local GWF files**: `TimeSeries` and `TimeSeriesDict` now raise `FileNotFoundError` before passing a nonexistent local source to a native GWF reader, avoiding the process-crash risk reported in [#766](https://github.com/tatsuki-washimi/gwexpy/issues/766)."
+msgstr "**ローカル GWF ファイルの欠落**：`TimeSeries` と `TimeSeriesDict` は、存在しないローカルソースをネイティブ GWF リーダーに渡す前に `FileNotFoundError` を送出し、[#766](https://github.com/tatsuki-washimi/gwexpy/issues/766) で報告されたプロセスクラッシュのリスクを回避します。"
+
+msgid "**Release controls**: Register v0.2.7 with contract-selected v2 review evidence and a main-only protected-ref policy while preserving earlier release contracts."
+msgstr "**リリース管理**：契約で選択した v2 レビュー証跡と main のみの保護参照ポリシーで v0.2.7 を登録し、過去のリリース契約は維持します。"
+
+# v0.2.6 published release history.
 msgid "[0.2.6] - 2026-10-24"
-msgstr "[0.2.6] - 2026-10-24（候補）"
+msgstr "[0.2.6] - 2026-10-24"
 
 msgid "This maintenance release clarifies documentation contracts, refines diagnostic warning messages, and completes repository cleanup following the decoupling of the legacy in-tree GUI to the independent `pyaggui` project. It introduces no new public APIs, dependencies, or storage formats. Tested scientific values, dtypes, and axes are preserved. Response-function output spectrograms now carry the target ASD unit, and rows with incompatible ASD units are rejected."
 msgstr "このメンテナンスリリースでは、ドキュメント上の契約を明確化し、診断警告を改善し、旧来の同梱 GUI を独立した `pyaggui` プロジェクトへ分離した後のリポジトリ整理を完了します。新しい公開 API、依存関係、保存形式は追加しません。検証済みの科学データの値、dtype、軸は維持します。応答関数の出力スペクトログラムには対象 ASD の単位を付与し、ASD 単位が一致しない行は拒否します。"
@@ -124,6 +293,12 @@ msgid "This patch improves the reliability of scientific-data I/O and reduces un
 msgstr "このパッチリリースでは、科学データの I/O の信頼性を高め、複数の読み込み・結合経路で不要な処理を減らします。公開 API、依存関係、保存スキーマは追加しません。未選択のネイティブ DTTXML ペイロードと同時書き込み中の SDB について明記した挙動を除き、検証済みの値、dtype、軸、単位を維持します。"
 
 #: ../../../CHANGELOG.md
+#: ../../../CHANGELOG.md:10
+#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1106
+#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1133
+#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1230
+#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1305
+#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1361
 msgid "Fixed"
 msgstr "修正"
 
@@ -2589,17 +2764,6 @@ msgid ""
 msgstr ""
 "**time**: `to_gps()` にオプトインの `dtype=` 出力モードを追加。デフォルトは引き続き GWpy 互換で、`dtype=float` / "
 "`dtype=\"float\"` は通常の float 値を返し、`dtype=\"quantity\"` は `.times` と直接比較できる秒単位の Quantity を返す。"
-
-#: ../../../CHANGELOG.md:10
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1106
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1133
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1230
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1305
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1361 4a743bbc577449dc92b6d366784b6160
-#: 4efd623af0b04fbc9ae254ca80af1931 626121c680fc474cb3d7de22f373115c 89c0fe57c8794ed3aa08221049808af6
-#: adb8ce26d18f4b56af063f3df83a5688
-msgid "Fixed"
-msgstr "修正"
 
 #: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1108 3f7f16c97fa64f449b546a4fc27abfe4
 msgid ""

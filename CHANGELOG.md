@@ -1,5 +1,126 @@
 # Changelog
 
+## [0.2.10] - 2026-11-14
+
+### Changed
+
+#### Intentional Behavior Changes (Observable Divergence Disclosure)
+
+| Area | Before | After | Reference |
+|---|---|---|---|
+| **Rayleigh Monte Carlo p-values** | `rayleigh_pvalue()` and `TimeSeries.rayleigh_test()` reported `min(1, 2·min(r_upper, r_lower)/N)`, which can return 0 and exceed the nominal test size under an exchangeable continuous null. | Reports `min(1, 2·(min(r_upper, r_lower)+1)/(N+1))`, with minimum `2/(N+1)`. Strict `p < 0.001` requires `n_monte_carlo >= 2000`; with `N=1000`, strict `p < 0.05` and `p < 0.01` decisions are unchanged. The statistic, null model, tie rule, seed/RNG/cache behavior, provenance and NaN masks are preserved. GauCh correction is handled separately in #900. | #507 |
+| **GauCh statistic, null and p-values** | `compute_gauch()` and `TimeSeries.gauch()` took ASD samples from `TimeSeries.spectrogram()`, which averages periodograms, used a KS statistic with only the right ECDF endpoints, applied the Rayleigh model to every bin, and reported `max(r/N, 1/N)`. On white Gaussian noise about 57% of interior bins had `p <= 0.05`. | Each ASD sample is one Hann-windowed FFT segment. The statistic is the standard two-sided KS statistic. Interior bins use a fitted Rayleigh amplitude; DC and, for an even FFT length, Nyquist use a fitted half-normal amplitude. The p-value is `(r+1)/(N+1)`. The scoped scientific acceptance retains the independent-amplitude DC/Nyquist null at 50% overlap and the matched odd-final-bin null, based on the reported calibration tests. Every statistic and p-value changes. Segment overlaps other than 0 or 50%, and three-sample FFTs whose detrended interior amplitude is not Rayleigh, raise `ValueError`. | #879, #507 |
+| **Manifest-free HDF5 collection reads** | Reading an HDF5 file without a GWexpy collection manifest into a `TimeSeries`/`FrequencySeries`/`Spectrogram`/`Histogram` `Dict` or `List` skipped every entry that failed to decode, logging only at debug level. A partially unreadable file returned a shorter collection, and a fully unreadable file returned an empty one, with no user-visible signal. | Readable entries are still returned, and a `UserWarning` names each omitted entry and its failure. If entries exist and none can be read, `ValueError` is raised with the per-entry failures. A file with no entries still reads as an empty collection, and manifest-backed files keep failing closed on the first unreadable entry. | #771 |
+| **Overlap standard-error correction with a window array** | `calculate_correlation_factor()` returned factor 1.0 without a warning when an explicit window array did not have `nperseg` samples. `bootstrap_spectrogram(window=<array>)` compared the array with an internal dummy segment length, so its error bars lost the overlap correction for any array that did not have exactly 1000 samples (or, without `fftlength`, the inferred dummy length). | `calculate_correlation_factor()` raises `ValueError` for a window array that is not one-dimensional with exactly `nperseg` samples. `bootstrap_spectrogram()` uses the array's own length as the segment length, so a window array receives the same overlap correction as the equivalent named window; its error bars grow by that factor when segments overlap. Named windows, the invalid-window-name warning and fallback, and the correction formula are unchanged. | #772 |
+| **SeriesMatrix HDF5 `attrs`** | `SeriesMatrix.write(format="hdf5")` / `to_hdf5()` silently omitted the whole `attrs_json` record when any `attrs` value was not JSON-serializable (for example an `astropy.units.Quantity`), and reported success. | The write raises `TypeError` naming the unsupported entries. The check runs before the target is opened, so an existing file is left untouched. JSON-serializable and empty `attrs` are written exactly as before. | #777 |
+| **SeriesMatrix format inference errors** | With `format=None`, `SeriesMatrix.read()` / `write()` replaced any error raised by an already identified reader or writer (missing file, unwritable target, backend failure) with `ValueError("Could not identify format ...")`. A file-like or list `source`/`target` failed earlier with a `TypeError` from path conversion. | Only a genuine identification failure raises that `ValueError`, now chained to the registry error. Errors raised after dispatch (`FileNotFoundError`, `PermissionError`, backend and optional-dependency errors) propagate unchanged. File-like and list arguments reach format identification. Explicit `format=` behavior is unchanged. | #775 |
+| **ROOT error-bar units** | For `to_tgraph()` / `to_th1d()` (and the `to_tgraph`/`to_th1d` series methods), an error `Quantity` whose unit could not be converted to the data unit was used as its raw number: errors of `10 s` on data in `m` were drawn as `10 m`. A series-like error was always used as its raw number, so errors of `50 cm` on data in `m` were drawn as `50 m`. | An error `Quantity` or series is converted to the data unit; an incompatible unit raises `astropy.units.UnitConversionError`. This includes a dimensionless `Quantity` for data that has a unit. Plain arrays and lists, a dimensionless error *series* (the default of a series built without a unit), and data without a unit keep using the given numbers. | #773 |
+| **Boolean `window` in `compute_student_t_nu()`** | `window=True` passed the positive-integer check, because `bool` is a subclass of `int`, and was used as a one-segment window. | `window=True` / `False` and NumPy booleans raise `ValueError("window must be a positive integer, ...")`, also through `TimeSeries.student_t_spectrogram()`. Positive Python and NumPy integers are accepted as before. | #513 |
+| **Invalid `MetaData` units** | `MetaData(unit=...)` and the `MetaData.unit` setter turned any input that astropy could not interpret as a unit (for example `"garbage-unit-xyz"`, `"m/"`, or a non-unit object) into dimensionless, without a warning. The invalid unit was lost, also when it arrived through `MetaDataDict`, `MetaDataMatrix.units`, or the `units=` argument of a matrix. | Both paths raise `ValueError` naming the rejected input, chained to astropy's error; a failed assignment leaves the previous unit in place. Valid units, an omitted unit, `None`, and the empty string (dimensionless) behave as before. | #776 |
+| **Spatial FFT round-trip coordinates** | `ScalarField.fft_space()` followed by `ifft_space()` rebuilt each spatial axis from the k bins alone. The axis always started at 0, so a nonzero origin was lost. A descending axis came back ascending (`-(n-1)·dx … 0`), and a two-sample axis was always treated as descending. Data values round-tripped correctly. | `fft_space()` records the start and direction of each transformed axis in private state, and `ifft_space()` restores the original coordinates, direction and unit; the state follows arithmetic on the k-space field. For a k-space field built directly, with nothing recorded, an ascending k axis still gives `0 … (n-1)·dx`, and a sign-flipped k axis now gives the descending `(n-1)·dx … 0`. The DFT coefficients, their ordering and normalization, and the k axis are unchanged; no origin-dependent phase factor is applied. | #544 |
+### Fixed
+
+- **Matrix correlation method validation**: Reject unknown methods and Pearson inputs shorter than two samples with `ValueError`, matching the single-series call instead of returning silent NaN scores. Per-channel and parallel-worker failures that become NaN now emit a warning; successful partial results are retained (#786).
+
+- **Spatial FFT epoch**: Preserve `ScalarField.epoch` through `fft_space()` and `ifft_space()` while leaving the time axis unchanged (#725).
+
+- **Coupling target threshold failures**: Propagate `AttributeError` raised while computing a target threshold instead of silently substituting the background and returning NaN upper limits (#789).
+
+- **DTTXML time-series selection**: Materialize one-shot channel iterables before selection so generator inputs return the same channels as equivalent lists. Warn about requested channels absent from all sources while preserving matched channels (#785).
+
+- **GWINC dictionary conversion**: Warn with the trace name when a subtrace PSD cannot be converted instead of silently omitting it; hierarchy nodes without PSDs remain skipped (#780).
+
+- **MetPy conversion**: Propagate errors from `dequantify()` instead of continuing with potentially unit-stripped values (#792).
+
+- **openEMS field axes**: Read the official lowercase TD `time` and FD group `frequency` attributes and retain their seconds/Hz units; missing metadata continues to use dimensionless indices. Reject a frequency array that does not cover its datasets (#525).
+
+- **ObsPy Spectrogram conversion**: Preserve source dtype and values in in-memory Stream conversion instead of coercing to float64, which lost precision for large int64 values (#586).
+
+- **GauCh calibration**: Build the GauCh input from single-FFT ASD samples and use the same two-sided KS statistic for the observed data and the Monte Carlo null, with a half-normal model for the DC and Nyquist bins. `overlap=fftlength/2` now works and gives the KAGRA configuration; it previously failed inside GWpy. Output axes, provenance keys, seed and generator handling, and NaN for dead bins are unchanged (#879). A Gaussian FFT-process null now handles the non-Rayleigh final bin of odd-length FFTs.
+
+- **`python -m gwexpy.time`**: The module imported `argparse` and `sys` from `gwpy.time.__main__`, which no GWpy 4.x release provides, so it failed with `ImportError` before doing anything. It now imports only the names GWpy defines and runs GWpy's `main()` when executed as a module, matching `python -m gwpy.time` (#784).
+- **Statistics warning call sites**: Warnings from `rayleigh_pvalue()`, `compute_gauch()` and `compute_student_t_nu()` pointed into `gwexpy/timeseries/_statistics.py` when the function was reached through `TimeSeries.rayleigh_test()`, `TimeSeries.gauch()` or `TimeSeries.student_t_spectrogram()`. They now report the user's own call site on both the direct and the method path (#513).
+- **`rng` typing in the statistics functions**: `rng` is annotated with a structural protocol requiring only `random(size)`, matching what the functions use. A `numpy.random.Generator` and a minimal stub both type-check; runtime behavior is unchanged (#513).
+- **Boolean `window`**: `compute_student_t_nu()` rejects a boolean `window` instead of reading `True` as `1` (#513).
+- **Invalid `MetaData` units**: Reject an unparseable unit in `MetaData.__init__` and the `MetaData.unit` setter with `ValueError` instead of silently storing dimensionless (#776).
+- **ROOT error-bar units**: Never use an error bar given in an incompatible unit as a raw magnitude, and scale a compatible error series to the data unit, when exporting to `TGraphErrors` or `TH1D` (#773).
+- **`SpectrogramMatrix` HDF5 frequency axis**: `SpectrogramMatrix.write(format="hdf5")` stored only the time axis, so `SpectrogramMatrix.read()` returned `frequencies=None` for regular and irregular frequency grids alike. The frequency samples and their unit are now stored in a `frequencies` group next to `xindex` and restored on read. A matrix without a frequency axis writes no such group, and a file written before this change still reads with `frequencies=None`. The HDF5 layout of `TimeSeriesMatrix` and `FrequencySeriesMatrix` is unchanged (#883).
+- **Irregular `TimeSeries` HDF5 round trip**: `TimeSeries.write(format="hdf5")` raised `AttributeError: ... has no 'dx' member` for a non-uniformly sampled series and wrote nothing, and reading a file that did contain such an axis failed in GWpy's sample-rate based padding step. An irregular `TimeSeries` now round-trips with exact time samples, values, dtype, `unit` and `name` for real and complex data, including as a member of `TimeSeriesDict`/`TimeSeriesList` and next to regularly sampled entries. On read, an irregular series from a single native HDF5 source is returned as stored (other formats, and HDF5 files without an irregular axis, keep GWpy's read path and failure behavior); `start`/`end` outside its span raise `ValueError` for `gap="raise"` and for `gap="pad"` (an irregular series cannot be padded), while `gap="ignore"` performs no check. The storage layout and the 64 KiB open-file limitation are the same as for `FrequencySeries`; the regular-axis layout and read path are unchanged (#882).
+- **Manifest-free HDF5 collection reads**: Stop silently omitting unreadable entries from `Dict`/`List` reads of TimeSeries, FrequencySeries, Spectrogram and Histogram collections; warn on a partial read and raise when no entry can be read (#771).
+- **Spatial FFT round-trip coordinates**: `ScalarField.fft_space()` → `ifft_space()` now returns the original spatial coordinates for ascending and descending axes with any origin, for each independently transformed axis (#544).
+
+- **Overlap standard-error correction with a window array**: Stop silently disabling the Welch overlap correction for explicit window arrays. A length or shape mismatch in `calculate_correlation_factor()` raises `ValueError`, and `bootstrap_spectrogram()` applies the correction to window arrays of any length (#772).
+
+
+- **`ScalarField` plot labels**: `plot_map2d()`, `plot_timeseries_points()`, `plot_profile()` and `plot_time_space_map()` built axis and colorbar labels with ad-hoc f-strings, which drew an empty `[]` for dimensionless axes or data (for example `x []`). They now use the shared `format_axis_label()` helper: a displayable unit still gives `x [m]`, and a dimensionless one gives `x`. Plotted values and axes are unchanged (#569).
+
+- **Irregular `FrequencySeries` HDF5 write**: `FrequencySeries.write(format="hdf5")` raised `AttributeError: ... has no 'dx' member` for a non-uniform frequency axis and wrote nothing. Such a series now round-trips with exact frequency samples, values, `unit` and `name` for real and complex data, including as a member of `FrequencySeriesDict`/`FrequencySeriesList`. The axis is stored in the `xindex` dataset attribute that GWpy's reader already understands; the regular-axis layout (`x0`, `dx`, `xunit`) is unchanged. A file created for an irregular series uses the HDF5 1.8 format bound so that an axis longer than 64 KiB fits; writing such an axis into an already open file with the default bound raises an explanatory `OSError` (#881).
+
+- **Nearly regular TimeSeries/FrequencySeries HDF5 axes**: HDF5 writing used `xindex.regular` to choose between the compact `x0`/`dx` layout and explicit coordinates. GWpy's absolute tolerance can report a non-affine axis as regular, so the file stored only the first coordinate and spacing. The writer now selects the existing `xindex` layout when reconstructing coordinates from `x0`/`dx` would change any sample, and TimeSeries, TimeSeriesDict and TimeSeriesList bounded HDF5 reads use explicit coordinates for coverage and cropping. Exactly affine axes retain the legacy layout. Non-conflicting caller attributes are retained; conflicting axis attributes raise instead of overriding the stored coordinates (#887).
+
+- **SeriesMatrix HDF5 `attrs`**: Stop silently dropping `attrs` that cannot be stored in the JSON-based `attrs_json` record; raise `TypeError` before the target file is opened or truncated (#777).
+
+- **SeriesMatrix format inference errors**: Report "Could not identify format" only when format identification itself fails, and let errors from an identified reader or writer propagate with their original type and message (#775).
+
+
+## [0.2.9] - 2026-11-07
+
+### Changed
+
+#### Intentional Behavior Changes (Observable Divergence Disclosure)
+
+| Area | Before | After (v0.2.9) | Reference |
+|---|---|---|---|
+| **Matrix phase values and units** | `radian()` and `degree()` copied the input dtype before assigning phase values. Integer inputs truncated fractional values, complex inputs retained a complex result dtype, and element unit metadata could disagree with the converted values. | Both methods return real floating-point phase values and set the matrix, `meta.units`, and each element's `TimeSeries.unit` to the matching `rad` or `deg`. The source matrix is unchanged. | #770, PR #867 |
+| **Invalid HDF5 frequency units** | An invalid nonempty `frequency_unit` could be ignored when no explicit frequency samples were stored; dimensionally invalid units could also label a numeric axis as frequency. | Every nonempty attribute is parsed and must be frequency-equivalent to Hz, even when the axis is derived from `df`/`f0` or left implicit. Malformed or incompatible values raise; valid frequency units convert the axis, and a missing attribute keeps the existing fallback. | #774, PR #868 |
+| **WhitenTransform inverse units** | `inverse_transform()` reconstructed numerical values but returned dimensionless element units, including for mixed-unit inputs. | `fit()` records the input feature units and `inverse_transform()` restores them in feature order without changing the whitening calculation. | #778 |
+| **GWpy 4.1.0 imports** | Importing `gwexpy.detector.channel` or `gwexpy.plot.gps` failed because the proxy imported internal GWpy symbols removed in 4.1.0. | Both proxy modules import on GWpy 4.1.0 and retain their curated public re-exports. | #866 |
+
+### Fixed
+
+- **Matrix phase values and units**: Return real floating-point results without integer truncation or a spurious complex dtype, and keep matrix and per-element unit metadata consistent with the returned radians or degrees (#770, PR #867).
+- **Invalid HDF5 frequency units**: Parse every nonempty `frequency_unit` attribute and reject malformed or non-frequency units, including when no explicit frequency samples are stored (#774, PR #868).
+- **WhitenTransform inverse units**: Restore fit-time per-feature units after inverse whitening for matrix and collection inputs (#778).
+- **GWpy 4.1.0 compatibility**: Keep the detector-channel and GPS plotting proxies importable across the supported GWpy 4.x range (#866).
+
+## [0.2.8] - 2026-11-04
+
+This maintenance release enforces physical unit consistency and collection/matrix restoration contracts across signal thresholding and time-series preprocessing pipelines.
+
+### Changed
+
+#### Intentional Behavior Changes (Observable Divergence Disclosure)
+
+| Area | Before | After (v0.2.8) | Reference |
+|---|---|---|---|
+| **PercentileThreshold unit validation** | When `bkg_table` unit conversion failed, emitted a `UserWarning` and fell back to raw numeric values without conversion; exceptions were suppressed in Coupling analysis. | Raises `astropy.units.UnitConversionError` when `bkg_table` unit conversion fails. Explicitly converts compatible units before threshold comparison. Exception propagates through Coupling analysis. | #767, PR #856 |
+| **Matrix standardization element units** | `standardize_matrix` retained input element units in `meta.units` and `units` despite subtracting mean and dividing by scale. | `standardize_matrix` sets output element units to `dimensionless_unscaled`. Preserves input units in original matrix and preserves non-unit metadata. | #768, PR #857 |
+| **Matrix cross-channel pooling (`axis='channel'`)** | Mixed units in matrix caused arbitrary pooling or unhandled behavior. | Converts compatible units to first channel's unit before cross-channel pooling. Rejects incompatible units with `ValueError` (wrapping `UnitConversionError`). | #768, #769, PR #857, PR #858 |
+| **StandardizeTransform collection restoration** | While `_restore_collection()` restored collection types, restored collection elements (`TimeSeriesDict`, `TimeSeriesList`) lost their original physical units, metadata was degraded, and roundtrip contracts were not guaranteed. | `StandardizeTransform` preserves collection type, keys/order, original physical units, and metadata at fit. `inverse_transform` strictly restores original collection types, keys/order, original physical units, and metadata, guaranteeing roundtrip consistency. | #769, PR #858 |
+| **StandardizeTransform degeneracy handling** | Silently replaced zero scale (`scale == 0`) with 1.0, masking constant or zero-scale series without warning. | Finite constant series are centered to zero and standardized with scale forced to 1.0, emitting a `UserWarning`. Non-constant series with zero scale (MAD=0) or non-finite scales raise `ValueError`. `standardize_matrix` legacy path is preserved. | #769, PR #858 |
+
+### Fixed
+
+- **Physical unit validation in PercentileThreshold**: When `bkg_table` unit conversion fails, raises `astropy.units.UnitConversionError` instead of falling back to raw numeric values with a warning. Compatible units are explicitly converted, and exceptions propagate to Coupling analysis (#767, PR #856).
+- **Dimensionless matrix standardization and cross-channel units**: `standardize_matrix` now sets output element units to `dimensionless_unscaled` while preserving input series units and non-unit metadata. For `axis='channel'`, compatible units are converted before pooling, and incompatible units raise `ValueError` (#768, PR #857).
+- **Collection restoration in StandardizeTransform**: `StandardizeTransform` preserves original collection types, physical units, and metadata during fit. With `multivariate=True`, forward transformation yields `TimeSeriesMatrix`, and `inverse_transform` strictly restores the original collection type (`TimeSeriesDict`, `TimeSeriesList`), keys/order, physical units, and metadata. For `axis='channel'`, compatible units are converted and incompatible units raise `ValueError` (wrapping `UnitConversionError`). Finite constant series are standardized to zero with scale=1.0 and an informative warning, while non-constant series with zero scale (MAD=0) or non-finite scales raise `ValueError` (#769, PR #858).
+
+## [0.2.7] - 2026-11-03
+
+This maintenance release prevents nonexistent local GWF paths from reaching
+native readers in `TimeSeries` and `TimeSeriesDict`.
+
+### Fixed
+
+- **Missing local GWF files**: `TimeSeries` and `TimeSeriesDict` now raise
+  `FileNotFoundError` before passing a nonexistent local source to a native GWF
+  reader, avoiding the process-crash risk reported in [#766](https://github.com/tatsuki-washimi/gwexpy/issues/766).
+
+### Changed
+
+- **Release controls**: Register v0.2.7 with contract-selected v2 review evidence
+  and a main-only protected-ref policy while preserving earlier release contracts.
+
 ## [0.2.6] - 2026-10-24
 
 This maintenance release clarifies documentation contracts, refines diagnostic
@@ -1661,3 +1782,4 @@ Early stable GWexpy release focused on API stability, GWpy compatibility, and re
 [0.1.0b1]: https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.1.0b1
 [0.2.5]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.2.4...v0.2.5
 [0.2.6]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.2.5...v0.2.6
+[0.2.7]: https://github.com/tatsuki-washimi/gwexpy/compare/v0.2.6...v0.2.7
