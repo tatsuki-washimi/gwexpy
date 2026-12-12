@@ -1,3 +1,6 @@
+import logging
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from astropy import units as u
@@ -6,7 +9,9 @@ from gwexpy.analysis.coupling import (
     CouplingFunctionAnalysis,
     PercentileThreshold,
     RatioThreshold,
+    _process_single_target,
 )
+from gwexpy.frequencyseries import FrequencySeries
 from gwexpy.timeseries import TimeSeries, TimeSeriesDict
 
 
@@ -158,3 +163,44 @@ def test_target_threshold_internal_attribute_error_is_not_suppressed():
             threshold_target=BrokenThreshold(2),
             n_jobs=1,
         )
+
+
+def test_cf_unit_fallback_is_logged_as_warning(caplog):
+    """A failed CF unit derivation must be visible, not only a debug record (#789)."""
+    frequencies = np.arange(1.0, 9.0)
+    psd_kwargs = {"frequencies": frequencies, "unit": u.V**2 / u.Hz}
+    injected = FrequencySeries(np.full(8, 4.0), **psd_kwargs)
+    background = FrequencySeries(np.ones(8), **psd_kwargs)
+    target_injected = SimpleNamespace(unit=u.V, psd=lambda **_: injected)
+    target_background = SimpleNamespace(unit=u.V, psd=lambda **_: background)
+    # Astropy cannot divide a unit by an arbitrary object: TypeError.
+    witness = SimpleNamespace(unit=object())
+
+    with caplog.at_level(logging.WARNING, logger="gwexpy.analysis.coupling"):
+        processed = _process_single_target(
+            "TGT",
+            target_injected,
+            target_background,
+            {},
+            injected,
+            background,
+            np.ones(8, dtype=bool),
+            injected.value - background.value,
+            "WIT",
+            witness,
+            witness,
+            RatioThreshold(2.0),
+            {},
+            1.0,
+            0.0,
+            None,
+        )
+
+    records = [r for r in caplog.records if "CF unit" in r.getMessage()]
+    assert [r.levelno for r in records] == [logging.WARNING]
+    assert records[0].exc_info is not None
+    assert "TGT" in records[0].getMessage()
+    # The result is still returned. Its fallback unit is undecided (#789), so it
+    # is deliberately not asserted here.
+    assert processed is not None
+    np.testing.assert_allclose(processed[1].cf.value, 1.0, rtol=1e-12)

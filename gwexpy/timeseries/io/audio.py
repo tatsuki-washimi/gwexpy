@@ -137,7 +137,14 @@ def read_timeseriesdict_audio(
     sample_rate = seg.frame_rate
     sample_width = seg.sample_width  # bytes per sample
 
-    raw = np.array(seg.get_array_of_samples())
+    # pydub's array_type is the native signed PCM layout also used by
+    # get_array_of_samples(). View the decoded buffer without its extra copy.
+    try:
+        raw = np.frombuffer(seg.raw_data, dtype=np.dtype(seg.array_type))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        # Preserve the legacy reader and its errors when the backend cannot
+        # expose this PCM layout or returns a malformed buffer.
+        raw = np.array(seg.get_array_of_samples())
 
     # pydub interleaves samples: [L0, R0, L1, R1, ...]
     if n_channels > 1:
@@ -147,7 +154,8 @@ def read_timeseriesdict_audio(
 
     # Normalise to float64 in [-1, 1]
     max_val = float(2 ** (8 * sample_width - 1))
-    data = raw.astype(np.float64) / max_val
+    data = raw.astype(np.float64)
+    data /= max_val
 
     tsd = TimeSeriesDict()
     dt = 1.0 / sample_rate
