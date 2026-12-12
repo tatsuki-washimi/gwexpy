@@ -102,8 +102,8 @@ msgstr "学べること"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10024
 #: e407fcfb442844259721371054099e27
-msgid "For each method, we show:"
-msgstr "各手法について、以下を示します："
+msgid "For the time-frequency comparisons, we show:"
+msgstr "時間周波数比較については、以下を示します："
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10025
 #: 8132336f840f4cf79084b90ac6f07ba5
@@ -124,6 +124,14 @@ msgstr "**対象手法の結果**：明確な視覚的優位性"
 #: cdfac024241047e39e661ff7ccb43d75
 msgid "**Takeaway**: When to use this method"
 msgstr "**まとめ**：この手法をいつ使うか"
+
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:10030
+#: dct-section-measures-retention-residuals
+msgid ""
+"Separately, the SciPy DCT section measures coefficient retention and "
+"residual RMS."
+msgstr ""
+"別に、SciPy DCT の節では係数保持と残差 RMS を測定します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: a6552eed647b49a0bdd6f8396234d38a
@@ -500,11 +508,6 @@ msgstr "計算コストのランキング"
 msgid "**STFT**: Fast (FFT-based)"
 msgstr "**STFT**：高速（FFT ベース）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220034
-#: 11f17b2f6684444b9868b2c11bd5067e
-msgid "**DCT**: Fast (FFT-like)"
-msgstr "**DCT**：高速（FFT 類似）"
-
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220035
 #: 2eb4f98cee8644b0a2905d6b5fba1030
 msgid "**Q-transform**: Medium (adaptive windowing)"
@@ -590,13 +593,13 @@ msgstr "**STLT**：周波数に加えて減衰率（ダンピング）"
 msgid "**Cepstrum**: Echo delays via quefrency peaks"
 msgstr "**ケプストラム**：ケフレンシのピークによるエコー遅延"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220056
-#: 8ec7c3ffa0ee4796b913c1fa88286753
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220057
+#: dct-conclusion-first-200
 msgid ""
-"**DCT**: Prefix DCT-II truncation retains 98.448% of the squared norm with "
-"200 of 16384 coefficients in §5.5"
+"In the SciPy DCT example, retaining the first 200 of 16,384 coefficients "
+"preserves 98.448% of the squared norm."
 msgstr ""
-"**DCT**：§5.5 では 16384 個の係数のうち 200 個で二乗ノルムの 98.448% が保持されます"
+"SciPy DCT の例では、16,384 個の係数の最初の 200 個を保持することで二乗ノルムの 98.448% が保持されます。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220058
 #: dad5c36c792e4cbba862c8d45936e641
