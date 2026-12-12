@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.11] - 2026-12-13
+
+### Fixed
+
+- Restore the full even-length Nyquist amplitude in transient IFFT, including padded transforms (#957). The default GWpy convention is unchanged.
+- Preserve exact Spectrogram HDF5 and Zarr time-series coordinates instead of silently imposing a uniform grid (#948, #949). Zarr channels with explicit coordinates require a reader that understands `xindex`. Incompatible matrix axes now raise an error.
+- Preserve nonuniform coordinates in Control, Polars, SimPEG and ROOT conversions. Reject unrepresentable ROOT histogram centres, irregular LAL and PyCBC frequency grids, and nonzero PyCBC frequency origins (#950, #951).
+- Keep explicit GPS epochs across plot axes (#983).
+
+### Changed
+
+- Warn on coupling-factor and ASD unit fallbacks, propagate unexpected MetPy and xarray errors, and identify DTT XML sources in parse warnings (#961–963, #1027, #1028).
+- Accept `hdf5.ndscope` as an alias for `hdf.ndscope` with unchanged range handling (#1029).
+- Reduce temporary allocations in multi-file padding, audio and eligible TDMS reads (#966, #967, #970).
+- Document zero-variance significance and xarray unit parsing (#1026, #1030).
+
 ## [0.2.10] - 2026-11-14
 
 ### Changed

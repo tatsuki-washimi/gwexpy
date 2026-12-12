@@ -1,0 +1,75 @@
+issue: 1088
+status: draft_before_source_review
+skills: [prep_release, run_tests, gwexpy_conda_jobs]
+baseline:
+  release: d92c8e4e442fe3d187d160a757e6bcbae2af5288
+  maintenance: 69720e859f05ee81cf1cae54145823ffac3eca41
+  common: a1ff8e2f18ef4e599727d6df6fdff61fce7019bd
+  main_examined: 9a06cc35dcf5fc7ab49c83dfa3b9d6f54d6f5f6f
+  reconciliation: >-
+    GitHub Release v0.2.10 pointed at the peeled annotated tag. The maintenance
+    tip was ahead 2 and behind 79. git cherry identified #831 as equivalent
+    to #824. The workflows and audit selection from #830 were present via
+    #823 and fd567f3c. Preserve the maintenance-only #816 audit YAML.
+    The reconciled tip f997fc848 differs from #922 only by that YAML and
+    has no product delta against the release. Keep both ancestries.
+  scan: >-
+    git log --first-parent v0.2.10..9a06cc35d -- gwexpy identified 47 product
+    commits. #920–922 only reconcile prior publication. New APIs, time models,
+    forecasting, fields, scientific cases and the #1031 API remain excluded.
+stack:
+  - "PR #1089 -> maint/0.2 (merge with ancestry)"
+  - "PR #1091 -> release/v0.2.11-base"
+  - "PR #1092 -> release/v0.2.11-priority"
+  - "release/v0.2.11-prep -> release/v0.2.11-additional"
+  - "PR #1090 -> main (trusted dispatch contract only)"
+files: git diff --name-only v0.2.10..release/v0.2.11-prep
+decisions:
+  - "#957: pure alternating signal gain 0.5 -> 1.0. Three regressions reproduced. Use padded length parity. Retain GWpy mode."
+  - "#948: ten failures. Reuse stable HDF5 exact-index checks, writer transactions and sidecars. No new time-reference API."
+  - "#949: sixteen failures. Preserve explicit xindex and xunit, including matching matrix axes. No new time or uncertainty model. Old cadence-only readers reject the explicit layout."
+  - "#950/#951: Control, Polars, SimPEG, ROOT, LAL and PyCBC lost axes or origins. Use a private centred float64 fit only for affine-only targets and exact reconstruction elsewhere. Exclude #925 TH1 imports."
+  - "#983: six failures with GPS scales. Restore explicit epoch including shared axes."
+  - "#961–963: silent CF fallback and broad MetPy/xarray catches reproduced. Warn or propagate unexpected errors."
+  - "#1026/#1030: documentation only. Both versions gave +inf, -inf and NaN for zero sigma. Missing/empty xarray units were dimensionless, V survived and invalid units warned. No FieldDict API."
+  - "#1027/#1028: missing ASD warning and missing DTT source name reproduced."
+  - "#1029: previously unregistered hdf5.ndscope now shares the existing handlers and public contract."
+  - "#966/#967/#970: allocation and read-count tests caught gap-sized temporaries, redundant channel loads and PCM copies. Keep fallback paths and dtype checks. Optional."
+  - "#941: eight migrated-registry tests failed on stable. Defer because swapping registries drops Astropy-only formats covered by the stable tests."
+  - "#944: three gap/padding regressions reproduced in HDF5 and Zarr. Defer the broader reader policy and uncertainty changes. The shared collections module was being edited in the other development line."
+  - "#945 changes time interpretation and options. #969 addresses test isolation. Neither is a mandatory product patch."
+owner_decision_pending:
+  refs: [984, 985, 1006]
+  recommendation: Keep full reads on 0.2.x unless the Owner approves the narrower corruption check.
+  evidence: >-
+    In a separate v0.2.10 checkout the main range tests gave 16 passes and
+    one failure because corrupt compressed data outside the window raised
+    OSError. Applying the isolated reader change there gave 18 passes including
+    the storage test (one second read under 5% of a 16 MiB payload). Selected
+    corrupt chunks still raised. String, fixed-byte and compound dtype cases
+    were checked. Only the format alias is included here. This decision is optional.
+verification:
+  environment: conda gwexpy, Python 3.11, GWpy 4.0.2, memcap, GWEXPY_ALLOW_ZARR=1
+  focused: >-
+    Run python -m pytest on tests changed between the base and additional PRs.
+    The released code failed 95 tests, passed 623 and skipped 3, excluding the
+    new private helper's module. Integrated with helper tests, 733 passed and
+    3 skipped (two SimPEG integration checks and one local NDScope fixture).
+  integrated_command: >-
+    python -m pytest -q --tb=short --disable-warnings tests/frequencyseries tests/interop tests/spectrogram tests/analysis/test_coupling_analysis.py tests/analysis/test_stats_and_export.py tests/io/test_audio_metadata.py tests/io/test_audio_reader.py tests/io/test_compressed_audio_public_io.py tests/io/test_dttxml_common.py tests/io/test_gbd_tdms_public_io.py tests/io/test_tdms_invalid_increment_contract.py tests/io/test_tdms_reader.py tests/io/test_tdms_single_read.py tests/io/test_v025_csv_sdb_tdms_perf.py tests/io/test_timezone_contract.py tests/io/test_v025_multi_merge.py tests/io/test_zarr_irregular_axis.py tests/io/test_zarr_reader.py tests/io/test_io_docs_contract_sync.py tests/noise/test_noise_contracts.py tests/plot/test_init_helpers.py tests/timeseries/test_io_ndscope_hdf5.py tests/test_gwpy_override_inventory.py
+  integrated: >-
+    2717 passed, 40 skipped, 1 xfailed. Initial inventory drift due to moved
+    source lines was resolved by keeping normalization in the parameter docs.
+    The override inventory and IFFT rerun also passed all 213 checks.
+  control: >-
+    pytest tests/test_release_contracts.py tests/test_release_review_evidence.py
+    tests/test_validate_release_script.py tests/test_release_promotion.py
+    passed 356 tests on the control branch after restoring shallow Git history.
+  metadata: >-
+    pytest tests/test_check_release_metadata_script.py tests/docs/test_docs_redesign_release_facts.py
+    tests/docs/test_docs_redesign_release_status.py tests/test_run_gate.py tests/test_release_contracts.py
+    passed 120 tests. scripts/check_release_metadata.py passed.
+  quality: Ruff check and format passed for 53 Python files. MyPy passed for 21 product modules.
+  build: python -m build --no-isolation and scripts/check_release_artifacts.py passed locally. These files are not promotion artifacts.
+  physics: Numerical and axis tests passed. Human scientific review required. No separate check_physics executable found.
+  omitted: Full suite, rendered Sphinx builds, independent reviews and hosted qualification remain outstanding. No tag or publication.
