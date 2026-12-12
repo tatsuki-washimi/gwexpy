@@ -368,11 +368,8 @@ class TimeSeriesSpectralFourierMixin(TimeSeriesAttrs):
         values = values * scale
 
         frequency_series_class = ConverterRegistry.get_constructor("FrequencySeries")
-        # Pass the source t0 as numeric seconds, not the Astropy Time epoch:
-        # the GWpy FrequencySeries constructor shifts an integer-second Time
-        # epoch by about a second, while numeric seconds reproduce the
-        # source's public epoch. ``inherits_time_reference`` on ``zoom_fft``
-        # still copies the absolute/relative state onto the result.
+        # Pass numeric seconds to avoid a lossy Astropy Time conversion in the
+        # GWpy constructor for some epochs.
         result = frequency_series_class(
             values,
             frequencies=frequencies * u.Hz,

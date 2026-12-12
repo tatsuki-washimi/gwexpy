@@ -208,7 +208,7 @@ def test_zoom_fft_retains_epoch_for_absolute_t0(t0):
     # Compare against the source's public epoch projection, which is the
     # contract for near-nanosecond values (pure float t0 has ~ns rounding).
     assert result.epoch == series.epoch
-    assert result.time_reference == "absolute" == series.time_reference
+    assert result.time_reference == series.time_reference == "absolute"
 
 
 @pytest.mark.parametrize("origin", [0.0, 10.0, 1000.0, 1000.125])
@@ -270,5 +270,7 @@ def test_zoom_fft_shifted_signals_have_equal_values_and_grid():
     for series, result, ref in zip(origins, results, expected_refs, strict=True):
         assert result.epoch == series.epoch
         assert result.time_reference == ref
-        np.testing.assert_allclose(result.value, results[0].value, rtol=0, atol=0)
-        np.testing.assert_allclose(result.frequencies, results[0].frequencies)
+        np.testing.assert_array_equal(result.value, results[0].value)
+        np.testing.assert_array_equal(
+            result.frequencies.to_value(u.Hz), results[0].frequencies.to_value(u.Hz)
+        )
