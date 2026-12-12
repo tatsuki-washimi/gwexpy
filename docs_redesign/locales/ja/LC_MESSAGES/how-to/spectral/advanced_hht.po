@@ -170,12 +170,18 @@ msgstr ""
 #: ../../how-to/spectral/advanced_hht.ipynb:40007
 #: baad14b03e734e8b977bc8b8f40a967f
 msgid ""
-"The Sine-Gaussian signal is expressed by the following equation: $$ h(t) = A"
-" \\exp\\left( - \\left( \\frac{2\\pi (t - t_0)}{t_{\\text{width}}} "
+"The Sine-Gaussian signal is expressed by the following equation:"
+msgstr ""
+"Sine-Gaussian 信号は次式で表されます："
+
+#: ../../how-to/spectral/advanced_hht.ipynb:40007
+#: baad14b03e734e8b977bc8b8f40a967f
+msgid ""
+"$$ h(t) = A \\exp\\left( - \\left( \\frac{2\\pi (t - t_0)}{t_{\\text{width}}} "
 "\\right)^2 \\right) \\sin(2\\pi f_0 t) $$"
 msgstr ""
-"Sine-Gaussian 信号は次式で表されます： $$ h(t) = A \\exp\\left( - \\left( \\frac{2\\pi "
-"(t - t_0)}{t_{\\text{width}}} \\right)^2 \\right) \\sin(2\\pi f_0 t) $$"
+"$$ h(t) = A \\exp\\left( - \\left( \\frac{2\\pi (t - t_0)}{t_{\\text{width}}} "
+"\\right)^2 \\right) \\sin(2\\pi f_0 t) $$"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:60002
 #: 579a94db72d144ee915fadabd88ee863
@@ -274,16 +280,21 @@ msgstr "5\\. ヒルベルトスペクトル (HHTSpectrogram)"
 #: 4be78d6e3a434a5295c768e76e3c57e8
 msgid ""
 "By specifying `output='spectrogram'`, each returned map value is defined as "
-"$V_{ij} = \\sum_{k \\in \\mathrm{bin}_{ij}} IA_k^2$, where the sum runs over "
-"the samples in time-frequency bin $(i, j)$ and $IA_k$ is the instantaneous "
-"amplitude from the dimensionless normalized series (`weight=\"ia2\"`). No "
-"division by the frequency-bin width is applied. Positive values are shown on "
-"a logarithmic color scale labelled \"Sum of squared normalized amplitudes\"."
+"$V_{ij} = \\sum_{k \\in \\mathrm{bin}_{ij}} IA_k^2$, where $\\mathrm{bin}_{ij}$ "
+"collects the IMF contributions whose instantaneous frequency at returned "
+"time sample $i$ falls in frequency bin $j$, and $IA_k$ is the instantaneous "
+"amplitude of that IMF contribution in the dimensionless normalized series "
+"(`weight=\"ia2\"`). The sum is over IMF contributions at that single time "
+"sample, not over successive times. No division by the frequency-bin width is "
+"applied. Positive values are shown on a logarithmic color scale labelled "
+"\"Sum of squared normalized amplitudes\"."
 msgstr ""
 "`output='spectrogram'` を指定すると、返却される各マップ値は $V_{ij} = \\sum_{k \\in "
-"\\mathrm{bin}_{ij}} IA_k^2$ と定義されます。ここで和は時間周波数ビン $(i, j)$ 内の標本について行われ、$IA_k$ "
-"は無次元の正規化系列の瞬時振幅です（`weight=\"ia2\"`）。周波数ビン幅による除算は行いません。正の値だけを対数色尺度で表示し、色ラ"
-"ベルは「Sum of squared normalized amplitudes」です。"
+"\\mathrm{bin}_{ij}} IA_k^2$ と定義されます。ここで $\\mathrm{bin}_{ij}$ は、返却された時刻標本 $i$ "
+"における瞬時周波数が周波数ビン $j$ に入る IMF 寄与を集めたもので、$IA_k$ は無次元の正規化系列におけるその IMF "
+"寄与の瞬時振幅です（`weight=\"ia2\"`）。和はその単一の時刻標本における IMF "
+"寄与について行われ、連続する時刻については行われません。周波数ビン幅による除算は行いません。正の値だけを対数色尺度で表示し、色ラベルは「Sum of "
+"squared normalized amplitudes」です。"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:120002
 #: 4ffc8f85ed9b4e10a62148daeacd5872
@@ -359,9 +370,9 @@ msgstr "まとめ"
 #: ../../how-to/spectral/advanced_hht.ipynb:140003
 #: fdc97308a827498e99e375d9d79996d6
 msgid ""
-"In this synthetic example, `TimeSeries.hht()` was used to:"
+"The four figures in this example show:"
 msgstr ""
-"この合成例では、`TimeSeries.hht()` を次の目的で使いました:"
+"この例の4つの図は次を示します:"
 
 #: ../../how-to/spectral/advanced_hht.ipynb:140004
 #: dd62e0bae8d248959049ec70152c6067
