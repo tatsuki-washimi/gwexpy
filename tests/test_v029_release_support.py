@@ -187,6 +187,7 @@ def test_v029_review_lanes_cover_current_main_and_readiness_files() -> None:
         "examples/basic-new-methods/intro_BifrequencyMap.ipynb",
         "examples/basic-new-methods/intro_FrequencySeries.ipynb",
         "examples/basic-new-methods/intro_FrequencySeriesMatrix.ipynb",
+        "examples/basic-new-methods/intro_PeakDetection.ipynb",
         "examples/basic-new-methods/intro_Spectrogram-containers.ipynb",
         "examples/basic-new-methods/intro_SpectrogramMatrix.ipynb",
         "examples/basic-new-methods/intro_time-operations.ipynb",
