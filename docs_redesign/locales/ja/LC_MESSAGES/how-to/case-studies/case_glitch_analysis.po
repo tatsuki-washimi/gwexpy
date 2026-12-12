@@ -73,9 +73,8 @@ msgstr "`QGram` からピークエネルギー・SNR・時刻・周波数・Q �
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:10018
 #: 39920603a5eb4be6940187f3743d7986
-msgid ""
-"Comparing glitches in local windows (peak time, frequency, SNR, and Q)"
-msgstr "ローカル窓でグリッチを比較する（ピーク時刻、周波数、SNR、Q）"
+msgid "Comparing glitches in local windows (peak frequency, SNR, and Q)"
+msgstr "ローカル窓でグリッチを比較する（ピーク周波数、SNR、Q）"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:10020
 #: a311aa4e09b94320a35248f2e242fb3c
@@ -239,13 +238,7 @@ msgid ""
 "the overview spans 0 to 1e6 and the shared local maps span 0 to 3000, with "
 "colour-bar extensions for values outside those bounds. Interpolation "
 "overshoot can take cells below zero; those cells take the lower colour."
-msgstr ""
-"`QGram.interpolate()` は `Spectrogram` を返し、その `.value` 配列に、不規則な Q タイルを "
-"imshow 向けの規則的な時間周波数グリッドへ再サンプリングした値が入ります。画像範囲はその規則格子上の返却中心から作ります：外側のビン端は中心間 "
-"隔から推定します。プロットは、全記録のエポック `t0` からの秒数を示します。各ローカルグリッドは、そのスライスが `TimeSeries` "
-"としてラップされたときに割り当てられたエポックを引き継ぎます。配列は実値として `.value.T` をプロットします。両表示とも `SymLogN "
-"orm`（0から1までは線形、それ以上は対数）を使います：概要図は0から1e6、共有ローカルマップは0から3000の範囲で、範囲外の値には色帯の拡張 "
-"が付きます。補間のオーバーシュートによりセルが負になることがあり、そのセルは下側の色で示されます。"
+msgstr "`QGram.interpolate()` は `Spectrogram` を返し、その `.value` 配列に、不規則な Q タイルを imshow 向けの規則的な時間周波数グリッドへ再サンプリングした値が入ります。画像範囲はその規則格子上の返却中心から作ります：外側のビン端は中心間隔から推定します。プロットは、全記録のエポック `t0` からの秒数を示します。各ローカルグリッドは、そのスライスが `TimeSeries` としてラップされたときに割り当てられたエポックを引き継ぎます。配列は実値として `.value.T` をプロットします。両表示とも `SymLogNorm`（0から1までは線形、それ以上は対数）を使います：概要図は0から1e6、共有ローカルマップは0から3000の範囲で、範囲外の値には色帯の拡張が付きます。補間のオーバーシュートによりセルが負になることがあり、そのセルは下側の色で示されます。"
 
 #: ../../how-to/case-studies/case_glitch_analysis.ipynb:100002
 #: 77a4c5f13dcb474abae9022c39fd1532
