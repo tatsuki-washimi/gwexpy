@@ -38,16 +38,17 @@ decisions:
   - "#941: eight migrated-registry tests failed on stable. Defer because swapping registries drops Astropy-only formats covered by the stable tests."
   - "#944: three gap/padding regressions reproduced in HDF5 and Zarr. Defer the broader reader policy and uncertainty changes. The shared collections module was being edited in the other development line."
   - "#945 changes time interpretation and options. #969 addresses test isolation. Neither is a mandatory product patch."
-owner_decision_pending:
+owner_decision:
   refs: [984, 985, 1006]
-  recommendation: Keep full reads on 0.2.x unless the Owner approves the narrower corruption check.
+  recorded_at: "2026-12-13T19:39:00+09:00"
+  disposition: Keep full reads before cropping in v0.2.11. Retain the range-read optimization in the v0.3.0 line.
   evidence: >-
     In a separate v0.2.10 checkout the main range tests gave 16 passes and
     one failure because corrupt compressed data outside the window raised
     OSError. Applying the isolated reader change there gave 18 passes including
     the storage test (one second read under 5% of a 16 MiB payload). Selected
     corrupt chunks still raised. String, fixed-byte and compound dtype cases
-    were checked. Only the format alias is included here. This decision is optional.
+    were checked. This release includes the format alias and keeps the existing read behavior.
 verification:
   environment: conda gwexpy, Python 3.11, GWpy 4.0.2, memcap, GWEXPY_ALLOW_ZARR=1
   focused: >-
