@@ -127,7 +127,10 @@ def read_timeseriesdict_audio(
         seg_kwargs["format"] = format_hint
 
     try:
-        seg = AudioSegment.from_file(_pydub_source(source), **seg_kwargs)
+        # Compute once inside the try so a FileIO name accessor raising a
+        # codec-named FileNotFoundError gets the same translation as decode.
+        pydub_source = _pydub_source(source)
+        seg = AudioSegment.from_file(pydub_source, **seg_kwargs)
     except FileNotFoundError as exc:
         if _is_missing_codec_executable(exc):
             raise _format_audio_codec_error(exc) from exc
@@ -139,11 +142,13 @@ def read_timeseriesdict_audio(
 
     # pydub's array_type is the native signed PCM layout also used by
     # get_array_of_samples(). View the decoded buffer without its extra copy.
+    pcm_from_buffer = True
     try:
         raw = np.frombuffer(seg.raw_data, dtype=np.dtype(seg.array_type))
     except (AttributeError, KeyError, TypeError, ValueError):
         # Preserve the legacy reader and its errors when the backend cannot
         # expose this PCM layout or returns a malformed buffer.
+        pcm_from_buffer = False
         raw = np.array(seg.get_array_of_samples())
 
     # pydub interleaves samples: [L0, R0, L1, R1, ...]
@@ -152,9 +157,43 @@ def read_timeseriesdict_audio(
     else:
         raw = raw.reshape(-1, 1)
 
+    # Selected-channel fast path (#586 trial): only for FLAC with an exact
+    # built-in list/tuple of exact built-in str names forming a validated
+    # proper subset of standard signed PCM channels. Exact types exclude
+    # subclasses whose iteration/equality/hash could raise or reorder
+    # evaluation ahead of the legacy epoch/unit validation below.
+    # Membership follows file order, matching filter_by_channels. Every
+    # other selector (None, falsey, set/generator/str, subclasses,
+    # duplicates, unknown or full selections) keeps the legacy path below.
+    selected = None
+    if (
+        type(format_hint) is str
+        and format_hint == "flac"
+        and type(pydub_source) is str
+        and pydub_source.endswith(".flac")
+        and unit is None
+        and (epoch is None or type(epoch) is int or type(epoch) is float)
+        and pcm_from_buffer
+        and raw.dtype.kind == "i"
+        and raw.dtype.itemsize == sample_width
+        and (type(channels) is list or type(channels) is tuple)
+        and channels
+        and all(type(name) is str for name in channels)
+        and len(set(channels)) == len(channels)
+    ):
+        wanted = set(channels)
+        names = [f"channel_{i}" for i in range(n_channels)]
+        if wanted < set(names):
+            selected = [i for i, name in enumerate(names) if name in wanted]
+
     # Normalise to float64 in [-1, 1]
     max_val = float(2 ** (8 * sample_width - 1))
-    data = raw.astype(np.float64)
+    if selected is not None:
+        data = raw[:, selected].astype(np.float64)
+        channel_indices = selected
+    else:
+        data = raw.astype(np.float64)
+        channel_indices = list(range(n_channels))
     data /= max_val
 
     tsd = TimeSeriesDict()
@@ -171,10 +210,10 @@ def read_timeseriesdict_audio(
     else:
         t0 = 0.0  # audio files carry no absolute timestamp
 
-    for i in range(n_channels):
+    for col, i in enumerate(channel_indices):
         name = f"channel_{i}"
         ts = TimeSeries(
-            data[:, i],
+            data[:, col],
             t0=t0,
             dt=dt,
             name=name,
@@ -183,7 +222,7 @@ def read_timeseriesdict_audio(
         ts = apply_unit(ts, unit) if unit else ts
         tsd[name] = ts
 
-    if channels:
+    if channels and selected is None:
         tsd = TimeSeriesDict(filter_by_channels(tsd, channels))
 
     # Build provenance metadata
