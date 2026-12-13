@@ -14,9 +14,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-# v0.2.10 publication record and pending conda-forge observation.
-msgid "Published on 2026-11-14 UTC: [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10). The [Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) lists publication date 2026-11-14 and archive `tatsuki-washimi/gwexpy-v0.2.10.zip`; the Release Owner's date disposition remains pending. As of 2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed, and the latest package was v0.2.9."
-msgstr "2026-11-14（UTC）に [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10) で公開されました。[Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) には公開日2026-11-14とアーカイブ `tatsuki-washimi/gwexpy-v0.2.10.zip` が記録されています。この日付に対するRelease Ownerの判断は保留中です。2026-11-14T16:51:37Z時点でv0.2.10のconda-forge feedstock PRとパッケージは確認されておらず、最新パッケージはv0.2.9でした。"
+# v0.2.10 publication record and conda-forge observation.
+msgid "Published on 2026-11-14 UTC: [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10). The [Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) lists publication date 2026-11-14 and archive `tatsuki-washimi/gwexpy-v0.2.10.zip`. The Release Owner accepted Zenodo's `publication_date` of 2026-11-14 at 2026-11-15T09:21:33Z. The conda-forge feedstock [PR #20](https://github.com/conda-forge/gwexpy-feedstock/pull/20) merged at 2026-11-15T09:21:58Z. As of 2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed, and the latest package was v0.2.9; at the separate 2026-11-15T10:35:15Z service observation, the noarch repodata still did not list the package. Verified on 2026-12-13 from the Anaconda release API and the current noarch repodata, the exact artifact `gwexpy-0.2.10-pyhc364b38_0.conda` (SHA-256 `7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7`) is now indexed. Version 0.2.10 is available on conda-forge."
+msgstr "2026-11-14（UTC）に [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10) で公開されました。[Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) には公開日2026-11-14とアーカイブ `tatsuki-washimi/gwexpy-v0.2.10.zip` が記録されています。Release Ownerは2026-11-15T09:21:33Zに、Zenodoの`publication_date`として2026-11-14を承認しました。conda-forge feedstockの[PR #20](https://github.com/conda-forge/gwexpy-feedstock/pull/20)は2026-11-15T09:21:58Zにマージされました。2026-11-14T16:51:37Z時点ではv0.2.10のconda-forge feedstock PRとパッケージは確認されておらず、最新パッケージはv0.2.9でしたが、2026-11-15T10:35:15Zの別のサービス観測ではnoarch repodataにパッケージは依然として掲載されていませんでした。2026-12-13にAnaconda release APIと現在のnoarch repodataから確認したところ、正確な成果物 `gwexpy-0.2.10-pyhc364b38_0.conda`（SHA-256 `7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7`）が現在インデックスされています。バージョン 0.2.10 は conda-forge で利用可能です。"
 
 # v0.2.9 publication record and current conda-forge observation.
 msgid "Published on 2026-11-07 UTC: [PyPI 0.2.9](https://pypi.org/project/gwexpy/0.2.9/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.9). The [Zenodo DOI 10.5281/zenodo.24025939](https://zenodo.org/records/24025939) lists publication date 2026-11-07 and archive `tatsuki-washimi/gwexpy-v0.2.9.zip`. The Release Owner accepted Zenodo's `publication_date` of 2026-11-07 at 2026-11-07T05:45:00Z. The conda-forge feedstock [PR #19](https://github.com/conda-forge/gwexpy-feedstock/pull/19) merged at 2026-11-07T05:45:59Z and its build succeeded. Version 0.2.9 is available on conda-forge."
@@ -155,9 +155,6 @@ msgstr "[0.2.8] - 2026-11-04"
 msgid "This maintenance release enforces physical unit consistency and collection/matrix restoration contracts across signal thresholding and time-series preprocessing pipelines."
 msgstr "このメンテナンスリリースでは、信号しきい値判定および時系列前処理パイプラインにおける物理単位の整合性とコレクション・行列復元契約を強化します。"
 
-msgid "Intentional Behavior Changes (Observable Divergence Disclosure)"
-msgstr "意図した挙動変更（観測可能な動作分岐の開示）"
-
 msgid "| Area | Before | After (v0.2.8) | Reference | |---|---|---|---| | **PercentileThreshold unit validation** | When `bkg_table` unit conversion failed, emitted a `UserWarning` and fell back to raw numeric values without conversion; exceptions were suppressed in Coupling analysis. | Raises `astropy.units.UnitConversionError` when `bkg_table` unit conversion fails. Explicitly converts compatible units before threshold comparison. Exception propagates through Coupling analysis. | #767, PR #856 | | **Matrix standardization element units** | `standardize_matrix` retained input element units in `meta.units` and `units` despite subtracting mean and dividing by scale. | `standardize_matrix` sets output element units to `dimensionless_unscaled`. Preserves input units in original matrix and preserves non-unit metadata. | #768, PR #857 | | **Matrix cross-channel pooling (`axis='channel'`)** | Mixed units in matrix caused arbitrary pooling or unhandled behavior. | Converts compatible units to first channel's unit before cross-channel pooling. Rejects incompatible units with `ValueError` (wrapping `UnitConversionError`). | #768, #769, PR #857, PR #858 | | **StandardizeTransform collection restoration** | While `_restore_collection()` restored collection types, restored collection elements (`TimeSeriesDict`, `TimeSeriesList`) lost their original physical units, metadata was degraded, and roundtrip contracts were not guaranteed. | `StandardizeTransform` preserves collection type, keys/order, original physical units, and metadata at fit. `inverse_transform` strictly restores original collection types, keys/order, original physical units, and metadata, guaranteeing roundtrip consistency. | #769, PR #858 | | **StandardizeTransform degeneracy handling** | Silently replaced zero scale (`scale == 0`) with 1.0, masking constant or zero-scale series without warning. | Finite constant series are centered to zero and standardized with scale forced to 1.0, emitting a `UserWarning`. Non-constant series with zero scale (MAD=0) or non-finite scales raise `ValueError`. `standardize_matrix` legacy path is preserved. | #769, PR #858 |"
 msgstr "| 領域 | 変更前 | 変更後 (v0.2.8) | 参照 | |---|---|---|---| | **PercentileThreshold の単位検証** | `bkg_table` の単位変換失敗時に `UserWarning` を発行して未換算の生数値へフォールバックし、Coupling 解析で例外が抑制されていました。 | `bkg_table` の単位変換失敗時に `astropy.units.UnitConversionError` を送出します。比較前に互換単位を明示的に換算します。例外は Coupling 解析に伝播します。 | #767, PR #856 | | **行列標準化の要素単位** | `standardize_matrix` は平均減算とスケール除算後も `meta.units` と `units` に入力要素単位を保持していました。 | `standardize_matrix` は出力要素単位を `dimensionless_unscaled` に設定します。元行列の入力単位と単位以外のメタデータは保持します。 | #768, PR #857 | | **行列のチャネル間プール (`axis='channel'`)** | 行列内の混在単位が任意にプールされるか未処理となっていました。 | チャネル間プール前に互換単位を先頭チャネルの単位へ換算します。非互換単位は `ValueError`（`UnitConversionError` をラップ）で拒否します。 | #768, #769, PR #857, PR #858 | | **StandardizeTransform のコレクション復元** | `_restore_collection()` によりコレクション型自体は復元されたものの、復元要素（`TimeSeriesDict`, `TimeSeriesList`）が元の物理単位を失い、メタデータが劣化し、往復変換契約が保証されていませんでした。 | `StandardizeTransform` は fit 時にコレクション型、キー/順序、元物理単位、メタデータを保存します。`inverse_transform` は元のコレクション型、キー/順序、元物理単位、メタデータを厳密に復元し、往復変換の整合性を保証します。 | #769, PR #858 | | **StandardizeTransform の退化時処理** | スケール 0（`scale == 0`）を暗黙に 1.0 へ置換し、定数系列やスケール 0 系列を警告なしに隠蔽していました。 | 有限定数系列を 0 に中心化し、スケール 1.0 で標準化して `UserWarning` を発行します。非定数でスケール 0（MAD=0）の系列や非有限スケールは `ValueError` を送出します。`standardize_matrix` の既存挙動は維持されます。 | #769, PR #858 |"
 
@@ -291,16 +288,6 @@ msgstr "[0.2.5] - 2026-10-04"
 #: ../../../CHANGELOG.md
 msgid "This patch improves the reliability of scientific-data I/O and reduces unnecessary work in several read and merge paths. It adds no public API, dependency, or storage schema. Tested values, dtypes, axes, and units are preserved except for the explicitly described behavior for unselected native DTTXML payloads and concurrent SDB writes."
 msgstr "このパッチリリースでは、科学データの I/O の信頼性を高め、複数の読み込み・結合経路で不要な処理を減らします。公開 API、依存関係、保存スキーマは追加しません。未選択のネイティブ DTTXML ペイロードと同時書き込み中の SDB について明記した挙動を除き、検証済みの値、dtype、軸、単位を維持します。"
-
-#: ../../../CHANGELOG.md
-#: ../../../CHANGELOG.md:10
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1106
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1133
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1230
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1305
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1361
-msgid "Fixed"
-msgstr "修正"
 
 #: ../../../CHANGELOG.md
 msgid "**NetCDF4 matrices**: Preserve cell units and axes for supported matrix layouts. Reject malformed matrix structure, unsafe mixed-dtype conversion, and irregular legacy time axes instead of returning ambiguous data."
@@ -488,16 +475,6 @@ msgstr ""
 "**スペクトル推定**：`TimeSeries.psd()` と `TimeSeries.asd()` は `method=\"median-mean\"` を受け付けます。公開 "
 "`median_bias(n)` は FINDCHIRP 互換の有限標本補正を提供します。PSD/ASD はサポート対象 backend 全体で `name`、`channel`、および "
 "`epoch` を GWexpy が保持することを保証します。一方、数値、unit、および周波数軸については backend が引き続き決定権を持ちます。"
-
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:49
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1188
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1225
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1251
-#: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:1281 0604b828e878402c8be273ec36def82b
-#: 7e4ac07e51584dba94c6403fc5addef9 a8a441d691a74c2d886559497672ed5b b4767403d1e74623bbbbb541bb8fccbf
-#: b886bb77c8fa4e1487becc339fe330d9
-msgid "Changed"
-msgstr "変更"
 
 #: ../gwexpy-ja-v0111-v0114-release-notes/CHANGELOG.md:51 d4e30e3ce1684e1894e9fb53924daf7e
 msgid ""

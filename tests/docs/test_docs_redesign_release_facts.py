@@ -716,6 +716,68 @@ def test_v029_history_and_v0210_release_status_are_current() -> None:
         in message.string
         for message in roadmap_catalogue
     )
+    # v0.2.10: accepted Zenodo date, feedstock PR #20, and the exact artifact now
+    # indexed in the current noarch repodata (verified 2026-12-13). The earlier
+    # 16:51:37Z and 10:35:15Z observations remain only as time-bound history.
+    roadmap_flat = " ".join(roadmap.split())
+    assert "*Last updated: 2026-12-13.*" in roadmap_flat
+    assert (
+        "Release Owner accepted Zenodo's `publication_date` of 2026-11-14 at "
+        "2026-11-15T09:21:33Z" in roadmap_flat
+    )
+    assert "conda-forge feedstock [PR #20]" in roadmap_flat
+    assert "merged at 2026-11-15T09:21:58Z" in roadmap_flat
+    assert (
+        "2026-11-15T10:35:15Z service observation, the noarch repodata still "
+        "did not list the package" in roadmap_flat
+    )
+    assert (
+        "Verified on 2026-12-13 from the Anaconda release API and the current "
+        "noarch repodata" in roadmap_flat
+    )
+    assert "`gwexpy-0.2.10-pyhc364b38_0.conda`" in roadmap_flat
+    assert (
+        "7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7"
+        in roadmap_flat
+    )
+    assert "Version 0.2.10 is available on conda-forge" in roadmap_flat
+    assert any(
+        isinstance(message.id, str)
+        and "v0.2.10 was published on 2026-11-14 UTC" in message.id
+        and "gwexpy-0.2.10-pyhc364b38_0.conda" in message.id
+        and "7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7"
+        in message.id
+        and "Release Ownerは2026-11-15T09:21:33Zに、Zenodoの`publication_date`として2026-11-14を承認しました"
+        in message.string
+        and "2026-11-15T09:21:58Zにマージされました" in message.string
+        and "バージョン 0.2.10 は conda-forge で利用可能です" in message.string
+        for message in roadmap_catalogue
+    )
+    # Changelog (EN) and its JA catalogue carry the same v0.2.10 facts.
+    assert (
+        "Release Owner accepted Zenodo's `publication_date` of 2026-11-14 at "
+        "2026-11-15T09:21:33Z" in english
+    )
+    assert "conda-forge feedstock [PR #20]" in english
+    assert "merged at 2026-11-15T09:21:58Z" in english
+    assert (
+        "2026-11-15T10:35:15Z service observation, the noarch repodata still "
+        "did not list the package" in english
+    )
+    assert "`gwexpy-0.2.10-pyhc364b38_0.conda`" in english
+    assert (
+        "7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7" in english
+    )
+    assert "Version 0.2.10 is available on conda-forge" in english
+    assert any(
+        isinstance(message.id, str)
+        and "Published on 2026-11-14 UTC" in message.id
+        and "gwexpy-0.2.10-pyhc364b38_0.conda" in message.id
+        and "Release Ownerは2026-11-15T09:21:33Zに、Zenodoの`publication_date`として2026-11-14を承認しました"
+        in message.string
+        and "バージョン 0.2.10 は conda-forge で利用可能です" in message.string
+        for message in catalogue
+    )
 
     installation = (REPO_ROOT / "docs_redesign/tutorials/installation.md").read_text(
         encoding="utf-8"
@@ -740,25 +802,58 @@ def test_v029_history_and_v0210_release_status_are_current() -> None:
     )
     assert "publication date 2026-11-14" in installation_text
     assert (
-        "Release Owner's disposition of this Zenodo date is pending"
-        in installation_text
+        "Release Owner accepted Zenodo's `publication_date` of 2026-11-14 at "
+        "2026-11-15T09:21:33Z" in installation_text
     )
+    assert "conda-forge feedstock [PR #20]" in installation_text
+    assert "merged at 2026-11-15T09:21:58Z" in installation_text
     assert (
         "no v0.2.10 conda-forge feedstock PR or package was observed"
         in installation_text
     )
     assert "the latest package was v0.2.9" in installation_text
+    assert (
+        "2026-11-15T10:35:15Z service observation, the noarch repodata still "
+        "did not list the package" in installation_text
+    )
+    assert (
+        "Verified on 2026-12-13 from the Anaconda release API and the current "
+        "noarch repodata" in installation_text
+    )
+    assert "`gwexpy-0.2.10-pyhc364b38_0.conda`" in installation_text
+    assert (
+        "7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7"
+        in installation_text
+    )
+    assert "Version 0.2.10 is available on conda-forge" in installation_text
     assert "https://zenodo.org/records/24224264" in installation_text
     assert "v0.2.10 GitHub Release" in installation_message.id
     assert "https://zenodo.org/records/24224264" in installation_message.id
     assert "v0.2.10" in installation_message.string
-    assert "この Zenodo 日付に対する Release Owner の判断は保留中です" in (
+    assert (
+        "Release Ownerは2026-11-15T09:21:33Zに、Zenodoの`publication_date`"
+        "として2026-11-14を承認しました" in installation_message.string
+    )
+    assert "2026-11-15T09:21:58Zにマージされました" in (
         installation_message.string
     )
     assert "v0.2.10 の conda-forge feedstock PR とパッケージは確認されておらず" in (
         installation_message.string
     )
     assert "最新パッケージは v0.2.9 でした" in installation_message.string
+    assert (
+        "2026-11-15T10:35:15Z の別のサービス観測では、noarch repodata に"
+        "パッケージは依然として掲載されていませんでした"
+        in installation_message.string
+    )
+    assert (
+        "`gwexpy-0.2.10-pyhc364b38_0.conda`"
+        "（SHA-256 `7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7`）"
+        "が現在インデックスされています" in installation_message.string
+    )
+    assert "バージョン 0.2.10 は conda-forge で利用可能です" in (
+        installation_message.string
+    )
 
 
 def test_v029_activity_snapshot_matches_immutable_release_tag() -> None:
