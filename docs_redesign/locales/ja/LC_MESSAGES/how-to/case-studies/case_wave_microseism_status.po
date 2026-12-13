@@ -1,0 +1,233 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 13:58+0900\n"
+"PO-Revision-Date: 2026-12-13 13:58+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:10002
+#: a57da0c6562044828f9f284829b21735
+msgid "Case Study: Wave Height and Microseism Bands with Observing State"
+msgstr "実例: 波高と微動帯域、観測状態"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:10004
+#: 065fde4c624a406ca7bb457aea6ae972
+msgid ""
+"This case time-aligns three synthetic series on one elapsed-time axis: a "
+"wave-height index sampled at its own times, two low-frequency ground-"
+"velocity band RMS values, and the intervals over which the observing "
+"state is known and active. The 0.09 Hz and 0.18 Hz tones used below are "
+"illustrative synthetic tones placed in the two ground-velocity bands; "
+"they are not claimed to reproduce any measured spectrum. The example "
+"shows the bookkeeping for missing data and observing state, not a "
+"measurement at any real site. For separate observational context on ocean"
+" waves and microseisms, see [Neale, Harmon & Srokosz "
+"(2017)](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JC012183)."
+msgstr ""
+"このケースでは、3つの合成系列を1つの経過時間軸上で時刻をそろえます。すなわち、独自の時刻で標本化された波高指標、2つの低周波地動速度帯域RMS、および観測状態が既知で稼働している区間です。以下の0.09"
+" Hzと0.18 "
+"Hzの純音は、2つの地動速度帯域に置いた説明用の合成純音であり、実測スペクトルの再現を主張するものではありません。この例は、実際の観測地点での測定ではなく、欠測と観測状態の記録方法を示します。海洋波と微動に関する別途の観測的背景については、[Neale,"
+" Harmon & Srokosz "
+"(2017)](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JC012183)を参照してください。"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:20002
+#: d15b1bdffa4043daad1eba9ad35e746e
+msgid "Setup"
+msgstr "設定"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:20004
+#: 119240aa7e86480ba271f77aefd94dd0
+msgid ""
+"Both band values come from the same velocity windows. The windows are 600"
+" s long, do not overlap, and are sampled at 4 Hz. Each window must be a "
+"complete, finite, contiguous sample grid before any spectrum is computed."
+" Inside a window, a one-sided Welch PSD uses a 100 s Hann FFT, 50 s "
+"overlap, constant detrending, and mean averaging, so the returned "
+"frequency spacing is $\\Delta f = 0.01$ Hz. The band RMS for a band $B$ "
+"is $\\sqrt{\\sum_{f\\in B} P(f)\\,\\Delta f}$, reported in m/s."
+msgstr ""
+"両帯域値は同じ地動速度窓から得られます。窓は600 s長で重ならず、4 "
+"Hzで標本化されます。各窓は、スペクトルを計算する前に、完全で有限な連続標本格子でなければなりません。窓内では、一側Welch PSDが100 s"
+" Hann FFT、50 s重なり、定数デトレンド、平均化を用いるため、返却される周波数間隔は$\\Delta f = 0.01$ "
+"Hzです。帯域$B$に対する帯域RMSは$\\sqrt{\\sum_{f\\in B} P(f)\\,\\Delta "
+"f}$であり、単位はm/sで報告します。"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 1fc9e7b83c0248099cfece242a0dfc9f
+msgid "Quantity"
+msgstr "量"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 5b3cf54d3c324ec5b434bd4a884b3329
+msgid "Value"
+msgstr "値"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: be9981b99af94cc9a77646cb4a2b8ed1
+msgid "Velocity sample rate"
+msgstr "地動速度サンプリングレート"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 559f2c23d1e94b3ca06484d8bdf55586
+msgid "4 Hz"
+msgstr "4 Hz"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 6ce919b7d81a48b397ecb3857e9160d8
+msgid "Outer window"
+msgstr "外側窓"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: a4c6513e42114894a09a6c8d99eaa0a3
+msgid "600 s, non-overlapping"
+msgstr "600 s、非重複"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 7d48df34142d4ae79558e8adfb769e23
+msgid "Welch FFT length"
+msgstr "Welch FFT長"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 371a3882bc8d44f280f9963c95fec4dc
+msgid "100 s (400 samples)"
+msgstr "100 s（400標本）"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 74ff046333894bcd8fe94072ee32df0e
+msgid "Welch overlap"
+msgstr "Welch重なり"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 2322005d60b3406597bd0bb2825f70e4
+msgid "50 s (200 samples)"
+msgstr "50 s（200標本）"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 8081a15eae244985b494ad3e594bce84
+msgid "Welch window / detrend / averaging"
+msgstr "Welch窓 / デトレンド / 平均化"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: c249bfe9009244ec95525d465ff7c9ba
+msgid "Hann / constant / mean (`method=\"welch\"`)"
+msgstr "Hann / constant / mean (`method=\"welch\"`)"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: d28934025e55477f9753d9a3f16f0905
+msgid "Frequency spacing"
+msgstr "周波数間隔"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: a4582474d30a4db7bcfa3825e2c2e2af
+msgid "0.01 Hz"
+msgstr "0.01 Hz"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 6175f2a1aaf844a7b30f45507b0d2ee0
+msgid "Low band"
+msgstr "低域帯"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: c1ea189903f94ec3a16d2df7ec3f87f0
+msgid "$[0.06, 0.12)$ Hz, contains the 0.09 Hz tone"
+msgstr "$[0.06, 0.12)$ Hz、0.09 Hzの純音を含む"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 206a23a96bca4614960a0341e4c7959a
+msgid "High band"
+msgstr "高域帯"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: ad2d57a546924651b78ffac9a70f98c0
+msgid "$[0.15, 0.27)$ Hz, contains the 0.18 Hz tone"
+msgstr "$[0.15, 0.27)$ Hz、0.18 Hzの純音を含む"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: 1f65cecb01594ebaa572c65a660d3e5f
+msgid "Wave-height match"
+msgstr "波高マッチ"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb
+#: aedc0d72e4fe4fad82b361511ed2e9bf
+msgid "unique sample within 60 s of the window centre"
+msgstr "窓中心から60 s以内の一意な標本"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:40002
+#: e02efa2e6745478a85ee1e4beefb4124
+msgid "Interval hand checks"
+msgstr "区間の手計算"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:40004
+#: 4efa66f73ea1476b9a9498de7d69a1b3
+msgid ""
+"State is computed from half-open intervals $[a, b)$ on the shared "
+"elapsed-time axis, so an interval that starts exactly where another ends "
+"contributes no overlap. The hand checks below fix the denominator rules "
+"before they are applied to the synthetic record: a common boundary, half "
+"a window known, activity outside the known intervals, a fully unknown "
+"window, and zero activity while known."
+msgstr ""
+"状態は共有経過時間軸上の半開区間$[a, "
+"b)$から計算します。そのため、別の区間の終わりからちょうど始まる区間は重なりを生みません。以下の手計算では、合成記録に適用する前に分母の規則を固定します。共通境界、窓の半分が既知、既知区間外の稼働、完全に未知の窓、既知だが稼働ゼロの場合です。"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:60002
+#: 0fe015f1f09e43aa8056d7ac66675db7
+msgid "Time alignment on synthetic data"
+msgstr "合成データの時刻合わせ"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:60004
+#: 2226545e7e7d4fec9aa5d5e31b626490
+msgid ""
+"The record spans eight 600 s windows (4800 s). A smooth synthetic wave-"
+"height envelope is imposed on the fixture: the low-band velocity "
+"amplitude in each window is set from that envelope at the window centre, "
+"and the wave samples are drawn from the same function at their own times,"
+" so the low band tracks the envelope by construction in this example. "
+"Intervals are half-open and are drawn from their explicit endpoints. A "
+"window takes a wave-height value only with a unique timestamp match "
+"within 60 s and a finite wave height."
+msgstr ""
+"記録は8つの600 s窓（4800 "
+"s）にわたります。なめらかな合成波高包絡をフィクスチャに課しています。各窓の低域帯地動速度振幅は窓中心におけるその包絡から設定し、波高標本も同じ関数から各標本時刻で描くため、この例では低域帯は構成上その包絡に追従します。区間は半開で、明示端点から描画します。窓が波高値を取るのは、窓中心から60"
+" s以内に時刻が一意にマッチし、波高値が有限な場合のみです。"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:80002
+#: 49534eea493c4fbd843c5ea4bd4e451b
+msgid "Reading the result"
+msgstr "結果の読み方"
+
+#: ../../how-to/case-studies/case_wave_microseism_status.ipynb:80004
+#: 25462eeaa8554620b3045c3a62ae0eed
+#, python-brace-format
+msgid ""
+"In the control figure, each pure tone returns $A/\\sqrt{2}$ in its own "
+"band and less than $10^{-8}$ of that in the other band, and doubling one "
+"component of a mixed pair doubles only its own band. In the time-aligned "
+"figure, the three kinds of missingness are independent: window 5 has no "
+"band RMS (one non-finite velocity sample) while its wave match and state "
+"fractions remain; window 3 has band RMS values but no wave match (no "
+"sample within 60 s of its centre); and window 6 has band RMS values but "
+"no wave match (two samples within tolerance). Thick green is active time "
+"inside a known interval and is the part that contributes to the observing"
+" fraction; the thin green continuation is active time outside the known "
+"intervals and does not contribute. Reusing this workflow on measured data"
+" means keeping the raw wave times, the velocity sample grid, and the "
+"state intervals as separate inputs and applying the same eligibility and "
+"matching rules before comparing any bands."
+msgstr ""
+"対照図では、各純音は自帯域で$A/\\sqrt{2}$を返し、他帯域ではその$10^{-8}$未満であり、混合対の一成分を2倍にすると自帯域のみが2倍になります。時刻合わせ図では、3種類の欠測は独立しています。窓5は地動速度標本が1つ非有限であるため帯域RMSがなく、波高マッチと状態割合は残ります。窓3は帯域RMSを持ちますが波高マッチがありません（中心から60"
+" "
+"s以内に標本がない）。窓6も帯域RMSはありますが波高マッチがありません（許容幅内に標本が2つある）。太い緑は既知区間内の稼働時間であり、観測割合に寄与する部分です。細い緑の継続部は既知区間外の稼働時間であり、寄与しません。実測データでこのワークフローを再利用する場合は、生の波高時刻、地動速度標本格子、状態区間を別々の入力として保持し、帯域を比較する前に同じ適格性とマッチング規則を適用してください。"
