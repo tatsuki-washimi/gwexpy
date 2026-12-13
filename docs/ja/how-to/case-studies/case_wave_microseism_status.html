@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+
+
+<html lang="ja" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>実例: 波高と微動帯域、観測状態 &#8212; GWexpy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=27e7dca1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=fbfc0ccb"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=ccdb6887"></script>
+    <script src="../../_static/translations.js?v=4755f45a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/case-studies/case_wave_microseism_status';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_wave_microseism_status.html" />
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="検索" href="../../search.html" />
+    <link rel="next" title="リファレンス" href="../../reference/index.html" />
+    <link rel="prev" title="合成インパルス応答からの RT60: 圧力二乗の後方積分" href="case_acoustic_rt60.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="ja"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  <link rel="alternate" hreflang="en" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_wave_microseism_status.html" />
+  <link rel="alternate" hreflang="ja" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_wave_microseism_status.html" />
+  <link rel="alternate" hreflang="x-default" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_wave_microseism_status.html" />
+
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">本文へスキップ</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>トップに戻る</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="ドキュメントを検索..."
+         aria-label="ドキュメントを検索..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="バージョン警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="サイトナビゲーション" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">GWexpy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    チュートリアル
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    ハウツーガイド
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    リファレンス
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    解説
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    このプロジェクトについて
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="ライト"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="ダーク"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>ライト</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>ダーク</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="アイコンリンク">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item"><div class="navbar-item language-switcher">
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_wave_microseism_status.html" title="English">
+      <i class="fa-solid fa-language"></i> EN</a>
+    <span class="active"> / 日本語</span>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="このページでは" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    チュートリアル
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    ハウツーガイド
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    リファレンス
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    解説
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    このプロジェクトについて
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="ライト"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="ダーク"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>ライト</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>ダーク</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="アイコンリンク">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item"><div class="navbar-item language-switcher">
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_wave_microseism_status.html" title="English">
+      <i class="fa-solid fa-language"></i> EN</a>
+    <span class="active"> / 日本語</span>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="セクションナビゲーション">
+  <p class="bd-links__title" role="heading" aria-level="1">セクションナビゲーション</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">データとフォーマット</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../io_formats.html">データの読み書き</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../virgo_data_access.html">Virgo データアクセス</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interop.html">科学計算用 Python オブジェクトの変換</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../interop/intro_interop.html">相互運用: 基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interop/root_to_python_migration.html">レガシー ROOT 残響時間 (RT60) 解析の Pure-Python 移行</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_utilities.html">GPS 時刻ユーティリティ (<code class="docutils literal notranslate"><span class="pre">gwexpy.time</span></code>)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">ツールと操作</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">トラブルシューティング</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">GWexpy バージョン間の移行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gui.html">グラフィカルユーザーインターフェース（独立した pyaggui プロジェクト）</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">技法レシピ</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../containers/index.html">コンテナと行列</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_frequencyseries.html">FrequencySeriesMatrix: 行列処理の基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_spectrogram.html">SpectrogramMatrix: 行列処理の基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_scalar_intro.html">Field API: ScalarField の基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_advanced_workflow.html">Field API: 高度解析ワークフロー</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/scalarfield_slicing.html">スカラーフィールドのスライス操作ガイド (4次元を維持する理由)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/intro_histogram.html">ヒストグラム: 基本</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../spectral/index.html">スペクトル・時間周波数</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_spectrogram_processing.html">スペクトログラム: 正規化とクリーニング</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_hht.html">HHT: 解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_detection.html">ピーク検出: ピークを見つける</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_tracking.html">ピーク追跡: 時間変化の解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/time_frequency_analysis_comparison.html">時間周波数解析：インタラクティブ比較</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/resonance_discovery_q.html">共振モードを発見してQ値を推定する</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fitting/index.html">フィッティングと統計</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_fitting.html">フィッティング: スペクトル線解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_arima.html">ARIMA: 時系列予測</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_decomposition.html">分解解析: PCA・ICA と固有モード</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_correlation.html">相関解析: 統計的手法</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../fitting/rayleigh_gauch_tutorial.html">非ガウス雑音解析: Rayleigh と Gaussian-Chi</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../control/index.html">制御とモデリング</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_basics.html">制御解析: 共振とフィードバック</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_modeling.html">制御解析: 実測応答からのプラントモデリング</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_discretization.html">制御解析: 離散化（ZOH と Tustin の比較）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_modal_analysis.html">懸架系の高精度モーダル解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/control_frd_roundtrip.html">制御モデルと合成周波数応答を比較する</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../coupling/index.html">カップリングと相関</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_bruco.html">BruCo: コヒーレンス解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_coupling.html">カップリング解析: マルチチャンネル結合</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_field_analysis.html">多次元フィールド解析：ビームプロファイルと空間統計</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../segments/index.html">セグメントとテーブル</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_asd_pipeline.html">ASD 解析: パイプライン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_visualization.html">セグメント解析: 可視化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_segment_table.html">SegmentTable: 基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_table.html">セグメント解析: 基本パイプライン</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../monitoring/index.html">長期監視とイベント解析</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/long_term_trend.html">長期トレンドを解析して状態変化を見つける</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/event_catalog_timeseries.html">イベントカタログと時系列データを対応付ける</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/chunked_long_data.html">長時間時系列をチャンク分割して処理する</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../calibration/index.html">校正と物理単位</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../calibration/calibration_units_contract.html">校正伝達関数と物理単位契約</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../viz/index.html">可視化</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../viz/intro_mapplotting.html">マッププロット: 基本</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">ケーススタディ</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">ケーススタディ</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="case_active_damping.html">6自由度アクティブ防振装置のアクティブダンピング (非コロケート配置)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_transfer_function.html">チュートリアル: 伝達関数の測定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_calibration_pipeline.html">キャリブレーション・パイプライン：Counts → Strain 変換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_dttxml_calibration.html">gwexpy で DTT XML ファイルを読み込む</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finesse_optics.html">Finesse 3 連携: シミュレーションと測定の統合</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_seismic_obspy.html">ケーススタディ: ObsPy 連携による地震データ解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gbd_format.html">ケーススタディ: GBD 形式 I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_hdf5_provenance.html">HDF5 による再現可能なメタデータ管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pycbc_search.html">PyCBC 連携：gwexpy 前処理から重力波探索まで</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bootstrap_gls_fitting.html">ケーススタディ: Bootstrap PSD と GLS フィッティング</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_ml_preprocessing.html">ケーススタディ: ML 前処理パイプライン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_segment_analysis.html">ケーススタディ: イベント同期解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_physics_validation.html">物理妥当性検証：単位・数値床・健全性テスト</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_arima_burst_search.html">ARIMA を用いたバーストイベント検出</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="case_signal_extraction.html">信号抽出: 色付き雑音からの微弱信号回収</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_noise_budget.html">ノイズバジェッティングと多チャンネル相関解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_lockin_detection.html">ロックイン検出: 弱い AM/PM 構造の復元</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wiener_filter.html">ウィーナーフィルタ: コヒーレント雑音の差し引き</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_coupling_analysis.html">カップリング解析: チャンネル間伝達経路の推定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_ica_denoising.html">ケーススタディ: BruCo と ICA によるノイズ削減</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_advanced.html">BruCo: バイリニアカップリングと AM/FM 復調</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_violin_mode.html">ケーススタディ: バイオリンモード解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_schumann_resonance.html">ケーススタディ: シューマン共鳴解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_glitch_analysis.html">グリッチ詳細解析：Q-変換と Omega スキャン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_environmental_spectral_statistics.html">ケーススタディ: 環境スペクトル統計</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_acoustic_rt60.html">合成インパルス応答からの RT60: 圧力二乗の後方積分</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">実例: 波高と微動帯域、観測状態</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="パンくずリスト" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="ホーム">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">ハウツーガイド</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">ケーススタディ</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">実例: 波高と微動帯域、観測状態</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
+  <span>開発版ドキュメント · 0.3.0b1</span>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/50e5f75c6a99c2741a87b41ed7dd1fcb506960a5">50e5f75c</a>
+  · 入門例の検証対象 0.2.4
+  · <a href="../../about/documentation_version.html">版情報</a>
+  · <a href="../../about/known_limitations.html">既知の制限</a>
+</div>
+  <aside class="admonition note gwexpy-case-status">
+  <p class="admonition-title">この実例の条件</p>
+  <dl>
+    <dt>対象読者</dt><dd>科学技術計算のPythonユーザー</dd>
+    <dt>前提レベル</dt>
+    <dd>中級</dd>
+    <dt>依存パッケージ</dt><dd>GWexpyの基本依存; SciPy（Welch比較）</dd>
+    <dt>データ</dt>
+    <dd>本文のコードで生成する合成データ</dd>
+    <dt>実行確認</dt>
+    <dd>
+      成功 · 3.5 s · GWexpy 0.3.0b1
+      (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
+    </dd>
+    <dt>検証の種類</dt>
+    <dd>説明用の実例。実行成功は物理モデルの独立したレビューを意味しません。</dd>
+  </dl>
+</aside>
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="case-study-wave-height-and-microseism-bands-with-observing-state">
+<h1>実例: 波高と微動帯域、観測状態<a class="headerlink" href="#case-study-wave-height-and-microseism-bands-with-observing-state" title="Link to this heading">#</a></h1>
+<p>このケースでは、3つの合成系列を1つの経過時間軸上で時刻をそろえます。すなわち、独自の時刻で標本化された波高指標、2つの低周波地動速度帯域RMS、および観測状態が既知で稼働している区間です。以下の0.09 Hzと0.18 Hzの純音は、2つの地動速度帯域に置いた説明用の合成純音であり、実測スペクトルの再現を主張するものではありません。この例は、実際の観測地点での測定ではなく、欠測と観測状態の記録方法を示します。海洋波と微動に関する別途の観測的背景については、<a class="reference external" href="https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JC012183">Neale, Harmon &amp; Srokosz (2017)</a>を参照してください。</p>
+<section id="setup">
+<h2>設定<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
+<p>両帯域値は同じ地動速度窓から得られます。窓は600 s長で重ならず、4 Hzで標本化されます。各窓は、スペクトルを計算する前に、完全で有限な連続標本格子でなければなりません。窓内では、一側Welch PSDが100 s Hann FFT、50 s重なり、定数デトレンド、平均化を用いるため、返却される周波数間隔は<span class="math notranslate nohighlight">\(\Delta f = 0.01\)</span> Hzです。帯域<span class="math notranslate nohighlight">\(B\)</span>に対する帯域RMSは<span class="math notranslate nohighlight">\(\sqrt{\sum_{f\in B} P(f)\,\Delta f}\)</span>であり、単位はm/sで報告します。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>量</p></th>
+<th class="head"><p>値</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>地動速度サンプリングレート</p></td>
+<td><p>4 Hz</p></td>
+</tr>
+<tr class="row-odd"><td><p>外側窓</p></td>
+<td><p>600 s、非重複</p></td>
+</tr>
+<tr class="row-even"><td><p>Welch FFT長</p></td>
+<td><p>100 s（400標本）</p></td>
+</tr>
+<tr class="row-odd"><td><p>Welch重なり</p></td>
+<td><p>50 s（200標本）</p></td>
+</tr>
+<tr class="row-even"><td><p>Welch窓 / デトレンド / 平均化</p></td>
+<td><p>Hann / constant / mean (<code class="docutils literal notranslate"><span class="pre">method=&quot;welch&quot;</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>周波数間隔</p></td>
+<td><p>0.01 Hz</p></td>
+</tr>
+<tr class="row-even"><td><p>低域帯</p></td>
+<td><p><span class="math notranslate nohighlight">\([0.06, 0.12)\)</span> Hz、0.09 Hzの純音を含む</p></td>
+</tr>
+<tr class="row-odd"><td><p>高域帯</p></td>
+<td><p><span class="math notranslate nohighlight">\([0.15, 0.27)\)</span> Hz、0.18 Hzの純音を含む</p></td>
+</tr>
+<tr class="row-even"><td><p>波高マッチ</p></td>
+<td><p>窓中心から60 s以内の一意な標本</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span> <span class="k">as</span> <span class="n">u</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">signal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">20261213</span>
+<span class="n">FS_HZ</span> <span class="o">=</span> <span class="mf">4.0</span>
+<span class="n">DT_S</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">FS_HZ</span>
+<span class="n">WINDOW_S</span> <span class="o">=</span> <span class="mf">600.0</span>
+<span class="n">N_PER_WINDOW</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">FS_HZ</span> <span class="o">*</span> <span class="n">WINDOW_S</span><span class="p">)</span>
+<span class="n">FFT_S</span> <span class="o">=</span> <span class="mf">100.0</span>
+<span class="n">OVERLAP_S</span> <span class="o">=</span> <span class="mf">50.0</span>
+<span class="n">BANDS_HZ</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;low&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.12</span><span class="p">),</span> <span class="s2">&quot;high&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.27</span><span class="p">)}</span>
+<span class="n">PSD_UNIT</span> <span class="o">=</span> <span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">m</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span>
+<span class="n">WAVE_TOL_S</span> <span class="o">=</span> <span class="mf">60.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">merge_intervals</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="c1"># Merge half-open [start, end) intervals in seconds; touching ends merge.</span>
+    <span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">intervals</span> <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+    <span class="n">merged</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">merged</span> <span class="ow">and</span> <span class="n">start</span> <span class="o">&lt;=</span> <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="nb">max</span><span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">end</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">merged</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">merged</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">overlap_intervals</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="c1"># Intersection of two lists of half-open intervals, merged.</span>
+    <span class="n">pieces</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">a_start</span><span class="p">,</span> <span class="n">a_end</span> <span class="ow">in</span> <span class="n">merge_intervals</span><span class="p">(</span><span class="n">left</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">b_start</span><span class="p">,</span> <span class="n">b_end</span> <span class="ow">in</span> <span class="n">merge_intervals</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+            <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">a_start</span><span class="p">,</span> <span class="n">b_start</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">a_end</span><span class="p">,</span> <span class="n">b_end</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">start</span><span class="p">:</span>
+                <span class="n">pieces</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">merge_intervals</span><span class="p">(</span><span class="n">pieces</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">total_seconds</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span> <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">window_state</span><span class="p">(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="p">,</span> <span class="n">known</span><span class="p">,</span> <span class="n">active</span><span class="p">):</span>
+    <span class="c1"># Known coverage and observing fraction (different denominators; see text).</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="p">[(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="p">)]</span>
+    <span class="n">known_seconds</span> <span class="o">=</span> <span class="n">total_seconds</span><span class="p">(</span><span class="n">overlap_intervals</span><span class="p">(</span><span class="n">window</span><span class="p">,</span> <span class="n">known</span><span class="p">))</span>
+    <span class="n">active_known_seconds</span> <span class="o">=</span> <span class="n">total_seconds</span><span class="p">(</span>
+        <span class="n">overlap_intervals</span><span class="p">(</span><span class="n">window</span><span class="p">,</span> <span class="n">overlap_intervals</span><span class="p">(</span><span class="n">active</span><span class="p">,</span> <span class="n">known</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;known_s&quot;</span><span class="p">:</span> <span class="n">known_seconds</span><span class="p">,</span>
+        <span class="s2">&quot;active_known_s&quot;</span><span class="p">:</span> <span class="n">active_known_seconds</span><span class="p">,</span>
+        <span class="s2">&quot;known_fraction&quot;</span><span class="p">:</span> <span class="n">known_seconds</span> <span class="o">/</span> <span class="p">(</span><span class="n">window_end</span> <span class="o">-</span> <span class="n">window_start</span><span class="p">),</span>
+        <span class="s2">&quot;observing_fraction&quot;</span><span class="p">:</span> <span class="p">(</span>
+            <span class="n">active_known_seconds</span> <span class="o">/</span> <span class="n">known_seconds</span> <span class="k">if</span> <span class="n">known_seconds</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="p">),</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">welch_psd</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="c1"># One-sided Welch PSD in (m/s)^2/Hz from a complete finite window.</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="n">DT_S</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;m/s&quot;</span><span class="p">)</span>
+    <span class="n">psd</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">&quot;welch&quot;</span><span class="p">,</span>
+        <span class="n">fftlength</span><span class="o">=</span><span class="n">FFT_S</span><span class="p">,</span>
+        <span class="n">overlap</span><span class="o">=</span><span class="n">OVERLAP_S</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+        <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">freq_hz</span> <span class="o">=</span> <span class="n">psd</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+    <span class="n">density</span> <span class="o">=</span> <span class="n">psd</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">PSD_UNIT</span><span class="p">)</span>
+    <span class="n">df_hz</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">psd</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">band_rms</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span><span class="p">,</span> <span class="n">band_hz</span><span class="p">):</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">freq_hz</span> <span class="o">&gt;=</span> <span class="n">band_hz</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">freq_hz</span> <span class="o">&lt;</span> <span class="n">band_hz</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">density</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">*</span> <span class="n">df_hz</span><span class="p">)))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_spectrally_eligible</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">times_s</span><span class="p">,</span> <span class="n">start_s</span><span class="p">):</span>
+    <span class="c1"># Exact 4 Hz grid (array_equal) plus length and finiteness.</span>
+    <span class="n">expected_times</span> <span class="o">=</span> <span class="n">start_s</span> <span class="o">+</span> <span class="n">DT_S</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N_PER_WINDOW</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="n">N_PER_WINDOW</span>
+        <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times_s</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">expected_times</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="interval-hand-checks">
+<h2>区間の手計算<a class="headerlink" href="#interval-hand-checks" title="Link to this heading">#</a></h2>
+<p>状態は共有経過時間軸上の半開区間<span class="math notranslate nohighlight">\([a, b)\)</span>から計算します。そのため、別の区間の終わりからちょうど始まる区間は重なりを生みません。以下の手計算では、合成記録に適用する前に分母の規則を固定します。共通境界、窓の半分が既知、既知区間外の稼働、完全に未知の窓、既知だが稼働ゼロの場合です。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Half-open hand checks on a [0, 600) s window. Overlapping known pieces merge:</span>
+<span class="c1"># [(0, 300), (200, 400)] covers 400 s, not 500 s.</span>
+<span class="n">hand_cases</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">&quot;boundary at 300 s&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">300</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">900</span><span class="p">)],</span> <span class="mf">300.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;half window known&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">300</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">150</span><span class="p">)],</span> <span class="mf">300.0</span><span class="p">,</span> <span class="mf">150.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;active outside known&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">500</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">600</span><span class="p">)],</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;fully unknown&quot;</span><span class="p">,</span> <span class="p">[],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">600</span><span class="p">)],</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;known, zero activity&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">600</span><span class="p">)],</span> <span class="p">[],</span> <span class="mf">600.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;overlapping known&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">400</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)],</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">known</span><span class="p">,</span> <span class="n">active</span><span class="p">,</span> <span class="n">expected_known</span><span class="p">,</span> <span class="n">expected_active</span> <span class="ow">in</span> <span class="n">hand_cases</span><span class="p">:</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">window_state</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">,</span> <span class="n">known</span><span class="p">,</span> <span class="n">active</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;known_s&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">expected_known</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;active_known_s&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">expected_active</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: known=</span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;known_fraction&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;observing=</span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;observing_fraction&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;(known </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;known_s&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s / window 600 s; &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;active&amp;known </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;active_known_s&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s)&quot;</span>
+    <span class="p">)</span>
+<span class="c1"># Denominators differ: with no known seconds the observing fraction is NaN,</span>
+<span class="c1"># while known seconds with zero activity give exactly 0.</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">window_state</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">,</span> <span class="p">[],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">600</span><span class="p">)])[</span><span class="s2">&quot;observing_fraction&quot;</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">window_state</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">600</span><span class="p">)],</span> <span class="p">[])[</span><span class="s2">&quot;observing_fraction&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;denominators: unknown window -&gt; observing NaN; known with no activity -&gt; 0&quot;</span><span class="p">)</span>
+
+<span class="c1"># Pure-tone controls on one complete 600 s window. Each tone is bin-centred</span>
+<span class="c1"># on the 0.01 Hz grid, so its own band must return A/sqrt(2) and the other</span>
+<span class="c1"># band must stay below 1e-8 of that value.</span>
+<span class="n">t_control</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N_PER_WINDOW</span><span class="p">)</span> <span class="o">*</span> <span class="n">DT_S</span>
+<span class="n">tone_amp</span> <span class="o">=</span> <span class="mf">3.0e-6</span>  <span class="c1"># m/s</span>
+<span class="n">controls</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;pure 0.09 Hz&quot;</span><span class="p">:</span> <span class="n">tone_amp</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.09</span> <span class="o">*</span> <span class="n">t_control</span><span class="p">),</span>
+    <span class="s2">&quot;pure 0.18 Hz&quot;</span><span class="p">:</span> <span class="n">tone_amp</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.18</span> <span class="o">*</span> <span class="n">t_control</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">control_psd</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">controls</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span> <span class="o">=</span> <span class="n">welch_psd</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">control_psd</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">band_rms</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span><span class="p">,</span> <span class="n">band</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">band</span> <span class="ow">in</span> <span class="n">BANDS_HZ</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="n">rms</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="s2">&quot;0.09&quot;</span> <span class="ow">in</span> <span class="n">label</span> <span class="k">else</span> <span class="n">rms</span><span class="p">[</span><span class="s2">&quot;high&quot;</span><span class="p">]</span>
+    <span class="n">other</span> <span class="o">=</span> <span class="n">rms</span><span class="p">[</span><span class="s2">&quot;high&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="s2">&quot;0.09&quot;</span> <span class="ow">in</span> <span class="n">label</span> <span class="k">else</span> <span class="n">rms</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">own</span><span class="p">,</span> <span class="n">tone_amp</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">other</span> <span class="o">&lt;</span> <span class="mf">1e-8</span> <span class="o">*</span> <span class="n">own</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">own</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: own band RMS=</span><span class="si">{</span><span class="n">own</span><span class="si">:</span><span class="s2">.6e</span><span class="si">}</span><span class="s2"> m/s (A/sqrt(2)=</span><span class="si">{</span><span class="n">tone_amp</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span><span class="si">:</span><span class="s2">.6e</span><span class="si">}</span><span class="s2">), &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;other band RMS=</span><span class="si">{</span><span class="n">other</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> m/s (&lt; 1e-8 of own)&quot;</span>
+    <span class="p">)</span>
+
+<span class="c1"># Independent SciPy Welch on the same samples must return the same one-sided</span>
+<span class="c1"># grid and density, in the same (m/s)^2/Hz units.</span>
+<span class="n">example</span> <span class="o">=</span> <span class="n">controls</span><span class="p">[</span><span class="s2">&quot;pure 0.09 Hz&quot;</span><span class="p">]</span>
+<span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span> <span class="o">=</span> <span class="n">welch_psd</span><span class="p">(</span><span class="n">example</span><span class="p">)</span>
+<span class="n">scipy_freq</span><span class="p">,</span> <span class="n">scipy_density</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">welch</span><span class="p">(</span>
+    <span class="n">example</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">FS_HZ</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span> <span class="n">nperseg</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">noverlap</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">nfft</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+    <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">scipy_freq</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">df_hz</span><span class="p">,</span> <span class="n">scipy_freq</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">scipy_freq</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">density</span><span class="p">,</span> <span class="n">scipy_density</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;SciPy Welch grid and density agree (df=</span><span class="si">{</span><span class="n">df_hz</span><span class="si">}</span><span class="s2"> Hz, </span><span class="si">{</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+<span class="c1"># Mixed tones: vary one component at a time from a fixed base pair.</span>
+<span class="n">base_low</span><span class="p">,</span> <span class="n">base_high</span> <span class="o">=</span> <span class="mf">2.0e-6</span><span class="p">,</span> <span class="mf">1.0e-6</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mixed_rms</span><span class="p">(</span><span class="n">amp_low</span><span class="p">,</span> <span class="n">amp_high</span><span class="p">):</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">amp_low</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.09</span> <span class="o">*</span> <span class="n">t_control</span><span class="p">)</span>
+        <span class="o">+</span> <span class="n">amp_high</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.18</span> <span class="o">*</span> <span class="n">t_control</span> <span class="o">+</span> <span class="mf">0.7</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">df</span> <span class="o">=</span> <span class="n">welch_psd</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">band_rms</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">band</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">band</span> <span class="ow">in</span> <span class="n">BANDS_HZ</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+<span class="n">rms_base</span> <span class="o">=</span> <span class="n">mixed_rms</span><span class="p">(</span><span class="n">base_low</span><span class="p">,</span> <span class="n">base_high</span><span class="p">)</span>
+<span class="n">rms_double_low</span> <span class="o">=</span> <span class="n">mixed_rms</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">base_low</span><span class="p">,</span> <span class="n">base_high</span><span class="p">)</span>
+<span class="n">rms_double_high</span> <span class="o">=</span> <span class="n">mixed_rms</span><span class="p">(</span><span class="n">base_low</span><span class="p">,</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">base_high</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">rms_double_low</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">rms_base</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">],</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">rms_double_low</span><span class="p">[</span><span class="s2">&quot;high&quot;</span><span class="p">],</span> <span class="n">rms_base</span><span class="p">[</span><span class="s2">&quot;high&quot;</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">rms_double_high</span><span class="p">[</span><span class="s2">&quot;high&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">rms_base</span><span class="p">[</span><span class="s2">&quot;high&quot;</span><span class="p">],</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">rms_double_high</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">],</span> <span class="n">rms_base</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;mixed base: low=</span><span class="si">{</span><span class="n">rms_base</span><span class="p">[</span><span class="s1">&#39;low&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.6e</span><span class="si">}</span><span class="s2">, high=</span><span class="si">{</span><span class="n">rms_base</span><span class="p">[</span><span class="s1">&#39;high&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.6e</span><span class="si">}</span><span class="s2"> m/s; &quot;</span>
+    <span class="s2">&quot;doubling one tone doubles only its own band&quot;</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="ow">in</span> <span class="n">control_psd</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="c1"># Nonpositive density values are omitted on the log scale.</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">band</span> <span class="ow">in</span> <span class="n">BANDS_HZ</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">band</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">band</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.12</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">1e-20</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;PSD [(m/s)^2/Hz]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Pure-tone Welch PSDs (shaded: the two analysis bands)&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;major&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">band_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">BANDS_HZ</span><span class="p">)</span>
+<span class="n">control_rms</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">label</span><span class="p">:</span> <span class="p">[</span><span class="n">band_rms</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">BANDS_HZ</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">band_names</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="ow">in</span> <span class="n">control_psd</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<span class="p">}</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">band_names</span><span class="p">):</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="n">x</span> <span class="o">+</span> <span class="p">(</span><span class="n">j</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.12</span><span class="p">,</span>
+        <span class="p">[</span><span class="n">control_rms</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">control_psd</span><span class="p">],</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> band [</span><span class="si">{</span><span class="n">BANDS_HZ</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">BANDS_HZ</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">) Hz&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">1e-22</span><span class="p">,</span> <span class="mf">1e-5</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">control_psd</span><span class="p">))</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;band RMS [m/s]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Band RMS for each pure-tone control&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;major&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>boundary at 300 s: known=0.500, observing=0.000 (known 300 s / window 600 s; active&amp;known 0 s)
+half window known: known=0.500, observing=0.500 (known 300 s / window 600 s; active&amp;known 150 s)
+active outside known: known=0.667, observing=1.000 (known 400 s / window 600 s; active&amp;known 400 s)
+fully unknown: known=0.000, observing=nan (known 0 s / window 600 s; active&amp;known 0 s)
+known, zero activity: known=1.000, observing=0.000 (known 600 s / window 600 s; active&amp;known 0 s)
+overlapping known: known=0.667, observing=1.000 (known 400 s / window 600 s; active&amp;known 400 s)
+denominators: unknown window -&gt; observing NaN; known with no activity -&gt; 0
+pure 0.09 Hz: own band RMS=2.121320e-06 m/s (A/sqrt(2)=2.121320e-06), other band RMS=3.435e-21 m/s (&lt; 1e-8 of own)
+pure 0.18 Hz: own band RMS=2.121320e-06 m/s (A/sqrt(2)=2.121320e-06), other band RMS=5.559e-21 m/s (&lt; 1e-8 of own)
+SciPy Welch grid and density agree (df=0.01 Hz, m2 / (Hz s2))
+mixed base: low=1.414214e-06, high=7.071068e-07 m/s; doubling one tone doubles only its own band
+</pre></div>
+</div>
+<img alt="../../_images/d186de6d4113973859cf2b5f7412dd5cf739bb9815830a96040f781b1c3ac7c4.png" src="../../_images/d186de6d4113973859cf2b5f7412dd5cf739bb9815830a96040f781b1c3ac7c4.png" />
+</div>
+</div>
+</section>
+<section id="time-alignment-on-synthetic-data">
+<h2>合成データの時刻合わせ<a class="headerlink" href="#time-alignment-on-synthetic-data" title="Link to this heading">#</a></h2>
+<p>記録は8つの600 s窓（4800 s）にわたります。なめらかな合成波高包絡をフィクスチャに課しています。各窓の低域帯地動速度振幅は窓中心におけるその包絡から設定し、波高標本も同じ関数から各標本時刻で描くため、この例では低域帯は構成上その包絡に追従します。区間は半開で、明示端点から描画します。窓が波高値を取るのは、窓中心から60 s以内に時刻が一意にマッチし、波高値が有限な場合のみです。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">n_windows</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">total_s</span> <span class="o">=</span> <span class="n">n_windows</span> <span class="o">*</span> <span class="n">WINDOW_S</span>
+<span class="n">t_all</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">FS_HZ</span> <span class="o">*</span> <span class="n">total_s</span><span class="p">))</span> <span class="o">*</span> <span class="n">DT_S</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wave_height_at</span><span class="p">(</span><span class="n">times</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="mf">1.5</span>
+        <span class="o">+</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">times</span> <span class="o">/</span> <span class="mf">3600.0</span><span class="p">)</span>
+        <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">times</span> <span class="o">/</span> <span class="mf">1800.0</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="n">centres_s</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_windows</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">WINDOW_S</span>
+<span class="n">amp_low</span> <span class="o">=</span> <span class="mf">1.0e-6</span> <span class="o">*</span> <span class="n">wave_height_at</span><span class="p">(</span><span class="n">centres_s</span><span class="p">)</span>
+<span class="n">amp_high</span> <span class="o">=</span> <span class="mf">0.6e-6</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">centres_s</span> <span class="o">/</span> <span class="n">total_s</span><span class="p">))</span>
+<span class="n">velocity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">t_all</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_windows</span><span class="p">):</span>
+    <span class="n">sl</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span><span class="p">)</span>
+    <span class="n">velocity</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">amp_low</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.09</span> <span class="o">*</span> <span class="n">t_all</span><span class="p">[</span><span class="n">sl</span><span class="p">])</span>
+        <span class="o">+</span> <span class="n">amp_high</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.18</span> <span class="o">*</span> <span class="n">t_all</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.7</span><span class="p">)</span>
+        <span class="o">+</span> <span class="mf">0.05e-6</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N_PER_WINDOW</span><span class="p">)</span>
+    <span class="p">)</span>
+<span class="n">velocity</span><span class="p">[</span><span class="mi">5</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span> <span class="o">+</span> <span class="mi">1000</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>  <span class="c1"># window 5: spectrally excluded</span>
+
+<span class="n">known_intervals</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1500.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1800.0</span><span class="p">,</span> <span class="mf">3600.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">3900.0</span><span class="p">,</span> <span class="mf">4800.0</span><span class="p">)]</span>
+<span class="n">active_intervals</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1200.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1800.0</span><span class="p">,</span> <span class="mf">2700.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">3300.0</span><span class="p">,</span> <span class="mf">4500.0</span><span class="p">)]</span>
+
+<span class="n">wave_times_s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+    <span class="p">[</span><span class="mf">120.0</span><span class="p">,</span> <span class="mf">330.0</span><span class="p">,</span> <span class="mf">540.0</span><span class="p">,</span> <span class="mf">870.0</span><span class="p">,</span> <span class="mf">1200.0</span><span class="p">,</span> <span class="mf">1560.0</span><span class="p">,</span> <span class="mf">1980.0</span><span class="p">,</span> <span class="mf">2280.0</span><span class="p">,</span>
+     <span class="mf">2700.0</span><span class="p">,</span> <span class="mf">3360.0</span><span class="p">,</span> <span class="mf">3840.0</span><span class="p">,</span> <span class="mf">3960.0</span><span class="p">,</span> <span class="mf">4560.0</span><span class="p">,</span> <span class="mf">4740.0</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">wave_values_m</span> <span class="o">=</span> <span class="n">wave_height_at</span><span class="p">(</span><span class="n">wave_times_s</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">matched_wave</span><span class="p">(</span><span class="n">centre_s</span><span class="p">):</span>
+    <span class="c1"># Unique timestamp within WAVE_TOL_S, then require a finite height.</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">wave_times_s</span> <span class="o">-</span> <span class="n">centre_s</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">WAVE_TOL_S</span>
+    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">hits</span><span class="p">))</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="n">height</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">wave_values_m</span><span class="p">[</span><span class="n">hits</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">height</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">height</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+
+<span class="c1"># Exact-grid controls: unshifted grid passes; last timestamp +0.01 s fails.</span>
+<span class="n">control_times</span> <span class="o">=</span> <span class="mf">4200.0</span> <span class="o">+</span> <span class="n">DT_S</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N_PER_WINDOW</span><span class="p">)</span>
+<span class="n">control_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">N_PER_WINDOW</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">is_spectrally_eligible</span><span class="p">(</span><span class="n">control_values</span><span class="p">,</span> <span class="n">control_times</span><span class="p">,</span> <span class="mf">4200.0</span><span class="p">)</span>
+<span class="n">shifted_times</span> <span class="o">=</span> <span class="n">control_times</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">shifted_times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.01</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">is_spectrally_eligible</span><span class="p">(</span><span class="n">control_values</span><span class="p">,</span> <span class="n">shifted_times</span><span class="p">,</span> <span class="mf">4200.0</span><span class="p">)</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_windows</span><span class="p">):</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">k</span> <span class="o">*</span> <span class="n">WINDOW_S</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">WINDOW_S</span>
+    <span class="n">segment</span> <span class="o">=</span> <span class="n">velocity</span><span class="p">[</span><span class="n">k</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span><span class="p">:(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span><span class="p">]</span>
+    <span class="n">segment_times</span> <span class="o">=</span> <span class="n">t_all</span><span class="p">[</span><span class="n">k</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span><span class="p">:(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">N_PER_WINDOW</span><span class="p">]</span>
+    <span class="n">spectral_ok</span> <span class="o">=</span> <span class="n">is_spectrally_eligible</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">segment_times</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">spectral_ok</span><span class="p">:</span>
+        <span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span> <span class="o">=</span> <span class="n">welch_psd</span><span class="p">(</span><span class="n">segment</span><span class="p">)</span>
+        <span class="n">rms</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">band_rms</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">df_hz</span><span class="p">,</span> <span class="n">band</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">band</span> <span class="ow">in</span> <span class="n">BANDS_HZ</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">window_state</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">known_intervals</span><span class="p">,</span> <span class="n">active_intervals</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;centre_s&quot;</span><span class="p">:</span> <span class="n">centres_s</span><span class="p">[</span><span class="n">k</span><span class="p">],</span>
+            <span class="s2">&quot;spectral_ok&quot;</span><span class="p">:</span> <span class="n">spectral_ok</span><span class="p">,</span>
+            <span class="s2">&quot;low_rms&quot;</span><span class="p">:</span> <span class="n">rms</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+            <span class="s2">&quot;high_rms&quot;</span><span class="p">:</span> <span class="n">rms</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;high&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+            <span class="s2">&quot;wave_m&quot;</span><span class="p">:</span> <span class="n">matched_wave</span><span class="p">(</span><span class="n">centres_s</span><span class="p">[</span><span class="n">k</span><span class="p">]),</span>
+            <span class="o">**</span><span class="n">state</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;window </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">start</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">end</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">) s: spectral=</span><span class="si">{</span><span class="s1">&#39;ok&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">spectral_ok</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;excluded&#39;</span><span class="si">}</span><span class="s2">, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;low=</span><span class="si">{</span><span class="n">rows</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s1">&#39;low_rms&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> m/s, high=</span><span class="si">{</span><span class="n">rows</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s1">&#39;high_rms&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> m/s, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;wave=</span><span class="si">{</span><span class="n">rows</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s1">&#39;wave_m&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> m, known=</span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;known_fraction&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;observing=</span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;observing_fraction&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">wave_times_s</span><span class="p">,</span> <span class="n">wave_values_m</span><span class="p">,</span> <span class="n">facecolors</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">edgecolors</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;raw wave samples&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">centres_s</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;wave_m&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;matched value at window centre&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;wave height [m]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Synthetic wave height (open: raw samples; filled: unique centre matches)&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">centres_s</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;low_rms&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="s2">&quot;o-&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;low band [0.06, 0.12) Hz&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">centres_s</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;high_rms&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="s2">&quot;s--&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:orange&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;high band [0.15, 0.27) Hz&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;band RMS [m/s]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Velocity band RMS (gap at window 5: non-finite sample)&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">merge_intervals</span><span class="p">(</span><span class="n">known_intervals</span><span class="p">):</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">solid_capstyle</span><span class="o">=</span><span class="s2">&quot;butt&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">merge_intervals</span><span class="p">(</span><span class="n">active_intervals</span><span class="p">):</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:green&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">solid_capstyle</span><span class="o">=</span><span class="s2">&quot;butt&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">overlap_intervals</span><span class="p">(</span><span class="n">active_intervals</span><span class="p">,</span> <span class="n">known_intervals</span><span class="p">):</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:green&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">solid_capstyle</span><span class="o">=</span><span class="s2">&quot;butt&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;known&quot;</span><span class="p">])</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.6</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">total_s</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;elapsed time [s]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Known and active intervals&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>window 0 [0, 600) s: spectral=ok, low=1.498e-06 m/s, high=5.416e-07 m/s, wave=2.132 m, known=1.00, observing=1.00
+window 1 [600, 1200) s: spectral=ok, low=1.377e-06 m/s, high=4.735e-07 m/s, wave=1.965 m, known=1.00, observing=1.00
+window 2 [1200, 1800) s: spectral=ok, low=1.296e-06 m/s, high=3.733e-07 m/s, wave=1.833 m, known=0.50, observing=0.00
+window 3 [1800, 2400) s: spectral=ok, low=1.004e-06 m/s, high=3.077e-07 m/s, wave=nan m, known=1.00, observing=1.00
+window 4 [2400, 3000) s: spectral=ok, low=3.866e-07 m/s, high=3.088e-07 m/s, wave=0.548 m, known=1.00, observing=0.50
+window 5 [3000, 3600) s: spectral=excluded, low=nan m/s, high=nan m/s, wave=1.264 m, known=1.00, observing=0.50
+window 6 [3600, 4200) s: spectral=ok, low=1.498e-06 m/s, high=4.726e-07 m/s, wave=nan m, known=0.50, observing=1.00
+window 7 [4200, 4800) s: spectral=ok, low=1.377e-06 m/s, high=5.411e-07 m/s, wave=1.916 m, known=1.00, observing=0.50
+</pre></div>
+</div>
+<img alt="../../_images/3973f75ba7ac16834bef3e452a879d08464762dd2472120108f8a5a5b8f63884.png" src="../../_images/3973f75ba7ac16834bef3e452a879d08464762dd2472120108f8a5a5b8f63884.png" />
+</div>
+</div>
+</section>
+<section id="reading-the-result">
+<h2>結果の読み方<a class="headerlink" href="#reading-the-result" title="Link to this heading">#</a></h2>
+<p>対照図では、各純音は自帯域で<span class="math notranslate nohighlight">\(A/\sqrt{2}\)</span>を返し、他帯域ではその<span class="math notranslate nohighlight">\(10^{-8}\)</span>未満であり、混合対の一成分を2倍にすると自帯域のみが2倍になります。時刻合わせ図では、3種類の欠測は独立しています。窓5は地動速度標本が1つ非有限であるため帯域RMSがなく、波高マッチと状態割合は残ります。窓3は帯域RMSを持ちますが波高マッチがありません（中心から60 s以内に標本がない）。窓6も帯域RMSはありますが波高マッチがありません（許容幅内に標本が2つある）。太い緑は既知区間内の稼働時間であり、観測割合に寄与する部分です。細い緑の継続部は既知区間外の稼働時間であり、寄与しません。実測データでこのワークフローを再利用する場合は、生の波高時刻、地動速度標本格子、状態区間を別々の入力として保持し、帯域を比較する前に同じ適格性とマッチング規則を適用してください。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="case_acoustic_rt60.html"
+       title="前のページ">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">前へ</p>
+        <p class="prev-next-title">合成インパルス応答からの RT60: 圧力二乗の後方積分</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../reference/index.html"
+       title="次ページ">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">次へ</p>
+        <p class="prev-next-title">リファレンス</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> このページでは
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">設定</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interval-hand-checks">区間の手計算</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-alignment-on-synthetic-data">合成データの時刻合わせ</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-the-result">結果の読み方</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/how-to/case-studies/case_wave_microseism_status.ipynb">
+      <i class="fa-solid fa-file-lines"></i> ソースコードを表示
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, GWexpy Developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3 を使用して作成されました。
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0 で構築されています。
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
