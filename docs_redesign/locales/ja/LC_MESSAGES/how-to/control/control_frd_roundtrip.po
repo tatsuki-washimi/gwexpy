@@ -68,8 +68,10 @@ msgstr "角周波数（$2\\pi$）関係を検証しながら、`control.frd` と
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:10011
 #: 300cd171d1d24fb9ac1edd2b1df185f5
-msgid "Perform 4 SISO round-trip conversions and verify exact complex recovery."
-msgstr "4組の SISO 往復変換を実行し、厳密な複素復元精度を検証します。"
+msgid ""
+"Perform 4 SISO round-trip conversions, comparing the round-trip samples "
+"against the stated numerical tolerance."
+msgstr "4組の SISO 往復変換を実行し、往復サンプルを明示された数値許容差と比較します。"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:10012
 #: 03e6eaf2a65b48efa7ab858e46848db8
@@ -118,10 +120,15 @@ msgid ""
 "Magnitude is plotted on a linear amplitude scale with each pair's unit, "
 "using the checked returned Hz grid. Phase is the principal value in "
 "degrees, from `np.angle(..., deg=True)`, and the dashed model trace is "
-"drawn above the simulated response."
+"drawn above the simulated response. In this synthetic fixture, the "
+"DISP/FORCE resonance moved from 5.0 Hz in the model to 5.1 Hz in the "
+"simulated response, so the strongest magnitude-ratio and principal "
+"phase differences occur near 5.1 Hz. The other three Bode pairs "
+"nearly overlap."
 msgstr ""
 "振幅は各対の単位付きで線形スケールに描画し、検査済みの返却Hzグリッドを使用します。"
 "位相は `np.angle(..., deg=True)` による度の主値とし、破線のモデルを模擬応答の前面に描画します。"
+"この合成フィクスチャでは、DISP/FORCE の共振がモデルでは 5.0 Hz、模擬応答では 5.1 Hz に移動しているため、振幅比と主値位相差が最も大きくなるのは 5.1 Hz 付近です。他の3つのボード線図の対はほぼ重なっています。"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:100002
 #: fab1943f09b749f4993b6df6c5de0d34
