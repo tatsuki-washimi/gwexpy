@@ -133,12 +133,12 @@ msgstr ""
 "`percentile_factor=2.6` と一致します。"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:120002
-#: a5ef37e02f5f495c88f5c6ae28fd325d
+#: 999133b30da4408883fabb226657bbae
 msgid "4. Project the background witness onto the target"
 msgstr "4\\. 背景 witness を target へ投影する"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:120004
-#: dbfd8eb254dd464aaf6c73f8d3c3ce4d
+#: 06554f52072c4cf19140c5a801d785f7
 msgid ""
 "On the returned grid of the first `result` (2.0 s Hann Welch segments, no"
 " overlap, 0.5 Hz spacing), multiply each coupling function by the "
@@ -158,7 +158,7 @@ msgstr ""
 "`sqrt(psd_target_bkg)` を同じ軸に示します。"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:120006
-#: fc54e16282714c3fa5cedabaf2376bea
+#: c2019f4e48c345a1990634ceae57cd59
 msgid ""
 "A bin receives an upper-limit value only when all of the following hold "
 "for this first result: the witness injection PSD passes the default "
@@ -174,30 +174,29 @@ msgid ""
 " on valid bins, with gaps left unconnected, and sparse upper-limit bins "
 "are additionally marked point by point."
 msgstr ""
-"binが上限値を受け取るのは、この最初の `result` で次のすべてを満たす場合です。witness injection PSD "
-"が默仟のwitness テスト（背景 PSD の25倍超）を通り、witness 超過 `psd_witness_inj - "
-"psd_witness_bkg` が有限で正であり、target injection PSD が默仟のtarget テスト（背景 PSD "
-"の4倍超）を通らず、target しきい値 PSD（target 背景 PSD の4倍）が target 背景 PSD "
+"bin が上限値を受け取るのは、この最初の `result` で次のすべてを満たす場合です。witness injection PSD "
+"が既定のwitness テスト（背景 PSD の 25 倍超）を通り、witness 超過 `psd_witness_inj - "
+"psd_witness_bkg` が有限で正であり、target injection PSD が既定のtarget テスト（背景 PSD の 4 "
+"倍超）を通らず、target しきい値 PSD（target 背景 PSD の 4 倍）が target 背景 PSD "
 "を有限で正の量だけ上回る場合です。下のセルはこの条件を格納された PSD から正確に導出し、有限で正の `cf_ul` bin "
 "を再現し、valid bin と重ならないことを検証してから、対数軸に必要な正の周波数／正の ASD のマスクを適用します。推定曲線も同様に "
-"valid bin でのみ描画し、欠温部は結ばず、まばらな上限 bin は点ごとにも标記します。"
+"valid bin でのみ描画し、欠落部を結ばず、まばらに分布する上限 bin も点で示します。"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:120008
-#: 05f66e97fc1a4acf917f5125e9ddd742
-#, python-format
+#: 1dd583d255cb444fa97815cc9c1ac8f4
 msgid ""
 "Read the estimated curve against the dashed known synthetic projection: "
 "on the valid bins of this fixture the printed median estimated/known "
-"ratio is 0.998, with a central 16–84% range of 0.932–1.065, so the "
-"estimate recovers the known scaling up to the bin-to-bin scatter of this "
-"synthetic record. The upper-limit curve is a conditional bound under the "
-"thresholds above, not a detection. The aggregate target ASD is shown for "
-"scale only: projecting the background witness does not subtract it from "
+"ratio is 0.998, with 16th and 84th percentiles of 0.932 and 1.065, so the"
+" estimate recovers the known scaling up to the bin-to-bin scatter of this"
+" synthetic record. The upper-limit curve is a conditional bound under the"
+" thresholds above, not a detection. The aggregate target ASD is shown for"
+" scale only: projecting the background witness does not subtract it from "
 "the target, whose background also contains the model detector background "
 "and finite-sample cross terms."
 msgstr ""
-"推定曲線を破線の既知の合成投影と比較します。この fixture の valid bin "
-"では、出力される推定／既知の比の中央値は0.998、中央16–84% 範囲は0.932–1.065 "
-"で、推定はこの合成記録のbinごとのばらつきの範囲内で既知のスケーリングを再現します。上限曲線は上記のしきい値の下での条件付き上限であり、検出ではありません。集約した"
-" target ASD は大きさの目安として示しているだけです。背景 witness を投影しても target "
+"推定曲線を破線の既知の合成投影と比較します。この fixture の valid bin では、出力される推定／既知の比の中央値は 0.998 "
+"で、16 パーセンタイルは 0.932、84 パーセンタイルは 1.065 です。推定はこの合成記録のbin "
+"ごとのばらつきの範囲内で既知のスケーリングを再現します。上限曲線は上記のしきい値の下での条件付き上限であり、検出ではありません。集約した "
+"target ASD は大きさの目安として示しているだけです。背景 witness を投影しても target "
 "から差し引くことにはなりません。target の背景にはモデル検出器背景と有限標本の交差項も含まれます。"
