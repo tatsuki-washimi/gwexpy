@@ -133,6 +133,27 @@ def test_affine_origin_step_float64_rebuild_monotonicity_regression():
     assert _representation_error(values, representation) <= _floor(values)
 
 
+def test_affine_origin_step_exact_only_tight_grid():
+    # Exact reconstruction at a cadence below 4*floor whose first
+    # interval is not the exact cadence: neither the old guard nor any
+    # approximate cadence accepts it, but the tolerance-0 upper search
+    # finds a cadence that rebuilds the axis exactly.
+    origin = 1e9
+    q = np.spacing(origin)
+    values = origin + np.arange(5) * (149 * q / 128)
+    np.testing.assert_array_equal((values - origin) / q, [0, 1, 2, 3, 5])
+    assert not affine_representable_axis(values)
+
+    representation = _affine_origin_step(values)
+    assert representation is not None
+    found_origin, cadence = representation
+    assert found_origin == origin
+    assert cadence > 0
+    np.testing.assert_array_equal(
+        found_origin + np.arange(values.size, dtype=float) * cadence, values
+    )
+
+
 def test_affine_origin_step_overflow_under_strict_errstate():
     # Internal overflow/invalid results are suppressed so the intended
     # rejection is returned even under a strict floating-point state.
@@ -171,12 +192,18 @@ def test_affine_origin_step_exact_tight_grid_at_high_origin():
     assert _floor(values) >= 0.25 * step
     assert _affine_origin_step(values) == (origin, step)
 
-    # The same cadence with an approximate (non-exact) reconstruction
-    # remains unrepresentable under the guard.
+    # Perturbing the last sample by 1 ULP breaks the original cadence,
+    # but a tolerance-0 exact cadence rebuilds the perturbed axis
+    # exactly, so it is accepted (exactly, not approximately).
     perturbed = values.copy()
     perturbed[-1] += np.spacing(perturbed[-1])
     assert not affine_representable_axis(perturbed)
-    assert _affine_origin_step(perturbed) is None
+    representation = _affine_origin_step(perturbed)
+    assert representation is not None
+    found_origin, cadence = representation
+    np.testing.assert_array_equal(
+        found_origin + np.arange(perturbed.size, dtype=float) * cadence, perturbed
+    )
 
 
 def test_affine_origin_step_two_point_overflow_is_not_representable():
