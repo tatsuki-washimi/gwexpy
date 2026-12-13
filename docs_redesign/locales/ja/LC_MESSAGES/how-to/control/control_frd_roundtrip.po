@@ -16,8 +16,8 @@ msgstr ""
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:10002
 #: f8ad1ecbdfa94bfabb17d353a26e19c9
-msgid "Compare Control Models with Measured Frequency Responses"
-msgstr "制御モデルと実測周波数応答を比較する"
+msgid "Compare Control Models with Synthetic Frequency Responses"
+msgstr "制御モデルと合成周波数応答を比較する"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:10004
 #: aad4ddc7b4374a26a8bcea9994a1a793
@@ -79,9 +79,9 @@ msgstr "位相ラッピングの処理、置換テスト、およびゼロ近傍
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:10014
 #: 34c1a63ef52a4aa0947f0f58c23b94d6
 msgid ""
-"**Data type**: Simulated MIMO measurement and control transfer function model"
+"**Data type**: Synthetic MIMO responses and a control transfer function model"
 " (300 frequency bins)."
-msgstr "**データ種別**: シミュレーションされた MIMO 測定および制御伝達関数モデル（300周波数ビン）。"
+msgstr "**データ種別**: 合成 MIMO 応答と制御伝達関数モデル（300周波数ビン）。"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:20002
 #: 67199281447b4fc199baf2edccfdd734
@@ -98,15 +98,35 @@ msgstr "物理I/O契約とモデル構築"
 msgid "Interop: Angular Frequency Contract and SISO Round-Trip"
 msgstr "相互運用：角周波数契約とSISO往復変換"
 
+#: docs_redesign/how-to/control/control_frd_roundtrip.ipynb
+msgid ""
+"The pair unit and name are assigned explicitly on each `FrequencySeries` "
+"before export to `control.FRD` and again after reimport; the metadata "
+"check compares those actual `.name` and `.unit` values at both stages."
+msgstr ""
+"対の単位と名前は、`control.FRD` への出力前に各 `FrequencySeries` に明示的に割り当て、"
+"再入力後にも再度割り当てます。メタデータ検査では、両段階の実際の `.name` と `.unit` "
+"を比較します。"
+
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:80002
 #: b7d1b71ad85344f19956c758ab5c09ef
-msgid "Bode Comparison: Model vs Simulated Measurement"
-msgstr "ボード線図比較：モデルと模擬測定"
+msgid "Bode Comparison: Model vs Simulated Response"
+msgstr "ボード線図比較：モデルと模擬応答"
+
+#: docs_redesign/how-to/control/control_frd_roundtrip.ipynb
+msgid ""
+"Magnitude is plotted on a linear amplitude scale with each pair's unit, "
+"using the checked returned Hz grid. Phase is the principal value in "
+"degrees, from `np.angle(..., deg=True)`, and the dashed model trace is "
+"drawn above the simulated response."
+msgstr ""
+"振幅は各対の単位付きで線形スケールに描画し、検査済みの返却Hzグリッドを使用します。"
+"位相は `np.angle(..., deg=True)` による度の主値とし、破線のモデルを模擬応答の前面に描画します。"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:100002
 #: fab1943f09b749f4993b6df6c5de0d34
 msgid "Permutation, Phase Wrapping, and Zero Masking Checks"
-msgstr "並べ替え・位相アンラップ・ゼロ近傍マスク検査"
+msgstr "並べ替え・位相ラッピング・ゼロ近傍マスク検査"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/control/control_frd_roundtrip.ipynb:120002
 #: a81170c25f5344edb09506231405b394
