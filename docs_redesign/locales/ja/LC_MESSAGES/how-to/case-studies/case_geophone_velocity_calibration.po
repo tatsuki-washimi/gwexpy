@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 23:08+0900\n"
-"PO-Revision-Date: 2026-12-13 23:08+0900\n"
+"POT-Creation-Date: 2026-12-13 23:17+0900\n"
+"PO-Revision-Date: 2026-12-13 23:18+0900\n"
 "Last-Translator: GWexpy Developers\n"
 "Language: ja\n"
 "Language-Team: Japanese\n"
@@ -19,12 +19,12 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:10002
-#: b76f31a7cb7a47a588fe1ef5ca495c51
+#: 22b361379d31415593e0b3273884b698
 msgid "Case Study: Geophone Velocity Recovery in a Finite Band"
 msgstr "実例: 有限帯域でのジオフォン速度復元"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:10004
-#: 9addf5f688ee497e911a353864bd2358
+#: 93f12365297d43e38760ef3168465b10
 msgid ""
 "This synthetic, illustrative case uses newly synthesized ground velocity "
 "and geophone output voltage only. A declared second-order response is "
@@ -35,7 +35,7 @@ msgstr ""
 " Hzと16 Hzで比べます。"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:10006
-#: 1dfdb2c86dba4a2bb9b49b1babaf7bc6
+#: f265235dd03d4fa8ab580b19c2fce2da
 #, python-brace-format
 msgid ""
 "The housing velocity is denoted by $v$, in m/s, and the output voltage by"
@@ -47,12 +47,12 @@ msgstr ""
 "\\mathrm{V/(m/s)}$、固有周波数は$f_0 = 5$ Hz、減衰比は$\\zeta = 0.72$です。"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:20002
-#: 253e0b28c474476dbd200140f2fdd73f
+#: 3c836ada7dae4b67b0c1dc5f61f3eb11
 msgid "Setup and predeclared fixture"
 msgstr "準備と事前固定したフィクスチャ"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:20004
-#: c54f140207a14e38b24dabfc0cacded8
+#: 1f846be84211459d8b13384478d9ca61
 msgid ""
 "The record is periodic and every tone lies exactly on a Fourier bin, so "
 "no window is applied and no spectral leakage is introduced by the "
@@ -60,42 +60,42 @@ msgid ""
 msgstr "記録は周期的で、すべてのトーンがフーリエビンに正確に一致するため、窓関数は適用せず、フィクスチャによるスペクトル漏れは生じません。事前固定量は次のとおりです。"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 690c158e98814bd6a8e99dff061e8604
+#: b426fc4bf07a49d2af72ddd263b2b1fe
 msgid "Quantity"
 msgstr "量"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 89ae96a624404313bc1cf5f0a8f4c017
+#: 9edb66d281fa43b9b8a94ff3b6d03a8d
 msgid "Predeclared value"
 msgstr "事前固定値"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: d15c9d8ff65e4cf59f117fc90602721f
+#: 2d42ca33a3394be48d6156edfb80418a
 msgid "Duration and samples"
 msgstr "持続時間と標本数"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 19a34821d3ea47d2baea8b110c850bda
+#: 9128694e7f6148ecb1a50fa64e034012
 msgid "16 s, 256 Hz, 4096 samples"
 msgstr "16秒、256 Hz、4096標本"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 79de15afde61409bb43468d2bbf5bad7
+#: 276179756b6140299ae396303123f888
 msgid "Sensitivity, natural frequency, damping"
 msgstr "感度、固有周波数、減衰"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 65a3ad0771c9414b95c5183af48d6d46
+#: 71d6addc8337478695958a88b6c7d31f
 msgid "$G = 18$ V/(m/s), $f_0 = 5$ Hz, $\\zeta = 0.72$"
 msgstr "$G = 18$ V/(m/s)、$f_0 = 5$ Hz、$\\zeta = 0.72$"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: d1b389c21359465faaf02662b5585740
+#: 9c77fdf1555746dc9d650689915a5cfe
 msgid "True velocity tones (frequency, peak amplitude, phase)"
 msgstr "真の速度トーン（周波数、ピーク振幅、位相）"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 236a1c58452048b78a7fe7d517575c42
+#: 3c0e7d1295cb4072ac291715084f4d5a
 #, python-brace-format
 msgid ""
 "1 Hz, $8\\times10^{-7}$ m/s, 0.4 rad; 8 Hz, $4\\times10^{-7}$ m/s, $-0.8$"
@@ -107,32 +107,32 @@ msgstr ""
 "m/s、$-2.1$ rad"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: d631ef5015e742049fb4288f61b53f09
+#: efc23f4da7014b38ad62421de6b1beb7
 msgid "Adopted band"
 msgstr "採用帯域"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 68d5b1f7025d4fe186df2de1e46bd9c1
+#: 44796321e75b4328827115c51197141f
 msgid "$[4, 48)$ Hz, Fourier bins 64 to 767 inclusive"
 msgstr "$[4, 48)$ Hz、フーリエビン64から767まで"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 5af4703775fd43dab8cbf57e26f1e30e
+#: 30920596821f47e292e2d5a16385cd7c
 msgid "Band-limited reference"
 msgstr "帯域制限済み参照"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: a992b39d594641919af3c1c2e0d2ffc0
+#: f902dd3f82ef4932b54869a7b374b490
 msgid "Directly synthesized 8, 16, and 32 Hz tones only"
 msgstr "直接合成した8 Hz、16 Hz、32 Hzトーンのみ"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 0f26aade595b4ca6b0f774aac3776950
+#: cdd3b1ed63954c99ad9a46a0436510d4
 msgid "Disturbance voltage amplitude"
 msgstr "妨害電圧振幅"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: b4265e4765d5484998d65ade82074783
+#: 1ea402e765ad470d9783db82cc3729db
 #, python-brace-format
 msgid ""
 "$10^{-6}$ V peak at each of 0.5 Hz (phase 0.9 rad) and 16 Hz (phase "
@@ -140,17 +140,17 @@ msgid ""
 msgstr "0.5 Hz（位相0.9 rad）と16 Hz（位相$-1.4$ rad）でそれぞれピーク$10^{-6}$ V"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: 3c6243b3560b4bb2afac8541d3ae1792
+#: 889c4d47d28d447ca728c6f0f165b9c3
 msgid "Clean recovery tolerance"
 msgstr "無雑音復元の許容誤差"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb
-#: f009afabdfb24c44bbd4aca0e347284e
+#: ba4b513227c34a1bbfe771a3d06b62e9
 msgid "`atol=1e-12` m/s, `rtol=2e-12` against the band-limited reference"
 msgstr "帯域制限済み参照に対して`atol=1e-12` m/s、`rtol=2e-12`"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:20016
-#: 4a93997010aa44919c5f7cc8dd969b90
+#: 18e96b9ccf654f4a8e682efb3dee3cf3
 msgid ""
 "The Fourier convention in this case is fixed before any result is "
 "examined: NumPy `rfft` is the forward transform with no normalization, "
@@ -162,24 +162,24 @@ msgstr ""
 " = 0.0625$ Hzです。DCとNyquistの係数は実数であり、DCとNyquistに複素係数は割り当てません。"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40002
-#: 124aa072a117440db99c3ec5012be1cb
+#: 73fda6ab9d4742cdabe931b96fa4d726
 msgid "Declared second-order model"
 msgstr "宣言する2次モデル"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40004
-#: 5a1aeffcd043464c80ff33a4abefbeb1
+#: 06bce5d7631d4702956440d40a845ecf
 msgid ""
 "Let $y$ be the housing displacement and $x$ the displacement of the "
 "inertial mass relative to the housing. The declared equation of motion is"
 msgstr "$y$を筐体変位、$x$を筐体に対する慣性質量の相対変位とします。宣言する運動方程式は次のとおりです。"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40006
-#: a9b15361aa2c4ec5b8c281a47626db36
+#: c8ec0734934242c3926db70b88259750
 msgid "x'' + 2\\zeta\\omega_0 x' + \\omega_0^2 x = -y''."
 msgstr "x'' + 2\\zeta\\omega_0 x' + \\omega_0^2 x = -y''."
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40008
-#: 388cad6fdba44bb3a9db4c30b0c3abc0
+#: 54a0dbbbb2e944a5be9714c86353e901
 #, python-brace-format
 msgid ""
 "The electrical polarity is declared as output voltage $V = -G x'$. With "
@@ -191,7 +191,7 @@ msgstr ""
 "+i\\,2\\pi f$を用いると、速度から電圧への応答$H = V/v$は次のようになります。"
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40010
-#: 92374f4e558f4ee4aa020458825256cb
+#: 41a92da14abf4cf3adcf1ee6ad668ba8
 #, python-brace-format
 msgid ""
 "H(s) = \\frac{V}{v} = G\\,\\frac{s^2}{s^2 + 2\\zeta\\omega_0 s + "
@@ -201,7 +201,7 @@ msgstr ""
 "\\omega_0^2}."
 
 #: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40012
-#: e4bd19648113418cb2945b57f4fde54d
+#: 9577ba11e9ad4e488394bae8b874f103
 msgid ""
 "Three limits can be checked analytically before any synthesis. At DC the "
 "response is zero. At sufficiently high frequency the amplitude approaches"
@@ -212,24 +212,8 @@ msgstr ""
 "合成する前に解析的に3つの極限を確認できます。DCでは応答はゼロです。十分高い周波数では振幅は$G$に近づきます。$f_0$では振幅は$G/(2\\zeta)"
 " = 12.5$ V/(m/s)、主値位相は$+90$度です。DCでは応答が正確にゼロであるため位相は未定義であり、DC位相の値は断定しません。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:60002
-#: 1a6133b584364852804521f086b3aff4
-#, python-brace-format
-msgid ""
-"Figure 1 shows the declared response. The grey band is the only interval "
-"divided out later; below it, the amplitude falls below $10^{-2}$ V/(m/s) "
-"(logarithmic axis, DC omitted)."
-msgstr ""
-"図1は宣言した応答を示します。灰色帯域だけが後で除算する区間です。その下では振幅は$10^{-2}$ "
-"V/(m/s)を下回ります（対数軸、DCは省略）。"
-
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70002
-#: 7f7c6192e08042dc814e2872110bd449
-msgid "Voltage synthesis and an independent time-domain oracle"
-msgstr "電圧合成と独立な時間領域オラクル"
-
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70004
-#: 52911b16baf24db693165dd154255bad
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40014
+#: 3545f25512e24784a6bf93a0620cda16
 msgid ""
 "The primary voltage is built in the frequency domain: the true velocity "
 "is transformed with `rfft`, multiplied by $H(f)$ on the returned grid, "
@@ -239,8 +223,8 @@ msgid ""
 "Nyquist."
 msgstr "主たる電圧は周波数領域で作ります。真の速度を`rfft`で変換し、返却格子上で$H(f)$を掛け、`irfft`で戻します。DC係数は解析値どおりゼロに設定し、Nyquist係数は`rfft`係数として実数に保ちます。DCとNyquistにトーンは置きません。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70006
-#: 682751c71de840cebec7877951b3e279
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:40016
+#: 32a81a8c9ad74c02b8d452b295705533
 msgid ""
 "The oracle does not call that response function. For each velocity tone "
 "it forms the real and imaginary parts of the denominator "
@@ -253,13 +237,28 @@ msgstr ""
 "オラクルはこの応答関数を呼びません。各速度トーンについて、分母$\\omega_0^2-\\omega^2 + "
 "i\\,2\\zeta\\omega_0\\omega$の実部と虚部を別々に作り、$s^2$に由来する分子$-\\omega^2$と組み合わせて、符号付き電圧トーンを時間領域で直接合成します。2つの構成の一致は、スペクトル乗算と極性の符号の両方を確認します。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:90002
-#: 0caf4cc6a78941e7b9a25eca5fc3778b
-msgid "Band-limited recovery"
-msgstr "帯域制限による復元"
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:60002
+#: 80119e77f7494ad281f4d63e7f926121
+#, python-brace-format
+msgid ""
+"Figure 1 shows the declared response (top two panels) and the signed "
+"voltage check (bottom panel). The grey band is the only interval divided "
+"out later; below it, the amplitude falls below $10^{-2}$ V/(m/s) "
+"(logarithmic axis, DC omitted). In the bottom panel the primary "
+"frequency-domain voltage and the independent time-domain oracle have the "
+"same sign and overlay over the first 0.5 s."
+msgstr ""
+"図1は宣言した応答（上位2パネル）と符号付き電圧の確認（下位パネル）を示します。灰色帯域だけが後で除算する区間です。その下では振幅は$10^{-2}$"
+" "
+"V/(m/s)を下回ります（対数軸、DCは省略）。下位パネルでは、周波数領域の主たる電圧と独立な時間領域オラクルが同じ符号を持ち、最初の0.5秒で重なります。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:90004
-#: c83817b5f6ce409bb44906aedab2e3f8
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70002
+#: 36422d1df0214ecaa0412e98714e6c20
+msgid "Band-limited recovery and equal-voltage disturbance challenge"
+msgstr "帯域制限による復元と等電圧妨害チャレンジ"
+
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70004
+#: e675763b7d8240d68842bf35c20efe65
 msgid ""
 "Recovery divides the voltage spectrum by $H(f)$ only where the mask is "
 "true. The adopted mask is $[4, 48)$ Hz: bins 64 through 767 inclusive on "
@@ -275,13 +274,8 @@ msgstr ""
 "Hz、16 Hz、32 Hzトーンから直接合成した帯域制限済み参照と比較します。このフィクスチャでは1 "
 "Hzトーンは採用帯域外にあり、復元したとは主張しません。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:110002
-#: 9af98226a49a4fcc87d0ad3cd9def5e5
-msgid "Equal-voltage disturbance challenge"
-msgstr "等電圧妨害チャレンジ"
-
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:110004
-#: c71a318086264b62be5396cda51b1b35
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70006
+#: 824ff66696d14464a1ff34113c847a98
 #, python-brace-format
 msgid ""
 "Two disturbances with the same peak voltage amplitude, $10^{-6}$ V, are "
@@ -293,8 +287,8 @@ msgstr ""
 "ピーク電圧振幅が同じ$10^{-6}$ Vの妨害を2つ加えます。1つは0.5 Hz、もう1つは16 "
 "Hzです。これらはセンサー信号とは別個であるため、まず妨害を受けた復元記録から無雑音の復元記録を差し引いて分離します。同等には時間領域で独立に合成できます。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:110006
-#: 85f1a23d96d244c4ac131aa77f4c060e
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:70008
+#: eee9569498924565922ffa044e184eef
 #, python-brace-format
 msgid ""
 "The 0.5 Hz disturbance lies outside the adopted band. Band-limited "
@@ -312,26 +306,29 @@ msgstr ""
 "Hz妨害を仮に除算すると、その速度振幅は因子$|H(16\\ \\mathrm{Hz})|/|H(0.5\\ "
 "\\mathrm{Hz})|$だけ16 Hz妨害の速度振幅を上回ります。この仮定的比率は数値で確認しますが、採用する復元の一部ではありません。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:130002
-#: 4053e3b9c060471f9b3bb22645f96378
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:90002
+#: 55f9c440ea1e4a3682fe5cd7ebdb47e2
 msgid ""
 "Figure 2 shows the first 2 s of the 16 s record. In the top panel the "
 "clean recovered velocity overlays the band-limited reference. In the "
-"bottom panel the clean residual is at zero on this scale, while the "
+"middle panel the clean residual is at zero on this scale, while the "
 "challenged finite-band residual is the recovered 16 Hz disturbance tone. "
-"The excluded 0.5 Hz disturbance does not appear in the finite-band "
-"residual."
+"The bottom panel shows the omitted true velocity, the full record minus "
+"the band-limited reference (the 1 Hz tone in this fixture, outside the "
+"adopted band); the excluded 0.5 Hz disturbance does not appear in the "
+"finite-band residual."
 msgstr ""
-"図2は16秒記録のうち最初の2秒を示します。上段では無雑音の復元速度が帯域制限済み参照に重なります。下段では無雑音残差がこの尺度でゼロにあり、妨害を受けた帯域有限残差は復元された16"
-" Hz妨害トーンです。除外された0.5 Hz妨害は帯域有限残差に現れません。"
+"図2は16秒記録のうち最初の2秒を示します。上段では無雑音の復元速度が帯域制限済み参照に重なります。中段では無雑音残差がこの尺度でゼロにあり、妨害を受けた帯域有限残差は復元された16"
+" Hz妨害トーンです。下段は省略された真の速度、すなわち完全な記録から帯域制限済み参照を差し引いたもの（このフィクスチャでは採用帯域外の1 "
+"Hzトーン）を示します。除外された0.5 Hz妨害は帯域有限残差に現れません。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:140002
-#: 5b65f19a45434125b687fe48f7c05a03
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:100002
+#: cdc4f0025371412caeb3b0daf5bdbead
 msgid "Reading the result"
 msgstr "結果の読み方"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:140004
-#: 3cdcc386425f41df863c8fd21c08364c
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:100004
+#: 615431272f6840f19762648d4b9772cd
 msgid ""
 "Within this synthetic fixture, the clean record is recovered to the "
 "declared tolerance because the record is periodic, the tones sit exactly "
@@ -340,8 +337,8 @@ msgid ""
 "rule for this fixture."
 msgstr "この合成フィクスチャでは、記録が周期的で、トーンがフーリエビンに正確に一致し、応答が正確に既知で、雑音がないため、無雑音記録は宣言した許容誤差で復元されます。この確認は、このフィクスチャにおける宣言モデルの演算とマスキング規則を検証します。"
 
-#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:140006
-#: 2db869fe3c3c457daf07c46f6c8bc2de
+#: ../../how-to/case-studies/case_geophone_velocity_calibration.ipynb:100006
+#: 62fde5dc6b1a49219bcc93d5b4fa422b
 msgid ""
 "The conclusions are bounded to this fixture. Inside $[4, 48)$ Hz the "
 "division recovers the band-limited tones, the 0.5 Hz disturbance is "
