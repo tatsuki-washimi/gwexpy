@@ -24,6 +24,9 @@ V024_PLAN_PATH = "docs/developers/plans/20260926_v0.2.4_release_plan.md"
 V024_REVIEW_EVIDENCE_PATH = (
     "docs/developers/plans/manifests/audit-manifest-v0.2.4-release-readiness.yaml"
 )
+UNRELATED_POST_RELEASE_AUDIT_PATH = (
+    "docs/developers/plans/manifests/audit-manifest-v0.2.10-post-release.yaml"
+)
 V023_EMPTY_REVIEW_EVIDENCE = """\
 review_evidence_json: |
   {
@@ -1175,3 +1178,87 @@ def test_v027_s_to_r_rejects_same_commit(tmp_path: Path):
 
     with pytest.raises(validator.ReleaseValidationError, match="distinct commits"):
         validator.validate_s_to_r(repo, reviewed, reviewed, expected_tag="v0.2.7")
+
+
+def _make_versioned_v2_s_to_r_repo(tmp_path: Path, repo_name: str, expected_tag: str):
+    validator = load_validator()
+    contracts = json.loads(CONTRACTS_PATH.read_text(encoding="utf-8"))
+    contract = contracts["releases"][expected_tag]
+    repo = tmp_path / repo_name
+    repo.mkdir(parents=True)
+    git(repo, "init", "-b", "main")
+    git(repo, "config", "user.name", "Release Test")
+    git(repo, "config", "user.email", "release-test@example.invalid")
+    plan = repo / contract["plan_path"]
+    evidence = repo / contract["review_evidence_path"]
+    unrelated = repo / UNRELATED_POST_RELEASE_AUDIT_PATH
+    plan.parent.mkdir(parents=True)
+    evidence.parent.mkdir(parents=True)
+    plan.write_text("- [ ] coordinator evidence\n", encoding="utf-8")
+    evidence.write_bytes(
+        validator._empty_v2_review_evidence_placeholder(
+            contract["review_evidence_schema"], contract["review_base_sha"]
+        )
+    )
+    unrelated.write_text("prior post-release audit: original\n", encoding="utf-8")
+    git(repo, "add", ".")
+    git(repo, "commit", "-m", "S")
+    reviewed = git(repo, "rev-parse", "HEAD")
+    return validator, repo, plan, evidence, unrelated, reviewed
+
+
+def _commit_versioned_v2_r(
+    repo: Path,
+    plan: Path,
+    evidence: Path,
+    unrelated: Path,
+    *,
+    include_unrelated: bool,
+) -> str:
+    plan.write_text("- [x] coordinator evidence\n", encoding="utf-8")
+    evidence.write_text(
+        'review_evidence_json: |\n  {"entries": []}\n', encoding="utf-8"
+    )
+    if include_unrelated:
+        unrelated.write_text("prior post-release audit: changed\n", encoding="utf-8")
+    git(repo, "add", ".")
+    git(repo, "commit", "-m", "R")
+    return git(repo, "rev-parse", "HEAD")
+
+
+def test_v0211_s_to_r_accepts_exact_approved_paths(tmp_path: Path):
+    validator, repo, plan, evidence, unrelated, reviewed = (
+        _make_versioned_v2_s_to_r_repo(tmp_path, "v0211-accepted", "v0.2.11")
+    )
+    source = _commit_versioned_v2_r(
+        repo, plan, evidence, unrelated, include_unrelated=False
+    )
+
+    validator.validate_s_to_r(repo, reviewed, source, expected_tag="v0.2.11")
+
+
+def test_v0211_s_to_r_rejects_unrelated_post_release_audit_manifest(tmp_path: Path):
+    validator, repo, plan, evidence, unrelated, reviewed = (
+        _make_versioned_v2_s_to_r_repo(tmp_path, "v0211-rejected", "v0.2.11")
+    )
+    source = _commit_versioned_v2_r(
+        repo, plan, evidence, unrelated, include_unrelated=True
+    )
+
+    with pytest.raises(
+        validator.ReleaseValidationError, match="outside coordinator audit paths"
+    ):
+        validator.validate_s_to_r(repo, reviewed, source, expected_tag="v0.2.11")
+
+
+def test_historical_v0210_s_to_r_still_excludes_post_release_audit_manifest(
+    tmp_path: Path,
+):
+    validator, repo, plan, evidence, unrelated, reviewed = (
+        _make_versioned_v2_s_to_r_repo(tmp_path, "v0210-historical", "v0.2.10")
+    )
+    source = _commit_versioned_v2_r(
+        repo, plan, evidence, unrelated, include_unrelated=True
+    )
+
+    validator.validate_s_to_r(repo, reviewed, source, expected_tag="v0.2.10")

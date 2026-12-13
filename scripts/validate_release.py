@@ -542,7 +542,10 @@ def validate_s_to_r(
         "--",
     )
     paths = _parse_git_name_only_paths(changed)
-    paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
+    # v0.2.11 allows only its exact contract paths; the historical blanket
+    # post-release exclusion must not admit another version's audit YAML.
+    if expected_tag != "v0.2.11":
+        paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
     contract = _release_contract(expected_tag)
     if expected_tag == "v0.2.3":
         _validate_v023_review_source_placeholder(
