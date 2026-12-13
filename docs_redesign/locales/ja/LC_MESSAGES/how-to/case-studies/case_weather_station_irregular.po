@@ -1,0 +1,383 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 18:26+0900\n"
+"PO-Revision-Date: 2026-12-13 18:26+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:10002
+#: c5ac41fcfc94471eb308d42d4e5b7f71
+msgid "Case Study: Comparing Two Weather Stations on Irregular Grids"
+msgstr "実例: 不規則な格子上の2つの気象観測点の比較"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:10004
+#: 7c8f5fda89e54859b53105c133021805
+#, python-brace-format
+msgid ""
+"This case compares two synthetic pressure records, station A and station "
+"B, on partly shared and partly station-only time grids over 12 elapsed "
+"days. Both records contain the same daily signal, $1013 + 2.5\\sin(2\\pi "
+"t/\\mathrm{day})$ hPa, and station B is offset by a true $+1.5$ hPa. The "
+"paired difference is **B minus A** throughout. The case shows exact-time "
+"pairing on the shared timestamps, the distribution of the paired "
+"differences, and a separate Lomb-Scargle periodogram for each station on "
+"its own finite samples."
+msgstr ""
+"このケースでは、12経過日にわたり、部分的に共通で部分的に観測点専用の時刻格子を持つ、2つの合成圧力記録（観測点Aと観測点B）を比較します。両記録には同じ日単位の信号$1013"
+" + 2.5\\sin(2\\pi t/\\mathrm{day})$ hPaが含まれ、観測点Bには真のオフセット$+1.5$ "
+"hPaが加わります。ペア差は一貫して**BからAを引いたもの**です。このケースでは、共通時刻での正確な時刻ペアリング、ペア差の分布"
+"、および各観測点の有限標本のみを用いた個別のLomb-Scargleピリオドグラムを示します。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:20002
+#: dc89a971b6df43c0b49b4dd778d5b48f
+msgid "Setup and predeclared fixture"
+msgstr "設定と事前固定されたフィクスチャ"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:20004
+#: f8141246314d44399a1441d2e66e8cc8
+msgid ""
+"The fixture is fixed before any result is examined. Times are exact "
+"integer elapsed seconds; days are used only to display the time axis. The"
+" main predeclared quantities are:"
+msgstr "フィクスチャは結果を見る前に固定されます。時刻は正確な整数の経過秒であり、日は時間軸の表示にのみ使います。主な事前固定量は以下のとおりです。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 5d6cbfd82b084238a153bd94d7997ea1
+msgid "Quantity"
+msgstr "項目"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 5217dddc6dde48f4898beded36b23298
+msgid "Predeclared value"
+msgstr "事前固定値"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 5a7fcecf54a84374b968a28f1e5b0a98
+msgid "Duration"
+msgstr "期間"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: eb784c8b083c4690a5823a65e3543fa4
+msgid "12 elapsed days"
+msgstr "12経過日"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 8ad32793f64c483f94e37b750e7a4edd
+msgid "Shared (common) times"
+msgstr "共通（共有）時刻"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 9c9ff57aad5f4d8f9594947d2e48e3aa
+msgid "1, 7, 13, and 19 h on each day (48 timestamps before whole-day absences)"
+msgstr "各日の1、7、13、19時（丸一日欠落する前は48時刻）"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: c154a6a549dd419cafed07ab4cd86729
+msgid "Station A only times"
+msgstr "観測点A専用の時刻"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 3c6a390d481e419fbea17cfbadc3f154
+msgid ""
+"nominal $0.5 + 3k$ h by day ($k=0,\\ldots,7$), plus an independent "
+"integer jitter in $[-450, 450]$ s"
+msgstr "日ごとの公称$0.5 + 3k$時（$k=0,\\ldots,7$）に、独立な整数ジッタ$[-450, 450]$秒を加えたもの"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: bda52dcd424f43a39ae0d4f8168e099c
+msgid "Station B only times"
+msgstr "観測点B専用の時刻"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 1674a6cc6a174204b8172b97f4aea0b7
+msgid ""
+"nominal $2.5 + 3k$ h by day ($k=0,\\ldots,7$), plus an independent "
+"integer jitter in $[-450, 450]$ s"
+msgstr "日ごとの公称$2.5 + 3k$時（$k=0,\\ldots,7$）に、独立な整数ジッタ$[-450, 450]$秒を加えたもの"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: afe617b104d743808d93723ec15bbba5
+msgid "Whole-day absences"
+msgstr "丸一日欠落する日"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 52bc9c176a984d8babee70e2c1eaa674
+msgid "station A absent on day 3; station B absent on day 8 (0-based days)"
+msgstr "観測点Aは3日目、観測点Bは8日目に欠落（0始まりの日番号）"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 000f008713b34feaa3374ba03470dcd4
+msgid "Pressure model"
+msgstr "圧力モデル"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: db0685c3ba364e85ba675c5a9b33652d
+#, python-brace-format
+msgid ""
+"$1013 + 2.5\\sin(2\\pi t/\\mathrm{day})$ hPa, plus $+1.5$ hPa for station"
+" B only"
+msgstr "$1013 + 2.5\\sin(2\\pi t/\\mathrm{day})$ hPaに、観測点Bのみ$+1.5$ hPaを加えたもの"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: cf1a93381c9a494da94a79a4bb23b5cc
+msgid "Noise"
+msgstr "雑音"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: f24638b8793249d1bb3a51737e42bc76
+msgid "independent Gaussian noise, $\\sigma = 0.12$ hPa for each station"
+msgstr "各観測点で独立なガウス雑音、$\\sigma = 0.12$ hPa"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 95d9ba1e45544423a77f26de49d6ea9f
+msgid "Random streams"
+msgstr "乱数ストリーム"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 4586e3b1e3f142f2be79ba460e545312
+msgid ""
+"`SeedSequence(202612131730).spawn(4)`: A jitter, B jitter, A noise, B "
+"noise"
+msgstr "`SeedSequence(202612131730).spawn(4)`: Aジッタ、Bジッタ、A雑音、B雑音"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: c3b41f1b6acd4722801fcb3271373253
+msgid "Raw samples per station"
+msgstr "観測点あたりの生標本数"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 656eadbbb7034dbf85ba7ec2c2084e47
+msgid "132"
+msgstr "132"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 572946cb4cd4468f82d2f2d29e5abcd5
+msgid "Finite samples per station"
+msgstr "観測点あたりの有限標本数"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: e775ab28039048f3a13505f1e832a0f7
+msgid "129"
+msgstr "129"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: cea1e52655fd4d3f86725a50dac6f9ac
+msgid "Shared timestamps before filtering"
+msgstr "フィルタ前の共通時刻数"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 1bb454094cd5451ca55244d47f38e02e
+msgid "40"
+msgstr "40"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 1948bdc3cc744b57820627bde535352b
+msgid "Shared timestamps rejected as non-finite"
+msgstr "非有限として除外された共通時刻数"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 932039d7651d4b5f8e41ec33a4e6ccdc
+msgid "4"
+msgstr "4"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 603bb50db62b402fbd41e439c9758133
+msgid "Accepted pairs"
+msgstr "採用ペア数"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: bcab51fdd8dc463f82fb94f7ce466bfe
+msgid "36"
+msgstr "36"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: c5b30bf83b7d4a0984cf993dae632d78
+msgid "Trial frequencies"
+msgstr "試行周波数"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 6ac329189ec649588d9b5f2c1f1fdeba
+#, python-brace-format
+msgid "$0.25 + \\mathrm{arange}(701)/400$ cycles/day, converted to Hz"
+msgstr "$0.25 + \\mathrm{arange}(701)/400$ cycles/day、Hzへ変換"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: bd39c96653a14c75b240998c6c08ccf3
+msgid "Lomb-Scargle settings"
+msgstr "Lomb-Scargle設定"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb
+#: 989b4db6bafa4d2ea65a675cc67fd9e9
+msgid ""
+"`normalization=\"standard\"`, `fit_mean=True`, `center_data=True`, "
+"`nterms=1`, `method=\"chi2\"`"
+msgstr ""
+"`normalization=\"standard\"`, `fit_mean=True`, `center_data=True`, "
+"`nterms=1`, `method=\"chi2\"`"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:20024
+#: 88844ccc610e42d0970b7b26e791df40
+msgid ""
+"Four shared timestamps are non-finite on one side only (A: day 2 at 07:00"
+" and day 6 at 13:00; B: day 4 at 01:00 and day 9 at 19:00), and the first"
+" station-only sample of each station is also non-finite. The paired "
+"population is the 36 accepted pairs; each spectral population is that "
+"station's own 129 finite samples. Missing samples stay in the raw counts "
+"and enter neither population as values."
+msgstr ""
+"共通時刻のうち4つが片側のみ非有限です（A: 2日目の07:00と6日目の13:00、B: "
+"4日目の01:00と9日目の19:00）。また、各観測点の最初の専用標本も非有限です。ペアの母集団は採用された36ペアであり、スペクトルの母集団は各観測点自身の129個の有限標本です。欠落標本は生カウントに残りますが、どちらの母集団にも値としては入りません。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:40002
+#: e67687a0348d4941852c8a5c3cb3f2d9
+msgid "Exact-time pairing: hand check first"
+msgstr "正確な時刻のペアリング: まず手計算で確認"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:40004
+#: 2a462c1a4f9743d9926990dcb339af32
+msgid ""
+"A pair forms only at an exact shared integer-second timestamp, present "
+"once in each record, with both values finite. Station-only timestamps "
+"form no pair, and nearest-time substitution is never used. The hand table"
+" fixes this rule and the sign: B is $2.0$ hPa above A at the usable "
+"shared times, one shared time is rejected for a non-finite B value, and "
+"the other times are station-only. The paired differences are $[2.0, 2.0]$"
+" hPa with median $2.0$ hPa in the **B minus A** direction."
+msgstr ""
+"ペアが形成されるのは、各記録に1回だけ現れ、両方の値が有限である、正確に共通する整数秒の時刻においてのみです。観測点専用の時刻はペアを形成せず、最も近い時刻での代替は決して行いません。手計算表はこの規則と符号を確認します。Bは使用可能な共通時刻でAより$2.0$"
+" hPa高く、共通時刻の1つはBの非有限値のために除外され、残りの時刻は観測点専用です。ペア差は$[2.0, 2.0]$ "
+"hPaで、中央値は**BからAを引いた**方向で$2.0$ hPaです。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:50002
+#: 52cfc9e02ef0466bbfba8f383bd8f7bc
+msgid "Paired differences and Figure 1"
+msgstr "ペア差と図1"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:50004
+#: 53377a25ede949e0ac8bbc13c9c7ad34
+#, python-brace-format
+msgid ""
+"At a shared timestamp the common signal is identical for both stations "
+"and cancels in B$-$A, leaving the true $+1.5$ hPa offset plus the "
+"difference of two independent noise draws (standard deviation "
+"$\\sqrt{2}\\times0.12\\approx0.17$ hPa). The median is computed directly "
+"with `numpy.median` and checked by hand as the mean of the 18th and 19th "
+"ordered differences for the 36 pairs."
+msgstr ""
+"共通時刻では、共通信号は両観測点で同一であり、B$-$Aで相殺されます。残るのは真の$+1.5$ "
+"hPaオフセットと、独立な雑音2つの差（標準偏差$\\sqrt{2}\\times0.12\\approx0.17$ "
+"hPa）です。中央値は`numpy.median`で直接計算し、36ペアにおける順序付き差の18番目と19番目の平均として手計算でも確認します。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:50006
+#: 198f19cc99ef445489cf12c461e4aacd
+msgid ""
+"Figure 1 shows all finite samples at their own timestamps (markers only, "
+"so gaps stay visible), the non-finite samples as margin markers at their "
+"timestamps, the accepted paired differences against time, and their "
+"distribution. Vertical references mark the true $+1.5$ hPa offset and the"
+" sample median."
+msgstr ""
+"図1は、すべての有限標本をそれぞれの時刻で（マーカーのみで、欠落が見えるように）、非有限標本をその時刻でのマージンマーカーとして、採用ペア差を時刻に対して、さらにその分布を示します。縦線は真の$+1.5$"
+" hPaオフセットと標本中央値を示します。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:70002
+#: 7912b91f849745478245d4ee60813fe4
+msgid "Lomb-Scargle periodograms and Figure 2"
+msgstr "Lomb-Scargleピリオドグラムと図2"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:70004
+#: c18297ffb0604268a5431c0d9745b051
+#, python-brace-format
+msgid ""
+"Each periodogram uses that station's own 129 finite samples at their "
+"original timestamps. The trial grid is $0.25 + \\mathrm{arange}(701)/400$"
+" cycles/day (701 points, 0.25 to 2.0 cycles/day, step 0.0025 cycles/day),"
+" converted to Hz for the call. Both GWexpy and the direct Astropy "
+"comparison use `method=\"chi2\"` explicitly. With the `standard` "
+"normalization, power at a trial frequency is the fractional reduction in "
+"residual sum of squares relative to a constant model at that frequency, "
+"and it is dimensionless."
+msgstr ""
+"各ピリオドグラムは、その観測点自身の129個の有限標本を元の時刻で使います。試行格子は$0.25 + "
+"\\mathrm{arange}(701)/400$ cycles/day（701点、0.25から2.0 cycles/day、刻み0.0025 "
+"cycles/day）であり、呼び出し前にHzへ変換します。GWexpyと直接のAstropy比較の両方で`method=\"chi2\"`を明示的に使います。`standard`正規化では、試行周波数におけるパワーは、その周波数での定数モデルに対する残差二乗和の分数減少であり、無次元です。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:70006
+#: 8134b0bd1153499cbe2854b93d2af46e
+#, python-brace-format
+msgid ""
+"Declared tolerances, per station: the returned axis matches the requested"
+" Hz grid within $10^{-14}$ Hz, the powers match direct Astropy on the "
+"same relative seconds and values within $10^{-9}$, and each peak lies "
+"within $0.04$ cycles/day of the injected 1 cycle/day."
+msgstr ""
+"観測点ごとの宣言済み許容差: 返却された軸が要求されたHz格子と$10^{-14}$ "
+"Hz以内で一致し、パワーが同じ相対秒と同じ値での直接Astropy計算と$10^{-9}$以内で一致し、各ピークが注入された1 "
+"cycle/dayから0.04 cycles/day以内にあります。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:70008
+#: 34962a59b9734f468c07585e59ac5ecb
+msgid ""
+"Figure 2 shows one periodogram per station (GWexpy solid, direct Astropy "
+"dashed) with a dotted reference at the injected 1 cycle/day and a marker "
+"at the GWexpy peak. At this fixture's precision the dashed Astropy "
+"reference overlays the GWexpy line. The horizontal axis is displayed in "
+"cycles/day; the calculation used the equivalent Hz grid."
+msgstr ""
+"図2は観測点ごとに1つのピリオドグラムを示します（GWexpyは実線、直接Astropyは破線）。点線は注入された1 "
+"cycle/dayを、マーカーはGWexpyのピークを示します。このフィクスチャの精度では、破線のAstropy参照はGWexpyの線に重なります。横軸は表示上cycles/dayであり、計算自体は等価なHz格子を使いました。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:70010
+#: 9abe6dda8a394062b199e65a720f0b23
+msgid ""
+"The grid step (0.0025 cycles/day) is the spacing at which the model is "
+"evaluated. The $1/T\\approx0.08$ cycles/day scale comes from the roughly "
+"12-day observing baseline and shapes the peak width through the sampling "
+"window. Grid spacing and baseline width are separate quantities: the grid"
+" locates the peak of the fitted model, while $1/T$ describes the width "
+"the window gives that peak."
+msgstr ""
+"格子刻み（0.0025 cycles/day）はモデルを評価する間隔です。$1/T\\approx0.08$ "
+"cycles/dayのスケールは約12日間の観測ベースラインから得られ、標本化窓を通じてピーク幅を形づくります。格子間隔とベースライン幅は別の量です。格子はフィットしたモデルのピーク位置を与え、$1/T$は窓がそのピークに与える幅を表します。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:90002
+#: dafafca77c2e440bb34b815812b34a72
+msgid "Reading the result"
+msgstr "結果の読み方"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:90004
+#: 60616e456d1a41439ace1ce2982cf5f2
+msgid ""
+"The paired differences summarise the offset at shared timestamps: their "
+"median is close to the injected $+1.5$ hPa, with a spread set by the "
+"independent noise in the two records. Each periodogram summarises one "
+"station's own record: both peaks fall at the injected 1 cycle/day, the "
+"frequency built into both records. Equal `standard` power at a frequency "
+"means an equal fractional reduction in residual sum of squares relative "
+"to a constant in each record; the periodogram comparison here is between "
+"two separately estimated spectra on different timestamp sets."
+msgstr ""
+"ペア差は共通時刻でのオフセットを要約します。その中央値は注入された$+1.5$ "
+"hPaに近く、広がりは2つの記録における独立雑音によって決まります。各ピリオドグラムは1つの観測点自身の記録を要約します。両方のピークは注入された1"
+" "
+"cycle/day、すなわち両記録に作り込まれた周波数に現れます。ある周波数で`standard`パワーが等しいことは、各記録で定数に対する残差二乗和の分数減少が等しいことを意味します。ここでのピリオドグラム比較は、異なる時刻集合で別々に推定されたスペクトル同士の比較です。"
+
+#: ../../how-to/case-studies/case_weather_station_irregular.ipynb:90006
+#: 4a22766b41af42d5a0518b59694a6ed0
+msgid ""
+"To reuse the workflow, keep the two raw timestamp sets separate, form "
+"pairs only by the exact-time finite rule above, and estimate each "
+"spectrum from that station's own finite samples."
+msgstr "このワークフローを再利用する場合は、2つの生時刻集合を分けたままにし、ペアは上記の正確な時刻で有限な規則でのみ形成し、各スペクトルはその観測点自身の有限標本から推定してください。"
