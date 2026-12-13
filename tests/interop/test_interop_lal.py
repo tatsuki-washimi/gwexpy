@@ -297,6 +297,45 @@ class TestToLalFrequencySeries:
         rebuilt = f0 + np.arange(freqs.size, dtype=float) * df
         assert np.max(np.abs(rebuilt - freqs)) <= floor
 
+    def test_exact_tight_grid_at_high_origin_is_exported(self, lal_utils_mock):
+        # Cadence below a quarter of the float64 floor, but the
+        # reconstruction is exact, so (f0, df) are preserved.
+        origin = 1e9
+        step = 2 * np.spacing(origin)
+        freqs = origin + step * np.arange(32)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        assert (f0, df, length) == (origin, step, len(fs))
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        np.testing.assert_array_equal(rebuilt, stored)
+
+    def test_per_bin_bound_intersection_axis_is_exported(self, lal_utils_mock):
+        # Jittered 7-bin axis at 1e9 accepted by the old guard; the
+        # returned (f0, df) must reconstruct it within the floor.
+        freqs = (
+            1e9
+            + np.arange(7, dtype=float)
+            + np.spacing(1e9) * np.array([0, -4, 7, 2, -3, -3, -2], dtype=float)
+        )
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        assert (f0, length) == (stored[0], len(fs))
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - stored)) <= floor
+
     @pytest.mark.parametrize("step", [1.0, 0.25])
     def test_high_origin_bin1_ulp_outlier_does_not_accumulate(
         self, lal_utils_mock, step

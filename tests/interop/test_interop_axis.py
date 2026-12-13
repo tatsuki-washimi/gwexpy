@@ -89,6 +89,30 @@ def test_affine_origin_step_high_origin_bin1_ulp_outlier(step):
     assert _representation_error(values, representation) <= _floor(values)
 
 
+def test_affine_origin_step_per_bin_bound_intersection_regression():
+    # Every bin is perturbed by a few ULP at 1e9; the old centred guard
+    # accepts the axis and step 1.0 reconstructs within the floor, but
+    # least-squares/endpoint cadences miss the floor. The intersection
+    # of the per-bin fixed-origin cadence bounds contains a verified
+    # cadence.
+    values = (
+        1e9
+        + np.arange(7, dtype=float)
+        + np.spacing(1e9) * np.array([0, -4, 7, 2, -3, -3, -2], dtype=float)
+    )
+    assert affine_representable_axis(values)
+    step_one_error = _representation_error(values, (values[0], 1.0))
+    assert step_one_error <= _floor(values)
+    assert step_one_error == pytest.approx(7 * np.spacing(1e9))
+
+    representation = _affine_origin_step(values)
+    assert representation is not None
+    origin, cadence = representation
+    assert origin == values[0]
+    assert cadence > 0
+    assert _representation_error(values, representation) <= _floor(values)
+
+
 def test_affine_origin_step_zero_origin_bin1_outlier():
     # Zero-origin counterpart: bin 1 is offset by one ULP at the 1e9
     # scale, which the first interval would also accumulate.
@@ -104,6 +128,33 @@ def test_affine_origin_step_zero_origin_bin1_outlier():
     assert origin == 0.0
     assert cadence == 1e6
     assert _representation_error(values, representation) <= _floor(values)
+
+
+def test_affine_origin_step_exact_tight_grid_at_high_origin():
+    # Exact grid whose cadence is below a quarter of the representation
+    # floor: first-cadence reconstruction is exactly equal, so it must
+    # be preserved even though approximate output at this cadence
+    # would fail the floor/cadence guard.
+    origin = 1e9
+    step = 2 * np.spacing(origin)
+    values = origin + step * np.arange(32)
+    assert affine_representable_axis(values)
+    assert np.array_equal(origin + np.arange(32) * step, values)
+    assert _floor(values) >= 0.25 * step
+    assert _affine_origin_step(values) == (origin, step)
+
+    # The same cadence with an approximate (non-exact) reconstruction
+    # remains unrepresentable under the guard.
+    perturbed = values.copy()
+    perturbed[-1] += np.spacing(perturbed[-1])
+    assert not affine_representable_axis(perturbed)
+    assert _affine_origin_step(perturbed) is None
+
+
+def test_affine_origin_step_two_point_overflow_is_not_representable():
+    with np.errstate(over="ignore", invalid="ignore"):
+        assert _affine_origin_step(np.array([-1e308, 1e308])) is None
+    assert _affine_origin_step(np.array([5.0, 7.0])) == (5.0, 2.0)
 
 
 def test_affine_origin_step_preserves_verified_first_cadence():
