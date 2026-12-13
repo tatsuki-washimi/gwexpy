@@ -20,6 +20,8 @@ array:
 
 from __future__ import annotations
 
+import struct
+
 import numpy as np
 from gwpy.types import Index
 
@@ -102,14 +104,16 @@ def _affine_origin_step(coordinates: np.ndarray) -> tuple[float, float] | None:
     within the float64 representation floor used by
     :func:`affine_representable_axis` (four epsilons at the axis scale).
     An exactly reconstructing cadence (``np.array_equal``) is accepted
-    even when the cadence is at/below a quarter of that floor, as on a
-    tight exact grid at a large origin; the floor/cadence guard applies
-    to approximate reconstructions only. When the first interval fails
-    that reconstruction -- for example a one-ULP perturbation of bin 1
-    at a large origin, whose error would otherwise accumulate over a
-    long grid -- a cadence is taken from the intersection of the
-    per-bin fixed-origin cadence bounds implied by the floor (the
-    midpoint first) and returned only if the actual float64
+    even when the cadence is at/below ``4 * floor``, as on a tight
+    exact grid at a large origin; approximate reconstructions require
+    ``step > 4 * floor`` in addition to lying within the floor. When
+    the first interval fails that reconstruction -- for example a
+    one-ULP perturbation of bin 1 at a large origin, whose error would
+    otherwise accumulate over a long grid -- the feasible cadence
+    interval is located by binary search over the ordered bit
+    representations of nonnegative float64 cadences (the rebuilt upper
+    and lower constraints are each monotonic in the cadence), then a
+    cadence in that interval is returned only if the actual float64
     reconstruction verifies against the same criteria.
     ``None`` is returned for invalid axes and for axes no candidate
     cadence can represent within the floor.
@@ -144,33 +148,103 @@ def _affine_origin_step(coordinates: np.ndarray) -> tuple[float, float] | None:
     def _verified(step: float) -> bool:
         if not np.isfinite(step) or step <= 0:
             return False
-        rebuilt = origin + ticks * step
-        if np.array_equal(rebuilt, values):
-            return True
-        return bool(floor < 0.25 * step and np.max(np.abs(rebuilt - values)) <= floor)
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            rebuilt = origin + ticks * step
+            if np.array_equal(rebuilt, values):
+                return True
+            return bool(step > 4 * floor and np.max(np.abs(rebuilt - values)) <= floor)
 
     if _verified(first_step):
         return (origin, first_step)
 
-    # Deterministic fixed-origin fallback: for each bin k >= 1 the
-    # floor implies (offset_k - floor)/k <= step <= (offset_k + floor)/k.
-    # Any step in the intersection of those bounds reconstructs within
-    # the floor in exact arithmetic; try its midpoint (maximum slack),
-    # then its endpoints, verifying the actual float64 reconstruction.
-    # The midpoint is formed even if the computed bounds cross by
-    # round-off, since _verified on the rebuilt axis is the arbiter.
-    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        offsets = values - origin
-        lower = float(np.max((offsets[1:] - floor) / ticks[1:]))
-        upper = float(np.min((offsets[1:] + floor) / ticks[1:]))
-        midpoint = 0.5 * lower + 0.5 * upper
+    # Robust fixed-origin fallback. For nonnegative ticks the rebuilt
+    # coordinates are monotonic in the cadence, so each one-sided
+    # constraint against the floor is monotonic over the ordered bit
+    # representations of nonnegative float64 cadences: the upper
+    # constraint holds below a threshold, the lower above one. Binary
+    # search finds the greatest upper-passing and least lower-passing
+    # cadences; a feasible cadence exists iff the latter does not
+    # exceed the former. This searches actual float64 rebuilding, so
+    # rounding of the rebuilt axis cannot move a midpoint candidate
+    # outside the floor when a passing cadence exists. Overflow or
+    # invalid results during the search are suppressed internally and
+    # simply fail the relevant constraint.
+    def _bits(step: float) -> int:
+        return struct.unpack(">Q", struct.pack(">d", float(step)))[0]
 
+    def _step(bits: int) -> float:
+        return struct.unpack(">d", struct.pack(">Q", bits))[0]
+
+    def _upper_ok(step: float) -> bool:
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            rebuilt = origin + ticks * step
+            return bool(np.all(rebuilt - values <= floor))
+
+    def _lower_ok(step: float) -> bool:
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            rebuilt = origin + ticks * step
+            return bool(np.all(values - rebuilt <= floor))
+
+    max_finite_bits = _bits(float(np.finfo(float).max))
+    if _upper_ok(_step(max_finite_bits)):
+        greatest_upper = max_finite_bits
+    else:
+        lo_bits, hi_bits = 0, max_finite_bits  # lo passes, hi fails
+        while lo_bits + 1 < hi_bits:
+            mid_bits = (lo_bits + hi_bits) // 2
+            if _upper_ok(_step(mid_bits)):
+                lo_bits = mid_bits
+            else:
+                hi_bits = mid_bits
+        greatest_upper = lo_bits
+
+    if _lower_ok(0.0):
+        least_lower = 0
+    else:
+        lo_bits, hi_bits = 0, max_finite_bits  # lo fails; hi is the bound
+        while lo_bits + 1 < hi_bits:
+            mid_bits = (lo_bits + hi_bits) // 2
+            if _lower_ok(_step(mid_bits)):
+                hi_bits = mid_bits
+            else:
+                lo_bits = mid_bits
+        least_lower = hi_bits
+
+    if least_lower > greatest_upper:
+        return None
+
+    # Try the value midpoint of the feasible endpoints first (it
+    # recovers the exact cadence on symmetric feasible intervals),
+    # then the bit-order midpoint and the endpoints. Every candidate
+    # must still pass _verified on the rebuilt float64 axis.
+    lower_step = _step(least_lower)
+    upper_step = _step(greatest_upper)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        value_midpoint = 0.5 * lower_step + 0.5 * upper_step
     seen: set[float] = set()
-    for step in (midpoint, lower, upper):
-        step = float(step)
+    for step in (
+        float(value_midpoint),
+        _step((least_lower + greatest_upper) // 2),
+        upper_step,
+        lower_step,
+    ):
         if step in seen:
             continue
         seen.add(step)
         if _verified(step):
             return (origin, step)
+
+    # Narrow exact gates: if the feasible bit interval is small, an
+    # exactly reconstructing cadence (accepted regardless of the
+    # 4*floor minimum above) may sit between the approximate
+    # candidates. Search it exhaustively under a bounded work budget.
+    width = greatest_upper - least_lower
+    if width <= 4096 and width * n <= 4_000_000:
+        for bits in range(least_lower, greatest_upper + 1):
+            step = _step(bits)
+            if step <= 0 or not np.isfinite(step):
+                continue
+            with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                if np.array_equal(origin + ticks * step, values):
+                    return (origin, step)
     return None

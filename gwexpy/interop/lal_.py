@@ -216,8 +216,8 @@ def to_lal_frequencyseries(
     # LAL stores only f0 and deltaF: refuse to linearize a non-uniform axis.
     # Use a cadence verified to reconstruct the axis from the fixed origin
     # within float64 round-off; the first interval is kept only when it
-    # verifies, otherwise a verified least-squares/endpoint cadence is
-    # used so a bin-1 round-off outlier cannot accumulate over the grid.
+    # verifies, otherwise a verified cadence from the feasible-interval
+    # search is used so a bin-1 round-off outlier cannot accumulate.
     representation = _affine_origin_step(freqs) if len(freqs) > 1 else None
     if len(freqs) > 1 and representation is None:
         raise ValueError(

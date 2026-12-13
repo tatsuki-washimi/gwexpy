@@ -336,6 +336,24 @@ class TestToLalFrequencySeries:
         rebuilt = f0 + np.arange(stored.size, dtype=float) * df
         assert np.max(np.abs(rebuilt - stored)) <= floor
 
+    def test_float64_rebuild_monotonicity_axis_is_exported(self, lal_utils_mock):
+        step = 0.009825162765244836
+        freqs = 1.0 + np.arange(100, dtype=float) * step
+        freqs[67] += 7 * np.spacing(1.0)
+        freqs[94] -= 7 * np.spacing(1.0)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        assert (f0, length) == (stored[0], len(fs))
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - stored)) <= floor
+
     @pytest.mark.parametrize("step", [1.0, 0.25])
     def test_high_origin_bin1_ulp_outlier_does_not_accumulate(
         self, lal_utils_mock, step

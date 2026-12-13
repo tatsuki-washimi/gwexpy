@@ -113,6 +113,34 @@ def test_affine_origin_step_per_bin_bound_intersection_regression():
     assert _representation_error(values, representation) <= _floor(values)
 
 
+def test_affine_origin_step_float64_rebuild_monotonicity_regression():
+    # Exact-arithmetic bound midpoints round to a cadence whose float64
+    # reconstruction misses the floor by 1 ULP of the axis, although
+    # the original cadence reconstructs within it. The ordered-bit
+    # binary search over actual float64 rebuilding must find one.
+    step = 0.009825162765244836
+    values = 1.0 + np.arange(100, dtype=float) * step
+    values[67] += 7 * np.spacing(1.0)
+    values[94] -= 7 * np.spacing(1.0)
+    assert affine_representable_axis(values)
+    assert _representation_error(values, (values[0], step)) <= _floor(values)
+
+    representation = _affine_origin_step(values)
+    assert representation is not None
+    origin, cadence = representation
+    assert origin == values[0]
+    assert np.isfinite(cadence) and cadence > 4 * _floor(values)
+    assert _representation_error(values, representation) <= _floor(values)
+
+
+def test_affine_origin_step_overflow_under_strict_errstate():
+    # Internal overflow/invalid results are suppressed so the intended
+    # rejection is returned even under a strict floating-point state.
+    with np.errstate(all="raise"):
+        assert _affine_origin_step(np.array([-1e308, 0.0, 1e308])) is None
+        assert _affine_origin_step(np.array([-1e308, 1e308])) is None
+
+
 def test_affine_origin_step_zero_origin_bin1_outlier():
     # Zero-origin counterpart: bin 1 is offset by one ULP at the 1e9
     # scale, which the first interval would also accumulate.
