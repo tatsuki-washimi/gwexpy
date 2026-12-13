@@ -197,12 +197,12 @@ msgid ""
 "and the wave samples are drawn from the same function at their own times,"
 " so the low band tracks the envelope by construction in this example. "
 "Intervals are half-open and are drawn from their explicit endpoints. A "
-"window takes a wave-height value only when exactly one finite wave "
-"sample lies within 60 s of its centre."
+"window takes a wave-height value only with a unique timestamp match "
+"within 60 s and a finite wave height."
 msgstr ""
 "記録は8つの600 s窓（4800 "
 "s）にわたります。なめらかな合成波高包絡をフィクスチャに課しています。各窓の低域帯地動速度振幅は窓中心におけるその包絡から設定し、波高標本も同じ関数から各標本時刻で描くため、この例では低域帯は構成上その包絡に追従します。区間は半開で、明示端点から描画します。窓が波高値を取るのは、窓中心から60"
-" s以内に有限な波高標本がちょうど1つある場合のみです。"
+" s以内に時刻が一意にマッチし、波高値が有限な場合のみです。"
 
 #: ../../how-to/case-studies/case_wave_microseism_status.ipynb:80002
 #: 49534eea493c4fbd843c5ea4bd4e451b
