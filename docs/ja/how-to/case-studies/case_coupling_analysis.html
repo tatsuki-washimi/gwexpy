@@ -558,7 +558,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/006da6c0d90bb4ccf111a265a007d893461b09b9">006da6c0</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/e50d3b6c9ba503846b10fb5ae6f18de255a25bbb">e50d3b6c</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -574,7 +574,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 6.4 s · GWexpy 0.3.0b1
+      成功 · 6.8 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -766,6 +766,205 @@ Neither valid: all bins=475, 20-600 Hz=33
 </div>
 </div>
 </section>
+<section id="project-the-background-witness-onto-the-target">
+<span id="4-project-the-background-witness-onto-the-target"></span><h2>4. 背景 witness を target へ投影する<a class="headerlink" href="#project-the-background-witness-onto-the-target" title="Link to this heading">#</a></h2>
+<p>最初の <code class="docutils literal notranslate"><span class="pre">result</span></code> が返す格子（2.0 s の Hann Welch セグメント、重複なし、0.5 Hz 刻み）上で、各結合関数に背景 witness ASD を掛けます。推定投影は <code class="docutils literal notranslate"><span class="pre">cf</span> <span class="pre">×</span> <span class="pre">sqrt(psd_witness_bkg)</span></code>、条件付き上限の投影は <code class="docutils literal notranslate"><span class="pre">cf_ul</span> <span class="pre">×</span> <span class="pre">sqrt(psd_witness_bkg)</span></code>、既知の合成投影は <code class="docutils literal notranslate"><span class="pre">|cf_true|</span> <span class="pre">×</span> <span class="pre">sqrt(psd_witness_bkg)</span></code> です。witness ASD の単位は V/√Hz、結合関数の単位は 1/V なので、投影系列はいずれも 1/√Hz となり、次元なし strain で格納された target ASD の格納単位と一致します。集約した target 背景 ASD <code class="docutils literal notranslate"><span class="pre">sqrt(psd_target_bkg)</span></code> を同じ軸に示します。</p>
+<p>bin が上限値を受け取るのは、この最初の <code class="docutils literal notranslate"><span class="pre">result</span></code> で次のすべてを満たす場合です。witness injection PSD が既定のwitness テスト（背景 PSD の 25 倍超）を通り、witness 超過 <code class="docutils literal notranslate"><span class="pre">psd_witness_inj</span> <span class="pre">-</span> <span class="pre">psd_witness_bkg</span></code> が有限で正であり、target injection PSD が既定のtarget テスト（背景 PSD の 4 倍超）を通らず、target しきい値 PSD（target 背景 PSD の 4 倍）が target 背景 PSD を有限で正の量だけ上回る場合です。下のセルはこの条件を格納された PSD から正確に導出し、有限で正の <code class="docutils literal notranslate"><span class="pre">cf_ul</span></code> bin を再現し、valid bin と重ならないことを検証してから、対数軸に必要な正の周波数／正の ASD のマスクを適用します。推定曲線も同様に valid bin でのみ描画し、欠落部を結ばず、まばらに分布する上限 bin も点で示します。</p>
+<p>推定曲線を破線の既知の合成投影と比較します。この fixture の valid bin では、出力される推定／既知の比の中央値は 0.998 で、16 パーセンタイルは 0.932、84 パーセンタイルは 1.065 です。推定はこの合成記録のbin ごとのばらつきの範囲内で既知のスケーリングを再現します。上限曲線は上記のしきい値の下での条件付き上限であり、検出ではありません。集約した target ASD は大きさの目安として示しているだけです。背景 witness を投影しても target から差し引くことにはなりません。target の背景にはモデル検出器背景と有限標本の交差項も含まれます。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Project the background witness ASD onto the target using the first result.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">welch</span>
+
+<span class="n">freq_hz</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+<span class="c1"># Every FrequencySeries used below must lie on this same grid.</span>
+<span class="k">for</span> <span class="n">_series</span> <span class="ow">in</span> <span class="p">(</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">cf</span><span class="p">,</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">cf_ul</span><span class="p">,</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_inj</span><span class="p">,</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_bkg</span><span class="p">,</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">psd_target_inj</span><span class="p">,</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">_series</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">),</span> <span class="n">freq_hz</span><span class="p">)</span>
+
+<span class="n">witness_psd</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_bkg</span><span class="o">.</span><span class="n">value</span>
+<span class="n">target_psd</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="o">.</span><span class="n">value</span>
+<span class="k">assert</span> <span class="n">witness_psd</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">freq_hz</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">target_psd</span><span class="o">.</span><span class="n">shape</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">witness_psd</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">witness_psd</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">target_psd</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">target_psd</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># V/Hz**0.5 (witness ASD) times 1/V (CF) gives 1/Hz**0.5, the stored</span>
+<span class="c1"># unit of the dimensionless-strain target ASD.</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">cf</span><span class="o">.</span><span class="n">unit</span> <span class="o">*</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">psd_witness_bkg</span><span class="o">.</span><span class="n">unit</span><span class="o">**</span><span class="mf">0.5</span><span class="p">))</span> <span class="o">==</span> <span class="p">(</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="o">.</span><span class="n">unit</span><span class="o">**</span><span class="mf">0.5</span>
+<span class="p">)</span>
+<span class="n">witness_asd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">witness_psd</span><span class="p">)</span>
+<span class="n">estimated_asd</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">cf</span><span class="o">.</span><span class="n">value</span> <span class="o">*</span> <span class="n">witness_asd</span>
+<span class="n">reference_asd</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">cf_true</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">*</span> <span class="n">witness_asd</span>
+<span class="n">upper_asd</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">cf_ul</span><span class="o">.</span><span class="n">value</span> <span class="o">*</span> <span class="n">witness_asd</span>
+<span class="n">target_asd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">target_psd</span><span class="p">)</span>
+
+<span class="c1"># Explicit threshold conditions for the first result, using the</span>
+<span class="c1"># estimate_coupling defaults: witness RatioThreshold(25.0), i.e.</span>
+<span class="c1"># psd_witness_inj &gt; 25 * psd_witness_bkg, and target</span>
+<span class="c1"># RatioThreshold(4.0), i.e. psd_target_inj &gt; 4 * psd_target_bkg.</span>
+<span class="c1"># The target threshold PSD is therefore 4 * psd_target_bkg.</span>
+<span class="n">witness_pass</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_inj</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mf">25.0</span> <span class="o">*</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_bkg</span><span class="o">.</span><span class="n">value</span>
+<span class="n">target_pass</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_inj</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="o">.</span><span class="n">value</span>
+<span class="n">witness_excess</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_inj</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_witness_bkg</span><span class="o">.</span><span class="n">value</span>
+<span class="n">target_excess</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_inj</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="o">.</span><span class="n">value</span>
+<span class="n">target_threshold_excess</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">psd_target_bkg</span><span class="o">.</span><span class="n">value</span>
+
+<span class="n">valid_condition</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">witness_pass</span>
+    <span class="o">&amp;</span> <span class="n">target_pass</span>
+    <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">witness_excess</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">target_excess</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">witness_excess</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">target_excess</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">valid_condition</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">valid_mask</span><span class="p">))</span>
+
+<span class="n">upper_condition</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">witness_pass</span>
+    <span class="o">&amp;</span> <span class="o">~</span><span class="n">target_pass</span>
+    <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">witness_excess</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">witness_excess</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">target_threshold_excess</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">target_threshold_excess</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="c1"># Agreement with the stored upper limit, before any log masking,</span>
+<span class="c1"># and disjointness from the valid bins (checked, not imposed by</span>
+<span class="c1"># subtracting the estimate mask).</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span>
+    <span class="n">upper_condition</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">cf_ul</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">cf_ul</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">upper_condition</span> <span class="o">&amp;</span> <span class="n">valid_condition</span><span class="p">)</span>
+
+<span class="n">estimate_mask</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">valid_condition</span>
+    <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">cf</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">cf</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimated_asd</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">estimated_asd</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># Independent check: the known synthetic component is cf_true * wit_bkg</span>
+<span class="c1"># in the time domain; Welch it with the same 2.0 s Hann segments,</span>
+<span class="c1"># no overlap, constant detrend and one-sided density scaling.</span>
+<span class="n">scaled_witness</span> <span class="o">=</span> <span class="n">cf_true</span> <span class="o">*</span> <span class="n">wit_bkg</span>
+<span class="n">welch_freq_hz</span><span class="p">,</span> <span class="n">welch_psd</span> <span class="o">=</span> <span class="n">welch</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">scaled_witness</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+    <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span>
+    <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+    <span class="n">nperseg</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">fftlength</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)),</span>
+    <span class="n">noverlap</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">((</span><span class="n">result</span><span class="o">.</span><span class="n">overlap</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)),</span>
+    <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+    <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span><span class="p">,</span>
+    <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">welch_freq_hz</span><span class="p">,</span> <span class="n">freq_hz</span><span class="p">)</span>
+<span class="n">oracle_asd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">welch_psd</span><span class="p">)</span>
+<span class="n">worst_rel_err</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">oracle_asd</span> <span class="o">-</span> <span class="n">reference_asd</span><span class="p">)</span> <span class="o">/</span> <span class="n">reference_asd</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">worst_rel_err</span> <span class="o">&lt;</span> <span class="mf">1e-10</span>
+
+<span class="n">ratio</span> <span class="o">=</span> <span class="n">estimated_asd</span><span class="p">[</span><span class="n">estimate_mask</span><span class="p">]</span> <span class="o">/</span> <span class="n">reference_asd</span><span class="p">[</span><span class="n">estimate_mask</span><span class="p">]</span>
+<span class="n">median_ratio</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">ratio</span><span class="p">))</span>
+<span class="n">ratio_lo</span><span class="p">,</span> <span class="n">ratio_hi</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">ratio</span><span class="p">,</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">84</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Projection bins: total=</span><span class="si">{</span><span class="n">freq_hz</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">, estimated=</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">estimate_mask</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">, &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;upper-limit=</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">upper_condition</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">; known-component Welch worst relative &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;error=</span><span class="si">{</span><span class="n">worst_rel_err</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Estimated/known on valid bins: median=</span><span class="si">{</span><span class="n">median_ratio</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;16-84% range=</span><span class="si">{</span><span class="n">ratio_lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">ratio_hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_log_masked</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">mask</span><span class="p">):</span>
+    <span class="c1"># Positive frequency and positive ASD only, for the log axes.</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="n">mask</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">freq_hz</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">values</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">keep</span>
+
+
+<span class="n">reference_plot</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_log_masked</span><span class="p">(</span><span class="n">reference_asd</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
+<span class="n">estimated_plot</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_log_masked</span><span class="p">(</span><span class="n">estimated_asd</span><span class="p">,</span> <span class="n">estimate_mask</span><span class="p">)</span>
+<span class="n">upper_plot</span><span class="p">,</span> <span class="n">upper_keep</span> <span class="o">=</span> <span class="n">_log_masked</span><span class="p">(</span><span class="n">upper_asd</span><span class="p">,</span> <span class="n">upper_condition</span><span class="p">)</span>
+<span class="n">target_plot</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_log_masked</span><span class="p">(</span><span class="n">target_asd</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerLine2D</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">freq_hz</span><span class="p">,</span>
+    <span class="n">reference_plot</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+    <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Known scaled witness&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">freq_hz</span><span class="p">,</span>
+    <span class="n">estimated_plot</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:green&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Estimate&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">freq_hz</span><span class="p">,</span>
+    <span class="n">upper_plot</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Conditional upper limit&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># Sparse upper-limit bins would otherwise be hard to see on a line.</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">freq_hz</span><span class="p">[</span><span class="n">upper_keep</span><span class="p">],</span>
+    <span class="n">upper_asd</span><span class="p">[</span><span class="n">upper_keep</span><span class="p">],</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;.&quot;</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">,</span>
+    <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">zorder</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">freq_hz</span><span class="p">,</span>
+    <span class="n">target_plot</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.35&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Total target background&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1024</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;Target ASD [$1/\sqrt{\mathrm</span><span class="si">{Hz}</span><span class="s2">}$]&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Background witness projected onto the target&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_axisbelow</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;major&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;minor&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.18</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handlelength</span><span class="o">=</span><span class="mf">2.8</span><span class="p">,</span>
+    <span class="n">handler_map</span><span class="o">=</span><span class="p">{</span><span class="n">Line2D</span><span class="p">:</span> <span class="n">HandlerLine2D</span><span class="p">(</span><span class="n">marker_pad</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)},</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Projection bins: total=2049, estimated=1081, upper-limit=106; known-component Welch worst relative error=3.889e-16
+Estimated/known on valid bins: median=0.998, 16-84% range=0.932-1.065
+</pre></div>
+</div>
+<img alt="../../_images/3d3f990f06112deae6343210661f1e5f93c42f1a98962aafef7adbe6f0e847f3.png" src="../../_images/3d3f990f06112deae6343210661f1e5f93c42f1a98962aafef7adbe6f0e847f3.png" />
+</div>
+</div>
+</section>
 </section>
 
 
@@ -820,6 +1019,7 @@ Neither valid: all bins=475, 20-600 Hz=33
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estimate-the-coupling-function">1. 結合関数を推定する</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-threshold-strategies">2. しきい値戦略を変えて比べる</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-the-valid-masks-on-a-common-grid">3. 共通グリッドで valid mask を比べる</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#project-the-background-witness-onto-the-target">4. 背景 witness を target へ投影する</a></li>
 </ul>
   </nav></div>
 
