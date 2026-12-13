@@ -180,10 +180,8 @@ def test_affine_origin_step_zero_origin_bin1_outlier():
 
 
 def test_affine_origin_step_exact_tight_grid_at_high_origin():
-    # Exact grid whose cadence is below a quarter of the representation
-    # floor: first-cadence reconstruction is exactly equal, so it must
-    # be preserved even though approximate output at this cadence
-    # would fail the floor/cadence guard.
+    # Exact tight grid with a cadence below four times the representation
+    # floor. The first cadence rebuilds every input coordinate exactly.
     origin = 1e9
     step = 2 * np.spacing(origin)
     values = origin + step * np.arange(32)
