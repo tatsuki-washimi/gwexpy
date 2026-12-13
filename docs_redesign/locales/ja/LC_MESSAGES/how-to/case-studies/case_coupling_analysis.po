@@ -8,116 +8,121 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-28 19:29+0000\n"
+"POT-Creation-Date: 2026-12-14 04:06+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: ja <LL@li.org>\n"
 "Language: ja\n"
+"Language-Team: ja <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:10002
-#: 661384cbe90e4548bbff3298f526f115
+#: 71d830556fcf43418213a7f3a16fdcf7
 msgid "Coupling Analysis: Estimating Transfer Paths Between Channels"
 msgstr "カップリング解析: チャンネル間伝達経路の推定"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:20002
-#: 568d961b1f584ed4b36bcc9a4c6ae25f
+#: 955d64266d124e1c9cb61594c318664c
 msgid ""
-"This case study promotes the legacy PEM injection tutorial into the public "
-"docs. The output is a **coupling function**: a frequency-dependent estimate "
-"of how witness-channel noise projects into the target channel."
+"This case study promotes the legacy PEM injection tutorial into the "
+"public docs. The output is a **coupling function**: a frequency-dependent"
+" estimate of how witness-channel noise projects into the target channel."
 msgstr ""
-"このケーススタディは legacy の PEM injection notebook を公開 docs 用に整理したものです。出力は **結合関数** "
-"で、witness チャンネルの雑音が target にどう投影されるかを周波数ごとに推定します。"
+"このケーススタディは legacy の PEM injection notebook を公開 docs 用に整理したものです。出力は "
+"**結合関数** で、witness チャンネルの雑音が target にどう投影されるかを周波数ごとに推定します。"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:20004
-#: 0819a449b289435a9154dc35a2111679
+#: ac363fd871f147aaa1af380b28f6ed1d
 msgid ""
-"That estimate is powerful for diagnosis, but it still models a transfer path"
-" rather than proving the physical mechanism behind it."
+"That estimate is powerful for diagnosis, but it still models a transfer "
+"path rather than proving the physical mechanism behind it."
 msgstr "ただし、この推定は伝達経路のモデルであって、物理機構そのものを証明するものではありません。"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:40002
+#: fbf57fbec8cc4d358f87d0251b37f7cb
 msgid "Preview the witness records"
 msgstr "witness 記録のプレビュー"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:40004
+#: 456c48a1ecf041ed85e814bb9ae2286b
 msgid ""
 "The two panels below show the first 0.5 s of each witness record on the "
 "same voltage scale. The horizontal axis is time since the start of that "
-"record: the background and injection records are separate recordings "
-"with different start times, so they do not share a common absolute "
-"time origin."
+"record: the background and injection records are separate recordings with"
+" different start times, so they do not share a common absolute time "
+"origin."
 msgstr ""
-"下の 2 パネルは、各 witness 記録の冒頭 0.5 秒を同じ電圧スケールで示しています。"
-"横軸は各記録の開始からの相対時間です。background 記録と injection 記録は"
-"開始時刻の異なる別々の記録なので、共通の絶対時刻の原点は共有しません。"
+"下の 2 パネルは、各 witness 記録の冒頭 0.5 "
+"秒を同じ電圧スケールで示しています。横軸は各記録の開始からの相対時間です。background 記録と injection "
+"記録は開始時刻の異なる別々の記録なので、共通の絶対時刻の原点は共有しません。"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:40006
+#: f1c1a0ad8d884452b3594c5cc8c96e7f
 msgid ""
 "The injection panel looks larger because the model adds band-limited "
 "noise (20-600 Hz) with a much larger amplitude to the witness channel. "
-"The 20-600 Hz values are the injection band used by the model, not a "
-"band edge you can read off this time-domain preview."
+"The 20-600 Hz values are the injection band used by the model, not a band"
+" edge you can read off this time-domain preview."
 msgstr ""
-"injection パネルが大きく見えるのは、モデルが witness チャンネルに振幅の大きな"
-"帯域制限雑音（20-600 Hz）を加えているためです。20-600 Hz はモデルの注入帯域であり、"
-"この時間領域プレビューから読み取れる帯域端ではありません。"
+"injection パネルが大きく見えるのは、モデルが witness チャンネルに振幅の大きな帯域制限雑音（20-600 "
+"Hz）を加えているためです。20-600 Hz はモデルの注入帯域であり、この時間領域プレビューから読み取れる帯域端ではありません。"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb:40002
-#: d8e74a038a6c42bd8261045f2e281ed0
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:60002
+#: 93323366aae44671bb58ead578322380
 msgid "1. Estimate the coupling function"
 msgstr "1\\. 結合関数を推定する"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb:40004
-#: 554ec629ad5f486cb8538b11bc2e5385
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:60004
+#: 7afd36163b83420995097480d8c25e32
 msgid ""
 "The coupling function compares target excess to witness excess. A bin "
-"receives an upper limit when the witness test passes with finite "
-"positive witness excess, the target test fails, and the target threshold "
-"PSD exceeds the target background PSD by a finite positive amount."
+"receives an upper limit when the witness test passes with finite positive"
+" witness excess, the target test fails, and the target threshold PSD "
+"exceeds the target background PSD by a finite positive amount."
 msgstr ""
-"結合関数は target の excess と witness の excess を比で見ています。witness テストを満たし "
-"witness の超過が有限で正であり、target テストを満たさず、target のしきい値PSDが target の background "
+"結合関数は target の excess と witness の excess を比で見ています。witness テストを満たし witness"
+" の超過が有限で正であり、target テストを満たさず、target のしきい値PSDが target の background "
 "PSDより有限で正の量だけ大きいbinに、上限値を返します。"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb:60002
-#: 23c17d77914a4784889d5d1abd3f9d41
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:80002
+#: 96dac71291c64e0296590b35c732e02e
 msgid "2. Compare threshold strategies"
 msgstr "2\\. しきい値戦略を変えて比べる"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb:60004
-#: f7ed6c2f3a0e4437a14727270d760edb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:80004
+#: a9fb5d76e7864db78be437ba1eea68b3
 msgid ""
 "Changing the threshold strategy changes how conservative the coupling "
-"estimate is. This matters when injection lines are intermittent or when the "
-"target channel barely rises above background."
+"estimate is. This matters when injection lines are intermittent or when "
+"the target channel barely rises above background."
 msgstr "しきい値の選び方を変えると、どこまで保守的に coupling を見積もるかが変わります。注入線が弱い帯域ほど、その違いが効きます。"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:100002
+#: 17685f553c02490ab8e25a12cec31571
 msgid "3. Compare the valid masks on a common grid"
 msgstr "3\\. 共通グリッドで valid mask を比べる"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:100004
+#: c1dca85d99214fc1ba009af67cdec97b
 msgid ""
 "The plot below compares the Sigma and Percentile `valid_mask` arrays "
 "above on their shared 1 Hz frequency axis. Each bin falls in one of four "
-"states: both valid, Sigma only, Percentile only, or neither valid. "
-"Dashed lines mark the nominal 20 Hz and 600 Hz band edges and shading "
-"marks the nominal injection band. The legend gives the all-bin count for "
-"each state and the printed output gives the 20-600 Hz count for each "
-"state in this run."
+"states: both valid, Sigma only, Percentile only, or neither valid. Dashed"
+" lines mark the nominal 20 Hz and 600 Hz band edges and shading marks the"
+" nominal injection band. The legend gives the all-bin count for each "
+"state and the printed output gives the 20-600 Hz count for each state in "
+"this run."
 msgstr ""
 "下の図は、上の Sigma と Percentile の `valid_mask` 配列を共有する1 "
 "Hzの周波数軸で比べたものです。各binは、両方で有効、Sigma のみ、Percentile "
 "のみ、いずれも無効の4状態のいずれかです。破線は名目帯域端の20 Hzと600 "
 "Hzを示し、網掛けは名目注入帯域を示します。凡例は全binの件数を示し、出力はこの実行における20-600 Hzの件数を各状態について示します。"
 
-#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:100006
+#: 6f63ebdbe51449ca90b394cd53c14d45
 msgid ""
 "A valid bin passes the witness and target tests and has finite positive "
 "excess in both channels. Upper-limit bins use the separate upper-limit "
@@ -128,6 +133,55 @@ msgid ""
 "passed by `estimate_coupling`."
 msgstr ""
 "有効なbinは witness と target "
-"のテストを満たし、両チャンネルの超過が有限で正です。上限値のbinは別の上限出力を使います。この合成データの実行は、2つの選択が一致する場所を示します。一致はデータと適用するしきい値で決まるため、この実行から2つの戦略の一般的な順位は得られません。ここで "
-"Percentile 戦略は `factor=2.6` を使い、`estimate_coupling` が渡す実効値 "
+"のテストを満たし、両チャンネルの超過が有限で正です。上限値のbinは別の上限出力を使います。この合成データの実行は、2つの選択が一致する場所を示します。一致はデータと適用するしきい値で決まるため、この実行から2つの戦略の一般的な順位は得られません。ここで"
+" Percentile 戦略は `factor=2.6` を使い、`estimate_coupling` が渡す実効値 "
 "`percentile_factor=2.6` と一致します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120002
+#: 8829d918c90e4997bfc1f3defcdecff8
+msgid "4. Project the background witness onto the target"
+msgstr "4\\. 背景 witness を target へ投影する"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120004
+#: 77d80280d7934cc0aa9dbacf94dbf090
+msgid ""
+"On the returned grid of the first `result` (2.0 s Hann Welch segments, no"
+" overlap, 0.5 Hz spacing), multiply each coupling function by the "
+"background witness ASD: the estimated projection is `cf × "
+"sqrt(psd_witness_bkg)`, the conditional upper-limit projection is `cf_ul "
+"× sqrt(psd_witness_bkg)`, and the known synthetic projection is "
+"`|cf_true| × sqrt(psd_witness_bkg)`. The witness ASD is in V/√Hz and the "
+"coupling functions are in 1/V, so every projected series is in 1/√Hz — "
+"the stored unit of the dimensionless-strain target ASD. The aggregate "
+"target background ASD, `sqrt(psd_target_bkg)`, is shown on the same axes."
+msgstr ""
+"最初の `result` が返す格子（2.0 s の Hann Welch セグメント、重複なし、0.5 Hz 刻み）上で、各結合関数に背景 "
+"witness ASD を掛けます。推定投影は `cf × sqrt(psd_witness_bkg)`、条件付き上限の投影は `cf_ul × "
+"sqrt(psd_witness_bkg)`、既知の合成投影は `|cf_true| × sqrt(psd_witness_bkg)` "
+"です。witness ASD の単位は V/√Hz、結合関数の単位は 1/V なので、投影系列はいずれも 1/√Hz となり、次元なし "
+"strain で格納された target ASD の格納単位と一致します。集約した target 背景 ASD "
+"`sqrt(psd_target_bkg)` を同じ軸に示します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120006
+#: b51f9369538b4efdbb2bd5a03ad400c2
+msgid ""
+"The estimated curve is drawn only on `valid_mask` bins and the upper-"
+"limit curve only where `cf_ul` is finite and positive; the two masks do "
+"not overlap, and neither curve is connected across the remaining bins. "
+"This is a single-witness projection of the synthetic background, compared"
+" with the known scaled-witness component computed independently below. It"
+" is not a subtraction from the aggregate target ASD — which also contains"
+" the model detector background and finite-sample cross terms in this "
+"synthetic record — and it does not identify a physical cause. The "
+"repository example already shows a projection panel from `result.plot()`;"
+" unlike the coherence-based Bruco case and the multi-channel noise-budget"
+" case, this section keeps the known synthetic component, the estimate, "
+"and its conditional upper limit on one checked grid."
+msgstr ""
+"推定曲線は `valid_mask` のbinでのみ描画し、上限曲線は `cf_ul` "
+"が有限で正の場所でのみ描画します。2つのマスクは重ならず、どちらの曲線も残りのbinを越えて結ばれません。これは合成背景に対する単一 "
+"witness の投影であり、後で独立に計算する既知のスケール済み witness 成分と比較します。集約した target ASD "
+"からの減算ではなく、物理的な原因の同定でもありません。集約した target ASD "
+"には、この合成記録ではモデル検出器背景と有限標本の交差項も含まれます。リポジトリの例題はすでに `result.plot()` "
+"の投影パネルを示しています。コヒーレンス由来の Bruco ケースや複数チャンネルのnoise-budget "
+"ケースと異なり、この節では既知の合成成分、推定値、条件付き上限を1つの検証済み格子で並べます。"
