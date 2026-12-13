@@ -23,7 +23,7 @@ import numpy as np
 
 from gwexpy.interop._registry import ConverterRegistry
 
-from ._axis import affine_representable_axis
+from ._axis import _affine_origin_step
 from ._optional import require_optional
 
 if TYPE_CHECKING:
@@ -214,13 +214,18 @@ def to_lal_frequencyseries(
     create_fn = find_typed_function(lal_type, "Create", "FrequencySeries")
     freqs = np.asarray(fs.frequencies.value)
     # LAL stores only f0 and deltaF: refuse to linearize a non-uniform axis.
-    if len(freqs) > 1 and not affine_representable_axis(freqs):
+    # Use a cadence verified to reconstruct the axis from the fixed origin
+    # within float64 round-off; the first interval is kept only when it
+    # verifies, otherwise a verified least-squares/endpoint cadence is
+    # used so a bin-1 round-off outlier cannot accumulate over the grid.
+    representation = _affine_origin_step(freqs) if len(freqs) > 1 else None
+    if len(freqs) > 1 and representation is None:
         raise ValueError(
             "Cannot convert FrequencySeries with an irregular or non-increasing "
             "frequency axis to LAL FrequencySeries (uniform deltaF required)."
         )
     f0 = float(freqs[0]) if len(freqs) > 0 else 0.0
-    df = float(freqs[1] - freqs[0]) if len(freqs) > 1 else 1.0
+    df = float(representation[1]) if representation is not None else 1.0
     epoch_val = getattr(fs, "epoch", None)
     epoch_gps = float(epoch_val.value) if epoch_val is not None else 0.0
     epoch = to_lal_ligotimegps(epoch_gps)

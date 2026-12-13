@@ -286,9 +286,44 @@ class TestToLalFrequencySeries:
         lal_utils_mock.find_typed_function.return_value = create
         with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
             to_lal_frequencyseries(fs)
-        freqs = fs.frequencies.value
+        freqs = np.asarray(fs.frequencies.value, dtype=float)
         _, _, f0, df, _, length = create.call_args.args
-        assert (f0, df, length) == (freqs[0], freqs[1] - freqs[0], len(fs))
+        assert f0 == freqs[0]
+        assert length == len(fs)
+        # The returned (f0, df) must physically reconstruct the axis
+        # within the float64 floor; the first interval is kept only
+        # when it already does so (the define case), not assumed.
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(freqs))
+        rebuilt = f0 + np.arange(freqs.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - freqs)) <= floor
+
+    @pytest.mark.parametrize("step", [1.0, 0.25])
+    def test_high_origin_bin1_ulp_outlier_does_not_accumulate(
+        self, lal_utils_mock, step
+    ):
+        # Mock LAL capture (real LAL unit adapter is a separate
+        # pre-existing issue): the create call receives f0/deltaF.
+        freqs = 1e9 + np.arange(10001, dtype=float) * step
+        freqs[1] = np.nextafter(freqs[1], np.inf)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        first_error = np.max(
+            np.abs(
+                stored[0] + np.arange(stored.size) * (stored[1] - stored[0]) - stored
+            )
+        )
+        assert first_error > floor  # regression would fail on first interval
+        assert (f0, length) == (stored[0], len(fs))
+        assert df == step
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - stored)) <= floor
 
 
 # ---------------------------------------------------------------------------

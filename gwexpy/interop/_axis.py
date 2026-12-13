@@ -92,3 +92,74 @@ def affine_representable_axis(coordinates: np.ndarray) -> bool:
         floor < 0.25 * (slope + correction)
         and np.max(np.abs(residual - correction * ticks)) <= floor
     )
+
+
+def _affine_origin_step(coordinates: np.ndarray) -> tuple[float, float] | None:
+    """Return a verified ``(origin, step)`` fixed-origin representation.
+
+    The origin is always ``values[0]``. The first interval is returned
+    unchanged when ``origin + k * step`` reconstructs every coordinate
+    within the float64 representation floor used by
+    :func:`affine_representable_axis` (four epsilons at the axis scale).
+    When the first interval fails that reconstruction -- for example a
+    one-ULP perturbation of bin 1 at a large origin, whose error would
+    otherwise accumulate over a long grid -- a least-squares or endpoint
+    cadence is tried instead and returned only if it verifies against
+    the same floor. ``None`` is returned for invalid axes and for axes
+    no candidate cadence can represent within the floor.
+
+    This is private to the affine-only interop converters (LAL, PyCBC);
+    it does not change the public :func:`affine_representable_axis`
+    criterion relied on by ROOT histogram binning.
+    """
+    values = np.asarray(coordinates, dtype=float)
+    if not _increasing_finite_1d(values):
+        return None
+    if values.size == 0:
+        return (0.0, 1.0)
+    origin = float(values[0])
+    if values.size == 1:
+        return (origin, 1.0)
+    first_step = float(values[1] - values[0])
+    if values.size == 2:
+        return (origin, first_step)
+
+    n = values.size
+    floor = 4 * np.finfo(float).eps * np.max(np.abs(values))
+    ticks = np.arange(n, dtype=float)
+
+    def _verified(step: float) -> bool:
+        if not np.isfinite(step) or step <= 0 or not floor < 0.25 * step:
+            return False
+        rebuilt = origin + ticks * step
+        return bool(np.max(np.abs(rebuilt - values)) <= floor)
+
+    if _verified(first_step):
+        return (origin, first_step)
+
+    offsets = values - values[0]
+    candidates: list[float] = []
+    # Least-squares cadence with the origin held fixed at values[0].
+    denominator_fixed = float(np.sum(ticks * ticks))
+    if denominator_fixed > 0:
+        candidates.append(float(np.sum(ticks * offsets) / denominator_fixed))
+    # Centred least-squares cadence, as in affine_representable_axis.
+    centred_ticks = ticks - 0.5 * (n - 1)
+    denominator = n * (n * n - 1) / 12.0
+    centred = offsets - offsets.mean()
+    slope = np.sum(centred_ticks * centred) / denominator
+    residual = centred - slope * centred_ticks
+    residual -= residual.mean()
+    correction = np.sum(centred_ticks * residual) / denominator
+    candidates.append(float(slope + correction))
+    # Endpoint cadence.
+    candidates.append(float((values[-1] - values[0]) / (n - 1)))
+
+    seen: set[float] = set()
+    for step in candidates:
+        if step in seen:
+            continue
+        seen.add(step)
+        if _verified(step):
+            return (origin, step)
+    return None
