@@ -6,7 +6,7 @@
 
 - Restore the full even-length Nyquist amplitude in transient IFFT, including padded transforms (#957). The default GWpy convention is unchanged.
 - Preserve exact Spectrogram HDF5 and Zarr time-series coordinates instead of silently imposing a uniform grid (#948, #949). Zarr channels with explicit coordinates require a reader that understands `xindex`. Incompatible matrix axes now raise an error.
-- Preserve nonuniform coordinates in Control, Polars, SimPEG and ROOT conversions. Reject unrepresentable ROOT histogram centres, irregular LAL and PyCBC frequency grids, and nonzero PyCBC frequency origins (#950, #951).
+- Preserve explicit coordinates where supported in Control, Polars, SimPEG and ROOT conversions. Reject unrepresentable ROOT histogram centres. LAL and PyCBC frequency export helpers check the coordinates reconstructed by the emitted cadence within float64 roundoff. PyCBC requires a zero first frequency (#950, #951).
 - Keep explicit GPS epochs across plot axes (#983).
 
 ### Changed

@@ -28,7 +28,7 @@ decisions:
   - "#957: pure alternating signal gain 0.5 -> 1.0. Three regressions reproduced. Use padded length parity. Retain GWpy mode."
   - "#948: ten failures. Reuse stable HDF5 exact-index checks, writer transactions and sidecars. No new time-reference API."
   - "#949: sixteen failures. Preserve explicit xindex and xunit, including matching matrix axes. No new time or uncertainty model. Old cadence-only readers reject the explicit layout."
-  - "#950/#951: Control, Polars, SimPEG, ROOT, LAL and PyCBC lost axes or origins. Use a private centred float64 fit only for affine-only targets and exact reconstruction elsewhere. Exclude #925 TH1 imports."
+  - "#950/#951: Preserve explicit axes where supported. LAL and PyCBC frequency exporters check reconstruction with the emitted cadence and fixed origin within float64 roundoff. PyCBC requires a zero origin. The pre-existing LAL unit-adapter TypeError under GWpy 4.0.2 and LAL 7.7.0 is separate. Exclude #925 TH1 imports."
   - "#983: six failures with GPS scales. Restore explicit epoch including shared axes."
   - "#961–963: silent CF fallback and broad MetPy/xarray catches reproduced. Warn or propagate unexpected errors."
   - "#1026/#1030: documentation only. Both versions gave +inf, -inf and NaN for zero sigma. Missing/empty xarray units were dimensionless, V survived and invalid units warned. No FieldDict API."
