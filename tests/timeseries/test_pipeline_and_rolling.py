@@ -304,7 +304,7 @@ def test_rolling_dispatch_monitoring(monkeypatch):
     def fail_numpy(*args, **kwargs):  # pragma: no cover - must not fire
         raise AssertionError("NumPy fallback fired for an eligible dispatch")
 
-    ts = TimeSeries([1.0, np.nan, -0.0, 3.0], dt=1.0 * u.s)
+    ts = TimeSeries([1.0, np.nan, 0.0, 3.0], dt=1.0 * u.s)
     expected_min = ts.rolling_min(2, backend="numpy").value
     expected_max = ts.rolling_max(2, backend="numpy").value
 
@@ -393,9 +393,9 @@ def test_rolling_mean_median_std_fallback_behavior_preserved():
 
 
 def test_rolling_extrema_float32_dtype_matches_numpy():
-    # Both paths use result_type(arr, float): float64 under NumPy 1.26,
-    # float32 under NumPy 2.x (NEP 50).  Assert agreement with the
-    # runtime's own semantics, not a hard-coded promotion.
+    # Both paths use result_type(arr, float) (measured float64 for
+    # float32 input on NumPy 1.26.4 and 2.4.6).  Assert agreement with
+    # the runtime's own semantics, not a hard-coded promotion.
     data = np.array([1.0, -0.0, 2.0, np.nan, -1.0], dtype=np.float32)
     ts = TimeSeries(data, dt=1.0 * u.s, unit=u.m)
     for op in ("min", "max"):
@@ -447,3 +447,54 @@ def test_rolling_extrema_public_metadata_and_input_unchanged():
     assert [item.name for item in list_result] == [item.name for item in tl]
     _assert_bit_equal(list_result[1].value, ts_b.rolling_max(2, backend="numpy").value)
     np.testing.assert_array_equal(ts_a.value, np.array([1.0, np.nan, -0.0]))
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize("op", ["min", "max"])
+@pytest.mark.parametrize("backend", ["auto", "bottleneck"])
+def test_rolling_extrema_negative_zero_long_window_parity(dtype, op, backend):
+    # Bottleneck returns the negative zero for this long-window
+    # signed-zero tie where NumPy returns positive zero (#1129 review).
+    # The dispatcher must fall back, preserving exact NumPy bits.
+    data = np.array([0.0] * 16 + [-0.0], dtype=dtype)
+    ts = TimeSeries(data.copy(), dt=1.0 * u.s)
+    func = getattr(ts, f"rolling_{op}")
+    result = func(17, backend=backend)
+    expected = func(17, backend="numpy")
+    _assert_bit_equal(result.value, expected.value)
+    assert not np.signbit(result.value[-1])
+
+
+def test_rolling_extrema_int_subclass_min_count_keeps_reference_semantics():
+    class WeirdInt(int):
+        def __int__(self):
+            return 2
+
+    ts = TimeSeries([1.0, np.nan, 3.0], dt=1.0 * u.s)
+    auto = ts.rolling_min(2, min_count=WeirdInt(1), backend="auto")
+    expected = ts.rolling_min(2, min_count=WeirdInt(1), backend="numpy")
+    _assert_bit_equal(auto.value, expected.value)
+    # Reference semantics use the stored value 1, not int(value) == 2.
+    np.testing.assert_allclose(auto.value, [1.0, 1.0, 3.0])
+
+
+def test_rolling_extrema_nonstandard_center_keeps_reference_semantics():
+    mat = TimeSeriesMatrix(np.empty((0, 1, 3)), dt=1.0 * u.s, t0=0.0 * u.s)
+    result = mat.rolling_min(2, center=np.array([True, False]), backend="auto")
+    assert result.shape == (0, 1, 3)
+    assert (
+        result.shape
+        == mat.rolling_min(2, center=np.array([True, False]), backend="numpy").shape
+    )
+
+    ts = TimeSeries([1.0, 2.0, 3.0], dt=1.0 * u.s)
+    auto = _capture(lambda: ts.rolling_min(2, center=np.array([]), backend="auto"))
+    ref = _capture(lambda: ts.rolling_min(2, center=np.array([]), backend="numpy"))
+    assert auto[0] == ref[0]
+    assert auto[2] == ref[2]
+    if auto[0] == "ok":
+        _assert_bit_equal(auto[1].value, ref[1].value)
+    else:
+        # NumPy 2.x: truthiness of an empty array raises instead of
+        # warning; the reference exception is preserved exactly.
+        assert auto[1] == ref[1] == "ValueError"

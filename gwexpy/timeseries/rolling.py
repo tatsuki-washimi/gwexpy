@@ -87,6 +87,32 @@ def _rolling_numpy(
     return out.reshape(flat.shape)
 
 
+_EXACT_INT_TYPES = (
+    int,
+    np.int8,
+    np.int16,
+    np.int32,
+    np.int64,
+    np.uint8,
+    np.uint16,
+    np.uint32,
+    np.uint64,
+)
+
+
+def _exact_int(value):
+    """Return ``int(value)`` only for exact builtin/NumPy integer types.
+
+    Subclasses are rejected *before* any ``int()`` conversion or
+    truthiness test: an ``int`` subclass whose ``__int__`` disagrees
+    with its stored value must keep the reference (NumPy) semantics,
+    which compare the stored value, not ``int(value)``.
+    """
+    if type(value) in _EXACT_INT_TYPES:
+        return int(value)
+    return None
+
+
 def _bottleneck_extrema_eligible(
     data, window: int, op: str, center: bool, min_count: int, nan_policy: str
 ):
@@ -94,36 +120,48 @@ def _bottleneck_extrema_eligible(
 
     Only right-aligned ``min``/``max`` with ``nan_policy="omit"`` are
     dispatched.  For those operations Bottleneck selects an existing
-    element (no arithmetic is performed), so finite values, NaNs and
-    signed zeros keep their exact bits; this was verified exhaustively
-    against the NumPy reference for float64 (see the regression tests).
+    element (no arithmetic is performed), so finite values and NaNs
+    keep their exact bits, and positive zeros are preserved; this was
+    verified exhaustively against the NumPy reference for float64
+    (see the regression tests).  Signed-zero *ties* are the exception:
+    with a long window (e.g. 16 positive zeros followed by a negative
+    zero, window 17) Bottleneck returns the negative zero where
+    NumPy returns positive zero.  Any negative zero in the input
+    therefore falls back to NumPy conservatively.
     ``mean``/``median``/``std`` are *not* dispatched: Bottleneck's
     running sums lose history-dependent rounding (and overflow state)
     and its ``std``/``median`` do not reproduce the NumPy warnings, so
     they stay on the reference implementation.
 
+    Option types are validated exactly, before any truthiness test or
+    ``int()`` conversion, so nonstandard values (int subclasses,
+    array-valued ``center``, ...) keep the reference behaviour --
+    including its warnings and exceptions -- via the NumPy path.
+
     Everything outside the proven envelope falls back to NumPy, which
     preserves the existing values, NaN masks, warnings and exceptions:
-    centered windows, ``propagate``, +/-Inf, a window longer than the
-    series (Bottleneck raises where NumPy truncates), ``min_count``
-    outside ``1..window`` (Bottleneck requires ``min_count >= 1`` and
-    ``min_count <= window``), non-native or long-double dtypes, and
-    non-floating dtypes.
+    centered windows, ``propagate``, +/-Inf, negative zeros, a window
+    longer than the series (Bottleneck raises where NumPy truncates),
+    ``min_count`` outside ``1..window`` (Bottleneck requires
+    ``min_count >= 1`` and ``min_count <= window``), non-native or
+    long-double dtypes, and non-floating dtypes.
     """
+    if type(op) is not str or type(nan_policy) is not str:
+        return None
+    if type(center) not in (bool, np.bool_):
+        return None
+    win = _exact_int(window)
+    count = _exact_int(min_count)
+    if win is None or count is None:
+        return None
     if op not in ("min", "max") or center or nan_policy != "omit":
-        return None
-    if isinstance(window, bool) or isinstance(min_count, bool):
-        return None
-    if not isinstance(window, (int, np.integer)):
-        return None
-    if not isinstance(min_count, (int, np.integer)):
         return None
     arr = np.asarray(data)
     if arr.ndim == 0 or arr.shape[-1] == 0:
         return None
-    if not 1 <= int(window) <= arr.shape[-1]:
+    if not 1 <= win <= arr.shape[-1]:
         return None
-    if not 1 <= int(min_count) <= int(window):
+    if not 1 <= count <= win:
         return None
     # Native float16/32/64 only: Bottleneck extrema are exact selections
     # there, and casting the result to the NumPy path's
@@ -134,6 +172,8 @@ def _bottleneck_extrema_eligible(
     if arr.dtype.itemsize not in (2, 4, 8):
         return None
     if np.isinf(arr).any():
+        return None
+    if np.any((arr == 0) & np.signbit(arr)):
         return None
     return arr
 
@@ -170,10 +210,9 @@ def _rolling_backend(
                     pass
                 else:
                     # Match the NumPy path's dtype exactly: both use
-                    # ``result_type(arr, float)``.  (That promotes
-                    # float16/32 under NumPy 1.26 but not under NumPy 2.x
-                    # NEP-50 weak promotion; either way auto and numpy
-                    # agree.)  The cast of an exact extremum is exact.
+                    # ``result_type(arr, float)`` (measured float64 for
+                    # float32 input on both NumPy 1.26.4 and 2.4.6).
+                    # The cast of an exact extremum is exact.
                     return result.astype(np.result_type(arr, float), copy=False)
 
     return _rolling_numpy(data, window, op, center, min_count, nan_policy, ddof)
