@@ -518,6 +518,7 @@ def validate_s_to_r(
             "v0.2.8",
             "v0.2.9",
             "v0.2.10",
+            "v0.2.11",
         }
         and reviewed_commit == source_sha
     ):
@@ -541,7 +542,10 @@ def validate_s_to_r(
         "--",
     )
     paths = _parse_git_name_only_paths(changed)
-    paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
+    # v0.2.11 allows only its exact contract paths; the historical blanket
+    # post-release exclusion must not admit another version's audit YAML.
+    if expected_tag != "v0.2.11":
+        paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
     contract = _release_contract(expected_tag)
     if expected_tag == "v0.2.3":
         _validate_v023_review_source_placeholder(
@@ -556,7 +560,7 @@ def validate_s_to_r(
             str(contract["review_evidence_path"]),
             expected_tag,
         )
-    elif expected_tag in {"v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10"}:
+    elif expected_tag in {"v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10", "v0.2.11"}:
         try:
             source = _git_bytes(
                 root,
@@ -617,7 +621,16 @@ def validate_release(
     artifact_prefix = str(contract["artifact_prefix"])
     if (
         expected_tag
-        in {"v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10"}
+        in {
+            "v0.2.4",
+            "v0.2.5",
+            "v0.2.6",
+            "v0.2.7",
+            "v0.2.8",
+            "v0.2.9",
+            "v0.2.10",
+            "v0.2.11",
+        }
         and review_evidence is None
     ):
         raise ReleaseValidationError(f"{expected_tag} requires release review evidence")
