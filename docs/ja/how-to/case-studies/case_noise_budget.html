@@ -560,7 +560,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/7decb7cca786ef8de288d94ed3efa70604af1b2f">7decb7cc</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/ecffd813e8cc01345bd70663c39d81bf86b06fe0">ecffd813</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -576,7 +576,7 @@
     <dd>本文のコードで生成する合成データ</dd>
     <dt>実行確認</dt>
     <dd>
-      成功 · 6.8 s · GWexpy 0.3.0b1
+      成功 · 6.5 s · GWexpy 0.3.0b1
       (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
     </dd>
     <dt>検証の種類</dt>
@@ -758,7 +758,7 @@
 <section id="transfer-function-estimation">
 <span id="3-transfer-function-estimation"></span><h2>3. 結合関数の推定<a class="headerlink" href="#transfer-function-estimation" title="Link to this heading">#</a></h2>
 <p>各帯域における漏れ込み係数（伝達関数）を推定します。</p>
-<p><code class="docutils literal notranslate"><span class="pre">witness.transfer_function(MAIN)</span></code> estimates the response of the main channel to the witness channel using native channel values. If the returned transfer function is bare dimensionless (<code class="docutils literal notranslate"><span class="pre">u.dimensionless_unscaled</span></code>), we attach <code class="docutils literal notranslate"><span class="pre">MAIN.unit</span> <span class="pre">/</span> <span class="pre">witness.unit</span></code> so every projected contribution has MAIN amplitude per square root hertz. The estimation and ASD use the same segment length, overlap, and Hann window.</p>
+<p><code class="docutils literal notranslate"><span class="pre">witness.transfer_function(MAIN)</span></code> はネイティブなチャンネル値を使って補助チャンネルへのメインの応答を推定します。返却値が無次元 (<code class="docutils literal notranslate"><span class="pre">u.dimensionless_unscaled</span></code>) の場合は <code class="docutils literal notranslate"><span class="pre">MAIN.unit</span> <span class="pre">/</span> <span class="pre">witness.unit</span></code> を付与することで、各寄与がメインの振幅単位/√Hz になります。推定と ASD には同じ区間長、オーバーラップ、Hann 窓を使います。</p>
 <p>二乗和平方根による合成は、ノイズ源の独立性を仮定します。補助チャンネル間で共通するノイズは重複して数えられる場合があります。また、有限長のデータからの推定値が、すべての周波数ビンで観測 ASD を下回るとは限りません。相関のある補助チャンネルを扱う場合は、<a class="reference internal" href="case_wiener_filter.html"><span class="std std-doc">Wiener フィルタのケーススタディ</span></a>を参照してください。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -892,6 +892,220 @@
 </div>
 </div>
 </section>
+<section id="finite-sample-welch-closure-for-the-known-synthetic-components">
+<span id="6-finite-sample-welch-closure-for-the-known-synthetic-components"></span><h2>6. 有限標本 Welch 閉合：既知の合成成分<a class="headerlink" href="#finite-sample-welch-closure-for-the-known-synthetic-components" title="Link to this heading">#</a></h2>
+<p>前節まではデータから結合量を推定しました。本節はそれとは異なる純粋な代数的な確認です。上で注入した4成分の波形は既知であるため、それらの Welch スペクトル（符号付きクロス項をすべて含む）は、合計の波形の Welch スペクトルと一致しなければなりません。ここでは結合量の推定は行いません。</p>
+<p>1区間については、成分 <span class="math notranslate nohighlight">\(i\)</span> の窓掛けし定数トレンドを除いた FFT を <span class="math notranslate nohighlight">\(X_i(f)\)</span> と書きます。すべてのスペクトルに同じ一側密度のスケーリングを用いると、平均した自己スペクトルとクロススペクトルは</p>
+<div class="math notranslate nohighlight">
+\[P_i(f)=\left\langle |X_i|^2\right\rangle,\qquad C_{ij}(f)=\left\langle X_i^{*}X_j\right\rangle .\]</div>
+<div class="math notranslate nohighlight">
+\[P_{\mathrm{target}}(f)=\sum_i P_i(f)+2\sum_{i&lt;j}\operatorname{Re}C_{ij}(f).\]</div>
+<p>第3–5節では異なる手順を取りました。データから3つの補助チャンネルの結合量を推定し、その結合量で3つの補助ASDを射影して、それら3つの射影を無相関な和として二乗和に加えます。この予算は既知のベース成分とすべてのクロス項を省略しており、二乗和を合計として正当化できるのはクロス項が平均して消える場合に限ります。この有限の 64 s の1記録ではクロス項はビンごとに消えるとは限りませんが、本節では代わりに、4つの既知成分（ベースと、ターゲット単位で注入した3つの補助チャンネル寄与）について、6つの符号付きクロス項すべてとともに合計します。以下のコードは上記の GWexpy ASD と同じ設定（4 s オーバーラップの8 s Hann 区間を15個重ね、定数トレンド除去、平均化）を使い、独立な rFFT 計算、SciPy Welch/CSD、GWexpy のターゲット PSD に対して恒等式を確認します。また、返却された周波数格子上で3つの固定した半開帯域について符号付きクロス項のパワーを積分します。これはこの1つの合成記録についての記述であり、残差パワーの因果的な帰属ではありません。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># --- Finite-sample Welch closure for the known injected components. ---</span>
+<span class="n">component_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;base&quot;</span><span class="p">,</span> <span class="s2">&quot;seis&quot;</span><span class="p">,</span> <span class="s2">&quot;mag&quot;</span><span class="p">,</span> <span class="s2">&quot;elec&quot;</span><span class="p">]</span>
+<span class="n">components</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">main_base</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+    <span class="p">(</span><span class="n">seis</span> <span class="o">*</span> <span class="p">(</span><span class="mf">2e-21</span> <span class="o">*</span> <span class="n">main_base</span><span class="o">.</span><span class="n">unit</span> <span class="o">/</span> <span class="n">seis</span><span class="o">.</span><span class="n">unit</span><span class="p">))</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+    <span class="p">(</span><span class="n">mag</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1e-22</span> <span class="o">*</span> <span class="n">main_base</span><span class="o">.</span><span class="n">unit</span> <span class="o">/</span> <span class="n">mag</span><span class="o">.</span><span class="n">unit</span><span class="p">))</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+    <span class="p">(</span><span class="n">elec</span> <span class="o">*</span> <span class="p">(</span><span class="mf">2e-22</span> <span class="o">*</span> <span class="n">main_base</span><span class="o">.</span><span class="n">unit</span> <span class="o">/</span> <span class="n">elec</span><span class="o">.</span><span class="n">unit</span><span class="p">))</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="c1"># The injected waveforms sum exactly to the observed synthetic target.</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">main</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">components</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+
+<span class="n">fftlength_s</span> <span class="o">=</span> <span class="mf">8.0</span>
+<span class="n">nperseg</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">fftlength_s</span> <span class="o">*</span> <span class="n">fs</span><span class="p">))</span>
+<span class="n">noverlap</span> <span class="o">=</span> <span class="n">nperseg</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="n">window</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">get_window</span><span class="p">(</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span> <span class="n">nperseg</span><span class="p">,</span> <span class="n">fftbins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">starts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">-</span> <span class="n">nperseg</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">nperseg</span> <span class="o">-</span> <span class="n">noverlap</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">starts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">15</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_segment_spectra</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">spectra</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="n">starts</span><span class="p">:</span>
+        <span class="n">segment</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">nperseg</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">segment</span> <span class="o">-=</span> <span class="n">segment</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># constant detrend</span>
+        <span class="n">spectra</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">segment</span> <span class="o">*</span> <span class="n">window</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">spectra</span><span class="p">)</span>
+
+
+<span class="n">component_spectra</span> <span class="o">=</span> <span class="p">[</span><span class="n">_segment_spectra</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">components</span><span class="p">]</span>
+<span class="n">target_spectra</span> <span class="o">=</span> <span class="n">_segment_spectra</span><span class="p">(</span><span class="n">main</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="n">freqs_closure</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftfreq</span><span class="p">(</span><span class="n">nperseg</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">fs</span><span class="p">)</span>
+<span class="n">density_scale</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">fs</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">window</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">one_sided</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">freqs_closure</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+<span class="n">one_sided</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="n">one_sided</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cross_spectrum</span><span class="p">(</span><span class="n">spectra_i</span><span class="p">,</span> <span class="n">spectra_j</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">conj</span><span class="p">(</span><span class="n">spectra_i</span><span class="p">)</span> <span class="o">*</span> <span class="n">spectra_j</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">density_scale</span> <span class="o">*</span> <span class="n">one_sided</span>
+
+
+<span class="n">auto_psd</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">_cross_spectrum</span><span class="p">(</span><span class="n">spectra</span><span class="p">,</span> <span class="n">spectra</span><span class="p">)</span><span class="o">.</span><span class="n">real</span> <span class="k">for</span> <span class="n">spectra</span> <span class="ow">in</span> <span class="n">component_spectra</span>
+<span class="p">]</span>
+<span class="n">cross_psd</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">components</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">components</span><span class="p">)):</span>
+        <span class="n">cross_psd</span><span class="p">[(</span><span class="n">component_names</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">component_names</span><span class="p">[</span><span class="n">j</span><span class="p">])]</span> <span class="o">=</span> <span class="n">_cross_spectrum</span><span class="p">(</span>
+            <span class="n">component_spectra</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">component_spectra</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="p">)</span>
+<span class="n">auto_sum_psd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">auto_psd</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">signed_cross_psd</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">([</span><span class="n">value</span><span class="o">.</span><span class="n">real</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">cross_psd</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">closure_psd</span> <span class="o">=</span> <span class="n">auto_sum_psd</span> <span class="o">+</span> <span class="n">signed_cross_psd</span>
+<span class="n">target_psd_rfft</span> <span class="o">=</span> <span class="n">_cross_spectrum</span><span class="p">(</span><span class="n">target_spectra</span><span class="p">,</span> <span class="n">target_spectra</span><span class="p">)</span><span class="o">.</span><span class="n">real</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_relative_max_error</span><span class="p">(</span><span class="n">estimate</span><span class="p">,</span> <span class="n">reference</span><span class="p">):</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">reference</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">estimate</span> <span class="o">-</span> <span class="n">reference</span><span class="p">))</span> <span class="o">/</span> <span class="n">scale</span> <span class="k">if</span> <span class="n">scale</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">estimate</span> <span class="o">-</span> <span class="n">reference</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># Independent SciPy Welch/CSD check of every auto- and cross-spectrum.</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">auto</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">component_names</span><span class="p">,</span> <span class="n">components</span><span class="p">,</span> <span class="n">auto_psd</span><span class="p">):</span>
+    <span class="n">freqs_scipy</span><span class="p">,</span> <span class="n">psd_scipy</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">welch</span><span class="p">(</span>
+        <span class="n">values</span><span class="p">,</span>
+        <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+        <span class="n">nperseg</span><span class="o">=</span><span class="n">nperseg</span><span class="p">,</span>
+        <span class="n">noverlap</span><span class="o">=</span><span class="n">noverlap</span><span class="p">,</span>
+        <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+        <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span>
+        <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">freqs_scipy</span><span class="p">,</span> <span class="n">freqs_closure</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">_relative_max_error</span><span class="p">(</span><span class="n">psd_scipy</span><span class="p">,</span> <span class="n">auto</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="n">name</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="n">name_i</span><span class="p">,</span> <span class="n">name_j</span><span class="p">),</span> <span class="n">cross</span> <span class="ow">in</span> <span class="n">cross_psd</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">component_names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">name_i</span><span class="p">)</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">component_names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">name_j</span><span class="p">)</span>
+    <span class="n">freqs_scipy</span><span class="p">,</span> <span class="n">csd_scipy</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">csd</span><span class="p">(</span>
+        <span class="n">components</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
+        <span class="n">components</span><span class="p">[</span><span class="n">j</span><span class="p">],</span>
+        <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+        <span class="n">nperseg</span><span class="o">=</span><span class="n">nperseg</span><span class="p">,</span>
+        <span class="n">noverlap</span><span class="o">=</span><span class="n">noverlap</span><span class="p">,</span>
+        <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+        <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span>
+        <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">freqs_scipy</span><span class="p">,</span> <span class="n">freqs_closure</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">_relative_max_error</span><span class="p">(</span><span class="n">csd_scipy</span><span class="p">,</span> <span class="n">cross</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="p">(</span><span class="n">name_i</span><span class="p">,</span> <span class="n">name_j</span><span class="p">)</span>
+
+<span class="c1"># Closure against the independent rFFT target and the GWexpy Welch PSD.</span>
+<span class="k">assert</span> <span class="n">_relative_max_error</span><span class="p">(</span><span class="n">closure_psd</span><span class="p">,</span> <span class="n">target_psd_rfft</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span>
+<span class="n">observed_psd</span> <span class="o">=</span> <span class="n">asd_dict</span><span class="p">[</span><span class="s2">&quot;MAIN&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">asd_dict</span><span class="p">[</span><span class="s2">&quot;MAIN&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">freqs_closure</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">_relative_max_error</span><span class="p">(</span><span class="n">closure_psd</span><span class="p">,</span> <span class="n">observed_psd</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span>
+
+<span class="c1"># Primary reference: the actual MAIN.psd spectrum (not ASD squared, which</span>
+<span class="c1"># is kept above only as an extra check). Compare it with an explicit</span>
+<span class="c1"># Hann/Welch calculation and check axes and units.</span>
+<span class="n">main_psd_series</span> <span class="o">=</span> <span class="n">main</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;welch&quot;</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">)</span>
+<span class="n">main_psd</span> <span class="o">=</span> <span class="n">main_psd_series</span><span class="o">.</span><span class="n">value</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">main_psd_series</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">freqs_closure</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">main_psd_series</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;Hz&quot;</span>
+<span class="k">assert</span> <span class="n">main_psd_series</span><span class="o">.</span><span class="n">unit</span><span class="o">.</span><span class="n">is_equivalent</span><span class="p">(</span><span class="n">main</span><span class="o">.</span><span class="n">unit</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">main_psd_series</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;1 / Hz&quot;</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">main_psd</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">main_psd</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">freqs_scipy_target</span><span class="p">,</span> <span class="n">target_psd_scipy</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">welch</span><span class="p">(</span>
+    <span class="n">main</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+    <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span>
+    <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+    <span class="n">nperseg</span><span class="o">=</span><span class="n">nperseg</span><span class="p">,</span>
+    <span class="n">noverlap</span><span class="o">=</span><span class="n">noverlap</span><span class="p">,</span>
+    <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+    <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span>
+    <span class="n">scaling</span><span class="o">=</span><span class="s2">&quot;density&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">freqs_scipy_target</span><span class="p">,</span> <span class="n">freqs_closure</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">_relative_max_error</span><span class="p">(</span><span class="n">target_psd_scipy</span><span class="p">,</span> <span class="n">main_psd</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span>
+<span class="k">assert</span> <span class="n">_relative_max_error</span><span class="p">(</span><span class="n">main_psd</span><span class="p">,</span> <span class="n">observed_psd</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span>
+
+<span class="c1"># Per-bin relative closure error against the positive MAIN.psd reference.</span>
+<span class="n">closure_rel_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">closure_psd</span> <span class="o">-</span> <span class="n">main_psd</span><span class="p">)</span> <span class="o">/</span> <span class="n">main_psd</span>
+<span class="n">max_closure_rel_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">closure_rel_error</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;max per-bin relative closure error vs MAIN.psd: </span><span class="si">{</span><span class="n">max_closure_rel_error</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">max_closure_rel_error</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span>
+
+<span class="c1"># Signed cross power in three fixed half-open bands, summed as P * df</span>
+<span class="c1"># over the returned bins (the same grid for target and cross terms).</span>
+<span class="n">df_closure</span> <span class="o">=</span> <span class="n">freqs_closure</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">freqs_closure</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;band [Hz]&#39;</span><span class="si">:</span><span class="s2">&gt;14s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;target power&#39;</span><span class="si">:</span><span class="s2">&gt;14s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;signed cross&#39;</span><span class="si">:</span><span class="s2">&gt;14s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;ratio&#39;</span><span class="si">:</span><span class="s2">&gt;10s</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="ow">in</span> <span class="p">[(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">59.5</span><span class="p">,</span> <span class="mf">60.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">800.0</span><span class="p">)]:</span>
+    <span class="n">band</span> <span class="o">=</span> <span class="p">(</span><span class="n">freqs_closure</span> <span class="o">&gt;=</span> <span class="n">low</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">freqs_closure</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">)</span>
+    <span class="n">target_power</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">main_psd</span><span class="p">[</span><span class="n">band</span><span class="p">])</span> <span class="o">*</span> <span class="n">df_closure</span>
+    <span class="n">cross_power</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">signed_cross_psd</span><span class="p">[</span><span class="n">band</span><span class="p">])</span> <span class="o">*</span> <span class="n">df_closure</span>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="n">cross_power</span> <span class="o">/</span> <span class="n">target_power</span> <span class="k">if</span> <span class="n">target_power</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">target_power</span><span class="si">:</span><span class="s2">14.6e</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">cross_power</span><span class="si">:</span><span class="s2">14.6e</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">ratio</span><span class="si">:</span><span class="s2">10.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># One figure: the closure on a shared PSD density scale, and the signed</span>
+<span class="c1"># cross term relative to the observed MAIN.psd. Axis limits are computed</span>
+<span class="c1"># from all bins inside the displayed band; nothing is clipped away.</span>
+<span class="n">relative_cross</span> <span class="o">=</span> <span class="n">signed_cross_psd</span> <span class="o">/</span> <span class="n">main_psd</span>
+<span class="n">display_band</span> <span class="o">=</span> <span class="p">(</span><span class="n">freqs_closure</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">freqs_closure</span> <span class="o">&lt;=</span> <span class="mf">1000.0</span><span class="p">)</span>
+<span class="n">psd_floor</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">main_psd</span><span class="p">[</span><span class="n">display_band</span><span class="p">]),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">closure_psd</span><span class="p">[</span><span class="n">display_band</span><span class="p">]),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">auto_sum_psd</span><span class="p">[</span><span class="n">display_band</span><span class="p">]),</span>
+<span class="p">)</span>
+<span class="n">psd_ceiling</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">main_psd</span><span class="p">[</span><span class="n">display_band</span><span class="p">]),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">closure_psd</span><span class="p">[</span><span class="n">display_band</span><span class="p">]),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">auto_sum_psd</span><span class="p">[</span><span class="n">display_band</span><span class="p">]),</span>
+<span class="p">)</span>
+<span class="n">relative_limit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">relative_cross</span><span class="p">[</span><span class="n">display_band</span><span class="p">]))</span>
+
+<span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;height_ratios&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]}</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freqs_closure</span><span class="p">,</span> <span class="n">main_psd</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Observed MAIN PSD (GWexpy .psd)&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freqs_closure</span><span class="p">,</span> <span class="n">closure_psd</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:orange&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Closure: auto + signed cross&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freqs_closure</span><span class="p">,</span> <span class="n">auto_sum_psd</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:green&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Sum of the four auto PSDs&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">psd_floor</span> <span class="o">/</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">psd_ceiling</span> <span class="o">*</span> <span class="mf">5.0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;One-sided PSD [1/Hz]&quot;</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerLine2D</span>
+
+<span class="n">_line_handles</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_lines</span><span class="p">()[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handles</span><span class="o">=</span><span class="n">_line_handles</span><span class="p">,</span>
+    <span class="n">handler_map</span><span class="o">=</span><span class="p">{</span><span class="n">line</span><span class="p">:</span> <span class="n">HandlerLine2D</span><span class="p">(</span><span class="n">marker_pad</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">_line_handles</span><span class="p">},</span>
+    <span class="n">handlelength</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Finite-Sample Welch Closure of the Known Synthetic Components&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freqs_closure</span><span class="p">,</span> <span class="n">relative_cross</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:red&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">relative_limit</span><span class="p">,</span> <span class="n">relative_limit</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;symlog&quot;</span><span class="p">,</span> <span class="n">linthresh</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Signed cross / MAIN PSD&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>max per-bin relative closure error vs MAIN.psd: 8.446e-14
+     band [Hz]   target power   signed cross      ratio
+[10, 25)   9.849319e-44   1.056634e-45   0.010728
+[59.5, 60.5)   3.296353e-45   2.343078e-47   0.007108
+[300, 800)   2.906108e-44   5.604185e-47   0.001928
+</pre></div>
+</div>
+<img alt="../../_images/53d4f9e65ddb83b5c0cc07c040ad935cb6d58ac002227f5ac0c57830ff57840d.png" src="../../_images/53d4f9e65ddb83b5c0cc07c040ad935cb6d58ac002227f5ac0c57830ff57840d.png" />
+</div>
+</div>
+</section>
 </section>
 
 
@@ -947,6 +1161,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#transfer-function-estimation">3. 結合関数の推定</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#noise-projection">4. ノイズ投影 (Noise Projection)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#noise-budget-visualization-noise-budget-plot">5. ノイズ予算の可視化 (Noise Budget Plot)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finite-sample-welch-closure-for-the-known-synthetic-components">6. 有限標本 Welch 閉合：既知の合成成分</a></li>
 </ul>
   </nav></div>
 
