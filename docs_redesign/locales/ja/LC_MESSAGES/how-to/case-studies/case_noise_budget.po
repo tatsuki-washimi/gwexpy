@@ -179,20 +179,10 @@ msgid ""
 "frequency band."
 msgstr "各帯域における漏れ込み係数（伝達関数）を推定します。"
 
-#: ../../how-to/case-studies/case_noise_budget.ipynb:80006
-#: 0a29e6a5d5d84c399d913accf5d85eb8
-msgid ""
-"`witness.transfer_function(MAIN)` estimates the numerical output/input "
-"ratio using the native channel values. Its GWpy-compatible result is "
-"dimensionless. We explicitly attach `MAIN.unit / witness.unit` before "
-"multiplying by the witness ASD; every projected contribution then has "
-"MAIN amplitude per square root hertz. The estimation and ASD use the same"
-" segment length, overlap, and Hann window."
-msgstr ""
-"`witness.transfer_function(MAIN)` は、各チャンネルの値を使って出力と入力の数値的な比を推定します。GWpy "
-"と互換の結果は無次元です。補助チャンネルの ASD を掛ける前に `MAIN.unit / witness.unit` "
-"を明示的に付与することで、推定した各寄与の単位が MAIN の振幅単位/√Hz になります。伝達関数の推定と ASD "
-"には、同じ区間長、オーバーラップ、Hann 窓を使います。"
+#: ../../how-to/case-studies/case_noise_budget.ipynb:100006
+#: 3a277c75819e4d5c9f91142ed8ad1f49
+msgid "`witness.transfer_function(MAIN)` estimates the response of the main channel to the witness channel using native channel values. If the returned transfer function is bare dimensionless (`u.dimensionless_unscaled`), we attach `MAIN.unit / witness.unit` so every projected contribution has MAIN amplitude per square root hertz. The estimation and ASD use the same segment length, overlap, and Hann window."
+msgstr "`witness.transfer_function(MAIN)` はネイティブなチャンネル値を使って補助チャンネルへのメインの応答を推定します。返却値が無次元 (`u.dimensionless_unscaled`) の場合は `MAIN.unit / witness.unit` を付与することで、各寄与がメインの振幅単位/√Hz になります。推定と ASD には同じ区間長、オーバーラップ、Hann 窓を使います。"
 
 #: ../../how-to/case-studies/case_noise_budget.ipynb:80008
 #: da805ab4395d4417a8f1aab7abb717de
@@ -227,3 +217,32 @@ msgstr "「下に凸」のメインチャンネルのノイズが、どのよう
 #: case_noise_budget-014
 msgid "The synthetic AUX_MAG witness over its first 0.1 s shows about six cycles of the 60 Hz tone, with small fluctuations from the added Gaussian noise."
 msgstr "合成した AUX_MAG の最初の 0.1 秒には、60 Hz のトーンが約 6 周期現れ、加えたガウス雑音による小さな揺らぎも見られます。"
+#: ../../how-to/case-studies/case_noise_budget.ipynb:160002
+#: 12faa4ca2b6147f993ae241639833c91
+msgid "6. Finite-Sample Welch Closure for the Known Synthetic Components"
+msgstr "6\\. 有限標本 Welch 閉合：既知の合成成分"
+
+#: ../../how-to/case-studies/case_noise_budget.ipynb:160004
+#: 2b2c3b3a225542ad98d2229122bc5f05
+msgid "The preceding sections estimated couplings from the data. This section is a different, purely algebraic check: the four component waveforms injected above are known, so their Welch spectra, including every signed cross term, must add up to the Welch spectrum of their sum. No couplings are estimated here."
+msgstr "前節まではデータから結合量を推定しました。本節はそれとは異なる純粋な代数的な確認です。上で注入した4成分の波形は既知であるため、それらの Welch スペクトル（符号付きクロス項をすべて含む）は、合計の波形の Welch スペクトルと一致しなければなりません。ここでは結合量の推定は行いません。"
+
+#: ../../how-to/case-studies/case_noise_budget.ipynb:160006
+#: 48b9b2300bb740e7902bd215c5342788
+msgid "For one segment, write $X_i(f)$ for the windowed, constant-detrended FFT of component $i$. With the same one-sided density scaling for every spectrum, the mean auto- and cross-spectra are"
+msgstr "1区間については、成分 $i$ の窓掛けし定数トレンドを除いた FFT を $X_i(f)$ と書きます。すべてのスペクトルに同じ一側密度のスケーリングを用いると、平均した自己スペクトルとクロススペクトルは"
+
+#: ../../how-to/case-studies/case_noise_budget.ipynb:160008
+#: 2c4499ec5c6049188c9f8a688586691e
+msgid "P_i(f)=\\left\\langle |X_i|^2\\right\\rangle,\\qquad C_{ij}(f)=\\left\\langle X_i^{*}X_j\\right\\rangle ."
+msgstr "P_i(f)=\\left\\langle |X_i|^2\\right\\rangle,\\qquad C_{ij}(f)=\\left\\langle X_i^{*}X_j\\right\\rangle ."
+
+#: ../../how-to/case-studies/case_noise_budget.ipynb:160010
+#: 63ed243aeec5494db1a5072819b526ec
+msgid "P_{\\mathrm{target}}(f)=\\sum_i P_i(f)+2\\sum_{i<j}\\operatorname{Re}C_{ij}(f)."
+msgstr "P_{\\mathrm{target}}(f)=\\sum_i P_i(f)+2\\sum_{i<j}\\operatorname{Re}C_{ij}(f)."
+
+#: ../../how-to/case-studies/case_noise_budget.ipynb:160012
+#: e37bb06111754987b24576f37faa99ef
+msgid "Sections 3-5 took a different route: they estimated three witness couplings from the data, projected the three witness ASDs with those couplings, and added the three projections in quadrature as an uncorrelated sum. That budget omits both the known base component and every cross term, and a quadrature sum is justified as a total only when the cross terms average away. In this single finite 64 s record they need not vanish bin by bin; here, instead, the four known components (the base plus the three injected witness contributions in target units) are summed with all six signed cross terms. The code below uses the same settings as the GWexpy ASD above --- 15 overlapping 8 s Hann segments with 4 s overlap, constant detrend, and mean averaging --- and checks the identity against an independent rFFT calculation, SciPy Welch/CSD, and the GWexpy target PSD. It also integrates the signed cross power over three fixed half-open bands on the returned frequency grid. This describes this one synthetic record only; it does not attribute residual power causally."
+msgstr "第3–5節では異なる手順を取りました。データから3つの補助チャンネルの結合量を推定し、その結合量で3つの補助ASDを射影して、それら3つの射影を無相関な和として二乗和に加えます。この予算は既知のベース成分とすべてのクロス項を省略しており、二乗和を合計として正当化できるのはクロス項が平均して消える場合に限ります。この有限の 64 s の1記録ではクロス項はビンごとに消えるとは限りませんが、本節では代わりに、4つの既知成分（ベースと、ターゲット単位で注入した3つの補助チャンネル寄与）について、6つの符号付きクロス項すべてとともに合計します。以下のコードは上記の GWexpy ASD と同じ設定（4 s オーバーラップの8 s Hann 区間を15個重ね、定数トレンド除去、平均化）を使い、独立な rFFT 計算、SciPy Welch/CSD、GWexpy のターゲット PSD に対して恒等式を確認します。また、返却された周波数格子上で3つの固定した半開帯域について符号付きクロス項のパワーを積分します。これはこの1つの合成記録についての記述であり、残差パワーの因果的な帰属ではありません。"
