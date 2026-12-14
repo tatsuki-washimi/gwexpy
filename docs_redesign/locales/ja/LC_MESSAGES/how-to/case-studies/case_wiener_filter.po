@@ -109,3 +109,57 @@ msgid ""
 "Only the coherent, witness-predictable part should be removed. Irreducible "
 "target noise should remain."
 msgstr "差し引くべきなのは witness で再構成できるコヒーレント成分だけであり、target 固有の不可避雑音は残るはずです。"
+
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100002
+#: d7100a3bf49449b599b8d6fcc8950233
+msgid "3. Held-out check: joint filtering versus a diagonal sum"
+msgstr "3\\. ホールドアウト確認: joint フィルタと対角和の比較"
+
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100004
+#: 034b4c54c60240e3bfde67bd05fdeadc
+msgid ""
+"The sections above estimated the filter from the whole 64 s record. To "
+"quantify the correlated-witness effect without leaking the evaluation "
+"samples into the fit, the next cell fits both filters on the first 32 s "
+"only (0-32 s, 65,536 samples; seven 8 s Hann windows with 4 s overlap and"
+" mean averaging, giving a 0.125 Hz grid) and applies them to the disjoint"
+" last 32 s (32-64 s). The joint row is $H=(C_{yx}C_{xx}^{-1})^*$ built "
+"from the training $C_{xx}$ and $C_{yx}$ with $C_{ij}=\\langle "
+"X_i^*X_j\\rangle$; the diagonal comparison keeps only "
+"$\\mathrm{conj}(C_{yx,j}/C_{xx,jj})$ for each witness and sums the two "
+"independent projections."
+msgstr ""
+"上の節では 64 s 全体からフィルタを推定しました。評価試料を推定へ漏らさずに相関した witness "
+"の効果を定量化するため、次のセルでは両方のフィルタを最初の 32 s だけ（0-32 s、65,536 点。8 s Hann 窓、4 s "
+"重なり、平均で 7 窓、0.125 Hz 格子）から推定し、重ならない後半の 32 s（32-64 s）へ適用します。joint な行は "
+"$C_{ij}=\\langle X_i^*X_j\\rangle$ として訓練用の $C_{xx}$ と $C_{yx}$ から作る "
+"$H=(C_{yx}C_{xx}^{-1})^*$ であり、対角の比較では各 witness ごとに "
+"$\\mathrm{conj}(C_{yx,j}/C_{xx,jj})$ だけを残し、2 つの独立な射影を合算します。"
+
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100006
+#: 7d3d23ccc4ce4d38bf163d4447830a2b
+msgid ""
+"The known held-out contribution is formed by multiplying the two witness "
+"voltages by the existing coefficients $2\\times10^{-22}$ and "
+"$5\\times10^{-22}$ strain/V, summing the products, and then applying the "
+"same 100-130 Hz bandpass as the projections above. The top panel compares"
+" ASD spectra and the bottom panel shows the ASD of each estimate minus "
+"that known contribution. Estimation and application use disjoint "
+"intervals of one synthetic record, so the quoted errors describe this "
+"fixture only and are not a general accuracy claim for measured data."
+msgstr ""
+"既知のホールドアウト寄与は、2 つの witness 電圧に既存の係数 $2\\times10^{-22}$ と "
+"$5\\times10^{-22}$（strain/V）を掛けて積を合算し、射影と同じ 100-130 Hz "
+"の帯域化を適用して得られます。上のパネルは ASD を比較し、下のパネルは各推定からその既知寄与を引いた ASD を示します。推定と適用は 1 "
+"本の合成記録の重ならない区間を用いるため、ここでの誤差はこの fixture "
+"に限ったものであり、実測データに対する一般的な精度の主張ではありません。"
+
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100008
+#: 2cc7f3d064014bc7a1219c78e4d227f6
+msgid ""
+"The plotted ASD is stored in $1/\\sqrt{\\mathrm{Hz}}$. For this fixture "
+"the held-out relative errors are approximately 0.137 (joint) and 0.989 "
+"(diagonal), with norm ratios approximately 1.003 and 1.977 respectively."
+msgstr ""
+"描画した ASD は $1/\\sqrt{\\mathrm{Hz}}$ で格納されます。この fixture ではホールドアウトの相対誤差は "
+"joint で約 0.137、対角で約 0.989、ノルム比はそれぞれ約 1.003 と約 1.977 です。"
