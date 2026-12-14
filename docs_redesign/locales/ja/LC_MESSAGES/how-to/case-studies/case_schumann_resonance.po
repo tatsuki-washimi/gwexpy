@@ -558,3 +558,37 @@ msgstr ""
 #: 8051b76069b34290b5adc8000ba14a70
 msgid "Track daily/seasonal variations by looping over GPS time segments."
 msgstr "GPS 時刻セグメントをループして、日次・季節変動を追跡します。"
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200002
+#: 74cd823ad72245a1b50a3942a6d429ec
+msgid "6. Matched Hann and DPSS Spectral Estimates"
+msgstr "6\\. マッチさせた Hann と DPSS のスペクトル推定"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200004
+#: 2fd36614b4c14c94b6b9dc071677b9df
+msgid "The preceding sections used a single Hann taper. Here the segmentation and FFT are held fixed and only the taper changes."
+msgstr "前節までの推定では単一の Hann テーパーを使用した。 ここでは区切りと FFT を固定し、テーパーだけを変更する。"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200007
+#: b111f8fddbf74c8db758c50d793eeb6f
+msgid "The series `mag` is split into 36 complete windows of 16 s at an 8 s hop, so the last window ends at 296 s of the 300 s record. Each window is demeaned and has 8192 samples. The one-sided density from a taper `w` is `2|X[k]|² / (fs * sum(w^2))` in nT²/Hz, with the DC and Nyquist bins not doubled. Its square root is the ASD in nT/√Hz."
+msgstr "時系列 `mag` は 8 s 刻みの 16 s ウィンドウ 36 個に分割され、 最後のウィンドウは 300 s の記録のうち 296 s で終わる。 各ウィンドウは平均を取り除き、8192 サンプルを持つ。 テーパー `w` による片側密度は nT²/Hz 単位の `2|X[k]|² / (fs * sum(w^2))` で、 DC と Nyquist のビンは倍にしない。 その平方根が nT/√Hz 単位の ASD である。"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200014
+#: 48c8208c10004a9892d42b37c2256fa3
+msgid "We compare one periodic Hann taper with four periodic DPSS tapers (`NW = 2.5`, `K = 4`) averaged with equal weights. The bin spacing is 0.0625 Hz. The nominal DPSS half-bandwidth is 0.15625 Hz (2.5 / 16 s)."
+msgstr "1 本の周期的 Hann テーパーと、等しい重みで平均した 4 本の周期的 DPSS テーパー (`NW = 2.5`、`K = 4`) を比較する。 ビン間隔は 0.0625 Hz である。 DPSS の公称半帯域幅は 0.15625 Hz (2.5 / 16 s) である。"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200019
+#: 6260dccbf53143c9bd6f113225b6b489
+msgid "The black dashed curve squares the sum of the mode ASDs and the floor from Section 1."
+msgstr "黒の破線は、第 1 節のモード ASD の和とフロアを二乗したものである。"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200022
+#: 26baf57fde6f4eacb57ef97f63b850f5
+msgid "The output of the next cell integrates both estimates over four fixed bands. For this single seeded fixture the band powers agree closely. The DPSS maximum in the fourth band is 23.625 Hz. The band starts at 23.60 Hz and the synthetic mode is centred at 26.4 Hz. Read that maximum as a feature of this realization's broad structure, not as mode identification."
+msgstr "次のセルの出力は、両推定値を 4 つの固定帯域で積分したものである。 この単一のシード付きフィクスチャでは帯域パワーはよく一致する。 第 4 帯域における DPSS の最大は 23.625 Hz である。 この帯域は 23.60 Hz から始まり、合成モードの中心は 26.4 Hz である。 この最大値はモードの同定ではなく、この実現の広い構造の特徴として読み取る。"
+
+#: ../../how-to/case-studies/case_schumann_resonance.ipynb:200029
+#: bb7dccc2aad64220815cae70fcb9f38f
+msgid "This comparison is bounded to this fixture and to identical segmentation. It does not by itself establish variance reduction, frequency-resolution gain, or mode recovery."
+msgstr "この比較はこのフィクスチャと同一の区切り設定に限られる。 それ自体では、分散の低減、周波数分解能の向上、モードの回復を示すものではない。"
