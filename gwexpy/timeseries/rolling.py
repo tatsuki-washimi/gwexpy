@@ -87,6 +87,102 @@ def _rolling_numpy(
     return out.reshape(flat.shape)
 
 
+_EXACT_INT_TYPES = (
+    int,
+    np.int8,
+    np.int16,
+    np.int32,
+    np.int64,
+    np.uint8,
+    np.uint16,
+    np.uint32,
+    np.uint64,
+)
+
+
+def _exact_int(value):
+    """Return ``int(value)`` only for exact builtin/NumPy integer types.
+
+    Subclasses are rejected *before* any ``int()`` conversion or
+    truthiness test: an ``int`` subclass whose ``__int__`` disagrees
+    with its stored value must keep the reference (NumPy) semantics,
+    which compare the stored value, not ``int(value)``.
+    """
+    if type(value) in _EXACT_INT_TYPES:
+        return int(value)
+    return None
+
+
+def _bottleneck_extrema_eligible(
+    data, window: int, op: str, center: bool, min_count: int, nan_policy: str
+):
+    """Return the array to feed Bottleneck, or ``None`` to use the NumPy path.
+
+    Only right-aligned ``min``/``max`` with ``nan_policy="omit"`` are
+    dispatched.  For those operations Bottleneck selects an existing
+    element (no arithmetic is performed), so finite values and NaNs
+    keep their exact bits, and positive zeros are preserved; this was
+    verified exhaustively against the NumPy reference for float64
+    (see the regression tests).  Signed-zero *ties* are the exception:
+    with a long window (e.g. 16 positive zeros followed by a negative
+    zero, window 17) Bottleneck returns the negative zero where
+    NumPy returns positive zero.  Any negative zero in the input
+    therefore falls back to NumPy conservatively.
+    ``mean``/``median``/``std`` are *not* dispatched: Bottleneck's
+    running sums lose history-dependent rounding (and overflow state)
+    and its ``std``/``median`` do not reproduce the NumPy warnings, so
+    they stay on the reference implementation.
+
+    Option types are validated exactly, before any truthiness test or
+    ``int()`` conversion *inside the fast-path guard*, so nonstandard
+    values (int subclasses, array-valued ``center``, ...) keep the
+    reference behaviour -- including its warnings and exceptions --
+    via the NumPy path.  The one exception is ``nan_policy`` equality,
+    which ``_rolling_backend`` evaluates first, exactly as the
+    reference dispatch did, to preserve its short-circuit truthiness
+    side effects; the strict guard then still prevents acceleration
+    for unusual values that survive that evaluation.
+
+    Everything outside the proven envelope falls back to NumPy, which
+    preserves the existing values, NaN masks, warnings and exceptions:
+    centered windows, ``propagate``, +/-Inf, negative zeros, a window
+    longer than the series (Bottleneck raises where NumPy truncates),
+    ``min_count`` outside ``1..window`` (Bottleneck requires
+    ``min_count >= 1`` and ``min_count <= window``), non-native or
+    long-double dtypes, and non-floating dtypes.
+    """
+    if type(op) is not str or type(nan_policy) is not str:
+        return None
+    if type(center) not in (bool, np.bool_):
+        return None
+    win = _exact_int(window)
+    count = _exact_int(min_count)
+    if win is None or count is None:
+        return None
+    if op not in ("min", "max") or center or nan_policy != "omit":
+        return None
+    arr = np.asarray(data)
+    if arr.ndim == 0 or arr.shape[-1] == 0:
+        return None
+    if not 1 <= win <= arr.shape[-1]:
+        return None
+    if not 1 <= count <= win:
+        return None
+    # Native float16/32/64 only: Bottleneck extrema are exact selections
+    # there, and casting the result to the NumPy path's
+    # ``result_type(arr, float)`` dtype is exact.  Long double and
+    # non-native byte order are left to NumPy.
+    if arr.dtype.kind != "f" or not arr.dtype.isnative:
+        return None
+    if arr.dtype.itemsize not in (2, 4, 8):
+        return None
+    if np.isinf(arr).any():
+        return None
+    if np.any((arr == 0) & np.signbit(arr)):
+        return None
+    return arr
+
+
 def _rolling_backend(
     data,
     window: int,
@@ -100,23 +196,36 @@ def _rolling_backend(
     if backend not in ("auto", "bottleneck", "numpy"):
         raise ValueError("backend must be 'auto', 'bottleneck', or 'numpy'")
 
+    # Preserve the reference dispatch evaluation exactly, including its
+    # short-circuit and truthiness side effects (warnings/exceptions for
+    # nonstandard ``nan_policy`` values, even on empty inputs), before
+    # applying the strict fast-path eligibility guard.
     use_bn = (
         backend in ("auto", "bottleneck") and _BN_AVAILABLE and nan_policy == "omit"
     )
     if use_bn:
-        bn_name = f"move_{op}"
-        if not hasattr(bn, bn_name):
-            use_bn = False
-        else:
-            func = getattr(bn, bn_name)
-            kwargs = {"window": window, "min_count": min_count, "center": center}
-            if op == "std":
-                kwargs["ddof"] = ddof
-            try:
-                return func(data, **kwargs)
-            except TypeError:
-                # Older bottleneck versions may not support all kwargs; fall back to numpy.
-                use_bn = False
+        arr = _bottleneck_extrema_eligible(
+            data, window, op, center, min_count, nan_policy
+        )
+        if arr is not None:
+            func = getattr(bn, f"move_{op}", None)
+            if func is not None:
+                try:
+                    # Bottleneck 1.6.0 move_* has no ``center`` kwarg (it
+                    # is always right-aligned); passing one raises TypeError.
+                    result = func(
+                        arr,
+                        window=int(window),
+                        min_count=int(min_count),
+                    )
+                except (TypeError, ValueError):
+                    pass
+                else:
+                    # Match the NumPy path's dtype exactly: both use
+                    # ``result_type(arr, float)`` (measured float64 for
+                    # float32 input on both NumPy 1.26.4 and 2.4.6).
+                    # The cast of an exact extremum is exact.
+                    return result.astype(np.result_type(arr, float), copy=False)
 
     return _rolling_numpy(data, window, op, center, min_count, nan_policy, ddof)
 
