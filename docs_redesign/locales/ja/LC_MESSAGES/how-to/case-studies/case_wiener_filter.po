@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:19+0900\n"
+"POT-Creation-Date: 2026-09-05 15:55+0900\n"
 "PO-Revision-Date: 2026-09-05 00:00+0000\n"
 "Last-Translator: GWexpy Developers\n"
 "Language: ja\n"
@@ -19,99 +19,95 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:10002
-#: 063e5a1623c84a20932d6bb095801028
+#: a1b2c7534ae143958b882f755eaa7b2b
 msgid "Wiener Filtering: Coherent Noise Subtraction"
 msgstr "ウィーナーフィルタ: コヒーレント雑音の差し引き"
 
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:20002
-#: 01d850cfe68a489080f340884129caee
+#: 2ce1781a14194a2293107bf69ffade12
 msgid ""
-"A multichannel Wiener filter is useful when several witness sensors "
-"contain **overlapping views of the same physical noise sources**. "
-"Treating those witnesses independently can double-count the noise and "
-"over-subtract the target."
+"A multichannel Wiener filter is useful when several witness sensors contain "
+"**overlapping views of the same physical noise sources**. Treating those "
+"witnesses independently can double-count the noise and over-subtract the "
+"target."
 msgstr ""
 "複数の witness センサーが **同じ物理ノイズ源を重なって見ている** とき、各 witness "
 "を独立に引くと二重差し引きが起きることがあります。"
 
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:20004
-#: 6775fc08634b413e9bcf1239bbd09ed9
+#: 6454234725cf43f78d2863b460de133e
 msgid ""
-"This compact public case study promotes the legacy MIMO notebook and "
-"focuses on the core matrix workflow."
+"This compact public case study promotes the legacy MIMO notebook and focuses"
+" on the core matrix workflow."
 msgstr "この notebook は legacy の MIMO 例を公開 docs 向けに整理し、多入力ウィーナーフィルタ行列の物理的意味に絞っています。"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40002
-#: f24c0009507e453090e51433e0123aa4
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:30002
 msgid "Witness voltages in the time domain (first 1 second)"
 msgstr "時間領域の witness 電圧 (最初の1秒)"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40004
-#: 78ef81364ca64032be506001fb4ee457
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:30004
 msgid ""
-"The figure shows the first 1 s of `AUX1` and `AUX2` generated above. Both"
-" sensors observe the same two underlying components, but with different "
+"The figure shows the first 1 s of `AUX1` and `AUX2` generated above. Both "
+"sensors observe the same two underlying components, but with different "
 "weights, so each trace is a different mixture of them. The multichannel "
-"filter below accounts for this correlation instead of treating the "
-"witnesses as independent."
+"filter below accounts for this correlation instead of treating the witnesses "
+"as independent."
 msgstr ""
-"図は上に生成した `AUX1` と `AUX2` "
-"の冒頭1秒です。両センサーとも同じ2成分を異なる重みで観測するため、各時系列はその2成分の異なる混合になっています。後段の多入力フィルタでは "
-"witness を独立として扱わず、この相関を考慮します。"
+"図は上に生成した `AUX1` と `AUX2` の冒頭1秒です。両センサーとも同じ2成分を異なる重みで観測するため、各時系列はその2成分の異なる混合になっています。後段の多入力フィルタでは witness "
+"を独立として扱わず、この相関を考慮します。"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:60002
-#: 5fa23e1c5c5849939a261608d6e7a1bd
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40002
+#: 8067dd8b2e924419b5182c07f68d81fa
 msgid "1. Estimate the multichannel correlation matrices"
 msgstr "1\\. 相互相関行列を推定する"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:60004
-#: 6291ca09f483423b98fa6035197d3025
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40004
+#: ddc338f8e8f24423ad76eff6a09afe1d
 msgid ""
-"The key point is that the witnesses are not independent. The `Cxx` matrix"
-" captures witness-to-witness correlation, and `Cyx` captures how the "
-"target correlates with those witnesses."
+"The key point is that the witnesses are not independent. The `Cxx` matrix "
+"captures witness-to-witness correlation, and `Cyx` captures how the target "
+"correlates with those witnesses."
 msgstr ""
 "重要なのは witness 同士が独立ではないことです。`Cxx` が witness 間相関、`Cyx` が target と witness "
 "の相関を表します。"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:60006
-#: c6fe962818014c069dee26eb87eef372
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40006
+#: 914d9a205c7f48dda1e7c1f45f7cce17
 #, python-brace-format
 msgid ""
-"This example uses the convention $C_{ij}=\\langle X_i^*X_j\\rangle$, so "
-"the row filter mapping witnesses to MAIN is $H=(C_{yx}C_{xx}^{-1})^*$. We"
-" use identical Hann windows, overlap, and mean averaging for every matrix"
-" entry. The numerical transfer estimates are assigned MAIN/witness units "
-"explicitly because the inherited spectral metadata does not infer these "
-"mixed-channel units."
+"This example uses the convention $C_{ij}=\\langle X_i^*X_j\\rangle$, so the "
+"row filter mapping witnesses to MAIN is $H=(C_{yx}C_{xx}^{-1})^*$. We use "
+"identical Hann windows, overlap, and mean averaging for every matrix entry. "
+"The numerical transfer estimates are assigned MAIN/witness units explicitly "
+"because the inherited spectral metadata does not infer these mixed-channel "
+"units."
 msgstr ""
 "この例では $C_{ij}=\\langle X_i^*X_j\\rangle$ という規約を使うため、補助チャンネルから MAIN "
 "への変換を表す行ベクトルのフィルタは $H=(C_{yx}C_{xx}^{-1})^*$ となります。行列のすべての要素に同一の Hann "
 "窓、オーバーラップ、算術平均を使います。継承したスペクトルのメタデータは異なるチャンネル間の単位を推論しないため、数値的な伝達関数の推定値に "
 "MAIN/補助チャンネルの単位を明示的に付与します。"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:60008
-#: b13b048e1f12438b95b633a41f15c52c
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:40008
+#: e320143d40b341d8ac89e5e27dd30562
 msgid ""
-"The FFT and inverse FFT use their existing normalization; no extra "
-"sample-rate or factor-of-two correction is applied. This synthetic "
-"example has a nonsingular witness matrix. Check conditioning and choose a"
-" justified regularization before applying it to redundant measured "
-"witnesses."
+"The FFT and inverse FFT use their existing normalization; no extra sample-"
+"rate or factor-of-two correction is applied. This synthetic example has a "
+"nonsingular witness matrix. Check conditioning and choose a justified "
+"regularization before applying it to redundant measured witnesses."
 msgstr ""
 "FFT と逆 FFT は既存の正規化を使用し、サンプルレートによる補正や係数 2 "
 "の追加補正は行いません。この合成例の補助チャンネル行列は非特異です。冗長な測定補助チャンネルに適用する場合は、条件数を確認し、根拠のある正則化を選択してください。"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:80002
-#: b867946388204cd6943ca6d208917636
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:60002
+#: 410a8930cd6d4ae298f40902ac773059
 msgid "2. Project and subtract the coherent noise"
 msgstr "2\\. 予測して差し引く"
 
-#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:80004
-#: 7e7234f4fa454029b03d690f03493659
+#: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:60004
+#: bfb75685e6344f9c9cc161961cc561a0
 msgid ""
-"Only the coherent, witness-predictable part should be removed. "
-"Irreducible target noise should remain."
+"Only the coherent, witness-predictable part should be removed. Irreducible "
+"target noise should remain."
 msgstr "差し引くべきなのは witness で再構成できるコヒーレント成分だけであり、target 固有の不可避雑音は残るはずです。"
 
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100002
@@ -121,7 +117,6 @@ msgstr "3\\. ホールドアウト確認: joint フィルタと対角和の比�
 
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100004
 #: 034b4c54c60240e3bfde67bd05fdeadc
-#, python-brace-format
 msgid ""
 "The sections above estimated the filter from the whole 64 s record. To "
 "quantify the correlated-witness effect without leaking the evaluation "
@@ -143,7 +138,6 @@ msgstr ""
 
 #: ../docs_redesign/how-to/case-studies/case_wiener_filter.ipynb:100006
 #: 7d3d23ccc4ce4d38bf163d4447830a2b
-#, python-brace-format
 msgid ""
 "The known held-out contribution is formed by multiplying the two witness "
 "voltages by the existing coefficients $2\\times10^{-22}$ and "
