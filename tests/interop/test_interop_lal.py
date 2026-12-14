@@ -240,6 +240,148 @@ class TestToLalFrequencySeries:
 
         np.testing.assert_allclose(result.data.data, data)
 
+    @pytest.mark.parametrize(
+        "freqs",
+        [
+            np.geomspace(1.0, 10.0, 16),
+            np.array([0.0, 1e-20, 3e-20, 6e-20]),
+            np.array([3.0, 2.0, 1.0]),
+        ],
+    )
+    def test_irregular_or_non_increasing_frequency_axis_raises(
+        self, lal_utils_mock, freqs
+    ):
+        fs = FrequencySeries(np.zeros(len(freqs)), frequencies=freqs)
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            with pytest.raises(ValueError, match="irregular|non-increasing"):
+                to_lal_frequencyseries(fs)
+
+    def test_near_regular_frequency_axis_rejects_lossy_export(self, lal_utils_mock):
+        freqs = np.array([0.0, 1.0, 2.0 + 1e-7, 3.0 + 2e-7])
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            with pytest.raises(ValueError, match="irregular"):
+                to_lal_frequencyseries(fs)
+
+    def test_gwpy_regular_jitter_axis_rejects_lossy_export(self, lal_utils_mock):
+        # GWpy's absolute 1e-8 tolerance calls this axis regular (#887).
+        freqs = np.arange(100) * 1e-6 + np.where(np.arange(100) % 2, 1e-9, 0.0)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        assert fs.xindex.regular
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            with pytest.raises(ValueError, match="irregular"):
+                to_lal_frequencyseries(fs)
+
+    @pytest.mark.parametrize(
+        "fs",
+        [
+            FrequencySeries(np.zeros(300), f0=10.0, df=1 / 3),
+            FrequencySeries(np.zeros(1000), frequencies=np.linspace(1, 10, 1000)),
+        ],
+        ids=["define-1/3", "linspace"],
+    )
+    def test_uniform_axis_with_float_roundoff_is_exported(self, lal_utils_mock, fs):
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        freqs = np.asarray(fs.frequencies.value, dtype=float)
+        _, _, f0, df, _, length = create.call_args.args
+        assert f0 == freqs[0]
+        assert length == len(fs)
+        # The returned (f0, df) must physically reconstruct the axis
+        # within the float64 floor; the first interval is kept only
+        # when it already does so (the define case), not assumed.
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(freqs))
+        rebuilt = f0 + np.arange(freqs.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - freqs)) <= floor
+
+    def test_exact_tight_grid_at_high_origin_is_exported(self, lal_utils_mock):
+        # Cadence below a quarter of the float64 floor, but the
+        # reconstruction is exact, so (f0, df) are preserved.
+        origin = 1e9
+        step = 2 * np.spacing(origin)
+        freqs = origin + step * np.arange(32)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        assert (f0, df, length) == (origin, step, len(fs))
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        np.testing.assert_array_equal(rebuilt, stored)
+
+    def test_per_bin_bound_intersection_axis_is_exported(self, lal_utils_mock):
+        # Jittered 7-bin axis at 1e9 accepted by the old guard; the
+        # returned (f0, df) must reconstruct it within the floor.
+        freqs = (
+            1e9
+            + np.arange(7, dtype=float)
+            + np.spacing(1e9) * np.array([0, -4, 7, 2, -3, -3, -2], dtype=float)
+        )
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        assert (f0, length) == (stored[0], len(fs))
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - stored)) <= floor
+
+    def test_float64_rebuild_monotonicity_axis_is_exported(self, lal_utils_mock):
+        step = 0.009825162765244836
+        freqs = 1.0 + np.arange(100, dtype=float) * step
+        freqs[67] += 7 * np.spacing(1.0)
+        freqs[94] -= 7 * np.spacing(1.0)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        assert (f0, length) == (stored[0], len(fs))
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - stored)) <= floor
+
+    @pytest.mark.parametrize("step", [1.0, 0.25])
+    def test_high_origin_bin1_ulp_outlier_does_not_accumulate(
+        self, lal_utils_mock, step
+    ):
+        # Mock LAL capture (real LAL unit adapter is a separate
+        # pre-existing issue): the create call receives f0/deltaF.
+        freqs = 1e9 + np.arange(10001, dtype=float) * step
+        freqs[1] = np.nextafter(freqs[1], np.inf)
+        fs = FrequencySeries(np.zeros(freqs.size), frequencies=freqs)
+        create = MagicMock()
+        create.return_value.data = SimpleNamespace(data=np.zeros(len(fs)))
+        lal_utils_mock.find_typed_function.return_value = create
+        with patch("gwexpy.interop.lal_.require_optional", return_value=MagicMock()):
+            to_lal_frequencyseries(fs)
+        _, _, f0, df, _, length = create.call_args.args
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        first_error = np.max(
+            np.abs(
+                stored[0] + np.arange(stored.size) * (stored[1] - stored[0]) - stored
+            )
+        )
+        assert first_error > floor  # regression would fail on first interval
+        assert (f0, length) == (stored[0], len(fs))
+        assert df == step
+        rebuilt = f0 + np.arange(stored.size, dtype=float) * df
+        assert np.max(np.abs(rebuilt - stored)) <= floor
+
 
 # ---------------------------------------------------------------------------
 # Missing LAL (import error)

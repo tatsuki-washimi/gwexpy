@@ -725,7 +725,7 @@ class FrequencySeries(
         Parameters
         ----------
         mode : {"auto", "gwpy", "transient"}
-            auto: use transient restoration if `_gwex_fft_mode=="transient"` is detected, otherwise GWpy compatible.
+            Auto detects transient spectra (rfft/N with positive bins doubled except Nyquist) and otherwise uses GWpy.
         trim : bool
             Whether to remove padding and trim to original length during transient mode.
         original_n : int, optional
@@ -766,8 +766,8 @@ class FrequencySeries(
         n_freq = len(self)
         target_nfft = getattr(self, "_gwex_target_nfft", None) or (n_freq - 1) * 2
         spectrum = self.value.copy()
-        if spectrum.shape[-1] > 1:
-            spectrum[..., 1:] /= 2.0
+        interior_stop = -1 if target_nfft % 2 == 0 else None
+        spectrum[..., 1:interior_stop] /= 2.0
         time_data = np.fft.irfft(spectrum * target_nfft, n=target_nfft)
 
         # derive dt from df and nfft
