@@ -452,17 +452,36 @@ def test_rolling_extrema_public_metadata_and_input_unchanged():
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
 @pytest.mark.parametrize("op", ["min", "max"])
 @pytest.mark.parametrize("backend", ["auto", "bottleneck"])
-def test_rolling_extrema_negative_zero_long_window_parity(dtype, op, backend):
-    # Bottleneck returns the negative zero for this long-window
-    # signed-zero tie where NumPy returns positive zero (#1129 review).
-    # The dispatcher must fall back, preserving exact NumPy bits.
-    data = np.array([0.0] * 16 + [-0.0], dtype=dtype)
+@pytest.mark.parametrize(
+    "values",
+    [
+        [0.0] * 16 + [-0.0],
+        [-0.0] + [0.0] * 16,
+    ],
+)
+def test_rolling_extrema_negative_zero_long_window_parity(
+    dtype, op, backend, values, monkeypatch
+):
+    # Long-window signed-zero tie (#1129 review): Bottleneck's sign for
+    # the tie differs from NumPy's on some kernels, and NumPy's own
+    # tie sign is kernel-dependent, so no absolute sign is asserted.
+    # What must hold portably is exact bitwise parity with the live
+    # public NumPy reference, via deliberate fallback: a Bottleneck
+    # spy that fails the test if the fast path is ever taken makes
+    # this independent of either kernel's tie choice.
+    if not rolling_module._BN_AVAILABLE:
+        pytest.skip("bottleneck not available")
+
+    def fail_bottleneck(*args, **kwargs):  # pragma: no cover - must not fire
+        raise AssertionError("Bottleneck fired for a negative-zero input")
+
+    monkeypatch.setattr(rolling_module.bn, f"move_{op}", fail_bottleneck)
+    data = np.array(values, dtype=dtype)
     ts = TimeSeries(data.copy(), dt=1.0 * u.s)
     func = getattr(ts, f"rolling_{op}")
     result = func(17, backend=backend)
     expected = func(17, backend="numpy")
     _assert_bit_equal(result.value, expected.value)
-    assert not np.signbit(result.value[-1])
 
 
 def test_rolling_extrema_int_subclass_min_count_keeps_reference_semantics():
