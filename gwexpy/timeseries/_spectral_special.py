@@ -667,13 +667,27 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
                 out_dtype_obj = np.dtype(out_dtype)
             except TypeError:
                 out_dtype_obj = None
+            # N*dt must be finite and positive; tested by division so the
+            # check itself cannot overflow/warn.  When N*dt overflows,
+            # rfftfreq collapses to a zero-step grid ([0, 0, ...]) while
+            # rfft would still return genuine DFT bins, so also require a
+            # positive step for multi-bin grids (diff evaluated only on a
+            # finite grid, hence cannot overflow).
+            duration_finite_positive = bool(
+                dt_val > 0 and dt_val <= np.finfo(np.float64).max / n
+            )
+            grid_valid = bool(
+                np.all(np.isfinite(freqs_val))
+                and (n_freqs <= 1 or np.all(np.diff(freqs_val) > 0))
+            )
             if (
                 out_dtype_obj is not None
                 and data.dtype in (np.dtype(np.float32), np.dtype(np.float64))
                 and out_dtype_obj in (np.dtype(np.complex64), np.dtype(np.complex128))
                 and data_weighted.dtype == np.dtype(np.float64)
                 and np.all(np.isfinite(data_weighted))
-                and np.all(np.isfinite(freqs_val))
+                and duration_finite_positive
+                and grid_valid
             ):
                 max_abs = float(np.max(np.abs(data_weighted)))
                 component_max = np.finfo(

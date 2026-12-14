@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 import scipy.signal as sps
@@ -377,3 +379,79 @@ def test_default_fft_route_inherits_time_reference(
         assert abs(float(fs.epoch.gps) - expected_epoch) <= 16 * np.spacing(
             expected_epoch or 1.0
         )
+
+
+# ---------------------------------------------------------------------------
+# #1114 independent-review HIGH: N*dt overflow collapses the rfftfreq grid
+# ---------------------------------------------------------------------------
+
+
+def test_huge_dt_overflowing_duration_keeps_direct_route():
+    dt = 5e307
+    # Times stay finite, but N*dt overflows float64, so rfftfreq returns a
+    # zero-step grid [0, 0, 0].  The old direct route therefore returns
+    # sum(data)/N on every bin; the FFT route must not be taken.
+    times = np.array([0.0, dt, 2.0 * dt, 3.0 * dt]) * u.s
+    ts = TimeSeries(np.array([0.0, 1.0, 0.0, 0.0]), times=times, unit="V")
+    assert ts.is_regular
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter("always")
+        got = ts.laplace(sigma=0.0, normalize="mean")
+    # Exactly one overflow warning: rfftfreq's internal N*dt multiply.
+    # The eligibility comparison itself must not add another.
+    assert len(rec) == 1
+    assert "overflow" in str(rec[0].message)
+    with np.errstate(all="ignore"):
+        ref = ts.laplace(
+            sigma=0.0,
+            normalize="mean",
+            frequencies=np.fft.rfftfreq(4, d=dt) * u.Hz,
+        )
+    np.testing.assert_array_equal(got.value, ref.value)
+    np.testing.assert_array_equal(got.value, np.full(3, 0.25 + 0j))
+    np.testing.assert_array_equal(got.frequencies.value, np.zeros(3))
+
+
+def test_negative_chunk_size_keeps_zero_output():
+    # Existing behaviour (agreed plan): a negative explicit chunk_size makes
+    # range() empty, so the direct route returns zeros of the grid length.
+    ts = TimeSeries(np.ones(16), dt=_DT, unit="V")
+    fs = ts.laplace(chunk_size=-1)
+    assert len(fs) == 9
+    np.testing.assert_array_equal(fs.value, np.zeros(9, dtype=np.complex128))
+    fs_explicit = ts.laplace(
+        frequencies=np.fft.rfftfreq(16, d=_DT) * u.Hz, chunk_size=-5
+    )
+    np.testing.assert_array_equal(fs_explicit.value, fs.value)
+
+
+def _warning_signatures(call):
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter("always")
+        out = call()
+    return out, [(w.category.__name__, str(w.message)) for w in rec]
+
+
+@pytest.mark.parametrize("detrend", [False, True])
+def test_nonfinite_input_warnings_and_mask_match_explicit_direct(detrend):
+    n = 128
+    rng = np.random.default_rng(9)
+    bad = rng.standard_normal(n)
+    bad[3] = np.inf
+    bad[10] = np.nan
+    ts = TimeSeries(bad, dt=_DT, unit="V")
+    grid = np.fft.rfftfreq(n, d=_DT) * u.Hz
+    if detrend:
+        # Shared prep rejects non-finite input before either route.
+        with pytest.raises(ValueError, match="inf|NaN"):
+            ts.laplace(detrend=True)
+        with pytest.raises(ValueError, match="inf|NaN"):
+            ts.laplace(detrend=True, frequencies=grid)
+        return
+    got, got_warn = _warning_signatures(lambda: ts.laplace(sigma=0.2, detrend=False))
+    ref, ref_warn = _warning_signatures(
+        lambda: ts.laplace(sigma=0.2, detrend=False, frequencies=grid)
+    )
+    assert got_warn == ref_warn
+    np.testing.assert_array_equal(np.isfinite(got.value), np.isfinite(ref.value))
+    np.testing.assert_array_equal(got.value, ref.value)
