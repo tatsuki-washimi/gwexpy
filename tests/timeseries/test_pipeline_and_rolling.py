@@ -498,3 +498,43 @@ def test_rolling_extrema_nonstandard_center_keeps_reference_semantics():
         # NumPy 2.x: truthiness of an empty array raises instead of
         # warning; the reference exception is preserved exactly.
         assert auto[1] == ref[1] == "ValueError"
+
+
+def test_rolling_nan_policy_reference_evaluation_preserved():
+    # The reference dispatch evaluated ``nan_policy == "omit"`` (with
+    # short-circuit) before anything else, even for empty inputs.
+    # Nonstandard nan_policy values must keep those side effects under
+    # auto/bottleneck, and stay unevaluated under explicit numpy.
+    if not rolling_module._BN_AVAILABLE:
+        pytest.skip("bottleneck not available")
+    mat = TimeSeriesMatrix(np.empty((0, 1, 3)), dt=1.0 * u.s, t0=0.0 * u.s)
+
+    with pytest.raises(ValueError):
+        mat.rolling_min(2, nan_policy=np.array(["omit", "propagate"]), backend="auto")
+    assert mat.rolling_min(
+        2, nan_policy=np.array(["omit", "propagate"]), backend="numpy"
+    ).shape == (0, 1, 3)
+
+    class RaisingEqStr(str):
+        def __eq__(self, other):
+            raise RuntimeError("boom-eq")
+
+    with pytest.raises(RuntimeError, match="boom-eq"):
+        mat.rolling_min(2, nan_policy=RaisingEqStr("omit"), backend="auto")
+    assert mat.rolling_min(
+        2, nan_policy=RaisingEqStr("omit"), backend="numpy"
+    ).shape == (0, 1, 3)
+
+    # Empty-array nan_policy: one reference warning on NumPy 1.26,
+    # a ValueError on NumPy 2.x; explicit numpy never evaluates it.
+    auto = _capture(lambda: mat.rolling_min(2, nan_policy=np.array([]), backend="auto"))
+    ref_np = _capture(
+        lambda: mat.rolling_min(2, nan_policy=np.array([]), backend="numpy")
+    )
+    assert ref_np[0] == "ok" and ref_np[1].shape == (0, 1, 3) and ref_np[2] == []
+    if auto[0] == "ok":
+        assert auto[1].shape == (0, 1, 3)
+        assert auto[2] == ["DeprecationWarning"]
+    else:
+        assert auto[1] == "ValueError"
+        assert auto[2] == []

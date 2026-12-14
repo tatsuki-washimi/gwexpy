@@ -134,9 +134,14 @@ def _bottleneck_extrema_eligible(
     they stay on the reference implementation.
 
     Option types are validated exactly, before any truthiness test or
-    ``int()`` conversion, so nonstandard values (int subclasses,
-    array-valued ``center``, ...) keep the reference behaviour --
-    including its warnings and exceptions -- via the NumPy path.
+    ``int()`` conversion *inside the fast-path guard*, so nonstandard
+    values (int subclasses, array-valued ``center``, ...) keep the
+    reference behaviour -- including its warnings and exceptions --
+    via the NumPy path.  The one exception is ``nan_policy`` equality,
+    which ``_rolling_backend`` evaluates first, exactly as the
+    reference dispatch did, to preserve its short-circuit truthiness
+    side effects; the strict guard then still prevents acceleration
+    for unusual values that survive that evaluation.
 
     Everything outside the proven envelope falls back to NumPy, which
     preserves the existing values, NaN masks, warnings and exceptions:
@@ -191,7 +196,14 @@ def _rolling_backend(
     if backend not in ("auto", "bottleneck", "numpy"):
         raise ValueError("backend must be 'auto', 'bottleneck', or 'numpy'")
 
-    if backend in ("auto", "bottleneck") and _BN_AVAILABLE:
+    # Preserve the reference dispatch evaluation exactly, including its
+    # short-circuit and truthiness side effects (warnings/exceptions for
+    # nonstandard ``nan_policy`` values, even on empty inputs), before
+    # applying the strict fast-path eligibility guard.
+    use_bn = (
+        backend in ("auto", "bottleneck") and _BN_AVAILABLE and nan_policy == "omit"
+    )
+    if use_bn:
         arr = _bottleneck_extrema_eligible(
             data, window, op, center, min_count, nan_policy
         )
