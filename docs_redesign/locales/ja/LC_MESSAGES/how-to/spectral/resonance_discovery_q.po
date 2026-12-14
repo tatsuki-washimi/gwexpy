@@ -66,7 +66,7 @@ msgstr ""
 #: 7a1995bbe6384aef83ced80f8ca8a27b
 #, python-brace-format
 msgid ""
-"Cross-check frequency-domain fits against time-domain ringdown envelopes ($\t"
+"Cross-check frequency-domain fits against time-domain ringdown envelopes ($\\t"
 "au_A$, $T_{60}$, $Q$)."
 msgstr "周波数領域のフィット結果を、時間領域のリングダウン包絡線（$\\tau_A$, $T_{60}$, $Q$）と相互照合します。"
 
@@ -118,6 +118,36 @@ msgstr "離散複素周波数応答モデルのフィッティング"
 #: 44d6cc65d6f949cb8a69af0033bf84a1
 msgid "Ringdown Envelope and Time-Domain Validation"
 msgstr "リングダウン包絡線と時間領域での検証"
+
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120003
+#: dcffc66b799241712e391a7d57fafbf4
+msgid "This section compares three estimates on the same synthetic response. The frequency-domain discrete complex fit gives $f_n$ and $Q$ for each mode from the transfer function."
+msgstr "この節では、同じ合成応答に対する3つの推定を比較します。周波数領域の離散複素フィットは伝達関数から各モードの $f_n$ と $Q$ を与えます。"
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120004
+#: 0cf24f933856a21102112e5a90de3219
+msgid "**Frequency domain:** $f_n$ and $Q$ from the discrete complex model $H(z)$ fitted per mode."
+msgstr "**周波数領域:** モードごとにフィットした離散複素モデル $H(z)$ による $f_n$ と $Q$。"
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120005
+#: 00b04eb1af2cde2815d6c2b61e14bae8
+msgid "**Hilbert envelope:** a log-envelope regression over 0.2--1.5 s in the $f_n \\pm 4$ Hz band gives the amplitude decay time $\\tau_A$; then $Q=\\pi f_n\\tau_A$ and $T_{60}=\\ln(1000)\\tau_A$."
+msgstr "**Hilbert包絡線:** $f_n \\pm 4$ Hz帯域で0.2--1.5 sの対数包絡線回帰により振幅減衰時定数 $\\tau_A$ を求めます。次に $Q=\\pi f_n\\tau_A$ および $T_{60}=\\ln(1000)\\tau_A$ です。"
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120006
+#: ec82589d1939b9e524210c3e2eb02ded
+msgid "**Signed joint time-domain fit:** one signed waveform fit over $[0.03,1.0)$ s from the trigger gives damped frequencies $f_d$ and decay rates $\\gamma$; then $f_n=\\sqrt{f_d^2+(\\gamma/(2\\pi))^2}$, $Q=\\pi f_n/\\gamma$, $\\tau_A=1/\\gamma$, the power decay time is $1/(2\\gamma)$, and $T_{60}=\\ln(1000)/\\gamma$."
+msgstr "**符号付き同時時間領域フィット:** トリガから $[0.03,1.0)$ sの1つの符号付き波形フィットにより減衰周波数 $f_d$ と減衰率 $\\gamma$ を求めます。次に $f_n=\\sqrt{f_d^2+(\\gamma/(2\\pi))^2}$、$Q=\\pi f_n/\\gamma$、$\\tau_A=1/\\gamma$、パワー減衰時定数は $1/(2\\gamma)$、$T_{60}=\\ln(1000)/\\gamma$ です。"
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120007
+#: f57805bf55f5b456517e94435d920eb1
+msgid "In the joint fit only the discovered peak frequencies initialize $f_d$ (each within $\\pm4$ Hz); $\\gamma$ starts at 8 s$^{-1}$ for every mode and is bounded to $[1,25]$ s$^{-1}$, and the linear coefficients are solved by least squares at every step. Earlier fit results and envelope time constants are not supplied to the joint-fit objective."
+msgstr "同時フィットでは、発見されたピーク周波数のみが $f_d$ の初期値となります（各モードで$\\pm4$ Hz以内）。$\\gamma$ は全モードで8 s$^{-1}$から開始し $[1,25]$ s$^{-1}$ の範囲に制限され、線形係数は各ステップで最小二乗により解かれます。先行するフィット結果や包絡時定数は同時フィットの目的関数には供給されません。"
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120008
+#: 196f0af9850d6fae7f3d28e7ac981996
+msgid "Figure 4 keeps the Mode M1 Hilbert envelope comparison and adds the signed waveform, the joint model, and the residual. The joint fit is checked on the noisy fixture and on a separately synthesized noiseless waveform; these fixture checks do not imply the same accuracy for real data."
+msgstr "図4では Mode M1 の Hilbert 包絡線比較を保持し、符号付き波形、同時モデル、残差を追加します。同時フィットは雑音付きフィクスチャと、別に合成した無雑音波形の両方で確認します。これらのフィクスチャでの確認は、実データで同じ精度が得られることを意味しません。"
+
+#: ../../how-to/spectral/resonance_discovery_q.ipynb:120009
+#: 6751109a1544955488a2899fc59c0200
+msgid "Reading Figure 4: the near-identical signed traces mean the model reproduces the waveform within the plotted resolution; their difference is the residual (data minus model), whose RMS over the full fit window is $1.01\\times10^{-5}$ V on this fixture (the visible residual samples are a zoom), at the sensor-noise level. The Hilbert regression uses a band centered on the fitted frequency $f_n$ (0.2--1.5 s), whereas the lower panel displays Mode M1 in a fixed $73\\pm4$ Hz band with a line anchored to the displayed envelope at 0.2 s and decaying with that regression time."
+msgstr "図4の読み方: 符号付き波形がほぼ重なっていることは、モデルが描画分解能の範囲で波形を再現していることを意味します。その差が残差（データからモデルを引いたもの）であり、このフィクスチャではフィット全区間のRMSが $1.01\\times10^{-5}$ V です（表示されている残差サンプルはズームです）。この水準はセンサノイズに相当します。Hilbert回帰ではフィット周波数 $f_n$ を中心とする帯域（0.2--1.5 s）を用いますが、下段パネルは固定の $73\\pm4$ Hz帯域でMode M1を表示し、0.2 sでの表示包絡線に合わせ、その回帰時定数で減衰する線を描いています。"
 
 #: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/spectral/resonance_discovery_q.ipynb:140002
 #: 10874b9649234993bc7445612ff7b50c
