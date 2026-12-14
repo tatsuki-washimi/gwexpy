@@ -16,7 +16,7 @@ import numpy as np
 
 from gwexpy.interop._registry import ConverterRegistry
 
-from ._axis import affine_representable_axis
+from ._axis import _affine_origin_step
 from ._optional import require_optional
 
 __all__ = [
@@ -187,7 +187,15 @@ def to_pycbc_frequencyseries(
     data = np.asarray(fs.value)
     freqs = np.asarray(fs.frequencies.value)
     # PyCBC stores only delta_f: refuse to linearize a non-uniform axis.
-    if len(freqs) > 1 and not affine_representable_axis(freqs):
+    # Error precedence is unchanged: an irregular or non-increasing axis
+    # is rejected here first, even when it also starts at a nonzero
+    # frequency; only a representable axis reaches the f0 check below.
+    # The cadence is the verified fixed-origin representation (origin
+    # freqs[0], which the f0 check then requires to be 0), so the first
+    # interval is used only when it reconstructs the axis within
+    # float64 round-off and a bin-1 outlier cannot accumulate.
+    representation = _affine_origin_step(freqs) if len(freqs) > 1 else None
+    if len(freqs) > 1 and representation is None:
         raise ValueError(
             "Cannot convert FrequencySeries with an irregular or non-increasing "
             "frequency axis to PyCBC FrequencySeries (uniform delta_f required)."
@@ -200,7 +208,7 @@ def to_pycbc_frequencyseries(
             f"(f0={freqs[0]!r} {fs.xunit}) to PyCBC FrequencySeries, whose "
             "frequencies start at 0 (no f0 field)."
         )
-    df = float(freqs[1] - freqs[0]) if len(freqs) > 1 else 1.0
+    df = float(representation[1]) if representation is not None else 1.0
     epoch_val = getattr(fs, "epoch", None)
     epoch = float(epoch_val.value) if epoch_val is not None else 0.0
 
