@@ -7,6 +7,7 @@ changing physics, unit, metadata, or optional-backend runtime semantics.
 from __future__ import annotations
 
 import sys
+import warnings
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -274,6 +275,50 @@ def test_from_asd_seed_metadata_and_unit_contract() -> None:
     assert first.unit.is_equivalent(u.m)
     assert first.name == "ASD_CONTRACT"
     assert _channel_name(first) == "X1:ASD"
+
+
+def test_from_asd_unrecognized_unit_warns_once_and_retains_original_unit() -> None:
+    freqs = np.array([0.0, 1.0, 2.0, 4.0])
+    bad_unit = u.UnrecognizedUnit("unrecognized_unit")
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        asd = FrequencySeries(
+            np.ones_like(freqs) * 2.0,
+            frequencies=freqs,
+            unit=bad_unit,
+            name="ASD_CONTRACT",
+            channel="X1:ASD",
+        )
+    assert asd.unit == bad_unit
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        inferred = from_asd(asd, duration=2.0, sample_rate=8.0, t0=100.0, seed=789)
+
+    assert len(caught) == 1
+    assert issubclass(caught[0].category, u.UnitsWarning)
+    assert "ASD unit conversion failed" in str(caught[0].message)
+    assert "retained" in str(caught[0].message)
+
+    assert inferred.unit == bad_unit
+    assert inferred.name == "ASD_CONTRACT"
+    assert _channel_name(inferred) == "X1:ASD"
+
+    with warnings.catch_warnings(record=True) as caught_override:
+        warnings.simplefilter("always")
+        explicit = from_asd(
+            asd, duration=2.0, sample_rate=8.0, t0=100.0, seed=789, unit=u.m
+        )
+        explicit_none = from_asd(
+            asd, duration=2.0, sample_rate=8.0, t0=100.0, seed=789, unit=None
+        )
+
+    assert not caught_override
+    np.testing.assert_allclose(inferred.value, explicit.value)
+    np.testing.assert_allclose(inferred.value, explicit_none.value)
+    assert explicit.unit == u.m
+    assert explicit_none.unit == u.dimensionless_unscaled
 
 
 def test_from_asd_rejects_invalid_physical_spectra() -> None:

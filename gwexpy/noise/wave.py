@@ -21,6 +21,7 @@ Examples
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -921,6 +922,12 @@ def from_asd(
                 unit = u.Unit(unit)
                 ts_unit = unit * (u.Hz**0.5)
             except (TypeError, ValueError):
+                warnings.warn(
+                    "Automatic ASD unit conversion failed; original unit "
+                    f"{unit!r} was retained",
+                    u.UnitsWarning,
+                    stacklevel=2,
+                )
                 ts_unit = unit
         kwargs["unit"] = ts_unit
 

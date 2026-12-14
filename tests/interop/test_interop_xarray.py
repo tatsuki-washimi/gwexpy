@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from astropy import units as u
 
 xr = pytest.importorskip("xarray")
 
@@ -156,3 +157,30 @@ class TestTryParseUnit:
             warnings.simplefilter("always")
             result = _try_parse_unit("not_a_real_unit_xyz_abc_123")
         assert result is None
+
+
+class TestTryParseUnitExceptionScope:
+    """Only unit-parsing failures become a warning (#791)."""
+
+    @pytest.mark.parametrize(
+        "unit",
+        [
+            "not_a_real_unit_xyz_abc_123",
+            None,
+            [],
+            object(),
+            b"\xff",
+            0,
+        ],
+    )
+    def test_unparseable_input_warns_and_returns_none(self, unit):
+        with pytest.warns(UserWarning, match="Could not parse unit string"):
+            assert _try_parse_unit(unit) is None
+
+    def test_unexpected_error_propagates(self, monkeypatch):
+        def broken(_unit):
+            raise RuntimeError("parser bug")
+
+        monkeypatch.setattr(u, "Unit", broken)
+        with pytest.raises(RuntimeError, match="parser bug"):
+            _try_parse_unit("m")

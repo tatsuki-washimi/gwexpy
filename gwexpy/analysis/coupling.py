@@ -319,8 +319,10 @@ def _process_single_target(
             or (ts_tgt_inj.unit / ts_wit_inj.unit)
         )
     except (AttributeError, TypeError, ValueError):
-        logger.debug(
-            "Automatic CF unit determination failed, falling back to dimensionless.",
+        logger.warning(
+            "Automatic CF unit determination failed for %s, "
+            "falling back to dimensionless.",
+            tgt_key,
             exc_info=True,
         )
         cf_unit = "dimensionless"

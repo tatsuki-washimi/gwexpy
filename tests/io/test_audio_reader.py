@@ -9,6 +9,41 @@ from pydub import AudioSegment
 from gwexpy.timeseries import TimeSeries, TimeSeriesDict
 
 
+@pytest.mark.parametrize("sample_width", [1, 2, 3, 4])
+@pytest.mark.parametrize("channels", [1, 2])
+def test_decoded_pcm_uses_buffer_with_exact_normalization(
+    monkeypatch, sample_width, channels
+):
+    from gwexpy.timeseries.io.audio import read_timeseriesdict_audio
+
+    scale = 1 << (8 * sample_width - 1)
+    samples = [-scale, scale - 1, -123, 125, 0, -1]
+    raw = b"".join(x.to_bytes(sample_width, "little", signed=True) for x in samples)
+    segment = AudioSegment(
+        raw, frame_rate=8000, sample_width=sample_width, channels=channels
+    )
+    # pydub promotes 24-bit input to 32-bit PCM. Use the decoded PCM as the
+    # reference so the test also checks the reader's handling of that promotion.
+    decoded = np.array(segment.get_array_of_samples()).reshape(-1, channels)
+    expected = decoded.astype(np.float64) / (1 << (8 * segment.sample_width - 1))
+
+    def unexpected_copy(self):
+        pytest.fail("normalization copied the decoded PCM through array.array")
+
+    monkeypatch.setattr(
+        AudioSegment, "from_file", classmethod(lambda cls, *a, **kw: segment)
+    )
+    monkeypatch.setattr(AudioSegment, "get_array_of_samples", unexpected_copy)
+    result = read_timeseriesdict_audio("synthetic", format_hint="flac")
+
+    assert list(result) == [f"channel_{i}" for i in range(channels)]
+    for i, series in enumerate(result.values()):
+        assert series.dtype == np.float64
+        np.testing.assert_array_equal(
+            series.value.view(np.uint64), expected[:, i].view(np.uint64)
+        )
+
+
 def _make_audio_segment(n_samples=1000, rate=44100, channels=1):
     """Create a simple AudioSegment for testing."""
     data = (np.sin(np.linspace(0, 2 * np.pi, n_samples)) * 32767).astype(np.int16)

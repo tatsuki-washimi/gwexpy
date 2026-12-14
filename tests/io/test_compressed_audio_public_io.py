@@ -213,3 +213,40 @@ def test_compressed_audio_public_roundtrip_when_dependency_available(tmp_path, f
 
     assert len(back) == 2
     assert sorted(str(k) for k in back.keys()) == ["channel_0", "channel_1"]
+
+
+def test_flac_public_read_preserves_samples_metadata_and_selection(tmp_path):
+    from astropy import units as u
+
+    audio_segment = pytest.importorskip("pydub").AudioSegment
+    if not _has_audio_codec_backend():
+        pytest.skip("ffmpeg/libav is required for FLAC round-trip")
+
+    pcm = np.array([[32767, -32768], [123, -456], [-100, 200], [0, -1]], dtype="<i2")
+    path = tmp_path / "stereo.flac"
+    rate = 8000
+    audio_segment(pcm.tobytes(), frame_rate=rate, sample_width=2, channels=2).export(
+        path, format="flac"
+    )
+
+    both = TimeSeriesDict.read(path, channels=["channel_1", "channel_0"], format="flac")
+    assert list(both) == ["channel_0", "channel_1"]
+    for i, series in enumerate(both.values()):
+        np.testing.assert_array_equal(series.value, pcm[:, i] / 32768.0)
+
+    kwargs = dict(format="flac", channels=["channel_1"], epoch=1.0, unit="Pa")
+    # Request bounds inside samples to avoid GPS nanosecond and float rounding
+    # at a sample edge. The existing crop convention floors each bound.
+    selected = TimeSeriesDict.read(
+        path, start=1 + 1.5 / rate, end=1 + 3.5 / rate, **kwargs
+    )
+    assert list(selected) == ["channel_1"]
+    result = selected["channel_1"]
+    assert result.dtype == np.float64
+    assert result.t0.to_value(u.s) == pytest.approx(1 + 1 / rate)
+    assert result.dt == 1 / rate * u.s
+    assert result.unit == u.Pa
+    assert result.name == str(result.channel) == "channel_1"
+    np.testing.assert_array_equal(result.value, pcm[1:3, 1] / 32768.0)
+    first = TimeSeries.read(path, **kwargs)
+    np.testing.assert_array_equal(first.value, pcm[:, 1] / 32768.0)

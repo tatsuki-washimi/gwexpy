@@ -160,7 +160,10 @@ def _merge_series(series, gap, pad):
     for ts, start, padding in placements:
         if padding:
             # Keep GWpy's cast (including integer/NaN warnings) exactly.
-            merged.value[start - padding : start] = (np.ones(padding) * pad).astype(
+            # Integer casts can differ between NumPy's scalar and vector loops.
+            scalar_pad = type(pad) is float and first.dtype.kind in "fc"
+            pad_size = 1 if scalar_pad else padding
+            merged.value[start - padding : start] = (np.ones(pad_size) * pad).astype(
                 first.dtype
             )
         _place_segment(merged, start, ts)

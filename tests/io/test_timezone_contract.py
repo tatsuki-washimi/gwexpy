@@ -53,6 +53,7 @@ EXPECTED_TIME_ALIASES = {
     "ndscope-hdf5": "hdf.ndscope",
     "ndscope_hdf5": "hdf.ndscope",
     "ndscopehdf5": "hdf.ndscope",
+    "hdf5.ndscope": "hdf.ndscope",
     "dttxml": "xml.diaggui",
     "miniseed": "mseed",
     "win32": "win",
