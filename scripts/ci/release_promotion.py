@@ -1565,6 +1565,11 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
     attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     _require(_positive_int(attempt), "workflow run attempt must be positive")
     source = os.environ["SOURCE_SHA"]
+    workflow_sha = os.environ["GITHUB_WORKFLOW_SHA"]
+    _require(SHA40.fullmatch(source) is not None, "candidate source SHA is invalid")
+    _require(
+        SHA40.fullmatch(workflow_sha) is not None, "candidate workflow SHA is invalid"
+    )
     run = _api_json(repository, token, f"actions/runs/{run_id}")
     _require(
         run["event"] == "workflow_dispatch" and run["run_attempt"] == attempt,
@@ -1575,13 +1580,14 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
         if attempt == 1
         else _api_json(repository, token, f"actions/runs/{run_id}/attempts/1")
     )
+    # The dispatch run belongs to the workflow checkout on main. The candidate
+    # checkout can be on a maintenance branch and is bound by its artifacts below.
     _require(
         original_run["event"] == "workflow_dispatch"
         and original_run["run_attempt"] == 1
-        and original_run["head_sha"] == source
-        and original_run["head_sha"] == os.environ["GITHUB_WORKFLOW_SHA"]
+        and original_run["head_sha"] == workflow_sha
         and run["head_sha"] == original_run["head_sha"],
-        "original candidate source or workflow identity mismatch",
+        "original candidate workflow identity mismatch",
     )
     run_started_at = _parse_api_timestamp(
         original_run.get("run_started_at"), "original run_started_at"
@@ -1760,7 +1766,7 @@ def finalize_candidate(root: Path, version: str, output: Path) -> None:
             "event": "workflow_dispatch",
             "dispatch_ref": source,
             "workflow_ref": os.environ["GITHUB_WORKFLOW_REF"],
-            "workflow_sha": os.environ["GITHUB_WORKFLOW_SHA"],
+            "workflow_sha": workflow_sha,
             "source_sha": source,
             "release_sha": source,
             "run_id": run_id,

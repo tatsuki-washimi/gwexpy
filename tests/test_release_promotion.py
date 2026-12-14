@@ -1813,6 +1813,8 @@ def test_artifact_retention_accepts_exact_policy_boundaries(promotion) -> None:
             )
         ],
         "digest",
+        "run_workflow_sha",
+        "sidecar_source",
         "skipped",
         "missing_gate",
         "failed_gate",
@@ -1835,8 +1837,11 @@ def test_artifact_retention_accepts_exact_policy_boundaries(promotion) -> None:
         "smoke_identity",
     ],
 )
+@pytest.mark.parametrize(
+    "separate_workflow_source", [False, True], ids=["same-source", "separate-source"]
+)
 def test_finalizer_reads_original_ids_before_run_completion(
-    promotion, tmp_path, monkeypatch, mutation
+    promotion, tmp_path, monkeypatch, mutation, separate_workflow_source
 ):
     import io
     import zipfile
@@ -1844,6 +1849,7 @@ def test_finalizer_reads_original_ids_before_run_completion(
     module, _, contract = promotion
     version = "99.88.77"
     source = "a" * 40
+    workflow = "b" * 40 if separate_workflow_source else source
     (tmp_path / "LICENSE.txt").write_bytes(b"Synthetic repository license\n")
     license_digest = module.sha256((tmp_path / "LICENSE.txt").read_bytes())
     contract["review_evidence_path"] = "review.yaml"
@@ -1873,7 +1879,7 @@ def test_finalizer_reads_original_ids_before_run_completion(
         )
         else "1",
         "SOURCE_SHA": source,
-        "GITHUB_WORKFLOW_SHA": source,
+        "GITHUB_WORKFLOW_SHA": workflow,
         "GITHUB_WORKFLOW_REF": "example/gwexpy/.github/workflows/publish-release.yml@refs/heads/main",
     }.items():
         monkeypatch.setenv(key, value)
@@ -1935,7 +1941,7 @@ def test_finalizer_reads_original_ids_before_run_completion(
     )
     run = {
         "workflow_id": 42,
-        "head_sha": source,
+        "head_sha": "f" * 40 if mutation == "run_workflow_sha" else workflow,
         "event": "workflow_dispatch",
         "run_attempt": 1,
         "run_started_at": "2026-10-01T00:00:00Z",
@@ -1974,7 +1980,7 @@ def test_finalizer_reads_original_ids_before_run_completion(
     sidecar = {
         "schema": contract["payload_schema"],
         "version": version,
-        "source_sha": source,
+        "source_sha": "f" * 40 if mutation == "sidecar_source" else source,
         "files": files,
     }
     required = {
@@ -2018,6 +2024,7 @@ def test_finalizer_reads_original_ids_before_run_completion(
         ):
             evidence["license_sha256"] = "0" * 64
         if schema == "gwexpy-integration-evidence-v1":
+            evidence["workflow_sha"] = workflow
             evidence["review_evidence"] = {
                 "path": "review.yaml",
                 "sha256": module.sha256(review_raw),
@@ -2125,6 +2132,8 @@ def test_finalizer_reads_original_ids_before_run_completion(
         module.finalize_candidate(tmp_path, version, output)
         manifest = module.load_manifest(output.read_bytes())
         assert manifest["run_attempt"] == 1
+        assert manifest["workflow_sha"] == workflow
+        assert manifest["source_sha"] == source
         assert ("actions/runs/987/attempts/1" in run_queries) is (
             current_run["run_attempt"] > 1
         )
