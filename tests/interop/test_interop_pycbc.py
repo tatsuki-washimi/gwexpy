@@ -270,8 +270,46 @@ class TestToPycbcFrequencySeries:
         _, captured = pycbc_modules_mock
         with patch("gwexpy.interop.pycbc_.require_optional", return_value=MagicMock()):
             to_pycbc_frequencyseries(fs)
-        freqs = fs.frequencies.value
+        freqs = np.asarray(fs.frequencies.value, dtype=float)
+        # Both cases have an exactly-verifying first interval, so the
+        # existing cadence is preserved; it must also reconstruct the
+        # axis within the float64 floor from k * delta_f.
         assert captured["fs"]["delta_f"] == freqs[1] - freqs[0]
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(freqs))
+        rebuilt = np.arange(freqs.size, dtype=float) * captured["fs"]["delta_f"]
+        assert np.max(np.abs(rebuilt - freqs)) <= floor
+
+    def test_zero_origin_bin1_outlier_does_not_accumulate(self, pycbc_modules_mock):
+        # Mock PyCBC capture (no real pycbc backend in this env):
+        # bin 1 is offset by one ULP at the 1e9 scale.
+        _, captured = pycbc_modules_mock
+        freqs = np.arange(10001, dtype=float) * 1e6
+        freqs[1] += np.spacing(1e9)
+        fs = FrequencySeries(np.zeros(freqs.size, dtype=complex), frequencies=freqs)
+        with patch("gwexpy.interop.pycbc_.require_optional", return_value=MagicMock()):
+            to_pycbc_frequencyseries(fs)
+        stored = np.asarray(fs.frequencies.value, dtype=float)
+        floor = 4 * np.finfo(float).eps * np.max(np.abs(stored))
+        first_error = np.max(
+            np.abs(np.arange(stored.size) * (stored[1] - stored[0]) - stored)
+        )
+        assert first_error > floor  # regression would fail on first interval
+        assert captured["fs"]["delta_f"] == 1e6
+        rebuilt = np.arange(stored.size, dtype=float) * captured["fs"]["delta_f"]
+        assert np.max(np.abs(rebuilt - stored)) <= floor
+
+    def test_irregular_nonzero_f0_raises_irregular_before_f0(self, pycbc_modules_mock):
+        # Error precedence (unchanged): the irregular-axis guard runs
+        # before the nonzero-f0 check, so an irregular axis starting
+        # above zero reports the irregular axis, not f0.
+        freqs = np.geomspace(1.0, 10.0, 16)
+        fs = FrequencySeries(np.zeros(len(freqs), dtype=complex), frequencies=freqs)
+        with patch("gwexpy.interop.pycbc_.require_optional", return_value=MagicMock()):
+            with pytest.raises(ValueError) as excinfo:
+                to_pycbc_frequencyseries(fs)
+        message = str(excinfo.value)
+        assert "irregular" in message
+        assert "nonzero initial frequency" not in message
 
     @pytest.mark.parametrize(
         "fs",
