@@ -479,6 +479,143 @@ plt.tight_layout()
 plt.show()
 """,
     ),
+    # ── Matched Hann vs DPSS ───────────────────────────────────────────────
+    (
+        "markdown",
+        """\
+## 6. Matched Hann and DPSS Spectral Estimates
+
+The preceding sections used a single Hann taper.
+Here the segmentation and FFT are held fixed and only the taper changes.
+
+The series `mag` is split into 36 complete windows of 16 s at an 8 s hop,
+so the last window ends at 296 s of the 300 s record.
+Each window is demeaned and has 8192 samples.
+The one-sided density from a taper `w` is `2|X[k]|² / (fs * sum(w^2))` in nT²/Hz,
+with the DC and Nyquist bins not doubled.
+Its square root is the ASD in nT/√Hz.
+
+We compare one periodic Hann taper with four periodic DPSS tapers
+(`NW = 2.5`, `K = 4`) averaged with equal weights.
+The bin spacing is 0.0625 Hz.
+The nominal DPSS half-bandwidth is 0.15625 Hz (2.5 / 16 s).
+
+The black dashed curve squares the sum of the mode ASDs and the floor
+from Section 1.
+
+The output of the next cell integrates both estimates over four fixed bands.
+For this single seeded fixture the band powers agree closely.
+The DPSS maximum in the fourth band is 23.625 Hz.
+The band starts at 23.60 Hz and the synthetic mode is centred at 26.4 Hz.
+Read that maximum as a feature of this realization's broad structure,
+not as mode identification.
+
+This comparison is bounded to this fixture and to identical segmentation.
+It does not by itself establish variance reduction, frequency-resolution
+gain, or mode recovery.
+""",
+    ),
+    (
+        "code",
+        """\
+from scipy import signal
+
+# Same segments and FFT grid for both tapering schemes:
+# 36 complete 16 s windows at an 8 s hop (last ends at 296 s)
+seg_len = int(16 * fs)
+hop = int(8 * fs)
+starts = np.arange(0, n - seg_len + 1, hop)
+segments = np.array([
+    mag.value[s:s + seg_len] - np.mean(mag.value[s:s + seg_len])
+    for s in starts
+])
+freqs_w = np.fft.rfftfreq(seg_len, d=1.0 / fs)
+df_w = freqs_w[1] - freqs_w[0]
+assert segments.shape == (36, seg_len)
+assert (starts[-1] + seg_len) / fs == 296.0
+assert df_w == 0.0625
+
+tapers = {
+    "Hann": [signal.windows.hann(seg_len, sym=False)],
+    "DPSS (NW=2.5, K=4)": list(signal.windows.dpss(seg_len, 2.5, Kmax=4, sym=False, norm=2)),
+}
+
+
+def _taper_psd(segment, w):
+    X = np.fft.rfft(segment * w)
+    psd = 2.0 * np.abs(X) ** 2 / (fs * np.sum(w ** 2))
+    psd[0] /= 2.0
+    psd[-1] /= 2.0
+    return psd
+
+
+psd_by_taper = {}
+for name, ws in tapers.items():
+    per_taper = np.array([[_taper_psd(seg, w) for w in ws] for seg in segments])
+    # Independent oracles for every window and taper
+    for i, seg in enumerate(segments):
+        for j, w in enumerate(ws):
+            f_oracle, p_oracle = signal.periodogram(
+                seg, fs=fs, window=w, detrend=False, scaling="density")
+            assert np.array_equal(freqs_w, f_oracle)
+            assert np.allclose(per_taper[i, j], p_oracle, rtol=1e-10, atol=1e-12)
+            parseval_lhs = per_taper[i, j].sum() * df_w
+            parseval_rhs = np.sum((seg * w) ** 2) / np.sum(w ** 2)
+            assert np.allclose(parseval_lhs, parseval_rhs, rtol=1e-12, atol=0.0)
+    psd_by_taper[name] = per_taper.mean(axis=(0, 1))
+
+# Hann control: GWexpy Welch and plain SciPy Welch on the same segmentation
+hann_welch = mag.psd(method="welch", fftlength=16.0, overlap=8.0, window="hann")
+assert np.array_equal(freqs_w, hann_welch.frequencies.to_value(u.Hz))
+assert hann_welch.unit == u.nT ** 2 / u.Hz
+assert np.allclose(psd_by_taper["Hann"], hann_welch.value, rtol=1e-10, atol=1e-12)
+freqs_scipy, hann_scipy = signal.welch(
+    mag.value, fs=fs, window="hann", nperseg=seg_len, noverlap=hop,
+    detrend="constant")
+assert np.array_equal(freqs_w, freqs_scipy)
+assert np.allclose(psd_by_taper["Hann"], hann_scipy, rtol=1e-10, atol=1e-12)
+
+bands = [(4.0, 11.065), (11.065, 17.55), (17.55, 23.60), (23.60, 35.0)]
+band4 = (freqs_w >= 23.60) & (freqs_w < 35.0)
+dpss4 = psd_by_taper["DPSS (NW=2.5, K=4)"][band4]
+assert freqs_w[band4][np.argmax(dpss4)] == 23.625
+print(f"Windows: {len(starts)} x 16 s (8 s hop), df = {df_w} Hz")
+for lo, hi in bands:
+    m = (freqs_w >= lo) & (freqs_w < hi)
+    area_h = psd_by_taper["Hann"][m].sum() * df_w
+    area_d = psd_by_taper["DPSS (NW=2.5, K=4)"][m].sum() * df_w
+    print(f"[{lo:.3f}, {hi:.3f}) Hz: Hann {area_h:.4f} nT² | "
+          f"DPSS {area_d:.4f} nT² | ratio {area_d / area_h:.4f}")
+
+# Matched Hann vs DPSS PSD on identical segmentation
+from matplotlib.legend_handler import HandlerLine2D
+from matplotlib.lines import Line2D
+
+target_psd = np.interp(freqs_w, f, asd_target ** 2)
+plot_mask = (freqs_w >= 4.0) & (freqs_w <= 35.0)
+f_plot = freqs_w[plot_mask]
+
+fig, ax = plt.subplots(figsize=(10, 4.5))
+ax.semilogy(f_plot, psd_by_taper["Hann"][plot_mask],
+            lw=1.2, color="steelblue", label="Hann (1 taper)")
+ax.semilogy(f_plot, psd_by_taper["DPSS (NW=2.5, K=4)"][plot_mask],
+            lw=1.2, color="darkorange",
+            label="DPSS NW=2.5, K=4 (equal weights)")
+ax.semilogy(f_plot, target_psd[plot_mask],
+            "k--", lw=1.0, label="Synthetic target PSD (ASD squared)")
+for edge in [4.0, 11.065, 17.55, 23.60, 35.0]:
+    ax.axvline(edge, color="gray", lw=0.7, alpha=0.6)
+ax.set_xlim(4, 35)
+ax.set_xlabel("Frequency [Hz]")
+ax.set_ylabel("PSD [nT²/Hz]")
+ax.set_title("Matched Hann vs DPSS PSD (36 x 16 s windows, 8 s hop)")
+ax.grid(alpha=0.3, which="both")
+ax.legend(handlelength=3.0, fontsize=9,
+          handler_map={Line2D: HandlerLine2D(marker_pad=0.0)})
+plt.tight_layout()
+plt.show()
+""",
+    ),
     # ── Summary ────────────────────────────────────────────────────────────
     (
         "markdown",
@@ -910,6 +1047,138 @@ ax.set_xlabel('時間 [s]')
 ax.set_ylabel('帯域内平均 ASD [nT/√Hz]')
 ax.set_title('シューマン共鳴振幅の時間変化 (300 s モック観測)')
 ax.legend(ncol=2, fontsize=9)
+plt.tight_layout()
+plt.show()
+""",
+    ),
+    (
+        "markdown",
+        """\
+## 6. マッチさせた Hann と DPSS のスペクトル推定
+
+前節までの推定では単一の Hann テーパーを使用した。
+ここでは区切りと FFT を固定し、テーパーだけを変更する。
+
+時系列 `mag` は 8 s 刻みの 16 s ウィンドウ 36 個に分割され、
+最後のウィンドウは 300 s の記録のうち 296 s で終わる。
+各ウィンドウは平均を取り除き、8192 サンプルを持つ。
+テーパー `w` による片側密度は nT²/Hz 単位の `2|X[k]|² / (fs * sum(w^2))` で、
+DC と Nyquist のビンは倍にしない。
+その平方根が nT/√Hz 単位の ASD である。
+
+1 本の周期的 Hann テーパーと、等しい重みで平均した
+4 本の周期的 DPSS テーパー (`NW = 2.5`、`K = 4`) を比較する。
+ビン間隔は 0.0625 Hz である。
+DPSS の公称半帯域幅は 0.15625 Hz (2.5 / 16 s) である。
+
+黒の破線は、第 1 節のモード ASD の和とフロアを二乗したものである。
+
+次のセルの出力は、両推定値を 4 つの固定帯域で積分したものである。
+この単一のシード付きフィクスチャでは帯域パワーはよく一致する。
+第 4 帯域における DPSS の最大は 23.625 Hz である。
+この帯域は 23.60 Hz から始まり、合成モードの中心は 26.4 Hz である。
+この最大値はモードの同定ではなく、この実現の広い構造の特徴として読み取る。
+
+この比較はこのフィクスチャと同一の区切り設定に限られる。
+それ自体では、分散の低減、周波数分解能の向上、モードの回復を示すものではない。
+""",
+    ),
+    (
+        "code",
+        """\
+from scipy import signal
+
+# 同一セグメントと FFT グリッドでテーパー方式を比較する:
+# 8 s 刻みの 16 s ウィンドウ 36 個 (最後は 296 s で終了)
+seg_len = int(16 * fs)
+hop = int(8 * fs)
+starts = np.arange(0, n - seg_len + 1, hop)
+segments = np.array([
+    mag.value[s:s + seg_len] - np.mean(mag.value[s:s + seg_len])
+    for s in starts
+])
+freqs_w = np.fft.rfftfreq(seg_len, d=1.0 / fs)
+df_w = freqs_w[1] - freqs_w[0]
+assert segments.shape == (36, seg_len)
+assert (starts[-1] + seg_len) / fs == 296.0
+assert df_w == 0.0625
+
+tapers = {
+    "Hann": [signal.windows.hann(seg_len, sym=False)],
+    "DPSS (NW=2.5, K=4)": list(signal.windows.dpss(seg_len, 2.5, Kmax=4, sym=False, norm=2)),
+}
+
+
+def _taper_psd(segment, w):
+    X = np.fft.rfft(segment * w)
+    psd = 2.0 * np.abs(X) ** 2 / (fs * np.sum(w ** 2))
+    psd[0] /= 2.0
+    psd[-1] /= 2.0
+    return psd
+
+
+psd_by_taper = {}
+for name, ws in tapers.items():
+    per_taper = np.array([[_taper_psd(seg, w) for w in ws] for seg in segments])
+    # すべてのウィンドウとテーパーに対する独立オラクル
+    for i, seg in enumerate(segments):
+        for j, w in enumerate(ws):
+            f_oracle, p_oracle = signal.periodogram(
+                seg, fs=fs, window=w, detrend=False, scaling="density")
+            assert np.array_equal(freqs_w, f_oracle)
+            assert np.allclose(per_taper[i, j], p_oracle, rtol=1e-10, atol=1e-12)
+            parseval_lhs = per_taper[i, j].sum() * df_w
+            parseval_rhs = np.sum((seg * w) ** 2) / np.sum(w ** 2)
+            assert np.allclose(parseval_lhs, parseval_rhs, rtol=1e-12, atol=0.0)
+    psd_by_taper[name] = per_taper.mean(axis=(0, 1))
+
+# Hann 対照: 同一区切りでの GWexpy Welch と素の SciPy Welch
+hann_welch = mag.psd(method="welch", fftlength=16.0, overlap=8.0, window="hann")
+assert np.array_equal(freqs_w, hann_welch.frequencies.to_value(u.Hz))
+assert hann_welch.unit == u.nT ** 2 / u.Hz
+assert np.allclose(psd_by_taper["Hann"], hann_welch.value, rtol=1e-10, atol=1e-12)
+freqs_scipy, hann_scipy = signal.welch(
+    mag.value, fs=fs, window="hann", nperseg=seg_len, noverlap=hop,
+    detrend="constant")
+assert np.array_equal(freqs_w, freqs_scipy)
+assert np.allclose(psd_by_taper["Hann"], hann_scipy, rtol=1e-10, atol=1e-12)
+
+bands = [(4.0, 11.065), (11.065, 17.55), (17.55, 23.60), (23.60, 35.0)]
+band4 = (freqs_w >= 23.60) & (freqs_w < 35.0)
+dpss4 = psd_by_taper["DPSS (NW=2.5, K=4)"][band4]
+assert freqs_w[band4][np.argmax(dpss4)] == 23.625
+print(f"ウィンドウ: {len(starts)} × 16 s (8 s 刻み)、df = {df_w} Hz")
+for lo, hi in bands:
+    m = (freqs_w >= lo) & (freqs_w < hi)
+    area_h = psd_by_taper["Hann"][m].sum() * df_w
+    area_d = psd_by_taper["DPSS (NW=2.5, K=4)"][m].sum() * df_w
+    print(f"[{lo:.3f}, {hi:.3f}) Hz: Hann {area_h:.4f} nT² | "
+          f"DPSS {area_d:.4f} nT² | 比 {area_d / area_h:.4f}")
+
+# マッチさせた Hann と DPSS の PSD、同一区切り
+from matplotlib.legend_handler import HandlerLine2D
+from matplotlib.lines import Line2D
+
+target_psd = np.interp(freqs_w, f, asd_target ** 2)
+plot_mask = (freqs_w >= 4.0) & (freqs_w <= 35.0)
+f_plot = freqs_w[plot_mask]
+
+fig, ax = plt.subplots(figsize=(10, 4.5))
+ax.semilogy(f_plot, psd_by_taper["Hann"][plot_mask],
+            lw=1.2, color="steelblue", label="Hann (1 テーパー)")
+ax.semilogy(f_plot, psd_by_taper["DPSS (NW=2.5, K=4)"][plot_mask],
+            lw=1.2, color="darkorange", label="DPSS NW=2.5, K=4 (等重み)")
+ax.semilogy(f_plot, target_psd[plot_mask],
+            "k--", lw=1.0, label="合成ターゲット PSD (ASD の二乗)")
+for edge in [4.0, 11.065, 17.55, 23.60, 35.0]:
+    ax.axvline(edge, color="gray", lw=0.7, alpha=0.6)
+ax.set_xlim(4, 35)
+ax.set_xlabel("周波数 [Hz]")
+ax.set_ylabel("PSD [nT²/Hz]")
+ax.set_title("マッチさせた Hann と DPSS の PSD (36 × 16 s ウィンドウ、8 s 刻み)")
+ax.grid(alpha=0.3, which="both")
+ax.legend(handlelength=3.0, fontsize=9,
+          handler_map={Line2D: HandlerLine2D(marker_pad=0.0)})
 plt.tight_layout()
 plt.show()
 """,
