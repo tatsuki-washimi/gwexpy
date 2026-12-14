@@ -560,7 +560,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/e50d3b6c9ba503846b10fb5ae6f18de255a25bbb">e50d3b6c</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/b93a2932566dc7eb9d738e6c76673887d01f9fe1">b93a2932</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -622,7 +622,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t3-2_3y40ho
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t3-d5ooojm5
 </pre></div>
 </div>
 </div>
@@ -987,25 +987,168 @@ ASD unit: V / Hz(1/2), Frequency resolution: 2.0 Hz
 </section>
 <section id="ringdown-envelope-and-time-domain-validation">
 <h2>リングダウン包絡線と時間領域での検証<a class="headerlink" href="#ringdown-envelope-and-time-domain-validation" title="Link to this heading">#</a></h2>
+<p>この節では、同じ合成応答に対する3つの推定を比較します。周波数領域の離散複素フィットは伝達関数から各モードの <span class="math notranslate nohighlight">\(f_n\)</span> と <span class="math notranslate nohighlight">\(Q\)</span> を与えます。</p>
+<ul class="simple">
+<li><p><strong>周波数領域:</strong> モードごとにフィットした離散複素モデル <span class="math notranslate nohighlight">\(H(z)\)</span> による <span class="math notranslate nohighlight">\(f_n\)</span> と <span class="math notranslate nohighlight">\(Q\)</span>。</p></li>
+<li><p><strong>Hilbert包絡線:</strong> <span class="math notranslate nohighlight">\(f_n \pm 4\)</span> Hz帯域で0.2--1.5 sの対数包絡線回帰により振幅減衰時定数 <span class="math notranslate nohighlight">\(\tau_A\)</span> を求めます。次に <span class="math notranslate nohighlight">\(Q=\pi f_n\tau_A\)</span> および <span class="math notranslate nohighlight">\(T_{60}=\ln(1000)\tau_A\)</span> です。</p></li>
+<li><p><strong>符号付き同時時間領域フィット:</strong> トリガから <span class="math notranslate nohighlight">\([0.03,1.0)\)</span> sの1つの符号付き波形フィットにより減衰周波数 <span class="math notranslate nohighlight">\(f_d\)</span> と減衰率 <span class="math notranslate nohighlight">\(\gamma\)</span> を求めます。次に <span class="math notranslate nohighlight">\(f_n=\sqrt{f_d^2+(\gamma/(2\pi))^2}\)</span>、<span class="math notranslate nohighlight">\(Q=\pi f_n/\gamma\)</span>、<span class="math notranslate nohighlight">\(\tau_A=1/\gamma\)</span>、パワー減衰時定数は <span class="math notranslate nohighlight">\(1/(2\gamma)\)</span>、<span class="math notranslate nohighlight">\(T_{60}=\ln(1000)/\gamma\)</span> です。</p></li>
+</ul>
+<p>同時フィットでは、発見されたピーク周波数のみが <span class="math notranslate nohighlight">\(f_d\)</span> の初期値となります（各モードで<span class="math notranslate nohighlight">\(\pm4\)</span> Hz以内）。<span class="math notranslate nohighlight">\(\gamma\)</span> は全モードで8 s<span class="math notranslate nohighlight">\(^{-1}\)</span>から開始し <span class="math notranslate nohighlight">\([1,25]\)</span> s<span class="math notranslate nohighlight">\(^{-1}\)</span> の範囲に制限され、線形係数は各ステップで最小二乗により解かれます。先行するフィット結果や包絡時定数は同時フィットの目的関数には供給されません。</p>
+<p>図4では Mode M1 の Hilbert 包絡線比較を保持し、符号付き波形、同時モデル、残差を追加します。同時フィットは雑音付きフィクスチャと、別に合成した無雑音波形の両方で確認します。これらのフィクスチャでの確認は、実データで同じ精度が得られることを意味しません。</p>
+<p>図4の読み方: 符号付き波形がほぼ重なっていることは、モデルが描画分解能の範囲で波形を再現していることを意味します。その差が残差（データからモデルを引いたもの）であり、このフィクスチャではフィット全区間のRMSが <span class="math notranslate nohighlight">\(1.01\times10^{-5}\)</span> V です（表示されている残差サンプルはズームです）。この水準はセンサノイズに相当します。Hilbert回帰ではフィット周波数 <span class="math notranslate nohighlight">\(f_n\)</span> を中心とする帯域（0.2--1.5 s）を用いますが、下段パネルは固定の <span class="math notranslate nohighlight">\(73\pm4\)</span> Hz帯域でMode M1を表示し、0.2 sでの表示包絡線に合わせ、その回帰時定数で減衰する線を描いています。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Figure 4: Ringdown envelope for Mode M1</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Figure 4: Ringdown envelope for Mode M1, with a signed joint three-mode fit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">least_squares</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerLine2D</span>
+<span class="c1"># --- Signed joint time-domain fit (added comparison; earlier results preserved) ---</span>
+<span class="c1"># Fit window: relative to the detected trigger, [0.03, 1.0) s.</span>
+<span class="n">_t_rel_all</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="n">trig_detected_idx</span> <span class="p">:</span> <span class="n">trig_detected_idx</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">fs</span><span class="p">)]</span> <span class="o">-</span> <span class="n">trig_time_s</span>
+<span class="n">_joint_mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">_t_rel_all</span> <span class="o">&gt;=</span> <span class="mf">0.03</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">_t_rel_all</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="n">t_joint</span> <span class="o">=</span> <span class="n">_t_rel_all</span><span class="p">[</span><span class="n">_joint_mask</span><span class="p">]</span>
+<span class="n">y_joint</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="n">trig_detected_idx</span> <span class="p">:</span> <span class="n">trig_detected_idx</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">fs</span><span class="p">)][</span><span class="n">_joint_mask</span><span class="p">]</span>
+<span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">ts_resp</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;V&quot;</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">t_joint</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1986</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">t_joint</span><span class="p">),</span> <span class="n">dt</span><span class="p">)</span>
+<span class="k">assert</span> <span class="mf">0.03</span> <span class="o">&lt;=</span> <span class="n">t_joint</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.03</span> <span class="o">+</span> <span class="n">dt</span> <span class="ow">and</span> <span class="n">t_joint</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_joint_signed_fit</span><span class="p">(</span><span class="n">t_rel</span><span class="p">,</span> <span class="n">y_values</span><span class="p">,</span> <span class="n">fd_initial_hz</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit C0 + sum_m exp(-gamma_m t)(C_m cos + S_m sin) by variable projection.&quot;&quot;&quot;</span>
+    <span class="n">fd0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fd_initial_hz</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_model_and_residual</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">t_rel</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">f_d</span><span class="p">,</span> <span class="n">gamma</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">p</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="mi">3</span><span class="p">:]):</span>
+            <span class="n">env</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">t_rel</span><span class="p">)</span>
+            <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">env</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">f_d</span> <span class="o">*</span> <span class="n">t_rel</span><span class="p">))</span>
+            <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">env</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">f_d</span> <span class="o">*</span> <span class="n">t_rel</span><span class="p">))</span>
+        <span class="n">design</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span>
+        <span class="n">coef</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">design</span><span class="p">,</span> <span class="n">y_values</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">design</span> <span class="o">@</span> <span class="n">coef</span>
+        <span class="k">return</span> <span class="n">model</span><span class="p">,</span> <span class="n">coef</span><span class="p">,</span> <span class="n">y_values</span> <span class="o">-</span> <span class="n">model</span>
+
+    <span class="n">lo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">fd0</span> <span class="o">-</span> <span class="mf">4.0</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">]</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">fd0</span> <span class="o">+</span> <span class="mf">4.0</span><span class="p">,</span> <span class="p">[</span><span class="mf">25.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">]</span>
+    <span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">fd0</span><span class="p">,</span> <span class="p">[</span><span class="mf">8.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">]</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">least_squares</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">_model_and_residual</span><span class="p">(</span><span class="n">p</span><span class="p">)[</span><span class="mi">2</span><span class="p">],</span>
+        <span class="n">x0</span><span class="p">,</span>
+        <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span>
+        <span class="n">xtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+        <span class="n">ftol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+        <span class="n">gtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+        <span class="n">max_nfev</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">coef</span><span class="p">,</span> <span class="n">resid</span> <span class="o">=</span> <span class="n">_model_and_residual</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">fd</span><span class="p">,</span> <span class="n">gamma</span> <span class="o">=</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span>
+    <span class="n">fn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">fd</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">gamma</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;fd_hz&quot;</span><span class="p">:</span> <span class="n">fd</span><span class="p">,</span>
+        <span class="s2">&quot;gamma_per_s&quot;</span><span class="p">:</span> <span class="n">gamma</span><span class="p">,</span>
+        <span class="s2">&quot;fn_hz&quot;</span><span class="p">:</span> <span class="n">fn</span><span class="p">,</span>
+        <span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">fn</span> <span class="o">/</span> <span class="n">gamma</span><span class="p">,</span>
+        <span class="s2">&quot;tau_amp_s&quot;</span><span class="p">:</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">gamma</span><span class="p">,</span>
+        <span class="s2">&quot;tau_power_s&quot;</span><span class="p">:</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">gamma</span><span class="p">),</span>
+        <span class="s2">&quot;t60_s&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">)</span> <span class="o">/</span> <span class="n">gamma</span><span class="p">,</span>
+        <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span>
+        <span class="s2">&quot;residual&quot;</span><span class="p">:</span> <span class="n">resid</span><span class="p">,</span>
+        <span class="s2">&quot;rms_v&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">resid</span><span class="o">**</span><span class="mi">2</span><span class="p">))),</span>
+        <span class="s2">&quot;success&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">success</span><span class="p">),</span>
+        <span class="s2">&quot;nfev&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">nfev</span><span class="p">),</span>
+        <span class="s2">&quot;fd_clearance_frac&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">fd</span> <span class="o">-</span> <span class="n">lo</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="n">hi</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">fd</span><span class="p">))</span> <span class="o">/</span> <span class="mf">8.0</span><span class="p">),</span>
+        <span class="s2">&quot;gamma_clearance_frac&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">gamma</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">25.0</span> <span class="o">-</span> <span class="n">gamma</span><span class="p">))</span> <span class="o">/</span> <span class="mf">24.0</span><span class="p">),</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_assert_joint_gates</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">fn_limit_hz</span><span class="p">,</span> <span class="n">q_rel_limit</span><span class="p">,</span> <span class="n">rms_limit_v</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">fit</span><span class="p">[</span><span class="s2">&quot;success&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="s2">&quot;fn_hz&quot;</span><span class="p">]))</span>
+    <span class="k">assert</span> <span class="n">fit</span><span class="p">[</span><span class="s2">&quot;fd_clearance_frac&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.01</span> <span class="ow">and</span> <span class="n">fit</span><span class="p">[</span><span class="s2">&quot;gamma_clearance_frac&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.01</span>
+    <span class="n">fn_err</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">m</span><span class="p">[</span><span class="s2">&quot;fn&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="s2">&quot;fn_hz&quot;</span><span class="p">],</span> <span class="n">truth_modes</span><span class="p">))</span>
+    <span class="n">q_rel</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="n">m</span><span class="p">[</span><span class="s2">&quot;Q&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="n">m</span><span class="p">[</span><span class="s2">&quot;Q&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">],</span> <span class="n">truth_modes</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">fn_err</span> <span class="o">&lt;=</span> <span class="n">fn_limit_hz</span> <span class="ow">and</span> <span class="n">q_rel</span> <span class="o">&lt;=</span> <span class="n">q_rel_limit</span> <span class="ow">and</span> <span class="n">fit</span><span class="p">[</span><span class="s2">&quot;rms_v&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">rms_limit_v</span>
+    <span class="k">return</span> <span class="n">fn_err</span><span class="p">,</span> <span class="n">q_rel</span>
+
+
+<span class="n">joint_fit</span> <span class="o">=</span> <span class="n">_joint_signed_fit</span><span class="p">(</span><span class="n">t_joint</span><span class="p">,</span> <span class="n">y_joint</span><span class="p">,</span> <span class="n">candidate_freqs</span><span class="p">)</span>
+<span class="n">noisy_fn_err</span><span class="p">,</span> <span class="n">noisy_q_rel</span> <span class="o">=</span> <span class="n">_assert_joint_gates</span><span class="p">(</span><span class="n">joint_fit</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="mf">2e-5</span><span class="p">)</span>
+
+<span class="c1"># Separately synthesized noiseless waveform on the same relative-time grid.</span>
+<span class="n">y_clean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">t_joint</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_cid</span><span class="p">,</span> <span class="p">(</span><span class="n">_c_c</span><span class="p">,</span> <span class="n">_c_s</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.15</span><span class="p">])):</span>
+    <span class="n">_g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">truth_modes</span><span class="p">[</span><span class="n">_cid</span><span class="p">][</span><span class="s2">&quot;fn&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">truth_modes</span><span class="p">[</span><span class="n">_cid</span><span class="p">][</span><span class="s2">&quot;Q&quot;</span><span class="p">]</span>
+    <span class="n">_fd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">truth_modes</span><span class="p">[</span><span class="n">_cid</span><span class="p">][</span><span class="s2">&quot;fn&quot;</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="p">(</span><span class="n">_g</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">y_clean</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">_g</span> <span class="o">*</span> <span class="n">t_joint</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span>
+        <span class="n">_c_c</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">_fd</span> <span class="o">*</span> <span class="n">t_joint</span><span class="p">)</span> <span class="o">+</span> <span class="n">_c_s</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">_fd</span> <span class="o">*</span> <span class="n">t_joint</span><span class="p">)</span>
+    <span class="p">)</span>
+<span class="n">clean_fit</span> <span class="o">=</span> <span class="n">_joint_signed_fit</span><span class="p">(</span><span class="n">t_joint</span><span class="p">,</span> <span class="n">y_clean</span><span class="p">,</span> <span class="n">candidate_freqs</span><span class="p">)</span>
+<span class="n">clean_fn_err</span><span class="p">,</span> <span class="n">clean_q_rel</span> <span class="o">=</span> <span class="n">_assert_joint_gates</span><span class="p">(</span><span class="n">clean_fit</span><span class="p">,</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="mf">1e-11</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Joint signed fit (noisy): RMS=</span><span class="si">{</span><span class="n">joint_fit</span><span class="p">[</span><span class="s1">&#39;rms_v&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> V, &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;max fn error=</span><span class="si">{</span><span class="n">noisy_fn_err</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> Hz, max Q rel. error=</span><span class="si">{</span><span class="n">noisy_q_rel</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Joint signed fit (noiseless): RMS=</span><span class="si">{</span><span class="n">clean_fit</span><span class="p">[</span><span class="s1">&#39;rms_v&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> V, &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;max fn error=</span><span class="si">{</span><span class="n">clean_fn_err</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> Hz, max Q rel. error=</span><span class="si">{</span><span class="n">clean_q_rel</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+
+<span class="n">joint_modes_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">&quot;mode_id&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">m</span><span class="p">[</span><span class="s2">&quot;mode_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">truth_modes</span><span class="p">],</span>
+        <span class="s2">&quot;fd_joint_hz&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;fd_hz&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;gamma_joint_per_s&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;gamma_per_s&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;fn_joint_hz&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;fn_hz&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;q_joint&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;tau_amp_joint_s&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;tau_amp_s&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;tau_power_joint_s&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;tau_power_s&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;t60_joint_s&quot;</span><span class="p">:</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;t60_s&quot;</span><span class="p">],</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">comparison_df</span> <span class="o">=</span> <span class="n">modes_df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">joint_modes_df</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;mode_id&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Three-method comparison (frequency domain, Hilbert envelope, signed joint fit):&quot;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">comparison_df</span><span class="p">)</span>
+
 <span class="n">sos_m1</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">butter</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mf">73.0</span> <span class="o">-</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">73.0</span> <span class="o">+</span> <span class="mf">4.0</span><span class="p">],</span> <span class="n">btype</span><span class="o">=</span><span class="s2">&quot;bandpass&quot;</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">&quot;sos&quot;</span><span class="p">)</span>
 <span class="n">resp_m1</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">sosfilt</span><span class="p">(</span><span class="n">sos_m1</span><span class="p">,</span> <span class="n">response</span><span class="p">[</span><span class="n">trig_detected_idx</span><span class="p">:])</span>
 <span class="n">env_m1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">hilbert</span><span class="p">(</span><span class="n">resp_m1</span><span class="p">))</span>
 <span class="n">t_rd</span> <span class="o">=</span> <span class="n">t</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">resp_m1</span><span class="p">)]</span>
 
-<span class="n">fig4</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">t_rd</span><span class="p">[:</span><span class="nb">int</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)],</span> <span class="n">env_m1</span><span class="p">[:</span><span class="nb">int</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Hilbert Envelope (M1)&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;purple&quot;</span><span class="p">)</span>
+<span class="n">fig4</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>
+<span class="n">_gs4</span> <span class="o">=</span> <span class="n">fig4</span><span class="o">.</span><span class="n">add_gridspec</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">ax_zoom</span> <span class="o">=</span> <span class="n">fig4</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">_gs4</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">ax_resid</span> <span class="o">=</span> <span class="n">fig4</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">_gs4</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sharex</span><span class="o">=</span><span class="n">ax_zoom</span><span class="p">)</span>
+<span class="n">ax_env4</span> <span class="o">=</span> <span class="n">fig4</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">_gs4</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">axes4</span> <span class="o">=</span> <span class="p">[</span><span class="n">ax_zoom</span><span class="p">,</span> <span class="n">ax_resid</span><span class="p">,</span> <span class="n">ax_env4</span><span class="p">]</span>
+<span class="n">_zoom</span> <span class="o">=</span> <span class="p">(</span><span class="n">t_joint</span> <span class="o">&gt;=</span> <span class="mf">0.03</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">t_joint</span> <span class="o">&lt;</span> <span class="mf">0.23</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t_joint</span><span class="p">[</span><span class="n">_zoom</span><span class="p">],</span> <span class="n">y_joint</span><span class="p">[</span><span class="n">_zoom</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Signed response (data)&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;navy&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;-&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t_joint</span><span class="p">[</span><span class="n">_zoom</span><span class="p">],</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">][</span><span class="n">_zoom</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Joint three-mode model&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;crimson&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Response [V]&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Signed Joint Three-Mode Fit (zoom of the [0.03, 1.0) s fit window)&quot;</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">labelbottom</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span>
+    <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.04</span><span class="p">),</span>
+    <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">handlelength</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span>
+    <span class="n">handler_map</span><span class="o">=</span><span class="p">{</span><span class="n">Line2D</span><span class="p">:</span> <span class="n">HandlerLine2D</span><span class="p">(</span><span class="n">marker_pad</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)},</span>
+<span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t_joint</span><span class="p">[</span><span class="n">_zoom</span><span class="p">],</span> <span class="n">joint_fit</span><span class="p">[</span><span class="s2">&quot;residual&quot;</span><span class="p">][</span><span class="n">_zoom</span><span class="p">],</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;darkgreen&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Residual (data - model) [V]&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time since trigger [s] (zoom)&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">t_rd</span><span class="p">[:</span><span class="nb">int</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)],</span> <span class="n">env_m1</span><span class="p">[:</span><span class="nb">int</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Hilbert Envelope (M1)&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;purple&quot;</span><span class="p">)</span>
 <span class="n">t_fit_line</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
 <span class="n">tau_m1</span> <span class="o">=</span> <span class="n">modes_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">modes_df</span><span class="p">[</span><span class="s2">&quot;mode_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;M1&quot;</span><span class="p">,</span> <span class="s2">&quot;tau_amp_s&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">t_fit_line</span><span class="p">,</span> <span class="n">env_m1</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">t_fit_line</span> <span class="o">-</span> <span class="mf">0.2</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau_m1</span><span class="p">),</span> <span class="s2">&quot;r--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Fit (tau=</span><span class="si">{</span><span class="n">tau_m1</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s)&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time from Trigger [s]&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Envelope [V]&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Mode M1 Time-Domain Ringdown Exponential Decay&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<span class="n">fig4</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">t_fit_line</span><span class="p">,</span> <span class="n">env_m1</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">t_fit_line</span> <span class="o">-</span> <span class="mf">0.2</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau_m1</span><span class="p">),</span> <span class="s2">&quot;r--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Fit (tau=</span><span class="si">{</span><span class="n">tau_m1</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s)&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time from Trigger [s]&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Envelope [V]&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Mode M1 Time-Domain Ringdown Exponential Decay&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">axes4</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">fig4</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.96</span><span class="p">])</span>
 <span class="n">fig4_path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;figures/ringdown_envelope.png&quot;</span>
 <span class="n">fig4</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">fig4_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">fig4</span><span class="p">)</span>
@@ -1015,8 +1158,117 @@ ASD unit: V / Hz(1/2), Frequency resolution: 2.0 Hz
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/9c31635b9041b7ed20bda93056ed7abe83b8c408ed9d4cea07340fa628b3897e.png" src="../../_images/9c31635b9041b7ed20bda93056ed7abe83b8c408ed9d4cea07340fa628b3897e.png" />
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Saved ringdown envelope plot to /tmp/gwexpy-t3-2_3y40ho/figures/ringdown_envelope.png
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Joint signed fit (noisy): RMS=1.010e-05 V, max fn error=2.164e-05 Hz, max Q rel. error=6.162e-06
+Joint signed fit (noiseless): RMS=3.182e-16 V, max fn error=0.000e+00 Hz, max Q rel. error=3.553e-16
+Three-method comparison (frequency domain, Hilbert envelope, signed joint fit):
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mode_id</th>
+      <th>candidate_hz</th>
+      <th>fn_fit_hz</th>
+      <th>q_freq</th>
+      <th>tau_amp_s</th>
+      <th>q_time</th>
+      <th>t60_s</th>
+      <th>fn_error_rel</th>
+      <th>q_error_rel</th>
+      <th>cross_q_diff_rel</th>
+      <th>status</th>
+      <th>fd_joint_hz</th>
+      <th>gamma_joint_per_s</th>
+      <th>fn_joint_hz</th>
+      <th>q_joint</th>
+      <th>tau_amp_joint_s</th>
+      <th>tau_power_joint_s</th>
+      <th>t60_joint_s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>M1</td>
+      <td>73.0</td>
+      <td>72.999998</td>
+      <td>40.008986</td>
+      <td>0.174064</td>
+      <td>39.919205</td>
+      <td>1.202392</td>
+      <td>3.038165e-08</td>
+      <td>0.000225</td>
+      <td>0.002244</td>
+      <td>valid</td>
+      <td>72.994301</td>
+      <td>5.733372</td>
+      <td>73.000004</td>
+      <td>40.000246</td>
+      <td>0.174417</td>
+      <td>0.087209</td>
+      <td>1.204833</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>M2</td>
+      <td>211.0</td>
+      <td>210.999999</td>
+      <td>80.060371</td>
+      <td>0.121048</td>
+      <td>80.239993</td>
+      <td>0.836172</td>
+      <td>4.873718e-09</td>
+      <td>0.000755</td>
+      <td>0.002244</td>
+      <td>valid</td>
+      <td>210.995889</td>
+      <td>8.285973</td>
+      <td>211.000010</td>
+      <td>79.999785</td>
+      <td>0.120686</td>
+      <td>0.060343</td>
+      <td>0.833669</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>M3</td>
+      <td>389.0</td>
+      <td>389.000012</td>
+      <td>120.083032</td>
+      <td>0.107194</td>
+      <td>130.999326</td>
+      <td>0.740468</td>
+      <td>3.133393e-08</td>
+      <td>0.000692</td>
+      <td>0.090906</td>
+      <td>valid</td>
+      <td>388.996602</td>
+      <td>10.184045</td>
+      <td>388.999978</td>
+      <td>119.999416</td>
+      <td>0.098193</td>
+      <td>0.049096</td>
+      <td>0.678292</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><img alt="../../_images/f1bfa8c277a2ebde3d8036b9e276d0956e936b6f45aa70777e7874c427ba7c4f.png" src="../../_images/f1bfa8c277a2ebde3d8036b9e276d0956e936b6f45aa70777e7874c427ba7c4f.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Saved ringdown envelope plot to /tmp/gwexpy-t3-d5ooojm5/figures/ringdown_envelope.png
 </pre></div>
 </div>
 </div>
