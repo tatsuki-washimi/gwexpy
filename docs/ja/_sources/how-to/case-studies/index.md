@@ -73,6 +73,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Lock-in detection: recovering weak AM/PM structure <case_lockin_detection>`
 - {doc}`Wiener filtering: coherent noise subtraction <case_wiener_filter>`
 - {doc}`Coupling analysis: estimating transfer paths between channels <case_coupling_analysis>`
+- {doc}`Power sag and a coupled witness: 50 Hz ASD ratios <case_power_sag_witness>`
 - {doc}`Bruco and ICA noise reduction: witness selection to subtraction <case_bruco_ica_denoising>`
 - {doc}`Bruco advanced: bilinear coupling and AM/FM failure modes <case_bruco_advanced>`
 - {doc}`Violin mode analysis: fitting and tracking resonance families <case_violin_mode>`
@@ -111,6 +112,7 @@ case_noise_budget
 case_lockin_detection
 case_wiener_filter
 case_coupling_analysis
+case_power_sag_witness
 case_bruco_ica_denoising
 case_bruco_advanced
 case_violin_mode
