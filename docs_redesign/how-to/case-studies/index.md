@@ -86,6 +86,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Gamma count-rate difference: exposure- and bin-width-normalized subtraction <case_gamma_count_rate_difference>`
 - {doc}`Wave height and microseism bands with observing state <case_wave_microseism_status>`
 - {doc}`Weather station comparison on irregular grids <case_weather_station_irregular>`
+- {doc}`Notch detuning tradeoff: width versus witness retention <case_notch_detuning_tradeoff>`
 
 :::{note}
 Thumbnails are shown for the featured case studies above; the remaining
@@ -128,5 +129,6 @@ case_pump_shaft_orders
 case_gamma_count_rate_difference
 case_wave_microseism_status
 case_weather_station_irregular
+case_notch_detuning_tradeoff
 case_geophone_velocity_calibration
 ```
