@@ -1,24 +1,1264 @@
 review_evidence_json: |
   {
     "schema": "gwexpy-v0211-review-evidence-v2",
-    "source_sha": "",
+    "source_sha": "939c13ecb29632456c4764457f3b989046bb0099",
     "review_base_sha": "d92c8e4e442fe3d187d160a757e6bcbae2af5288",
     "changed_path_map": {
-      "documentation": [],
-      "release-security": [],
-      "scientific-data-model": []
+      "documentation": [
+        "CHANGELOG.md",
+        "docs/developers/contracts/public_io_contract.json",
+        "docs/developers/contracts/public_io_contract.md",
+        "docs/developers/plans/20261213_v0.2.11_release_plan.md",
+        "docs/developers/plans/manifests/audit-manifest-issue-816-maint-02.yaml",
+        "docs/developers/plans/manifests/audit-manifest-v0.2.10-post-release.yaml",
+        "docs/developers/plans/manifests/audit-manifest-v0.2.11-backports.yaml",
+        "docs/developers/plans/manifests/audit-manifest-v0.2.11-release-readiness.yaml",
+        "docs/web/en/user_guide/interop.md",
+        "docs/web/en/user_guide/io_formats.md",
+        "docs/web/ja/user_guide/interop.md",
+        "docs/web/ja/user_guide/io_formats.md",
+        "docs_redesign/_static/downloads/development-activity-v0.2.10-weekly.csv",
+        "docs_redesign/_static/images/development-activity-v0.2.10-ja.svg",
+        "docs_redesign/_static/images/development-activity-v0.2.10.svg",
+        "docs_redesign/about/changelog.md",
+        "docs_redesign/explanation/roadmap.md",
+        "docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/explanation/roadmap.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/reference/interop_capabilities.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/reference/io_capabilities.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/tutorials/installation.po",
+        "docs_redesign/reference/interop_capabilities.md",
+        "docs_redesign/reference/io_capabilities.md",
+        "docs_redesign/release_status.json",
+        "docs_redesign/tutorials/installation.md",
+        "release_notes/v0.2.11.md",
+        "tests/docs/test_docs_redesign_release_facts.py",
+        "tests/docs/test_docs_redesign_release_status.py",
+        "tests/docs/test_v024_publication_status.py"
+      ],
+      "release-security": [
+        ".zenodo.json",
+        "CITATION.cff",
+        "scripts/ci/release_contract.py",
+        "scripts/ci/release_contracts.json",
+        "scripts/ci/validate_release_review_evidence.py",
+        "scripts/validate_release.py",
+        "tests/test_release_contracts.py",
+        "tests/test_validate_release_script.py"
+      ],
+      "scientific-data-model": [
+        "gwexpy/_version.py",
+        "gwexpy/analysis/coupling.py",
+        "gwexpy/analysis/stats.py",
+        "gwexpy/frequencyseries/frequencyseries.py",
+        "gwexpy/interop/_axis.py",
+        "gwexpy/interop/control_.py",
+        "gwexpy/interop/lal_.py",
+        "gwexpy/interop/metpy_.py",
+        "gwexpy/interop/polars_.py",
+        "gwexpy/interop/pycbc_.py",
+        "gwexpy/interop/root_.py",
+        "gwexpy/interop/simpeg_.py",
+        "gwexpy/interop/xarray_.py",
+        "gwexpy/io/dttxml_common.py",
+        "gwexpy/noise/wave.py",
+        "gwexpy/plot/_init_helpers.py",
+        "gwexpy/spectrogram/io/provenance.py",
+        "gwexpy/timeseries/io/_multi.py",
+        "gwexpy/timeseries/io/audio.py",
+        "gwexpy/timeseries/io/ndscope_hdf5.py",
+        "gwexpy/timeseries/io/tdms.py",
+        "gwexpy/timeseries/io/zarr_.py",
+        "tests/analysis/test_coupling_analysis.py",
+        "tests/docs/test_docs_redesign_release_facts.py",
+        "tests/docs/test_docs_redesign_release_status.py",
+        "tests/docs/test_v024_publication_status.py",
+        "tests/frequencyseries/test_transient_ifft_roundtrip.py",
+        "tests/interop/test_control.py",
+        "tests/interop/test_interop_axis.py",
+        "tests/interop/test_interop_lal.py",
+        "tests/interop/test_interop_metpy.py",
+        "tests/interop/test_interop_pycbc.py",
+        "tests/interop/test_interop_simpeg.py",
+        "tests/interop/test_interop_xarray.py",
+        "tests/interop/test_polars.py",
+        "tests/interop/test_root_helpers.py",
+        "tests/io/test_audio_reader.py",
+        "tests/io/test_compressed_audio_public_io.py",
+        "tests/io/test_dttxml_common.py",
+        "tests/io/test_tdms_single_read.py",
+        "tests/io/test_timezone_contract.py",
+        "tests/io/test_v025_multi_merge.py",
+        "tests/io/test_zarr_irregular_axis.py",
+        "tests/noise/test_noise_contracts.py",
+        "tests/plot/test_init_helpers.py",
+        "tests/spectrogram/test_hdf5_irregular_axis.py",
+        "tests/test_check_release_metadata_script.py",
+        "tests/test_release_contracts.py",
+        "tests/test_run_gate.py",
+        "tests/test_validate_release_script.py",
+        "tests/timeseries/test_io_ndscope_hdf5.py"
+      ]
     },
-    "entries": [],
+    "entries": [
+      {
+        "lane": "documentation",
+        "role": "reviewer",
+        "reviewer_type": "ai-agent",
+        "reviewer_id": "fb1658ae-822f-473d-88fe-4de00258c5da",
+        "execution_context_id": "01a271f0-7d28-7443-a0bd-779e29c7381e",
+        "execution_environment": "Paseo-managed Codex on Linux x86_64; detached review checkout and bounded local evidence inspection.",
+        "started_at_utc": "2026-12-14T14:49:06Z",
+        "completed_at_utc": "2026-12-14T14:51:22Z",
+        "requested_model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "model_observation": {
+          "status": "verified",
+          "effective_model": "gpt-6.2-sol",
+          "effective_effort": "medium",
+          "evidence_source": "Paseo get_agent_status runtimeInfo, selected fields",
+          "evidence_record": "{\"source\":\"Paseo get_agent_status runtimeInfo\",\"observed_at_utc\":\"2026-12-14 14:52:14 UTC\",\"provider\":\"codex\",\"model\":\"gpt-6.2-sol\",\"thinking_option_id\":\"medium\",\"reviewer\":\"fb1658ae-822f-473d-88fe-4de00258c5da\"}",
+          "evidence_sha256": "fe95cb7cbb64eb9f7f4f8c7aa74a20cc0f17db327490e5d99cec53f6363fda89",
+          "limitations": "",
+          "self_reported_model": null,
+          "self_reported_effort": null
+        },
+        "reviewed_commit": "939c13ecb29632456c4764457f3b989046bb0099",
+        "scope_paths": [
+          "CHANGELOG.md",
+          "README.md",
+          "ROADMAP.md",
+          "deliverables",
+          "docs",
+          "docs_redesign",
+          "release_notes",
+          "tests/docs"
+        ],
+        "scope_digest": "c671561f76eff625301ef119f2ac47961c4167a159929b8ddc0314fdef561ed8",
+        "path_ledger": [
+          {
+            "path": "CHANGELOG.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Reviewed the complete v0.2.10-to-S entry and traced Nyquist, explicit axes, GPS epochs, aliases and diagnostics. Confirmed the revised Hz precondition and ROOT variable-width scope against exact S."
+          },
+          {
+            "path": "docs/developers/contracts/public_io_contract.json",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the I/O contract. The NDScope alias is the only contract edit, and the existing public TimeSeriesDict surface is retained. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/developers/contracts/public_io_contract.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Confirmed the canonical format and four aliases against the stable registration. Public collection scope is distinct from registry adapters. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/developers/plans/20261213_v0.2.11_release_plan.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the release base, stable NDScope decision, protected branch, exact-source review sequence and the two permitted S-to-R evidence paths. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-issue-816-maint-02.yaml",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the historical maintenance-isolation audit and checked its #816/#818 context and 23-check mapping. The historical observations do not stand for this candidate's CI. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-v0.2.10-post-release.yaml",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the v0.2.10 service audit. Verified its bound release source and its dated conda package-pending observation against the later inventory and documentation. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-v0.2.11-backports.yaml",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the backport audit and traced included fixes, exclusions, diagnostics and the recorded full-read NDScope disposition to the stable implementation. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-v0.2.11-release-readiness.yaml",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Verified the canonical blank evidence placeholder for the configured review base, including empty source, lane entries, risk decisions and approval fields. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/web/en/user_guide/interop.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the English interop alias-table addition against the stable NDScope registrations. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/web/en/user_guide/io_formats.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked all changed English I/O table entries and that collection-only public scope is preserved. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/web/ja/user_guide/interop.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the Japanese interop alias-table addition and its English counterpart against the stable registrations. Blob verified against the prior review."
+          },
+          {
+            "path": "docs/web/ja/user_guide/io_formats.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the Japanese I/O tables against the English versions and the collection-only public NDScope scope. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/_static/downloads/development-activity-v0.2.10-weekly.csv",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checked the immutable v0.2.10 ref and SHA, 240 unique rows across 48 weeks and five categories, and nonnegative commit and edited-line counts. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/_static/images/development-activity-v0.2.10-ja.svg",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "visual-inspection"
+            ],
+            "status": "reviewed",
+            "note": "Parsed and rasterized the Japanese SVG. Checked the v0.2.10 source SHA, Japanese legend and axis labels, two metrics and visible stable-tag markers. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/_static/images/development-activity-v0.2.10.svg",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "visual-inspection"
+            ],
+            "status": "reviewed",
+            "note": "Parsed and rasterized the English SVG. Checked the matching v0.2.10 source, panels, legend, units of aggregation and visible stable-tag markers. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/about/changelog.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checked the dated v0.2.10 release, later artifact observation, bounded canonical include, chart and CSV references. Matched the source's blobs to the saved English render. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/explanation/roadmap.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checked the v0.2.10 public maintenance baseline and directional language, plus the matching saved English render. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Compiled the Japanese catalog, checked the v0.2.10 history, localized figure selection and removal of duplicate entries, and matched the blob to the saved Japanese render. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/explanation/roadmap.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Compiled the Japanese roadmap catalog and checked date, release baseline and scope against English and the saved translated render. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/reference/interop_capabilities.po",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Compiled the catalog and checked the translated NDScope alias table against English and the registered handlers. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/reference/io_capabilities.po",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Compiled the catalog and checked all three translated NDScope table mentions and their collection-only wording against English. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/tutorials/installation.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Compiled the catalog and checked Japanese published-version substitution, dates, URLs, artifact hash and conda-forge statement against English and saved HTML. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/reference/interop_capabilities.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the redesign interop table's single alias change and distinction between a documented public format and internal adapters. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/reference/io_capabilities.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the redesign I/O tables for the exact alias, intended reader/writer scope and absence of new window-read or matrix promises. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/release_status.json",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Parsed status, which still advertises 0.2.10 and pins examples to 0.2.4, and traced both values to the docs configuration and tests. Blob verified against the prior review."
+          },
+          {
+            "path": "docs_redesign/tutorials/installation.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checked the v0.2.10 installation text, service milestones and conda artifact identity against the manifest, inventory and both saved renders. Blob verified against the prior review."
+          },
+          {
+            "path": "release_notes/v0.2.11.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the full notes against S, including Hz conversion before export, variable-width ROOT bin-centre checks, the distinct LAL amplitude-unit exception, HDF5/Zarr reader caveats and NDScope full-read behavior."
+          },
+          {
+            "path": "tests/docs/test_docs_redesign_release_facts.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Reviewed changed exact-source metadata and publication-history assertions, immutable assets and JA catalog coverage. Included this file in the independent focused run. Blob verified against the prior review."
+          },
+          {
+            "path": "tests/docs/test_docs_redesign_release_status.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Reviewed the bilingual substitution and service-evidence regressions with 0.2.10 as latest release and 0.2.4 as examples. Included this file in the independent focused run. Blob verified against the prior review."
+          },
+          {
+            "path": "tests/docs/test_v024_publication_status.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checked the live 0.2.10/0.2.4 expectation and unchanged historical v0.2.4 semantics. Included this file in the independent focused run. Blob verified against the prior review."
+          }
+        ],
+        "findings": [
+          {
+            "id": "documentation-001",
+            "severity": "medium",
+            "required": true,
+            "status": "resolved",
+            "summary": "The old source's LAL/PyCBC grid claim omitted the Hz precondition. Exact S still passes numeric frequency values to a backend that interprets them as Hz.",
+            "resolution": "The changelog and release notes now limit grid reconstruction to axes expressed in Hz and direct users to convert non-Hz axes before export. The notes preserve PyCBC's zero-origin requirement and separately describe the LAL amplitude-unit adapter TypeError. The exact-S source and the mHz probe support this wording."
+          },
+          {
+            "id": "documentation-002",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The transient IFFT docstring says auto detects transient spectra, while the implementation dispatches on the _gwex_fft_mode metadata marker.",
+            "resolution": "Read auto as marker-based dispatch. The public normalization statements agree with the code for even Nyquist, odd final bin and the GWpy branch. This wording does not affect this documentation verdict."
+          },
+          {
+            "id": "documentation-003",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The v0.2.10 post-release audit preserves the conda package-pending observation from 2026-11-15. The current EN/JA pages describe the later available artifact.",
+            "resolution": "The records are dated and describe different observations. The later Anaconda and noarch repodata snapshots agree on the final basename and SHA-256. Neither record claims that 0.2.11 is publicly available."
+          },
+          {
+            "id": "documentation-004",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The focused docs run and selected earlier bilingual HTML readback do not cover a fresh whole-site Sphinx build or hosted qualification at this S.",
+            "resolution": "The assigned test modules ran on S; the selected HTML sources and translations match the recorded earlier render by blob, and the five catalogs and two charts were checked locally. Treat earlier suite and backend logs as bounded supporting evidence after source comparison."
+          },
+          {
+            "id": "documentation-005",
+            "severity": "low",
+            "required": false,
+            "status": "resolved",
+            "summary": "The old public ROOT text could imply that all histogram outputs check returned bin centres, including fixed-width bins.",
+            "resolution": "Both revised documents limit the claim to variable-width bins. TH1D checks returned centres in its variable-width branch, and TH2D checks each variable-width axis while skipping a uniform axis. This closes the documentation counterpart of scientific-data-model-001."
+          }
+        ],
+        "verdict": "APPROVED",
+        "report": "# v0.2.11 documentation source review\n\n**Disposition — APPROVED for this documentation lane.** All 30 assigned paths were reviewed against the v0.2.10 base. The frequency-unit and ROOT wording fixes are resolved in this exact source.\n\n- Frozen source S — `939c13ecb29632456c4764457f3b989046bb0099`, tree `53c263120ceaaa9d0d69031b18a9d127bc361bea`\n- Review base — `d92c8e4e442fe3d187d160a757e6bcbae2af5288`, the peeled v0.2.10 tag and an ancestor of S\n- Start — `2026-12-14T14:49:06Z`\n- Completion — `2026-12-14T14:51:22Z`\n\nThe assigned source worktree was detached and clean. I verified the mapped paths in their supplied order against the frozen base. I compared each of the 30 source blobs to the earlier review source `702a358a41108659e295cab0bbb1f255b56c9a7c`. The only differing blobs are the root changelog and v0.2.11 release notes. For the other 28 paths I used the prior full-diff observations after verifying endpoint identity, and checked current context and selected evidence again. The old report and its disposition are unchanged.\n\n## Findings\n\n### documentation-001 · medium · resolved\n\nThe old source's LAL/PyCBC grid claim omitted the Hz precondition. Exact S still passes numeric frequency values to a backend that interprets them as Hz.\n\nThe changelog and release notes now limit grid reconstruction to axes expressed in Hz and direct users to convert non-Hz axes before export. The notes preserve PyCBC's zero-origin requirement and separately describe the LAL amplitude-unit adapter TypeError. The exact-S source and the mHz probe support this wording.\n\n### documentation-002 · low · nonblocking\n\nThe transient IFFT docstring says auto detects transient spectra, while the implementation dispatches on the _gwex_fft_mode metadata marker.\n\nRead auto as marker-based dispatch. The public normalization statements agree with the code for even Nyquist, odd final bin and the GWpy branch. This wording does not affect this documentation verdict.\n\n### documentation-003 · info · nonblocking\n\nThe v0.2.10 post-release audit preserves the conda package-pending observation from 2026-11-15. The current EN/JA pages describe the later available artifact.\n\nThe records are dated and describe different observations. The later Anaconda and noarch repodata snapshots agree on the final basename and SHA-256. Neither record claims that 0.2.11 is publicly available.\n\n### documentation-004 · info · nonblocking\n\nThe focused docs run and selected earlier bilingual HTML readback do not cover a fresh whole-site Sphinx build or hosted qualification at this S.\n\nThe assigned test modules ran on S; the selected HTML sources and translations match the recorded earlier render by blob, and the five catalogs and two charts were checked locally. Treat earlier suite and backend logs as bounded supporting evidence after source comparison.\n\n### documentation-005 · low · resolved\n\nThe old public ROOT text could imply that all histogram outputs check returned bin centres, including fixed-width bins.\n\nBoth revised documents limit the claim to variable-width bins. TH1D checks returned centres in its variable-width branch, and TH2D checks each variable-width axis while skipping a uniform axis. This closes the documentation counterpart of scientific-data-model-001.\n\n## Documentation and implementation\n\n- The changelog, release notes, version module, CFF and Zenodo source metadata agree on v0.2.11. The date 2026-12-13 belongs to source metadata. Installation and roadmap use the released v0.2.10 baseline, the examples remain pinned to v0.2.4, and the bounded changelog include keeps prepublication v0.2.11 text out of the published history section.\n- The v0.2.10 historical publication record separates the GitHub/PyPI dates, Zenodo disposition, conda-forge feedstock merge and date when the package was still absent from noarch repodata. The later Anaconda inventory and noarch repodata agree on the basename and SHA-256 recorded in EN and JA. The 240 activity rows tie 48 weeks of five categories to the published v0.2.10 source.\n- The stable registry adds `hdf5.ndscope` to the canonical format's existing alias tuple. The EN/JA guides and structured contract still document TimeSeriesDict as the public surface; the existence of registry adapters does not extend that scope. The reader materializes the selected dataset before crop, so an unreadable external chunk can cause an error even outside the requested window. This agrees with the saved #1092 fixture outcome. Window-only loading remains outside the stable backport.\n- The transient inverse uses padded-transform parity and preserves the even-length Nyquist coefficient. DC, the odd transform's last positive bin and the default GWpy path are described accurately. Explicit Spectrogram HDF5 coordinate handling and bounds for an already open file, Zarr `xindex`/`xunit` and old cadence-only reader limitations, and GPS epoch propagation across axes agree with S.\n- Frequency exporters use a fixed-origin affine reconstruction check and pass numeric coordinates without converting the axis to Hz. The exact-S probe again showed mHz values `[0, 1, 2, 3]` and a raw reconstruction step of `1.0`, versus a physical step of `0.001 Hz`. The corrected text tells users to convert first. The ROOT description now follows the variable-width branch and does not claim a returned-centre check for fixed-width axes.\n- The historical #816 maintenance audit, the v0.2.11 backport exclusions and the stable NDScope decision remain distinct from current gates. The readiness payload is the empty S placeholder. The registered release contract binds the actual review base, protected maintenance ref and two allowed S-to-R evidence paths. This report covers the documentation lane; exact source approval, candidate qualification and subsequent publication controls are separate.\n\n## Evidence and limitations\n\n- Independently executed the three assigned docs test modules on S with fixture conftest and auto-loaded plugins disabled to keep the frozen tree read-only. **25 passed**. The environment lacked a systemd user memory scope; the narrow check ran with one BLAS thread and used isolated scratch. All five changed JA PO catalogs passed `msgfmt --check`.\n- Parsed the structured manifests and state, verified the assigned path scope and the blank readiness payload, and checked the historical CSV and both chart metadata records. Rasterized and visually inspected the exact EN and JA charts. Both retain the weekly axes, category legend and v0.2.10 marker.\n- Rechecked the six selected changelog, installation and roadmap input blobs against the saved EN/JA render source `b55a4cc33da4ea2bf2ad4c0818ab99634507dd58`. The earlier HTML corroborates those unchanged portions. It is not a fresh full bilingual render of S. The two revised release text lines were reviewed directly in source.\n- The prior #1091 scientific paths and #1092 NDScope implementation and test blobs remained byte-identical on S. The saved NDScope fixture reported an outside-window corruption error, and the earlier corrected full suite reported **15,039 passed, 247 skipped, 6 xfailed** on the tree underlying old S. Those saved results support unchanged behavior; neither was executed during this lane review. An installed PyCBC backend was unavailable for the exact-S mHz probe, which checked the real input axis, numeric helper and exporter source. No fresh full suite, native backend requalification, whole-site build, hosted qualification or live publication readback was performed for the new S.\n\n## Path ledger\n\n| Path | Status | Methods | Note |\n|---|---|---|---|\n| `CHANGELOG.md` | reviewed | full-diff-and-context, source-or-workflow-trace, test-execution | Reviewed the complete v0.2.10-to-S entry and traced Nyquist, explicit axes, GPS epochs, aliases and diagnostics. Confirmed the revised Hz precondition and ROOT variable-width scope against exact S. |\n| `docs/developers/contracts/public_io_contract.json` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation | Parsed the I/O contract. The NDScope alias is the only contract edit, and the existing public TimeSeriesDict surface is retained. Blob verified against the prior review. |\n| `docs/developers/contracts/public_io_contract.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Confirmed the canonical format and four aliases against the stable registration. Public collection scope is distinct from registry adapters. Blob verified against the prior review. |\n| `docs/developers/plans/20261213_v0.2.11_release_plan.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the release base, stable NDScope decision, protected branch, exact-source review sequence and the two permitted S-to-R evidence paths. Blob verified against the prior review. |\n| `docs/developers/plans/manifests/audit-manifest-issue-816-maint-02.yaml` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation | Parsed the historical maintenance-isolation audit and checked its #816/#818 context and 23-check mapping. The historical observations do not stand for this candidate's CI. Blob verified against the prior review. |\n| `docs/developers/plans/manifests/audit-manifest-v0.2.10-post-release.yaml` | reviewed | full-diff-and-context, structured-validation, test-execution | Parsed the v0.2.10 service audit. Verified its bound release source and its dated conda package-pending observation against the later inventory and documentation. Blob verified against the prior review. |\n| `docs/developers/plans/manifests/audit-manifest-v0.2.11-backports.yaml` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation | Parsed the backport audit and traced included fixes, exclusions, diagnostics and the recorded full-read NDScope disposition to the stable implementation. Blob verified against the prior review. |\n| `docs/developers/plans/manifests/audit-manifest-v0.2.11-release-readiness.yaml` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation | Verified the canonical blank evidence placeholder for the configured review base, including empty source, lane entries, risk decisions and approval fields. Blob verified against the prior review. |\n| `docs/web/en/user_guide/interop.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the English interop alias-table addition against the stable NDScope registrations. Blob verified against the prior review. |\n| `docs/web/en/user_guide/io_formats.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked all changed English I/O table entries and that collection-only public scope is preserved. Blob verified against the prior review. |\n| `docs/web/ja/user_guide/interop.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the Japanese interop alias-table addition and its English counterpart against the stable registrations. Blob verified against the prior review. |\n| `docs/web/ja/user_guide/io_formats.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the Japanese I/O tables against the English versions and the collection-only public NDScope scope. Blob verified against the prior review. |\n| `docs_redesign/_static/downloads/development-activity-v0.2.10-weekly.csv` | reviewed | full-diff-and-context, structured-validation, test-execution | Checked the immutable v0.2.10 ref and SHA, 240 unique rows across 48 weeks and five categories, and nonnegative commit and edited-line counts. Blob verified against the prior review. |\n| `docs_redesign/_static/images/development-activity-v0.2.10-ja.svg` | reviewed | full-diff-and-context, structured-validation, visual-inspection | Parsed and rasterized the Japanese SVG. Checked the v0.2.10 source SHA, Japanese legend and axis labels, two metrics and visible stable-tag markers. Blob verified against the prior review. |\n| `docs_redesign/_static/images/development-activity-v0.2.10.svg` | reviewed | full-diff-and-context, structured-validation, visual-inspection | Parsed and rasterized the English SVG. Checked the matching v0.2.10 source, panels, legend, units of aggregation and visible stable-tag markers. Blob verified against the prior review. |\n| `docs_redesign/about/changelog.md` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation, test-execution | Checked the dated v0.2.10 release, later artifact observation, bounded canonical include, chart and CSV references. Matched the source's blobs to the saved English render. Blob verified against the prior review. |\n| `docs_redesign/explanation/roadmap.md` | reviewed | full-diff-and-context, source-or-workflow-trace, test-execution | Checked the v0.2.10 public maintenance baseline and directional language, plus the matching saved English render. Blob verified against the prior review. |\n| `docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po` | reviewed | full-diff-and-context, structured-validation, test-execution | Compiled the Japanese catalog, checked the v0.2.10 history, localized figure selection and removal of duplicate entries, and matched the blob to the saved Japanese render. Blob verified against the prior review. |\n| `docs_redesign/locales/ja/LC_MESSAGES/explanation/roadmap.po` | reviewed | full-diff-and-context, structured-validation, test-execution | Compiled the Japanese roadmap catalog and checked date, release baseline and scope against English and the saved translated render. Blob verified against the prior review. |\n| `docs_redesign/locales/ja/LC_MESSAGES/reference/interop_capabilities.po` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation | Compiled the catalog and checked the translated NDScope alias table against English and the registered handlers. Blob verified against the prior review. |\n| `docs_redesign/locales/ja/LC_MESSAGES/reference/io_capabilities.po` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation | Compiled the catalog and checked all three translated NDScope table mentions and their collection-only wording against English. Blob verified against the prior review. |\n| `docs_redesign/locales/ja/LC_MESSAGES/tutorials/installation.po` | reviewed | full-diff-and-context, structured-validation, test-execution | Compiled the catalog and checked Japanese published-version substitution, dates, URLs, artifact hash and conda-forge statement against English and saved HTML. Blob verified against the prior review. |\n| `docs_redesign/reference/interop_capabilities.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the redesign interop table's single alias change and distinction between a documented public format and internal adapters. Blob verified against the prior review. |\n| `docs_redesign/reference/io_capabilities.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the redesign I/O tables for the exact alias, intended reader/writer scope and absence of new window-read or matrix promises. Blob verified against the prior review. |\n| `docs_redesign/release_status.json` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation, test-execution | Parsed status, which still advertises 0.2.10 and pins examples to 0.2.4, and traced both values to the docs configuration and tests. Blob verified against the prior review. |\n| `docs_redesign/tutorials/installation.md` | reviewed | full-diff-and-context, source-or-workflow-trace, structured-validation, test-execution | Checked the v0.2.10 installation text, service milestones and conda artifact identity against the manifest, inventory and both saved renders. Blob verified against the prior review. |\n| `release_notes/v0.2.11.md` | reviewed | full-diff-and-context, source-or-workflow-trace | Checked the full notes against S, including Hz conversion before export, variable-width ROOT bin-centre checks, the distinct LAL amplitude-unit exception, HDF5/Zarr reader caveats and NDScope full-read behavior. |\n| `tests/docs/test_docs_redesign_release_facts.py` | reviewed | full-diff-and-context, source-or-workflow-trace, test-execution | Reviewed changed exact-source metadata and publication-history assertions, immutable assets and JA catalog coverage. Included this file in the independent focused run. Blob verified against the prior review. |\n| `tests/docs/test_docs_redesign_release_status.py` | reviewed | full-diff-and-context, source-or-workflow-trace, test-execution | Reviewed the bilingual substitution and service-evidence regressions with 0.2.10 as latest release and 0.2.4 as examples. Included this file in the independent focused run. Blob verified against the prior review. |\n| `tests/docs/test_v024_publication_status.py` | reviewed | full-diff-and-context, source-or-workflow-trace, test-execution | Checked the live 0.2.10/0.2.4 expectation and unchanged historical v0.2.4 semantics. Included this file in the independent focused run. Blob verified against the prior review. |\n",
+        "raw_report_sha256": "09faae531e8488ff84897bd1963b7466c4c477f79696912a0dd04ed148f21fde"
+      },
+      {
+        "lane": "release-security",
+        "role": "reviewer",
+        "reviewer_type": "ai-agent",
+        "reviewer_id": "21e010df-b841-4e7f-87ff-43ded5a1d276",
+        "execution_context_id": "01a274f1-2a2a-70c2-aa56-c85b1f1160a9",
+        "execution_environment": "Paseo-managed Codex on Linux x86_64; detached maintenance checkout and read-only GitHub control inspection.",
+        "started_at_utc": "2026-12-14T15:24:26Z",
+        "completed_at_utc": "2026-12-14T15:27:12Z",
+        "requested_model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "model_observation": {
+          "status": "verified",
+          "effective_model": "gpt-6.2-sol",
+          "effective_effort": "medium",
+          "evidence_source": "Paseo get_agent_status runtimeInfo, selected fields",
+          "evidence_record": "{\"source\":\"Paseo get_agent_status runtimeInfo\",\"observed_at_utc\":\"2026-12-14 15:28:16 UTC\",\"provider\":\"codex\",\"model\":\"gpt-6.2-sol\",\"thinking_option_id\":\"medium\",\"reviewer\":\"21e010df-b841-4e7f-87ff-43ded5a1d276\"}",
+          "evidence_sha256": "889b6a4a789210815186ce8eb3d126a6908de80a336bbc4ae93f66f4bd9f4aed",
+          "limitations": "",
+          "self_reported_model": null,
+          "self_reported_effort": null
+        },
+        "reviewed_commit": "939c13ecb29632456c4764457f3b989046bb0099",
+        "scope_paths": [
+          ".agent",
+          ".clinerules",
+          ".gitattributes",
+          ".github",
+          ".gitignore",
+          ".pre-commit-config.yaml",
+          ".zenodo.json",
+          "AGENTS.md",
+          "CITATION.cff",
+          "CONTRIBUTING.md",
+          "MAINTAINERS.md",
+          "RELEASING.md",
+          "SECURITY.md",
+          "pyproject.toml",
+          "requirements",
+          "requirements-dev.txt",
+          "scripts",
+          "tests/fixtures/release/promotion-contract-v1.json",
+          "tests/fixtures/release/promotion-contract-v2.json",
+          "tests/fixtures/release/promotion-manifest-v1.json",
+          "tests/test_publish_release_workflow.py",
+          "tests/test_release_contracts.py",
+          "tests/test_release_evidence.py",
+          "tests/test_release_gate_workflow_contract.py",
+          "tests/test_release_go.py",
+          "tests/test_release_human_approval.py",
+          "tests/test_release_payload.py",
+          "tests/test_release_promotion.py",
+          "tests/test_release_review_evidence.py",
+          "tests/test_v026_review_evidence_v2.py",
+          "tests/test_v029_release_support.py",
+          "tests/test_validate_release_script.py",
+          "tools"
+        ],
+        "scope_digest": "a78d9c5fcaedc73da216736ff69383fafc172f2cbf9f8ec02845b1a574235b8e",
+        "path_ledger": [
+          {
+            "path": ".zenodo.json",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Version and planned publication date advance to 0.2.11 and 2026-12-13. JSON and metadata agreement checked."
+          },
+          {
+            "path": "CITATION.cff",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Version and date-released match the package, Zenodo metadata, and the single release changelog heading. Citation authors and repository URL are unchanged."
+          },
+          {
+            "path": "scripts/ci/release_contract.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Registers the v2 schema and requires exactly maint/0.2 for v0.2.11. The CLI resolved the expected protected ref and release policies."
+          },
+          {
+            "path": "scripts/ci/release_contracts.json",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Adds the v0.2.11 stanza with the real review base, three lanes, exact two-path allowlist, Owner identities, and the standard ten-job promotion profile. Exact blob matches trusted main."
+          },
+          {
+            "path": "scripts/ci/validate_release_review_evidence.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Extends the v2 Owner approval fields to v0.2.11. Checked baseline ancestry, exact changed-path map, independent lane evidence, risk digest, and the distinction between source-review and candidate phases."
+          },
+          {
+            "path": "scripts/validate_release.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Requires v0.2.11 review evidence and restricts S-to-R to contract paths without the historical post-release exception. Exact placeholder and plan checkbox checks are present. Git mode and candidate dispatch-input limits are recorded below."
+          },
+          {
+            "path": "tests/test_release_contracts.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "The added test verifies the fixed baseline, schema, GO issue, and rejection of other protected-ref configurations. Reviewed assertions and historical fixture preservation by inspection."
+          },
+          {
+            "path": "tests/test_validate_release_script.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "The new fixtures check the v0.2.11 allowlist and unrelated audit rejection, and preserve historical v0.2.10 behavior. They do not exercise raw Git mode validation or cross-branch finalization. Reviewed by inspection."
+          }
+        ],
+        "findings": [
+          {
+            "id": "release-security-001",
+            "severity": "high",
+            "required": true,
+            "status": "resolved",
+            "summary": "The former trusted-main finalizer required the workflow run head to equal the distinct maintenance candidate SHA.",
+            "resolution": "PR #1126 closed this blocker on protected main at 4a2bf3ecbf9ad1a094280d07db62cd2f28023dea. The finalizer binds the API run head to the workflow revision and binds R separately to the verified checkout, distribution sidecar, and aggregate evidence. The maintenance tag verifier checks these identities separately. The integrated tree matches the reviewed head, all 23 required checks passed, and maintenance S is unchanged."
+          },
+          {
+            "id": "release-security-002",
+            "severity": "medium",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The documented finalizer-only retry can preserve attempt-one artifacts, but the GO verifier rejects a workflow whose current run attempt is greater than one.",
+            "resolution": "Require complete success on attempt one, including finalization. A later attempt does not qualify even if it reuses attempt-one artifacts. A fresh qualifying dispatch needs its own manifest and subsequent GO. This does not block a fully successful first attempt."
+          },
+          {
+            "id": "release-security-003",
+            "severity": "medium",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The S-to-R validator checks paths and selected blob contents without verifying Git file modes.",
+            "resolution": "Require the coordinator to record an unfiltered raw Git delta and both tree listings before qualification. The readiness manifest must change and the plan may only tick existing checkboxes. Both paths must remain 100644 blobs and all raw changes must be modifications on the allowlist. This manual gate covers the gap for the eventual R."
+          },
+          {
+            "id": "release-security-004",
+            "severity": "medium",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Candidate mode checks main and the maintenance tip but permits the validator's separate annotated-tag input branch. The manifest derives dispatch_ref from resolved source SHA.",
+            "resolution": "Record the actual dispatch inputs and the live exact-tag absence immediately beforehand. Require release_mode=candidate, main as the dispatch ref, and release_ref equal to the full lowercase R SHA. A manifest source SHA alone does not prove the input form. The explicit pretag check covers the gap for the eventual R."
+          },
+          {
+            "id": "release-security-005",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Signed release tags are recommended in RELEASING.md but the stable promotion parser will reject the appended signature as extra tag-body lines.",
+            "resolution": "For the observed policy the canonical annotated tag format is binding and signing is optional. An unsigned annotated tag is compatible with both active tag rulesets and the parser. If a binding signing policy is later imposed, reconcile parser and enforcement before a tag is created."
+          }
+        ],
+        "verdict": "APPROVED",
+        "report": "# v0.2.11 release-security control follow-up\n\n**APPROVED for the independent release-security source-review lane** at exact S `939c13ecb29632456c4764457f3b989046bb0099`. The merged control repair resolves `release-security-001`. This verdict carries no human Source Approval or publication authority. Candidate qualification, Owner GO, and the subsequent publication gates still apply.\n\n- Review base `d92c8e4e442fe3d187d160a757e6bcbae2af5288`\n- Follow-up window `2026-12-14T15:24:26Z` to `2026-12-14T15:27:12Z`\n- Repaired trusted main `4a2bf3ecbf9ad1a094280d07db62cd2f28023dea`, tree `f589abc9baf4170ce256a318b8b37ba4959d32e4`\n- Release-security tree digest `a78d9c5fcaedc73da216736ff69383fafc172f2cbf9f8ec02845b1a574235b8e`\n\n## Source and live controls\n\nWorkspace `wks_413c0a2d394e3694` was present. The assigned frozen worktree was clean and detached at S. The peeled v0.2.10 tag matches the review base, a Git ancestor of S. The assigned lane mapping and tree digest recomputed from the unchanged S match the original review. The original HOLD report and JSON retain their original hashes.\n\nLive GitHub GETs showed protected `main` at the repaired commit and protected `maint/0.2` at S. GitHub marked both commits verified. Active branch ruleset 25554248 requires linear history, bars deletions and non-fast-forward updates, and enforces 23 strict checks on both branches with no bypass actors. All 23 required checks passed on PR #1126 head `959bd7d7b018e53d2fafac14b40238a17ac754dd` with matching GitHub Actions integration IDs. Two extra checks also passed. The merged commit's parent is `3ee2ad8a795e470e6564d35bcc4396dbcf3f7aad`, and its tree equals the reviewed head's tree. The integrated delta changes only `scripts/ci/release_promotion.py` and `tests/test_release_promotion.py`. The re-anchored relative patch was already byte-compared with the reviewed repair at `6bcc36e42469823531e903b5570a37d42904b7bc`.\n\nI matched live main GitHub blob IDs to the exact commit's objects. The workflow blob is `4d2ad0281178b38e6d234ca3a8bd7652e03972d0` and the repaired finalizer blob is `9125257a5b13d90c4c06c9ce909839c333982c96`. The registry blob `a913111f32acdc109c489905484216ea6851d88e`, loader, release validator, review-evidence validator and Source Approval verifier match S. At actual dispatch, record the protected-main workflow SHA and verify control inputs again if main advanced.\n\nThe live repository Owner matches the configured Source Approval and Release Owner GO authority, `tatsuki-washimi`. The GO tracking issue is open at #1088. The exact v0.2.11 tag GET returned HTTP 404 and the matching-refs GET returned an empty list. Active tag rulesets 20117036 and 20117136 restrict creation and protect integrity, with no rule requiring a cryptographic tag signature.\n\n## Exact-S path ledger\n\nThese notes carry forward the independent full-diff review of the same eight subjects. The follow-up rechecked the mapping and tree digest and independently traced the repaired control.\n\n| Path | Methods | Evidence |\n| --- | --- | --- |\n| `.zenodo.json` | full-diff-and-context, structured-validation | Version and planned publication date advance to 0.2.11 and 2026-12-13. JSON and metadata agreement checked. |\n| `CITATION.cff` | full-diff-and-context, structured-validation | Version and date-released match the package, Zenodo metadata, and the single release changelog heading. Citation authors and repository URL are unchanged. |\n| `scripts/ci/release_contract.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Registers the v2 schema and requires exactly maint/0.2 for v0.2.11. The CLI resolved the expected protected ref and release policies. |\n| `scripts/ci/release_contracts.json` | full-diff-and-context, source-or-workflow-trace, structured-validation | Adds the v0.2.11 stanza with the real review base, three lanes, exact two-path allowlist, Owner identities, and the standard ten-job promotion profile. Exact blob matches trusted main. |\n| `scripts/ci/validate_release_review_evidence.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Extends the v2 Owner approval fields to v0.2.11. Checked baseline ancestry, exact changed-path map, independent lane evidence, risk digest, and the distinction between source-review and candidate phases. |\n| `scripts/validate_release.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Requires v0.2.11 review evidence and restricts S-to-R to contract paths without the historical post-release exception. Exact placeholder and plan checkbox checks are present. Git mode and candidate dispatch-input limits are recorded below. |\n| `tests/test_release_contracts.py` | full-diff-and-context, source-or-workflow-trace | The added test verifies the fixed baseline, schema, GO issue, and rejection of other protected-ref configurations. Reviewed assertions and historical fixture preservation by inspection. |\n| `tests/test_validate_release_script.py` | full-diff-and-context, source-or-workflow-trace | The new fixtures check the v0.2.11 allowlist and unrelated audit rejection, and preserve historical v0.2.10 behavior. They do not exercise raw Git mode validation or cross-branch finalization. Reviewed by inspection. |\n\n## Findings and gate determination\n\n### release-security-001 · High · Required and resolved\n\nThe old finalizer required the original API run head to equal both the workflow revision and R. The integrated finalizer validates both SHA formats and compares the attempt-one API run head with `GITHUB_WORKFLOW_SHA`. It also checks that the current run has the same head. The workflow checks out control at `github.workflow_sha` and R separately at the source SHA emitted by verification of the protected maintenance tip. The finalizer binds that source through the distribution sidecar, aggregate source and payload hashes, and the review-evidence hash and approval identity from the R checkout. Both SHAs are recorded as separate manifest fields. The unchanged maintenance tag verifier compares the candidate run head with `manifest.workflow_sha` and independently checks the annotated tag target against the manifest source, release, and dispatch SHA fields. It rechecks Source Approval and verifies the separate Owner GO against R, the candidate run, manifest digest, and wheel and sdist hashes.\n\nThe saved red log reproduced the original mismatch for distinct valid synthetic SHAs. The saved green log reports 502 passes. The fixtures cover equal and distinct workflow/source identities and reject a wrong run head or distribution sidecar source. I inspected the saved logs and test diff without rerunning pytest. Live merged evidence closes the control blocker for the unchanged S.\n\n### release-security-002 · Medium · Nonblocking with successful attempt one\n\nThe documented finalizer-only retry may preserve attempt-one artifacts, but promotion's GO verifier requires the current run to have completed successfully with `run_attempt == 1`. Require all ten candidate jobs and the manifest finalizer to succeed on the original attempt. A later successful attempt is ineligible. Any fresh qualifying run needs its own manifest and subsequent GO.\n\n### release-security-003 · Medium · Nonblocking with manual Git mode check\n\nThe automatic S-to-R validator enforces ancestry, the canonical S placeholder, exact allowed paths, and checkbox-only plan changes. It checks path names and contents without comparing Git modes. At R, capture the unfiltered raw delta and both tree entries at each commit.\n\n```sh\ngit merge-base --is-ancestor \"$S\" \"$R\"\ngit diff --no-ext-diff --no-renames --raw --no-abbrev -z \"$S\" \"$R\" --\nplan=docs/developers/plans/20261213_v0.2.11_release_plan.md\nevidence=docs/developers/plans/manifests/audit-manifest-v0.2.11-release-readiness.yaml\ngit ls-tree \"$S\" -- \"$plan\" \"$evidence\"\ngit ls-tree \"$R\" -- \"$plan\" \"$evidence\"\ngit diff --no-ext-diff --no-renames \"$S\" \"$R\" -- \"$plan\" \"$evidence\"\n```\n\nRequire distinct S and R. Parse all NUL-delimited records. Accept only status `M` on the readiness manifest and, if edited, the plan, with mode `100644` on both sides. Both entries already have mode `100644` at S. Require the readiness manifest to change and any plan edit to tick existing checkboxes only. Validate the completed candidate evidence separately.\n\n### release-security-004 · Medium · Nonblocking with full-SHA pretag dispatch check\n\nThe shared validator accepts a matching annotated tag through a separate branch, and the manifest's dispatch SHA reflects the resolved source. Immediately before any candidate dispatch, verify the expected tag remains absent, protected `maint/0.2` equals R, and trusted `main` carries the verified control. Record the actual dispatch inputs with the run ID. They must specify `release_mode=candidate`, workflow ref `main`, `release_ref` equal to the full lowercase 40-character R SHA, `expected_tag=v0.2.11`, and the canonical readiness-manifest path. Candidate-only mode does not enter the GitHub Release or PyPI publication jobs.\n\n### release-security-005 · Low · Nonblocking under observed tag policy\n\nThe canonical annotated tag is required. Cryptographic signing is recommended, and the stable parser rejects the appended signature as extra annotation lines. An unsigned canonical annotated tag is permitted under the observed policy. Any binding signing requirement would need reconciliation with the parser before tagging.\n\n## Evidence limits\n\nThis follow-up observed live branch, ruleset, PR, check, owner, and tag-ref metadata and reviewed exact Git objects. It did not inspect an R, dispatch payload, candidate run, artifact bytes, or Owner GO. For the eventual candidate, record attempt, original job outcomes, artifact IDs and digests, retention observations, manifest digest, and distribution hashes. The saved tests and strict PR checks do not constitute that evidence. No workflow dispatch, tag, or publication action was taken.\n\n- [PR #1126](https://github.com/tatsuki-washimi/gwexpy/pull/1126) and [required-check evidence](https://api.github.com/repos/tatsuki-washimi/gwexpy/commits/959bd7d7b018e53d2fafac14b40238a17ac754dd/check-runs)\n- [Merged finalizer](https://github.com/tatsuki-washimi/gwexpy/blob/4a2bf3ecbf9ad1a094280d07db62cd2f28023dea/scripts/ci/release_promotion.py#L1567-L1591) and [maintenance tag verification](https://github.com/tatsuki-washimi/gwexpy/blob/939c13ecb29632456c4764457f3b989046bb0099/scripts/ci/release_promotion.py#L216-L295)\n- [Release branch rules](https://api.github.com/repos/tatsuki-washimi/gwexpy/rulesets/25554248), [tag creation](https://api.github.com/repos/tatsuki-washimi/gwexpy/rulesets/20117036), [tag integrity](https://api.github.com/repos/tatsuki-washimi/gwexpy/rulesets/20117136), and [matching refs](https://api.github.com/repos/tatsuki-washimi/gwexpy/git/matching-refs/tags/v0.2.11)\n",
+        "raw_report_sha256": "02710064cd284abdf2020deceb6d61ead76774512db91e9fa55c0fa2c5ab85bf"
+      },
+      {
+        "lane": "scientific-data-model",
+        "role": "reviewer",
+        "reviewer_type": "ai-agent",
+        "reviewer_id": "039e6f99-a991-4b8a-a511-bf3ca33b31ec",
+        "execution_context_id": "01a271f0-7fb2-7de2-a636-8d0cd7453bbe",
+        "execution_environment": "Paseo-managed Codex on Linux x86_64; detached review checkout and bounded local evidence inspection.",
+        "started_at_utc": "2026-12-14T14:52:13Z",
+        "completed_at_utc": "2026-12-14T14:56:08Z",
+        "requested_model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "model_observation": {
+          "status": "verified",
+          "effective_model": "gpt-6.2-sol",
+          "effective_effort": "medium",
+          "evidence_source": "Paseo get_agent_status runtimeInfo, selected fields",
+          "evidence_record": "{\"source\":\"Paseo get_agent_status runtimeInfo\",\"observed_at_utc\":\"2026-12-14 14:56:27 UTC\",\"provider\":\"codex\",\"model\":\"gpt-6.2-sol\",\"thinking_option_id\":\"medium\",\"reviewer\":\"039e6f99-a991-4b8a-a511-bf3ca33b31ec\"}",
+          "evidence_sha256": "49f51af58c6d10d7eef5c9352c3cd69dd152bea2b8b37480af56837a1a056ba3",
+          "limitations": "",
+          "self_reported_model": null,
+          "self_reported_effort": null
+        },
+        "reviewed_commit": "939c13ecb29632456c4764457f3b989046bb0099",
+        "scope_paths": [
+          "benchmarks",
+          "environment.yml",
+          "gwexpy",
+          "tests"
+        ],
+        "scope_digest": "a8d2943a47a8583f0926552887559009f28d80a305c7e9788b0adf71d9d42674",
+        "path_ledger": [
+          {
+            "path": "gwexpy/_version.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Updates source metadata to 0.2.11 ahead of publication, with public channel assertions still kept separate."
+          },
+          {
+            "path": "gwexpy/analysis/coupling.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Logs incompatible-unit fallback and retains the existing dimensionless-label/value path."
+          },
+          {
+            "path": "gwexpy/analysis/stats.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Documents existing signed infinity and NaN from NumPy division when background variance is zero."
+          },
+          {
+            "path": "gwexpy/frequencyseries/frequencyseries.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked transient tag dispatch, padded inverse parity, DC/Nyquist gain, inverse length, crop and inherited metadata."
+          },
+          {
+            "path": "gwexpy/interop/_axis.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Traces exact affine Index reconstruction, the centered test, and the independently verified first-origin positive cadence search."
+          },
+          {
+            "path": "gwexpy/interop/control_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks FRD rad/s to Hz conversion and selection of explicit frequencies unless origin and spacing reconstruct the array."
+          },
+          {
+            "path": "gwexpy/interop/lal_.py",
+            "methods": [
+              "archive-inspection",
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Traced numeric Hz assumption, fixed first coordinate and verified deltaF; separated saved backend reconstruction from stock unit-adapter error."
+          },
+          {
+            "path": "gwexpy/interop/metpy_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks expected Pint parse/conversion catches and the fall-through into the Astropy-backed xarray converter."
+          },
+          {
+            "path": "gwexpy/interop/polars_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks use of explicit GPS coordinates for accepted near-uniform but nonaffine frames."
+          },
+          {
+            "path": "gwexpy/interop/pycbc_.py",
+            "methods": [
+              "archive-inspection",
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Traced numeric Hz assumption and zero-origin positive cadence; verified the saved real PyCBC probe and its exact-grid control."
+          },
+          {
+            "path": "gwexpy/interop/root_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked TH1D/TH2D centering and edge-scale tolerance on the nonuniform branch against both revised public documents."
+          },
+          {
+            "path": "gwexpy/interop/simpeg_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks explicit input times and the inherited near-uniform acceptance and nonuniform rejection policy."
+          },
+          {
+            "path": "gwexpy/interop/xarray_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks parsing exception classes, invalid-unit warning and fallback, and the escape of unexpected exceptions."
+          },
+          {
+            "path": "gwexpy/io/dttxml_common.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks contextual source in expected XML-read warnings and the existing empty-object return."
+          },
+          {
+            "path": "gwexpy/noise/wave.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks the ASD-to-sample unit conversion, inferred-unit fallback and explicit override without changing numerical generation."
+          },
+          {
+            "path": "gwexpy/plot/_init_helpers.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Traces shared GPS epoch, including explicit zero, through layout extraction and scale reapplication."
+          },
+          {
+            "path": "gwexpy/spectrogram/io/provenance.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks GWpy base I/O with explicit coordinates, conflict checks, format-bound handling and provenance transactions."
+          },
+          {
+            "path": "gwexpy/timeseries/io/_multi.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks float/complex typed scalar gap fills and the existing integer, metadata, and ownership behavior."
+          },
+          {
+            "path": "gwexpy/timeseries/io/audio.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks decoded PCM buffer reuse, fallback and the established scaling before TimeSeries construction."
+          },
+          {
+            "path": "gwexpy/timeseries/io/ndscope_hdf5.py",
+            "methods": [
+              "archive-inspection",
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Traced the registered new alias into full decoding before crop and matched the saved 256-sample and external-chunk corruption checks."
+          },
+          {
+            "path": "gwexpy/timeseries/io/tdms.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks the eligible numeric-header path, last-name collision semantics, timing/ownership, and unsupported or corrupt input fallback."
+          },
+          {
+            "path": "gwexpy/timeseries/io/zarr_.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks explicit and legacy layouts, sample/crop and dtype handling, and Dict/Matrix validation."
+          },
+          {
+            "path": "tests/analysis/test_coupling_analysis.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks warning capture and the strengthened numeric oracle for incompatible ratio units."
+          },
+          {
+            "path": "tests/docs/test_docs_redesign_release_facts.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks versioned documentation facts and the distinction between frozen source and published release channels."
+          },
+          {
+            "path": "tests/docs/test_docs_redesign_release_status.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks metadata and docs/README assertions for the pending stable source and existing public version."
+          },
+          {
+            "path": "tests/docs/test_v024_publication_status.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks the amended assertion context for historical v0.2.4 status."
+          },
+          {
+            "path": "tests/frequencyseries/test_transient_ifft_roundtrip.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked even Nyquist with nonzero amplitude, odd final-bin gain, padding parity and numerical/metadata assertions."
+          },
+          {
+            "path": "tests/interop/test_control.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks adapter tests with perturbed near-affine frequencies and explicit-axis preservation."
+          },
+          {
+            "path": "tests/interop/test_interop_axis.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks strict/tolerant predicates, invalid axes, high-origin cases, exact reconstruction and cadence limits."
+          },
+          {
+            "path": "tests/interop/test_interop_lal.py",
+            "methods": [
+              "archive-inspection",
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks cadence grid, values, epoch/unit context, and rejection tests; optional real probe has a unit seam."
+          },
+          {
+            "path": "tests/interop/test_interop_metpy.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks normal unit conversion, known conversion fallback and propagation of unexpected failures."
+          },
+          {
+            "path": "tests/interop/test_interop_pycbc.py",
+            "methods": [
+              "archive-inspection",
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks reconstructed frequencies, data/epoch, zero origin and nonregular rejection; cross-checks real PyCBC probe."
+          },
+          {
+            "path": "tests/interop/test_interop_simpeg.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks preserving explicit near-uniform and single-sample times under the unchanged rejection policy."
+          },
+          {
+            "path": "tests/interop/test_interop_xarray.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks expected warning and fallback, quiet missing units and unexpected exception propagation."
+          },
+          {
+            "path": "tests/interop/test_polars.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks near-affine records use exact explicit GPS times instead of reconstructed cadence."
+          },
+          {
+            "path": "tests/interop/test_root_helpers.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks graph round trips, fixed/variable histogram bins, centered tolerance and inconsistent-axis errors."
+          },
+          {
+            "path": "tests/io/test_audio_reader.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks integer-width audio representations and preservation of normalized decode semantics."
+          },
+          {
+            "path": "tests/io/test_compressed_audio_public_io.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked optional FLAC fixture, normalized sample values, selected channel, crop, time and physical unit."
+          },
+          {
+            "path": "tests/io/test_dttxml_common.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks warnings name the XML input and valid empty XML keeps the existing result."
+          },
+          {
+            "path": "tests/io/test_tdms_single_read.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks selected-channel decode counts, equality to the Dict result, timing, handle/stream and exception parity."
+          },
+          {
+            "path": "tests/io/test_timezone_contract.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks the additional NDScope spelling in the time-contract alias table."
+          },
+          {
+            "path": "tests/io/test_v025_multi_merge.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks append parity, retained metadata/dtype, integer NaN warnings and the float/complex gap allocation bound."
+          },
+          {
+            "path": "tests/io/test_zarr_irregular_axis.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked native layouts, exact jitter, wide integers, crop/override rules, matrix mismatch rejection and legacy reader control."
+          },
+          {
+            "path": "tests/noise/test_noise_contracts.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks one UnitsWarning for unrecognized ASD units, retained units, explicit override and equal values."
+          },
+          {
+            "path": "tests/plot/test_init_helpers.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks requested GPS epoch, zero, shared axes and unchanged non-GPS behavior."
+          },
+          {
+            "path": "tests/spectrogram/test_hdf5_irregular_axis.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked exact values, independent explicit x/y axes, units, dense attribute limits, mixed/legacy layout and collection parity."
+          },
+          {
+            "path": "tests/test_check_release_metadata_script.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks frozen source and published metadata use different references and retain version-specific validation."
+          },
+          {
+            "path": "tests/test_release_contracts.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks the maintenance ref, exact published-base contract, v2 schema and historical contract coverage."
+          },
+          {
+            "path": "tests/test_run_gate.py",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checked that the renamed frozen-source/public-history assertion stays in ordinary pytest collection."
+          },
+          {
+            "path": "tests/test_validate_release_script.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks two permitted v0.2.11 changes and unrelated-manifest rejection while preserving the v0.2.10 exception."
+          },
+          {
+            "path": "tests/timeseries/test_io_ndscope_hdf5.py",
+            "methods": [
+              "archive-inspection",
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Checks the new alias is included in the format parameterization; corroborates with the real HDF5 corruption control."
+          }
+        ],
+        "findings": [
+          {
+            "id": "scientific-data-model-001",
+            "severity": "low",
+            "required": false,
+            "status": "resolved",
+            "summary": "The earlier ROOT coordinate guarantee exceeded the implementation's nonuniform-bin guard.",
+            "resolution": "Both changed public files now scope the promise to variable-width histograms. Source confirms center readback with an edge-roundoff tolerance only on the nonuniform branch. The fixed-width and singleton floating-point limit remains inherited."
+          },
+          {
+            "id": "scientific-data-model-002",
+            "severity": "medium",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Stock LAL frequency export can raise a unit-adapter TypeError on the documented package pairing.",
+            "resolution": "The release note discloses the stock failure. The saved LAL 7.7.0 two-grid probe replaced the unit adapter to exercise a real LAL struct, so the evidence supports frequency reconstruction and leaves end-to-end stock success unestablished."
+          },
+          {
+            "id": "scientific-data-model-003",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Testing for this review is supported by saved evidence from byte-identical scoped source and tests.",
+            "resolution": "The corrected full suite is from the old tree and the 372-test focused run is from old exact S. The new whole tree differs by two public-document lines. Optional-package skips and new-S independently executed qualification remain outside this evidence."
+          },
+          {
+            "id": "scientific-data-model-004",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Public warning summaries omit distinctions among logging, warning classes, and expected fallbacks.",
+            "resolution": "Coupling logs its fallback, ASD emits UnitsWarning on failed inferred conversion, and benign missing xarray units are quiet. Unexpected failures propagate where implemented. The review follows those precise code paths."
+          },
+          {
+            "id": "scientific-data-model-005",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Selected memory savings and the HDF5 corruption evidence are fixture and route bounded.",
+            "resolution": "The NDScope spelling aliases the same full read before cropping. The real h5py case establishes out-of-window checksum failure for one fixture. The three compatible memory backports support their tested path and do not establish a general memory or corrupt-file equivalence claim."
+          },
+          {
+            "id": "scientific-data-model-006",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Transient IFFT's short docstring relies on the mathematical meaning of Nyquist.",
+            "resolution": "The review uses transform-length parity: an even length has an undoubled Nyquist bin, while the odd final positive-frequency bin was doubled forward and is halved in the inverse. The release note already states the changed behavior for even length."
+          },
+          {
+            "id": "scientific-data-model-007",
+            "severity": "low",
+            "required": false,
+            "status": "resolved",
+            "summary": "The earlier LAL/PyCBC frequency-grid description omitted the numeric Hz precondition.",
+            "resolution": "Both changed public files now scope the reconstruction claim to Hz and ask callers to convert. The helpers read frequencies.value, and the backends interpret those numbers as Hz. No automatic non-Hz conversion or successful arbitrary-unit export is inferred."
+          }
+        ],
+        "verdict": "APPROVED",
+        "report": "# v0.2.11 scientific-data-model source review\n\n- Exact source `939c13ecb29632456c4764457f3b989046bb0099`, tree `53c263120ceaaa9d0d69031b18a9d127bc361bea`. Published review ancestor `d92c8e4e442fe3d187d160a757e6bcbae2af5288`.\n- Started 2026-12-14T14:52:13Z. Completed 2026-12-14T14:56:08Z.\n- **Lane verdict APPROVED.** All 51 assigned paths reviewed. No Critical, High or required unresolved finding. The scientific-data-model lane has no blocker to advancing the planned release process. The other lanes, exact candidate qualification and human release decisions remain separately gated.\n\n## Scope and independent comparison\n\nThe assigned worktree was detached and clean. The specified published review base was the merge base. The changed paths under the configured roots `benchmarks`, `environment.yml`, `gwexpy` and `tests` matched the supplied ordered map. Diff whitespace checks passed. The computed scope digest was `a8d2943a47a8583f0926552887559009f28d80a305c7e9788b0adf71d9d42674`.\n\nI reviewed the assigned changes against the published base and traced the related unchanged code. I compared every one of the 51 path/mode/blob records between the old exact source `702a358a41108659e295cab0bbb1f255b56c9a7c` and this source. All matched, and a Git diff across the configured roots was empty. The old exact report remains separate evidence. The complete old-to-new diff changes only one line each in `CHANGELOG.md` and `release_notes/v0.2.11.md`. Both lines were reviewed against the implementation.\n\n## Public wording and observed code\n\n- **ROOT.** Both lines now qualify the guarantee to the variable-width case. On the nonuniform branches, the code solves increasing edges for the supplied centers and checks returned TH1D/TH2D centers with a tolerance of two ULPs at neighboring edge scale. The uniform branch skips that center check. TH2D uses an edge-array constructor even for axes classified as uniform, so the branch classification determines coverage. At extreme magnitude the inherited singleton calculation can produce coincident edges. The local scalar check at `1e16 ± 0.5` confirmed this edge-arithmetic limit. The revised wording resolves the previous overbroad guarantee.\n- **LAL/PyCBC.** The revised lines describe the Hz precondition correctly. Both helpers pass numerical `frequencies.value`; they perform no conversion of that axis to Hz. The cadence search verifies complete reconstruction from the first coordinate against a scale-aware float64 tolerance for finite increasing multi-bin input and rejects a grid that fails it. PyCBC requires a zero first coordinate and checks irregularity before the zero-origin condition. Empty/singleton fallback is separate from multi-bin reconstruction. Stock LAL can fail at GWpy's unit adapter on the documented versions. The release note states this qualification.\n- **Other wording.** Where the abbreviated descriptions are less precise, review follows the implementation. A true Nyquist bin is exempt from inverse half-scaling only when transform length is even. Coupling logs its fallback, ASD uses an Astropy UnitsWarning for failed inferred conversion, and missing or empty xarray units remain quiet. Source metadata is 0.2.11, while the published records intentionally still identify 0.2.10 separately.\n\n## Changed scientific behavior\n\n- **Transient amplitudes and metadata.** The forward transient convention is rFFT divided by transform length with positive-frequency interior bins doubled. The inverse reverses these gains and multiplies by that length before irFFT. The tests have explicit nonzero DC/interior/even-Nyquist content, an odd last positive bin, and padding where original and transform parities differ. The crop restores original length, epoch and cadence, with unit, name and channel on the existing restoration path. Untagged auto mode retains the GWpy route.\n- **Explicit coordinates and GPS.** Exact affine detection is used where compact metadata must reproduce every sample. Control FRD converts angular frequency to Hz, Polars preserves explicit GPS coordinates when needed, and SimPEG retains the existing near-uniform admissibility while keeping explicit sample times, including its single-point route. ROOT graph coordinates and histogram bin centering are separate paths. The GPS plot tests cover shared axes, epoch reapplication including explicit zero, and a non-GPS control.\n- **HDF5 and Zarr.** Spectrogram HDF5 stores each nonaffine axis explicitly and retains affine metadata independently for regular axes. Source and test oracles check sample values, axis units and coordinates, storage conflicts, collection provenance, and the dense-attribute format limit on caller-owned handles. Native Zarr writes explicit `xindex`/`xunit` without invented cadence, and keeps the legacy timing layout for exactly affine time. The assigned tests use the installed Zarr backend and its native layout. They cover wide integers, explicit selection, invalid dimensions, mixed and mismatched matrix layouts, and legacy failure when a reader needs cadence. The irregular-axis suite does not parameterize physical Zarr formats 2 and 3. The saved evidence establishes schema behavior on the tested backend and leaves cross-format and codec coverage open.\n- **Units, finite values and exceptions.** Zero-background significance retains NumPy's signed infinities and NaN with its configured warning behavior. Coupling keeps existing fallback numerics. The ASD rule uses the inferred ASD unit multiplied by square-root Hz when supported. An unavailable inference warns and preserves the unit, with explicit overrides leaving generated values unchanged. Expected Pint conversion failures use the bounded fallback, and xarray distinguishes invalid from missing units and propagates unexpected errors. The DTT XML warning names the source and the existing empty-result path remains.\n- **I/O lifetime and stable boundaries.** #966 removes a gap-sized floating/complex padding temporary and preserves output allocation and old integer/NaN cast behavior. #967 uses eligible decoded PCM buffers without an intermediate copy while preserving normalization, units/time metadata and fallback. #970 narrows sample loading for eligible plain numeric TDMS Single reads. The fixtures compare to the Dict result and check selected-channel metadata, timing, collision order, source ownership and failure paths. Unsupported layouts use the existing route. TDMS retains the recorded NumPy timezone-aware conversion deprecation. The NDScope alias reaches the same registered Dict backend. That backend reads full dataset samples before range crop. No selection pushdown was added.\n- **Version boundaries.** The stable diff contains the three existing compatible memory backports, plus the explicit-axis Zarr schema work. The new v0.3 performance candidates and APIs are absent from the scoped source. In particular there is no default Laplace rFFT change and no coupling unit-dropping parameter. Stable release-contract tests verify the maintenance ref, the exact published ancestor, the narrow S-to-R path contract and the historical exception boundaries.\n\n## Evidence and limits\n\n- **Full pytest archive.** `pr1093-exact-draft-full-corrected.log` records 15,039 passed, 247 skipped, 6 xfailed and 651 warnings. The saved preparation history binds it to the corrected environment and qualification commit `138d098061dba00a73bc8b700c28fc5bac4c72e9`. The log itself identifies the qualification checkout and contains no embedded commit SHA. Git confirms its tree equals old exact S. New S preserves every scoped code and test blob but has a different whole tree due to the two reviewed documentation lines.\n- **Exact old-S focused archive.** `source-focused-pytest.log` under the old source review records 372 passed and six warnings in 24.16 s and names that frozen worktree in the warning traceback. These are saved results on the same scientific code/test content. They are separate from the previously recorded unsuccessful reviewer attempts and from any new-S test run. No pytest was executed during this read-only review. The individual skip capabilities of the full suite are incompletely documented.\n- **Real backend evidence.** Saved `pr1091-exact-lal-coordinate-isolated.log` shows LAL 7.7.0 at 1 GHz with 1 Hz and 0.25 Hz cadences, maximum grid error about `1.1921e-7 Hz` against about `8.8819e-7 Hz`. Its stock route raises the unit-adapter TypeError and the isolated coordinate proof substitutes that adapter. Saved `stable-real-pycbc-23e10e8.log` shows PyCBC 2.8.2 and GWpy 4.0.1 on a zero-origin 1 MHz-cadence grid, maximum error `1.1921e-7 Hz` against `8.8818e-6 Hz`, and exact reconstruction for its linspace control. Related frequency export code is unchanged in S. Neither probe establishes arbitrary-unit or backend-version coverage.\n- **NDScope fixture.** The saved `ndscope-scope-proof.py` asserts the earlier exact worktree import and constructs real Fletcher32-protected HDF5 chunks. Its saved run `pr1092-live-b545417e-ndscope.log` confirms the alias returned the intended 256 samples with unit m and reports a failure after corrupting the chunk at offset 768 outside the crop. The related reader, registration and multi-read behavior are unchanged. This single synthetic layout proves the intended corruption visibility for that backend and fixture.\n- **Hosted evidence.** The saved PR #1124 integration record reports mandatory contexts 23/23 on the recorded head. Its Git tree equals new S. This was an archive check and the hosted status was not refreshed. No independent new-S optional-backend replay, package candidate validation or release-wide approval evidence was produced by this lane.\n\n## Findings\n\n- **scientific-data-model-001 · low · resolved.** The earlier ROOT coordinate guarantee exceeded the implementation's nonuniform-bin guard. Both changed public files now scope the promise to variable-width histograms. Source confirms center readback with an edge-roundoff tolerance only on the nonuniform branch. The fixed-width and singleton floating-point limit remains inherited.\n- **scientific-data-model-002 · medium · nonblocking.** Stock LAL frequency export can raise a unit-adapter TypeError on the documented package pairing. The release note discloses the stock failure. The saved LAL 7.7.0 two-grid probe replaced the unit adapter to exercise a real LAL struct, so the evidence supports frequency reconstruction and leaves end-to-end stock success unestablished.\n- **scientific-data-model-003 · info · nonblocking.** Testing for this review is supported by saved evidence from byte-identical scoped source and tests. The corrected full suite is from the old tree and the 372-test focused run is from old exact S. The new whole tree differs by two public-document lines. Optional-package skips and new-S independently executed qualification remain outside this evidence.\n- **scientific-data-model-004 · low · nonblocking.** Public warning summaries omit distinctions among logging, warning classes, and expected fallbacks. Coupling logs its fallback, ASD emits UnitsWarning on failed inferred conversion, and benign missing xarray units are quiet. Unexpected failures propagate where implemented. The review follows those precise code paths.\n- **scientific-data-model-005 · low · nonblocking.** Selected memory savings and the HDF5 corruption evidence are fixture and route bounded. The NDScope spelling aliases the same full read before cropping. The real h5py case establishes out-of-window checksum failure for one fixture. The three compatible memory backports support their tested path and do not establish a general memory or corrupt-file equivalence claim.\n- **scientific-data-model-006 · low · nonblocking.** Transient IFFT's short docstring relies on the mathematical meaning of Nyquist. The review uses transform-length parity: an even length has an undoubled Nyquist bin, while the odd final positive-frequency bin was doubled forward and is halved in the inverse. The release note already states the changed behavior for even length.\n- **scientific-data-model-007 · low · resolved.** The earlier LAL/PyCBC frequency-grid description omitted the numeric Hz precondition. Both changed public files now scope the reconstruction claim to Hz and ask callers to convert. The helpers read frequencies.value, and the backends interpret those numbers as Hz. No automatic non-Hz conversion or successful arbitrary-unit export is inferred.\n\n## Ordered path ledger\n\n| Path | Methods | Note |\n| --- | --- | --- |\n| `gwexpy/_version.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Updates source metadata to 0.2.11 ahead of publication, with public channel assertions still kept separate. |\n| `gwexpy/analysis/coupling.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Logs incompatible-unit fallback and retains the existing dimensionless-label/value path. |\n| `gwexpy/analysis/stats.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Documents existing signed infinity and NaN from NumPy division when background variance is zero. |\n| `gwexpy/frequencyseries/frequencyseries.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checked transient tag dispatch, padded inverse parity, DC/Nyquist gain, inverse length, crop and inherited metadata. |\n| `gwexpy/interop/_axis.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Traces exact affine Index reconstruction, the centered test, and the independently verified first-origin positive cadence search. |\n| `gwexpy/interop/control_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks FRD rad/s to Hz conversion and selection of explicit frequencies unless origin and spacing reconstruct the array. |\n| `gwexpy/interop/lal_.py` | archive-inspection, full-diff-and-context, source-or-workflow-trace, structured-validation | Traced numeric Hz assumption, fixed first coordinate and verified deltaF; separated saved backend reconstruction from stock unit-adapter error. |\n| `gwexpy/interop/metpy_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks expected Pint parse/conversion catches and the fall-through into the Astropy-backed xarray converter. |\n| `gwexpy/interop/polars_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks use of explicit GPS coordinates for accepted near-uniform but nonaffine frames. |\n| `gwexpy/interop/pycbc_.py` | archive-inspection, full-diff-and-context, source-or-workflow-trace, structured-validation | Traced numeric Hz assumption and zero-origin positive cadence; verified the saved real PyCBC probe and its exact-grid control. |\n| `gwexpy/interop/root_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checked TH1D/TH2D centering and edge-scale tolerance on the nonuniform branch against both revised public documents. |\n| `gwexpy/interop/simpeg_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks explicit input times and the inherited near-uniform acceptance and nonuniform rejection policy. |\n| `gwexpy/interop/xarray_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks parsing exception classes, invalid-unit warning and fallback, and the escape of unexpected exceptions. |\n| `gwexpy/io/dttxml_common.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks contextual source in expected XML-read warnings and the existing empty-object return. |\n| `gwexpy/noise/wave.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks the ASD-to-sample unit conversion, inferred-unit fallback and explicit override without changing numerical generation. |\n| `gwexpy/plot/_init_helpers.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Traces shared GPS epoch, including explicit zero, through layout extraction and scale reapplication. |\n| `gwexpy/spectrogram/io/provenance.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks GWpy base I/O with explicit coordinates, conflict checks, format-bound handling and provenance transactions. |\n| `gwexpy/timeseries/io/_multi.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks float/complex typed scalar gap fills and the existing integer, metadata, and ownership behavior. |\n| `gwexpy/timeseries/io/audio.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks decoded PCM buffer reuse, fallback and the established scaling before TimeSeries construction. |\n| `gwexpy/timeseries/io/ndscope_hdf5.py` | archive-inspection, full-diff-and-context, source-or-workflow-trace, structured-validation | Traced the registered new alias into full decoding before crop and matched the saved 256-sample and external-chunk corruption checks. |\n| `gwexpy/timeseries/io/tdms.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks the eligible numeric-header path, last-name collision semantics, timing/ownership, and unsupported or corrupt input fallback. |\n| `gwexpy/timeseries/io/zarr_.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks explicit and legacy layouts, sample/crop and dtype handling, and Dict/Matrix validation. |\n| `tests/analysis/test_coupling_analysis.py` | full-diff-and-context, structured-validation | Checks warning capture and the strengthened numeric oracle for incompatible ratio units. |\n| `tests/docs/test_docs_redesign_release_facts.py` | full-diff-and-context, structured-validation | Checks versioned documentation facts and the distinction between frozen source and published release channels. |\n| `tests/docs/test_docs_redesign_release_status.py` | full-diff-and-context, structured-validation | Checks metadata and docs/README assertions for the pending stable source and existing public version. |\n| `tests/docs/test_v024_publication_status.py` | full-diff-and-context, structured-validation | Checks the amended assertion context for historical v0.2.4 status. |\n| `tests/frequencyseries/test_transient_ifft_roundtrip.py` | full-diff-and-context, structured-validation | Checked even Nyquist with nonzero amplitude, odd final-bin gain, padding parity and numerical/metadata assertions. |\n| `tests/interop/test_control.py` | full-diff-and-context, structured-validation | Checks adapter tests with perturbed near-affine frequencies and explicit-axis preservation. |\n| `tests/interop/test_interop_axis.py` | full-diff-and-context, structured-validation | Checks strict/tolerant predicates, invalid axes, high-origin cases, exact reconstruction and cadence limits. |\n| `tests/interop/test_interop_lal.py` | archive-inspection, full-diff-and-context, structured-validation | Checks cadence grid, values, epoch/unit context, and rejection tests; optional real probe has a unit seam. |\n| `tests/interop/test_interop_metpy.py` | full-diff-and-context, structured-validation | Checks normal unit conversion, known conversion fallback and propagation of unexpected failures. |\n| `tests/interop/test_interop_pycbc.py` | archive-inspection, full-diff-and-context, structured-validation | Checks reconstructed frequencies, data/epoch, zero origin and nonregular rejection; cross-checks real PyCBC probe. |\n| `tests/interop/test_interop_simpeg.py` | full-diff-and-context, structured-validation | Checks preserving explicit near-uniform and single-sample times under the unchanged rejection policy. |\n| `tests/interop/test_interop_xarray.py` | full-diff-and-context, structured-validation | Checks expected warning and fallback, quiet missing units and unexpected exception propagation. |\n| `tests/interop/test_polars.py` | full-diff-and-context, structured-validation | Checks near-affine records use exact explicit GPS times instead of reconstructed cadence. |\n| `tests/interop/test_root_helpers.py` | full-diff-and-context, structured-validation | Checks graph round trips, fixed/variable histogram bins, centered tolerance and inconsistent-axis errors. |\n| `tests/io/test_audio_reader.py` | full-diff-and-context, structured-validation | Checks integer-width audio representations and preservation of normalized decode semantics. |\n| `tests/io/test_compressed_audio_public_io.py` | full-diff-and-context, structured-validation | Checked optional FLAC fixture, normalized sample values, selected channel, crop, time and physical unit. |\n| `tests/io/test_dttxml_common.py` | full-diff-and-context, structured-validation | Checks warnings name the XML input and valid empty XML keeps the existing result. |\n| `tests/io/test_tdms_single_read.py` | full-diff-and-context, structured-validation | Checks selected-channel decode counts, equality to the Dict result, timing, handle/stream and exception parity. |\n| `tests/io/test_timezone_contract.py` | full-diff-and-context, structured-validation | Checks the additional NDScope spelling in the time-contract alias table. |\n| `tests/io/test_v025_multi_merge.py` | full-diff-and-context, structured-validation | Checks append parity, retained metadata/dtype, integer NaN warnings and the float/complex gap allocation bound. |\n| `tests/io/test_zarr_irregular_axis.py` | full-diff-and-context, structured-validation | Checked native layouts, exact jitter, wide integers, crop/override rules, matrix mismatch rejection and legacy reader control. |\n| `tests/noise/test_noise_contracts.py` | full-diff-and-context, structured-validation | Checks one UnitsWarning for unrecognized ASD units, retained units, explicit override and equal values. |\n| `tests/plot/test_init_helpers.py` | full-diff-and-context, structured-validation | Checks requested GPS epoch, zero, shared axes and unchanged non-GPS behavior. |\n| `tests/spectrogram/test_hdf5_irregular_axis.py` | full-diff-and-context, structured-validation | Checked exact values, independent explicit x/y axes, units, dense attribute limits, mixed/legacy layout and collection parity. |\n| `tests/test_check_release_metadata_script.py` | full-diff-and-context, structured-validation | Checks frozen source and published metadata use different references and retain version-specific validation. |\n| `tests/test_release_contracts.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks the maintenance ref, exact published-base contract, v2 schema and historical contract coverage. |\n| `tests/test_run_gate.py` | full-diff-and-context, structured-validation | Checked that the renamed frozen-source/public-history assertion stays in ordinary pytest collection. |\n| `tests/test_validate_release_script.py` | full-diff-and-context, source-or-workflow-trace, structured-validation | Checks two permitted v0.2.11 changes and unrelated-manifest rejection while preserving the v0.2.10 exception. |\n| `tests/timeseries/test_io_ndscope_hdf5.py` | archive-inspection, full-diff-and-context, structured-validation | Checks the new alias is included in the format parameterization; corroborates with the real HDF5 corruption control. |\n",
+        "raw_report_sha256": "f3242781f5260a006997c21d60fe8c5160339bdcc021693eafe91675e58a3ad2"
+      }
+    ],
     "owner_risk_decisions": [],
     "human_approval": {
-      "approver_login": "",
-      "role": "",
-      "reviewed_commit": "",
-      "scope_paths": [],
-      "scope_digest": "",
-      "timestamp_utc": "",
-      "verdict": "",
-      "comment_id": 0,
-      "risk_decisions_sha256": ""
+      "approver_login": "tatsuki-washimi",
+      "role": "release-owner",
+      "reviewed_commit": "939c13ecb29632456c4764457f3b989046bb0099",
+      "scope_paths": [
+        "benchmarks",
+        "environment.yml",
+        "gwexpy",
+        "tests"
+      ],
+      "scope_digest": "a8d2943a47a8583f0926552887559009f28d80a305c7e9788b0adf71d9d42674",
+      "timestamp_utc": "2026-12-15T15:58:58Z",
+      "verdict": "APPROVED",
+      "comment_id": 7741087270,
+      "risk_decisions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
   }
