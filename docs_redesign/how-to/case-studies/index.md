@@ -81,6 +81,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Glitch analysis: Q-transform and Omega-scan <case_glitch_analysis>`
 - {doc}`Environmental spectral statistics: PSD percentiles by wind condition <case_environmental_spectral_statistics>`
 - {doc}`RT60 from a synthetic impulse response: backward squared-pressure integration <case_acoustic_rt60>`
+- {doc}`Infrasound arrival window: is the pulse where propagation predicts it? <case_infrasound_arrival_window>`
 - {doc}`Wave height and microseism bands with observing state <case_wave_microseism_status>`
 - {doc}`Weather station comparison on irregular grids <case_weather_station_irregular>`
 
@@ -120,6 +121,7 @@ case_schumann_resonance
 case_glitch_analysis
 case_environmental_spectral_statistics
 case_acoustic_rt60
+case_infrasound_arrival_window
 case_wave_microseism_status
 case_weather_station_irregular
 case_geophone_velocity_calibration

@@ -1,0 +1,125 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 09:00+0900\n"
+"PO-Revision-Date: 2026-12-15 09:00+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: GWexpy autonomy\n"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:2
+msgid ""
+"Infrasound Arrival Window: Is the Pulse Where Propagation Predicts It? "
+"(Synthetic)"
+msgstr "インフラサウンド到着窓: パルスは伝播が予測する到着時刻に現れるか（合成）"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:2
+msgid ""
+"This synthetic case study checks a timing claim: given a trigger at "
+"relative time $t = 0$ and a modeled propagation speed of 340 m/s, does a "
+"pressure pulse appear inside the predicted arrival window? Pulses are "
+"injected at independently specified sample indices, so the expected "
+"arrival sample, window, and peak value are known before any GWexpy "
+"coordinate is read. The check uses only synthetic traces in Pa; it does "
+"not identify a source in field data."
+msgstr ""
+"この合成ケーススタディではタイミング主張を検証します。相対時刻 $t = 0$ のトリガとモデル化した伝播速度 340 m/s "
+"が与えられたとき、圧力パルスは予測到着窓の中に現れるでしょうか。パルスは独立に指定したサンプルインデックスに注入されるため、期待される到着サンプル、窓、ピーク値が "
+"GWexpy 座標を読む前に分かります。検証には Pa の合成トレースのみを用い、フィールドデータの発生源を同定するものではありません。"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:10002
+msgid ""
+"The fixture lasts 8 s at $f_s = 64$ Hz. Two synthetic distances are "
+"used: 680 m predicts an arrival at $680/340 = 2$ s (sample 128), and "
+"1360 m predicts $1360/340 = 4$ s (sample 256). Three scenarios are built "
+"at each distance: an on-time pulse, an absent pulse, and a deliberately "
+"stronger pulse outside the predicted window. The detection threshold "
+"(0.5 Pa) and the half-width (0.25 s) are declared fixture settings, not "
+"physical estimates."
+msgstr ""
+"フィクスチャは $f_s = 64$ Hz で 8 s です。合成距離は2つ使います。680 m では到着予測は $680/340 = 2$ "
+"s（サンプル128）であり、1360 m では $1360/340 = 4$ "
+"s（サンプル256）です。各距離で3条件を構築します。オンタイムパルス、パルスなし、予測窓の外に意図的に置いたより強いパルスです。検出閾値（0.5 "
+"Pa）と半幅（0.25 s）は宣言されたフィクスチャ設定であり、物理的推定ではありません。"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:30002
+msgid "1. Predicted windows and on-time pulses"
+msgstr "1\\. 予測到着窓とオンタイムパルス"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:30002
+msgid ""
+"For each distance the predicted arrival is the modeled "
+"trigger-to-receiver travel time. The window is half-open, $[t_{pred} - "
+"0.25, t_{pred} + 0.25)$ s, evaluated on the actual `TimeSeries.times` "
+"coordinate. The on-time pulse peaks exactly at the predicted sample with "
+"amplitude 1 Pa, so both its arrival time and its in-window peak must "
+"agree exactly with the oracle."
+msgstr ""
+"各距離について予測到着時刻はモデル化したトリガから受信点までの伝播時間です。窓は実際の `TimeSeries.times` "
+"座標で評価する半開区間 $[t_{pred} - 0.25, t_{pred} + 0.25)$ s "
+"です。オンタイムパルスは予測サンプルで正確に最大となり振幅は 1 Pa "
+"であるため、到着時刻と窓内ピークの両方がオラクルと正確に一致しなければなりません。"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:50002
+msgid ""
+"2. Controls: absent pulse and a stronger pulse outside the window"
+msgstr "2\\. 対照: パルスなしと窓外のより強いパルス"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:50002
+msgid ""
+"A window check must also fail correctly. In the absent control there is "
+"no pulse anywhere, so the in-window peak must stay below the declared "
+"0.5 Pa threshold. In the stronger-outside control the only pulse is 2 "
+"Pa, twice the on-time amplitude, but placed 1.5 s after the predicted "
+"arrival. A global-peak search would report that pulse; the windowed "
+"search must not."
+msgstr ""
+"窓検証では正しく失敗することも必要です。パルスなし対照ではどこにもパルスが存在しないため、窓内ピークは宣言された 0.5 Pa "
+"閾値未満でなければなりません。窓外に強いパルス対照では、唯一のパルスはオンタイム振幅の2倍である 2 Pa ですが、予測到着時刻の1.5 s "
+"後に置かれています。全体ピーク探索ではそのパルスが報告されますが、窓内探索では報告されません。"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:70002
+msgid "3. Global versus in-window peak"
+msgstr "3\\. 全体ピークと窓内ピーク"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:70002
+msgid ""
+"The two searches answer different questions. The global peak describes "
+"the largest pulse anywhere in the record; the in-window peak tests the "
+"specific propagation prediction. Use the global peak to characterize the "
+"record, and the in-window peak (with its declared threshold) to judge "
+"the timing claim. The pressure plots above use the actual `TimeSeries` "
+"time in seconds and pressure in Pa. The panel below instead uses "
+"categorical distance/scenario groups on the horizontal axis and peak "
+"|pressure| in Pa on the vertical axis, against the same threshold."
+msgstr ""
+"2つの探索は異なる問いに答えます。全体ピークは記録全体で最大のパルスを記述し、窓内ピークは特定の伝播予測を検証します。記録の特徴付けには全体ピークを、タイミング主張の判定には窓内ピーク（宣言された閾値とともに）を用います。上記の圧力プロットは実際の "
+"`TimeSeries` "
+"時刻（秒）と圧力（Pa）を用います。以下のパネルは代わりに、横軸に距離／条件のカテゴリ、縦軸にピーク圧力絶対値（Pa）を用い、同じ閾値と比較します。"
+
+#: ../../how-to/case-studies/case_infrasound_arrival_window.ipynb:100002
+msgid ""
+"In this fixture the on-time pulses peak exactly at the predicted samples "
+"(128 and 256) with 1 Pa inside their half-open windows, the absent "
+"control stays at 0 Pa, and the stronger-outside control reaches 2 Pa "
+"globally while remaining below threshold inside the window. That "
+"separation is the diagnostic exercised here. With field data, a pulse "
+"inside a modeled window only shows consistency with the assumed trigger, "
+"speed, and distance; it does not by itself identify the source, because "
+"the trigger time, propagation speed, and distance are themselves "
+"uncertain."
+msgstr ""
+"このフィクスチャでは、オンタイムパルスは予測サンプル（128と256）で正確に最大となり、それぞれの半開窓内で 1 Pa "
+"を示します。パルスなし対照は 0 Pa のままです。窓外に強いパルス対照は全体では 2 Pa "
+"に達しますが、窓内では閾値未満です。この分離こそがここで演習する診断です。フィールドデータでは、モデル化した窓内のパルスは想定したトリガ、速度、距離との整合性を示すだけであり、発生源をそれだけで同定するものではありません。トリガ時刻、伝播速度、距離自体が不確実だからです。"
