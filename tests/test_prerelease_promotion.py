@@ -5,11 +5,43 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from functools import partial
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_stable_gates_ignore_skipped_prerelease_jobs(helper, monkeypatch):
+    yaml = pytest.importorskip("yaml")
+    workflow = ROOT / ".github" / "workflows" / "publish-release.yml"
+    names = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]
+    counts = {
+        "smoke": 4,
+        "qualify": 19,
+        "diaggui_qualification": 4,
+        "cross_format_io": 8,
+        "diaggui_qualification_evidence": 1,
+        "cross_format_io_evidence": 1,
+    }
+    jobs = [
+        {"name": names[gate]["name"], "status": "completed", "conclusion": "success"}
+        for gate, count in counts.items()
+        for _ in range(count)
+    ]
+    for gate in counts:
+        suffix = "formal_qualification" if gate == "qualify" else gate
+        jobs.append(
+            {
+                "name": names[f"prerelease_{suffix}"]["name"],
+                "status": "completed",
+                "conclusion": "skipped",
+            }
+        )
+    monkeypatch.setattr(helper.promotion, "_api_pages", lambda *args: jobs)
+    result = helper.promotion._candidate_gate_jobs("owner/repo", "token", 1, counts)
+    assert [job["name"] for job in result] == list(counts)
 
 
 @pytest.fixture
@@ -291,10 +323,10 @@ def test_verify_binds_go_to_completed_candidate_bytes(helper, monkeypatch, tmp_p
             "Verify Beta/RC source tag",
             "Build and hash Beta/RC distributions",
             "Finalize immutable Beta/RC candidate manifest",
-            "Smoke-test 1",
-            "Smoke-test 2",
-            "Smoke-test 3",
-            "Smoke-test 4",
+            "Beta/RC smoke-test 1",
+            "Beta/RC smoke-test 2",
+            "Beta/RC smoke-test 3",
+            "Beta/RC smoke-test 4",
         ]
     ]
     monkeypatch.setattr(helper.promotion, "_api_pages", lambda *args: successful_jobs)
@@ -306,7 +338,8 @@ def test_verify_binds_go_to_completed_candidate_bytes(helper, monkeypatch, tmp_p
     monkeypatch.setattr(
         helper.verify_release_go, "fetch_comment", lambda *args, **kwargs: comment
     )
-    helper.verify(
+    verify_candidate = partial(
+        helper.verify,
         repository=repo,
         token="token",
         source=source,
@@ -314,7 +347,18 @@ def test_verify_binds_go_to_completed_candidate_bytes(helper, monkeypatch, tmp_p
         tag_body=tag_body,
         output=tmp_path,
     )
+    verify_candidate()
     assert (tmp_path / "payload" / wheel).read_bytes() == b"wheel"
+    successful_jobs.append(
+        {
+            "name": "Beta/RC smoke-test 1",
+            "status": "completed",
+            "conclusion": "skipped",
+        }
+    )
+    with pytest.raises(ValueError, match="candidate gate Beta/RC smoke-test"):
+        verify_candidate()
+    successful_jobs.pop()
     run["conclusion"] = "failure"
     with pytest.raises(ValueError, match="candidate run identity"):
         helper.verify(

@@ -222,34 +222,28 @@ def verify(
     required_jobs = {
         "Verify Beta/RC source tag": 1,
         "Build and hash Beta/RC distributions": 1,
-        "Smoke-test ": 4,
+        "Beta/RC smoke-test ": 4,
         "Finalize immutable Beta/RC candidate manifest": 1,
     }
     if channel == "release-candidate":
         required_jobs.update(
             {
-                "Qualify ": 19,
-                "Qualify installed DiagGUI routes": 4,
-                "Qualify installed cross-format I/O": 8,
+                "Beta/RC qualify cell ": 19,
+                "Beta/RC qualify installed DiagGUI routes (": 4,
+                "Beta/RC qualify installed cross-format I/O (": 8,
                 "Aggregate nineteen RC qualification cells": 1,
-                "Aggregate four DiagGUI qualification cells": 1,
-                "Aggregate eight cross-format I/O cells": 1,
+                "Beta/RC aggregate four DiagGUI qualification cells": 1,
+                "Beta/RC aggregate eight cross-format I/O cells": 1,
             }
         )
     for prefix, count in required_jobs.items():
-        matches = [
-            job
-            for job in jobs
-            if job.get("name", "").startswith(prefix)
-            and (
-                prefix != "Qualify "
-                or not job.get("name", "").startswith("Qualify installed ")
-            )
-            and job.get("conclusion") == "success"
-        ]
+        matches = [job for job in jobs if job.get("name", "").startswith(prefix)]
         _require(
             len(matches) == count
-            and all(job.get("status") == "completed" for job in matches),
+            and all(
+                job.get("status") == "completed" and job.get("conclusion") == "success"
+                for job in matches
+            ),
             f"candidate gate {prefix} incomplete",
         )
     manifest_api, members = _artifact(
