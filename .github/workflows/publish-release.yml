@@ -317,7 +317,7 @@ jobs:
           retention-days: 90
 
   prerelease_smoke:
-    name: Smoke-test ${{ matrix.distribution }} on Python ${{ matrix.python }}
+    name: Beta/RC smoke-test ${{ matrix.distribution }} on Python ${{ matrix.python }}
     needs: [prerelease_verify, prerelease_build]
     if: ${{ needs.prerelease_verify.result == 'success' && needs.prerelease_build.result == 'success' }}
     runs-on: ubuntu-latest
@@ -385,7 +385,7 @@ jobs:
           PY
 
   prerelease_formal_qualification:
-    name: Qualify ${{ matrix.cell }}
+    name: Beta/RC qualify cell ${{ matrix.cell }}
     needs: [prerelease_verify, prerelease_build]
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
     runs-on: ${{ matrix.os }}
@@ -572,7 +572,7 @@ jobs:
           retention-days: 90
 
   prerelease_diaggui_qualification:
-    name: Qualify installed DiagGUI routes (${{ matrix.cell }})
+    name: Beta/RC qualify installed DiagGUI routes (${{ matrix.cell }})
     needs: [prerelease_verify, prerelease_build]
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
     runs-on: ubuntu-latest
@@ -691,7 +691,7 @@ jobs:
           retention-days: 90
 
   prerelease_diaggui_qualification_evidence:
-    name: Aggregate four DiagGUI qualification cells
+    name: Beta/RC aggregate four DiagGUI qualification cells
     needs: [prerelease_verify, prerelease_build, prerelease_diaggui_qualification]
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
     runs-on: ubuntu-latest
@@ -745,7 +745,7 @@ jobs:
           retention-days: 90
 
   prerelease_cross_format_io:
-    name: Qualify installed cross-format I/O (${{ matrix.cell }})
+    name: Beta/RC qualify installed cross-format I/O (${{ matrix.cell }})
     needs: [prerelease_verify, prerelease_build]
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
     runs-on: ubuntu-latest
@@ -834,7 +834,7 @@ jobs:
           retention-days: 90
 
   prerelease_cross_format_io_evidence:
-    name: Aggregate eight cross-format I/O cells
+    name: Beta/RC aggregate eight cross-format I/O cells
     needs: [prerelease_verify, prerelease_build, prerelease_cross_format_io]
     if: ${{ needs.prerelease_verify.outputs.channel == 'release-candidate' }}
     runs-on: ubuntu-latest
