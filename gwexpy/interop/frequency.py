@@ -241,10 +241,10 @@ def from_hdf5_frequencyseries(
                 "HDF5 frequency_unit must have frequency dimensions "
                 f"compatible with Hz, got {freq_unit!r}"
             )
-    if external_axis:
-        freqs = frequencies
-        if np.ndim(freqs) != 1:
+    if frequencies is not None:
+        if np.ndim(frequencies) != 1:
             raise ValueError("frequencies must be one-dimensional")
+        freqs = frequencies
         if isinstance(freqs, u.Quantity):
             if not freqs.unit.is_equivalent(u.Hz, equivalencies=None):
                 raise u.UnitConversionError(
