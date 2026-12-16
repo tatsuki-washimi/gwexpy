@@ -138,11 +138,20 @@ msgstr "5\\. 予測データの取得"
 #: b0ed6713723242389bb16e4661287cf2
 msgid ""
 "Beyond plotting, you can directly obtain forecast values as a `TimeSeries` "
-"object using the `.forecast()` method. This also includes confidence "
-"intervals."
+"object using the `.forecast()` method."
+msgstr "プロットだけでなく、`.forecast()` メソッドを使用して予測値の `TimeSeries` オブジェクトを直接取得できます。"
+
+#: ../../how-to/fitting/advanced_arima.ipynb:130006
+#: 53fde760de5e4fe9add47786c3ad85a1
+msgid ""
+"This also includes confidence intervals. In this example, the first "
+"forecast is at 30.0 s, one 0.1 s sample after the final observation at "
+"29.9 s. Across the 50 forecast samples, the model-based 50% interval "
+"widens from about 1.26 V to 7.00 V. This interval is not a guarantee "
+"and does not account for model-selection uncertainty or model "
+"misspecification."
 msgstr ""
-"プロットだけでなく、`.forecast()` メソッドを使用して予測値の `TimeSeries` オブジェクトを直接取得できます。 "
-"これには信頼区間（Confidence Interval）も含まれます。"
+"これには信頼区間も含まれます。この例では、最初の予測時刻は30.0 sで、最後の観測時刻29.9 sからサンプル間隔0.1 sだけ進んだ時刻です。50個の予測サンプルにわたり、モデルに基づく50%区間の幅は約1.26 Vから7.00 Vへ広がります。この区間は保証ではなく、モデル選択の不確実性やモデルの誤指定は考慮していません。"
 
 #: ../../how-to/fitting/advanced_arima.ipynb:150002
 #: e69b9d6a24264bb39d572515cfe01c8c
