@@ -568,7 +568,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/c5123c9b78b8d7df0301a515cda9d22bde946804">c5123c9b</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/922890b2355028991c2e254a25e41b4d5872cceb">922890b2</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -585,7 +585,7 @@
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#gwexpy.interop.frequency.from_hdf5_frequencyseries" title="gwexpy.interop.frequency.from_hdf5_frequencyseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_hdf5_frequencyseries</span></code></a>(cls, group, path)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#gwexpy.interop.frequency.from_hdf5_frequencyseries" title="gwexpy.interop.frequency.from_hdf5_frequencyseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_hdf5_frequencyseries</span></code></a>(cls, group, path, *)</p></td>
 <td><p>Read a <cite>FrequencySeries</cite> from an HDF5 group.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#gwexpy.interop.frequency.from_pandas_frequencyseries" title="gwexpy.interop.frequency.from_pandas_frequencyseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_pandas_frequencyseries</span></code></a>(cls, series, *)</p></td>
@@ -638,8 +638,28 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="gwexpy.interop.frequency.from_hdf5_frequencyseries">
-<span class="sig-prename descclassname"><span class="pre">gwexpy.interop.frequency.</span></span><span class="sig-name descname"><span class="pre">from_hdf5_frequencyseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">h5py.Group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="headerlink" href="#gwexpy.interop.frequency.from_hdf5_frequencyseries" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">gwexpy.interop.frequency.</span></span><span class="sig-name descname"><span class="pre">from_hdf5_frequencyseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">h5py.Group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="headerlink" href="#gwexpy.interop.frequency.from_hdf5_frequencyseries" title="Link to this definition">#</a></dt>
 <dd><p>Read a <cite>FrequencySeries</cite> from an HDF5 group.</p>
+<dl class="field-list simple">
+<dt class="field-odd">パラメータ<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cls</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a>) -- FrequencySeries class used to construct the returned object.</p></li>
+<li><p><strong>group</strong> (<em>HDF5 group</em>) -- Open group containing the dataset.</p></li>
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) -- Dataset path within <code class="docutils literal notranslate"><span class="pre">group</span></code>.</p></li>
+<li><p><strong>frequencies</strong> (array-like or <cite>~astropy.units.Quantity</cite>, optional) -- Supply the frequency axis only when none of <code class="docutils literal notranslate"><span class="pre">frequencies</span></code>, <code class="docutils literal notranslate"><span class="pre">df</span></code>,
+<code class="docutils literal notranslate"><span class="pre">f0</span></code>, <code class="docutils literal notranslate"><span class="pre">xindex</span></code>, <code class="docutils literal notranslate"><span class="pre">x0</span></code>, or <code class="docutils literal notranslate"><span class="pre">dx</span></code> is stored on the dataset. Any of
+those attributes, including a partial <code class="docutils literal notranslate"><span class="pre">df</span></code>/<code class="docutils literal notranslate"><span class="pre">f0</span></code> pair, raises
+<cite>ValueError</cite> when this argument is supplied. Quantities must have
+frequency dimensions. A nonempty <code class="docutils literal notranslate"><span class="pre">frequency_unit</span></code> converts a
+Quantity or assigns units to numeric values; a missing or empty string
+leaves Quantity units intact and uses the constructor default for
+numeric values. A falsey non-string <code class="docutils literal notranslate"><span class="pre">frequency_unit</span></code> is rejected
+only when an explicit axis is supplied. Fixed-width HDF5 byte strings
+are decoded as UTF-8; an empty byte string uses the default-unit
+behavior of an empty Python string.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

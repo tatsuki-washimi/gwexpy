@@ -567,7 +567,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/c5123c9b78b8d7df0301a515cda9d22bde946804">c5123c9b</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/922890b2355028991c2e254a25e41b4d5872cceb">922890b2</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -809,8 +809,8 @@ arithmetic, <code class="docutils literal notranslate"><span class="pre">ifft</s
 <tr class="row-even"><td><p><a class="reference internal" href="#gwexpy.frequencyseries.FrequencySeries.from_finesse_noise" title="gwexpy.frequencyseries.FrequencySeries.from_finesse_noise"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_finesse_noise</span></code></a>(sol, *[, output, noise, unit])</p></td>
 <td><p>Create from finesse NoiseProjectionSolution.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset" title="gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_hdf5_dataset</span></code></a>(group, path)</p></td>
-<td><p>Read FrequencySeries from HDF5 dataset.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset" title="gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_hdf5_dataset</span></code></a>(group, path, *[, frequencies])</p></td>
+<td><p>Read a FrequencySeries from an HDF5 dataset.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#gwexpy.frequencyseries.FrequencySeries.from_jax" title="gwexpy.frequencyseries.FrequencySeries.from_jax"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_jax</span></code></a>(array, frequencies[, unit])</p></td>
 <td><p>Create FrequencySeries from JAX array.</p></td>
@@ -1600,8 +1600,27 @@ If False, returns a raw Series of values.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset">
-<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_hdf5_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="headerlink" href="#gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset" title="Link to this definition">#</a></dt>
-<dd><p>Read FrequencySeries from HDF5 dataset.</p>
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_hdf5_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="headerlink" href="#gwexpy.frequencyseries.FrequencySeries.from_hdf5_dataset" title="Link to this definition">#</a></dt>
+<dd><p>Read a FrequencySeries from an HDF5 dataset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>group</strong> (<em>HDF5 group</em>) – Open group containing the dataset.</p></li>
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Dataset path within <code class="docutils literal notranslate"><span class="pre">group</span></code>.</p></li>
+<li><p><strong>frequencies</strong> (array-like or <cite>~astropy.units.Quantity</cite>, optional) – Provide a frequency axis only if none of <code class="docutils literal notranslate"><span class="pre">frequencies</span></code>, <code class="docutils literal notranslate"><span class="pre">df</span></code>,
+<code class="docutils literal notranslate"><span class="pre">f0</span></code>, <code class="docutils literal notranslate"><span class="pre">xindex</span></code>, <code class="docutils literal notranslate"><span class="pre">x0</span></code>, or <code class="docutils literal notranslate"><span class="pre">dx</span></code> is stored. Any of those
+attributes, including a partial <code class="docutils literal notranslate"><span class="pre">df</span></code>/<code class="docutils literal notranslate"><span class="pre">f0</span></code> pair, raises
+<cite>ValueError</cite>. Quantities must have frequency dimensions. A
+nonempty <code class="docutils literal notranslate"><span class="pre">frequency_unit</span></code> converts a Quantity or assigns units
+to numeric values. A missing or empty string keeps Quantity units
+and gives numeric values the constructor’s default frequency unit.
+A falsey non-string <code class="docutils literal notranslate"><span class="pre">frequency_unit</span></code> raises <cite>ValueError</cite> on this
+explicit-axis path. Fixed-width HDF5 byte strings are decoded as
+UTF-8; empty bytes use the same default-unit behavior as an empty
+string. The axis must be one-dimensional and match the data length.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
