@@ -5,6 +5,7 @@ import logging
 import os
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from typing import Any, TypedDict, Union, cast
 
 try:
@@ -17,6 +18,36 @@ import numpy as np
 import pandas as pd
 from astropy import units as u
 from gwpy.timeseries import TimeSeries, TimeSeriesDict
+
+
+class _ComputePoolState:
+    """Lazily own the process pool used by one ``Bruco.compute`` call."""
+
+    def __init__(self, max_workers: int):
+        self.max_workers = max_workers
+        self.executor: ProcessPoolExecutor | None = None
+
+    def __enter__(self) -> _ComputePoolState:
+        return self
+
+    def __exit__(self, exc_type: Any, exc_value: Any, traceback: Any) -> None:
+        self.close()
+
+    def get_executor(self) -> ProcessPoolExecutor:
+        if self.executor is None:
+            self.executor = ProcessPoolExecutor(max_workers=self.max_workers)
+        return self.executor
+
+    def reset_broken_executor(self) -> None:
+        if self.executor is not None:
+            self.executor.shutdown(wait=True)
+            self.executor = None
+
+    def close(self) -> None:
+        if self.executor is not None:
+            self.executor.shutdown(wait=True)
+            self.executor = None
+
 
 try:
     from scipy.interpolate import interp1d
@@ -1162,155 +1193,283 @@ class Bruco:
             `fftlength` exceeds `duration`.
 
         """
-        # --- 0. Infer start/duration if missing ---
-        if start is None or duration is None:
-            # 1. Infer from target_data
-            if target_data is not None:
-                if start is None:
-                    start = float(target_data.t0.value)
-                if duration is None:
-                    duration = int(round(target_data.duration.value))
-            # 2. Infer from aux_data (only if dict-like)
-            elif isinstance(aux_data, Mapping):
-                # Check if empty (keys/len)
-                if len(aux_data) > 0:
-                    try:
-                        # Peek at first item
-                        # TimeSeriesDict / Dict
-                        first_ts = next(iter(aux_data.values()))
-
-                        if start is None:
-                            start = float(first_ts.t0.value)
-                        if duration is None:
-                            duration = int(round(first_ts.duration.value))
-                    except (StopIteration, AttributeError, TypeError, ValueError) as e:
-                        logger.debug(
-                            f"Failed to infer start/duration from aux_data: {e}"
-                        )
-                        pass  # infer failed
-
-            # Final check
+        with _ComputePoolState(parallel) as pool_state:
+            # --- 0. Infer start/duration if missing ---
             if start is None or duration is None:
-                raise ValueError(
-                    "Arguments 'start' and 'duration' must be provided if they cannot be inferred from 'target_data' or 'aux_data' (Dict)."
-                )
+                # 1. Infer from target_data
+                if target_data is not None:
+                    if start is None:
+                        start = float(target_data.t0.value)
+                    if duration is None:
+                        duration = int(round(target_data.duration.value))
+                # 2. Infer from aux_data (only if dict-like)
+                elif isinstance(aux_data, Mapping):
+                    # Check if empty (keys/len)
+                    if len(aux_data) > 0:
+                        try:
+                            # Peek at first item
+                            # TimeSeriesDict / Dict
+                            first_ts = next(iter(aux_data.values()))
 
-        end = start + duration
-        if fftlength > duration:
-            raise ValueError(
-                f"fftlength ({fftlength}) cannot be longer than duration ({duration})."
-            )
+                            if start is None:
+                                start = float(first_ts.t0.value)
+                            if duration is None:
+                                duration = int(round(first_ts.duration.value))
+                        except (
+                            StopIteration,
+                            AttributeError,
+                            TypeError,
+                            ValueError,
+                        ) as e:
+                            logger.debug(
+                                f"Failed to infer start/duration from aux_data: {e}"
+                            )
+                            pass  # infer failed
 
-        logger.info(
-            f"Starting Bruco scan at {start} for {duration}s. Batch size: {batch_size}"
-        )
-
-        # 1. Prepare Target Data & Calculate Reference Spectrum
-        try:
-            if target_data is not None:
-                logger.info("Using provided target data.")
-                target_ts = target_data
-            else:
-                logger.info(f"Fetching target data: {self.target}")
-                target_ts = TimeSeries.get(self.target, start, end, nproc=parallel)
-
-            # Calculate Target PSD reference (Internal storage is PSD)
-            target_spectrum = target_ts.psd(fftlength=fftlength, overlap=overlap)
-
-            target_frequencies = target_spectrum.frequencies.value
-            target_spectrum_values = target_spectrum.value
-
-            # Store Frequency resolution for alignment checks
-            df = 1.0 / fftlength
-            # Verify df matches
-            if len(target_frequencies) > 1:
-                actual_df = target_frequencies[1] - target_frequencies[0]
-                if not np.isclose(df, actual_df, rtol=1e-3):
-                    logger.warning(
-                        f"Calculated df {df} does not match spectrum df {actual_df}"
+                # Final check
+                if start is None or duration is None:
+                    raise ValueError(
+                        "Arguments 'start' and 'duration' must be provided if they cannot be inferred from 'target_data' or 'aux_data' (Dict)."
                     )
 
-        except (OSError, RuntimeError, ValueError) as e:
-            logger.error(
-                f"Failed to fetch or process target channel {self.target}: {e}"
-            )
-            raise
-
-        # Initialize Result container
-        resolved_block_size = _resolve_block_size(
-            block_size, len(target_frequencies), top_n
-        )
-        metadata = {
-            "start": start,
-            "end": end,
-            "duration": duration,
-            "fftlength": fftlength,
-            "overlap": overlap,
-            "top_n": top_n,
-            "batch_size": batch_size,
-            "parallel": parallel,
-            "target": self.target,
-            "target_sample_rate": target_ts.sample_rate.value,
-            "block_size_requested": "default"
-            if block_size is None
-            else str(block_size),
-            "block_size": resolved_block_size,
-            "n_frequency_bins": len(target_frequencies),
-            "frequency_resolution": float(target_frequencies[1] - target_frequencies[0])
-            if len(target_frequencies) > 1
-            else float("nan"),
-        }
-        result = BrucoResult(
-            target_frequencies,
-            self.target,
-            target_spectrum_values,
-            top_n=top_n,
-            metadata=metadata,
-            block_size=resolved_block_size,
-        )
-
-        # 2. Processing
-
-        # Case A: Aux data provided
-        if aux_data is not None:
-            # Case A-1: Dictionary-like (Everything in memory)
-            if isinstance(aux_data, Mapping):
-                logger.info(
-                    f"Using provided auxiliary data dict ({len(aux_data)} channels)."
+            end = start + duration
+            if fftlength > duration:
+                raise ValueError(
+                    f"fftlength ({fftlength}) cannot be longer than duration ({duration})."
                 )
-                all_aux_channels = list(aux_data.keys())
-                total_channels = len(all_aux_channels)
 
-                # Validation: check span overlap
-                # Only check the first channel for performance? Or checks per batch?
-                # User asked to error if span contradicts.
-                # Let's check the first one if possible.
-                if total_channels > 0:
-                    first_ts = aux_data[all_aux_channels[0]]
-                    # Simple check: does it cover start ~ end?
-                    # allow small tolerance
-                    if (
-                        first_ts.t0.value > start + 0.1
-                        or (first_ts.t0.value + first_ts.duration.value) < end - 0.1
-                    ):
-                        msg = (
-                            f"Aux data TimeSeries (t0={first_ts.t0.value}, dur={first_ts.duration.value}) "
-                            f"does not cover requested analysis span (start={start}, end={end})."
+            logger.info(
+                f"Starting Bruco scan at {start} for {duration}s. Batch size: {batch_size}"
+            )
+
+            # 1. Prepare Target Data & Calculate Reference Spectrum
+            try:
+                if target_data is not None:
+                    logger.info("Using provided target data.")
+                    target_ts = target_data
+                else:
+                    logger.info(f"Fetching target data: {self.target}")
+                    target_ts = TimeSeries.get(self.target, start, end, nproc=parallel)
+
+                # Calculate Target PSD reference (Internal storage is PSD)
+                target_spectrum = target_ts.psd(fftlength=fftlength, overlap=overlap)
+
+                target_frequencies = target_spectrum.frequencies.value
+                target_spectrum_values = target_spectrum.value
+
+                # Store Frequency resolution for alignment checks
+                df = 1.0 / fftlength
+                # Verify df matches
+                if len(target_frequencies) > 1:
+                    actual_df = target_frequencies[1] - target_frequencies[0]
+                    if not np.isclose(df, actual_df, rtol=1e-3):
+                        logger.warning(
+                            f"Calculated df {df} does not match spectrum df {actual_df}"
                         )
-                        logger.error(msg)
-                        raise ValueError(msg)
+
+            except (OSError, RuntimeError, ValueError) as e:
+                logger.error(
+                    f"Failed to fetch or process target channel {self.target}: {e}"
+                )
+                raise
+
+            # Initialize Result container
+            resolved_block_size = _resolve_block_size(
+                block_size, len(target_frequencies), top_n
+            )
+            metadata = {
+                "start": start,
+                "end": end,
+                "duration": duration,
+                "fftlength": fftlength,
+                "overlap": overlap,
+                "top_n": top_n,
+                "batch_size": batch_size,
+                "parallel": parallel,
+                "target": self.target,
+                "target_sample_rate": target_ts.sample_rate.value,
+                "block_size_requested": "default"
+                if block_size is None
+                else str(block_size),
+                "block_size": resolved_block_size,
+                "n_frequency_bins": len(target_frequencies),
+                "frequency_resolution": float(
+                    target_frequencies[1] - target_frequencies[0]
+                )
+                if len(target_frequencies) > 1
+                else float("nan"),
+            }
+            result = BrucoResult(
+                target_frequencies,
+                self.target,
+                target_spectrum_values,
+                top_n=top_n,
+                metadata=metadata,
+                block_size=resolved_block_size,
+            )
+
+            # 2. Processing
+
+            # Case A: Aux data provided
+            if aux_data is not None:
+                # Case A-1: Dictionary-like (Everything in memory)
+                if isinstance(aux_data, Mapping):
+                    logger.info(
+                        f"Using provided auxiliary data dict ({len(aux_data)} channels)."
+                    )
+                    all_aux_channels = list(aux_data.keys())
+                    total_channels = len(all_aux_channels)
+
+                    # Validation: check span overlap
+                    # Only check the first channel for performance? Or checks per batch?
+                    # User asked to error if span contradicts.
+                    # Let's check the first one if possible.
+                    if total_channels > 0:
+                        first_ts = aux_data[all_aux_channels[0]]
+                        # Simple check: does it cover start ~ end?
+                        # allow small tolerance
+                        if (
+                            first_ts.t0.value > start + 0.1
+                            or (first_ts.t0.value + first_ts.duration.value) < end - 0.1
+                        ):
+                            msg = (
+                                f"Aux data TimeSeries (t0={first_ts.t0.value}, dur={first_ts.duration.value}) "
+                                f"does not cover requested analysis span (start={start}, end={end})."
+                            )
+                            logger.error(msg)
+                            raise ValueError(msg)
+
+                    for i in range(0, total_channels, batch_size):
+                        batch_keys = all_aux_channels[i : i + batch_size]
+                        logger.info(
+                            f"Processing data batch {i // batch_size + 1}/{(total_channels // batch_size) + 1} "
+                            f"({len(batch_keys)} channels)"
+                        )
+
+                        # Slice the dict
+                        batch_dict = TimeSeriesDict()
+                        for k in batch_keys:
+                            batch_dict[k] = aux_data[k]
+
+                        # Apply preprocessing if callback provided
+                        if preprocess_batch is not None:
+                            batch_dict = preprocess_batch(batch_dict)
+
+                        self._run_and_update_batch(
+                            result,
+                            target_ts,
+                            batch_dict,
+                            fftlength,
+                            overlap,
+                            parallel,
+                            target_frequencies,
+                            pool_state=pool_state,
+                        )
+
+                # Case A-2: Iterable/Generator (Memory efficient streaming)
+                elif aux_data is not None:
+                    logger.info("Using provided auxiliary data generator/iterable.")
+                    batch_dict = TimeSeriesDict()
+                    batch_count = 0
+
+                    for ts in aux_data:
+                        # Ensure it has a name, handle potential missing name if not TimeSeries
+                        if not hasattr(ts, "name") or not ts.name:
+                            logger.warning(
+                                "Skipping unnamed TimeSeries in aux_data iterator."
+                            )
+                            continue
+
+                        # Optional: Check span for streamed data?
+                        # Might be computationally expensive to check every single one strictly,
+                        # but valuable for safety.
+                        if (
+                            ts.t0.value > start + 0.1
+                            or (ts.t0.value + ts.duration.value) < end - 0.1
+                        ):
+                            # Raise error if spans are inconsistent.
+                            if (ts.duration.value) < fftlength:
+                                raise ValueError(
+                                    f"Streamed TimeSeries {ts.name} does not cover requested span."
+                                )
+
+                        batch_dict[ts.name] = ts
+
+                        if len(batch_dict) >= batch_size:
+                            batch_count += 1
+                            logger.info(
+                                f"Processing generator batch {batch_count} ({len(batch_dict)} channels)"
+                            )
+
+                            self._run_and_update_batch(
+                                result,
+                                target_ts,
+                                batch_dict,
+                                fftlength,
+                                overlap,
+                                parallel,
+                                target_frequencies,
+                                pool_state=pool_state,
+                            )
+                            batch_dict = TimeSeriesDict()  # Clear memory
+
+                    # Process remaining
+                    if len(batch_dict) > 0:
+                        batch_count += 1
+                        logger.info(
+                            f"Processing generator batch {batch_count} ({len(batch_dict)} channels)"
+                        )
+                        self._run_and_update_batch(
+                            result,
+                            target_ts,
+                            batch_dict,
+                            fftlength,
+                            overlap,
+                            parallel,
+                            target_frequencies,
+                            pool_state=pool_state,
+                        )
+
+            # Case B: Fetching Loop (Execute if channels_to_scan is not empty)
+            if self.channels_to_scan:
+                total_channels = len(self.channels_to_scan)
+                logger.info(
+                    f"Starting auto-fetch for {total_channels} channels configured in Bruco."
+                )
 
                 for i in range(0, total_channels, batch_size):
-                    batch_keys = all_aux_channels[i : i + batch_size]
+                    batch_channels = self.channels_to_scan[i : i + batch_size]
                     logger.info(
-                        f"Processing data batch {i // batch_size + 1}/{(total_channels // batch_size) + 1} "
-                        f"({len(batch_keys)} channels)"
+                        f"Processing auto-fetch batch {i // batch_size + 1}/{(total_channels // batch_size) + 1} "
+                        f"({len(batch_channels)} channels)"
                     )
 
-                    # Slice the dict
-                    batch_dict = TimeSeriesDict()
-                    for k in batch_keys:
-                        batch_dict[k] = aux_data[k]
+                    # Fetch batch data
+                    try:
+                        batch_dict = TimeSeriesDict.get(
+                            batch_channels, start, end, allow_tape=True, nproc=parallel
+                        )
+                    except (OSError, RuntimeError, ValueError) as e:
+                        logger.warning(
+                            f"Batch fetch failed: {e}. Falling back to individual fetch."
+                        )
+                        batch_dict = TimeSeriesDict()
+                        for ch in batch_channels:
+                            try:
+                                # Fetch individually
+                                batch_dict[ch] = TimeSeries.get(
+                                    ch, start, end, allow_tape=True
+                                )
+                            except (OSError, RuntimeError, ValueError) as ch_err:
+                                logger.warning(
+                                    f"Failed to fetch individual channel {ch}: {ch_err}"
+                                )
+
+                        if not batch_dict:
+                            logger.warning(
+                                "No valid channels in this batch after fallback. Skipping."
+                            )
+                            continue
 
                     # Apply preprocessing if callback provided
                     if preprocess_batch is not None:
@@ -1324,127 +1483,11 @@ class Bruco:
                         overlap,
                         parallel,
                         target_frequencies,
+                        pool_state=pool_state,
                     )
 
-            # Case A-2: Iterable/Generator (Memory efficient streaming)
-            elif aux_data is not None:
-                logger.info("Using provided auxiliary data generator/iterable.")
-                batch_dict = TimeSeriesDict()
-                batch_count = 0
-
-                for ts in aux_data:
-                    # Ensure it has a name, handle potential missing name if not TimeSeries
-                    if not hasattr(ts, "name") or not ts.name:
-                        logger.warning(
-                            "Skipping unnamed TimeSeries in aux_data iterator."
-                        )
-                        continue
-
-                    # Optional: Check span for streamed data?
-                    # Might be computationally expensive to check every single one strictly,
-                    # but valuable for safety.
-                    if (
-                        ts.t0.value > start + 0.1
-                        or (ts.t0.value + ts.duration.value) < end - 0.1
-                    ):
-                        # Raise error if spans are inconsistent.
-                        if (ts.duration.value) < fftlength:
-                            raise ValueError(
-                                f"Streamed TimeSeries {ts.name} does not cover requested span."
-                            )
-
-                    batch_dict[ts.name] = ts
-
-                    if len(batch_dict) >= batch_size:
-                        batch_count += 1
-                        logger.info(
-                            f"Processing generator batch {batch_count} ({len(batch_dict)} channels)"
-                        )
-
-                        self._run_and_update_batch(
-                            result,
-                            target_ts,
-                            batch_dict,
-                            fftlength,
-                            overlap,
-                            parallel,
-                            target_frequencies,
-                        )
-                        batch_dict = TimeSeriesDict()  # Clear memory
-
-                # Process remaining
-                if len(batch_dict) > 0:
-                    batch_count += 1
-                    logger.info(
-                        f"Processing generator batch {batch_count} ({len(batch_dict)} channels)"
-                    )
-                    self._run_and_update_batch(
-                        result,
-                        target_ts,
-                        batch_dict,
-                        fftlength,
-                        overlap,
-                        parallel,
-                        target_frequencies,
-                    )
-
-        # Case B: Fetching Loop (Execute if channels_to_scan is not empty)
-        if self.channels_to_scan:
-            total_channels = len(self.channels_to_scan)
-            logger.info(
-                f"Starting auto-fetch for {total_channels} channels configured in Bruco."
-            )
-
-            for i in range(0, total_channels, batch_size):
-                batch_channels = self.channels_to_scan[i : i + batch_size]
-                logger.info(
-                    f"Processing auto-fetch batch {i // batch_size + 1}/{(total_channels // batch_size) + 1} "
-                    f"({len(batch_channels)} channels)"
-                )
-
-                # Fetch batch data
-                try:
-                    batch_dict = TimeSeriesDict.get(
-                        batch_channels, start, end, allow_tape=True, nproc=parallel
-                    )
-                except (OSError, RuntimeError, ValueError) as e:
-                    logger.warning(
-                        f"Batch fetch failed: {e}. Falling back to individual fetch."
-                    )
-                    batch_dict = TimeSeriesDict()
-                    for ch in batch_channels:
-                        try:
-                            # Fetch individually
-                            batch_dict[ch] = TimeSeries.get(
-                                ch, start, end, allow_tape=True
-                            )
-                        except (OSError, RuntimeError, ValueError) as ch_err:
-                            logger.warning(
-                                f"Failed to fetch individual channel {ch}: {ch_err}"
-                            )
-
-                    if not batch_dict:
-                        logger.warning(
-                            "No valid channels in this batch after fallback. Skipping."
-                        )
-                        continue
-
-                # Apply preprocessing if callback provided
-                if preprocess_batch is not None:
-                    batch_dict = preprocess_batch(batch_dict)
-
-                self._run_and_update_batch(
-                    result,
-                    target_ts,
-                    batch_dict,
-                    fftlength,
-                    overlap,
-                    parallel,
-                    target_frequencies,
-                )
-
-        logger.info("Scan complete.")
-        return result
+            logger.info("Scan complete.")
+            return result
 
     def _run_and_update_batch(
         self,
@@ -1455,6 +1498,7 @@ class Bruco:
         overlap: float,
         parallel: int,
         target_frequencies: np.ndarray,
+        pool_state: _ComputePoolState | None = None,
     ) -> None:
         # Calculate Coherence for batch
         # Returns list of (name, coherence_array)
@@ -1465,6 +1509,7 @@ class Bruco:
             overlap,
             parallel,
             target_frequencies,
+            pool_state,
         )
 
         # Unpack results
@@ -1490,6 +1535,7 @@ class Bruco:
         overlap: float,
         parallel: int,
         target_frequencies: np.ndarray,
+        pool_state: _ComputePoolState | None = None,
     ) -> list[tuple[str, np.ndarray] | None]:
         """Process a single batch of channels.
 
@@ -1507,25 +1553,39 @@ class Bruco:
                 target_frequencies,
             )
 
-        chunk_size = max(1, int(np.ceil(len(aux_list) / parallel)))
-        results: list[tuple[str, np.ndarray] | None] = []
-        with ProcessPoolExecutor(max_workers=parallel) as executor:
-            futures = [
-                executor.submit(
-                    self._calculate_batch_coherence_fast,
+        if pool_state is None:
+            with _ComputePoolState(parallel) as owned_state:
+                return self._process_batch(
                     target_ts,
-                    chunk,
+                    aux_dict,
                     fftlength,
                     overlap,
+                    parallel,
                     target_frequencies,
+                    owned_state,
                 )
-                for chunk in self._chunk_aux_list(aux_list, chunk_size)
-            ]
-            for future in as_completed(futures):
-                try:
-                    results.extend(future.result())
-                except (RuntimeError, ValueError, TypeError) as exc:
-                    logger.debug(f"Batch coherence failed: {exc}")
+
+        chunk_size = max(1, int(np.ceil(len(aux_list) / parallel)))
+        results: list[tuple[str, np.ndarray] | None] = []
+        executor = pool_state.get_executor()
+        futures = [
+            executor.submit(
+                self._calculate_batch_coherence_fast,
+                target_ts,
+                chunk,
+                fftlength,
+                overlap,
+                target_frequencies,
+            )
+            for chunk in self._chunk_aux_list(aux_list, chunk_size)
+        ]
+        for future in as_completed(futures):
+            try:
+                results.extend(future.result())
+            except (RuntimeError, ValueError, TypeError) as exc:
+                if isinstance(exc, BrokenProcessPool):
+                    pool_state.reset_broken_executor()
+                logger.debug(f"Batch coherence failed: {exc}")
 
         return results
 
