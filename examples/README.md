@@ -10,7 +10,7 @@ The files are organized with prefixes to distinguish between basic feature intro
 | --- | --- | --- |
 | `examples/` **(here)** | Legacy notebooks, local runnable examples, and incubation material for future public docs. | Contributors and users exploring unpublished or in-progress examples |
 | `docs_redesign/` | Canonical notebook sources for the published Sphinx site (introductions under `tutorials/`, case studies under `how-to/case-studies/`). | Users reading or downloading the public documentation notebooks |
-| `docs/web/` | Legacy input for older tutorial generators and historical release evidence; not built or published as a second site. Deployed old `/docs/web/` URLs are redirect stubs. | Historical reference only |
+| `docs/web/` | Legacy input for older tutorial generators and historical release evidence; not built or published as a second site. Selected legacy URLs have redirect stubs generated from the explicit map in `scripts/generate_docs_redirect_stubs.py`. | Historical reference only |
 
 Public notebook pages are prepared from the single `docs_redesign/` source tree by
 `scripts/prepare_public_docs.py` and built in both languages by
@@ -23,12 +23,8 @@ Use `examples/` as a staging area for notebooks that may later be promoted into 
 published tutorial or case-study set.
 
 Generated outputs should not be committed here. In particular,
-`advanced-methods/tutorial_Bruco.ipynb` may create
-`advanced-methods/bruco_report/` via `generate_report(...)`; keep such outputs local.
-The published BruCo notebook (`docs_redesign/how-to/coupling/advanced_bruco.ipynb`) is
-executed during the docs build with outputs kept out of the repository; the committed
-`docs/web/*/user_guide/tutorials/bruco_report/` files are legacy material, not published
-site content.
+`advanced-methods/tutorial_Bruco.ipynb` writes `bruco_report/` relative to the notebook
+kernel's working directory via `generate_report(...)`; keep such outputs local.
 
 ## 1. Feature Introductions (`basic-new-methods/intro_*.ipynb`)
 
@@ -53,11 +49,7 @@ These notebooks focus on introducing specific classes and methods within the `gw
 
 These notebooks demonstrate how to combine multiple `gwexpy` features to solve practical data analysis problems.
 
-Published/public versions already exist for the following duplicated case studies, so edits for user-facing docs should land in `docs/web/.../tutorials/` instead of here:
-
-- `case_active_damping.ipynb`
-- `case_noise_budget.ipynb`
-- `case_transfer_function.ipynb`
+Current published guides for these cases are in [`docs_redesign/how-to/case-studies/`](../docs_redesign/how-to/case-studies/): [active damping](../docs_redesign/how-to/case-studies/case_active_damping.ipynb), [noise budget](../docs_redesign/how-to/case-studies/case_noise_budget.ipynb), and [transfer function](../docs_redesign/how-to/case-studies/case_transfer_function.ipynb).
 
 - **[case_signal_extraction.ipynb](case-studies/case_signal_extraction.ipynb)**: Extracting a weak tone from synthetic white noise using spectral analysis and bandpass filtering.
 - **[case_trend_analysis.ipynb](case-studies/case_trend_analysis.ipynb)**: Monitoring long-term stability and detecting impulsive glitches.
@@ -76,7 +68,7 @@ Published/public versions already exist for the following duplicated case studie
 
 These notebooks provide in-depth tutorials on specific advanced analysis techniques.
 
-- **[advanced_hht.ipynb](../docs/web/en/user_guide/tutorials/advanced_hht.ipynb)**: Hilbert-Huang Transform (EMD + Hilbert Spectral Analysis) for non-stationary signals (published in User Guide).
+- **[advanced_hht.ipynb](../docs_redesign/how-to/spectral/advanced_hht.ipynb)**: Hilbert-Huang Transform guide for non-stationary signal analysis.
 - **[tutorial_ARIMA_Forecast.ipynb](advanced-methods/tutorial_ARIMA_Forecast.ipynb)**: Time-series forecasting and whitening using ARIMA models.
 - **[tutorial_Correlation.ipynb](advanced-methods/tutorial_Correlation.ipynb)**: Advanced statistical features including Granger Causality and Distance Correlation.
 - **[tutorial_ShortTimeLaplaceTransformation.ipynb](advanced-methods/tutorial_ShortTimeLaplaceTransformation.ipynb)**: Time-frequency analysis using the Short-Time Laplace Transform (STLT).
