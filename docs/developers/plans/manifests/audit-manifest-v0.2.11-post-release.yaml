@@ -1,7 +1,7 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.11",
-  "recorded_at_utc": "2026-12-15T23:48:18Z",
+  "recorded_at_utc": "2026-12-16T02:31:15Z",
   "post_release_status": "pending_review",
   "release": {
     "tag": "v0.2.11",
@@ -105,7 +105,7 @@
       "readback_succeeded": true
     },
     "conda": {
-      "status": "pending_external",
+      "status": "pending_review",
       "actor": "GitHub Actions",
       "objective": "Observe feedstock and actual channel package",
       "evidence": [
@@ -114,6 +114,12 @@
           "sha256": "5506e5200623ef686007d98b60c30925386f598b0dc8c7acb599a513a49edafa",
           "observed_at_utc": "2026-12-15T23:48:18Z",
           "observation": "{\"components\": {\"conda_feedstock\": \"pending_external\", \"conda_package\": \"pending_external\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
+        },
+        {
+          "url": "https://api.anaconda.org/package/conda-forge/gwexpy",
+          "sha256": "f206105161aea6388977bd87d717a1972ce64539a9f131df91b4ed2f2a6e0cef",
+          "observed_at_utc": "2026-12-16T02:31:09Z",
+          "observation": "{\"components\": {\"conda_feedstock\": \"pending_review\", \"conda_package\": \"pending_external\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
         }
       ],
       "pending_reason": "See separate feedstock PR and actual channel-package states",
@@ -121,7 +127,7 @@
       "observer": "conda",
       "readback_succeeded": false,
       "components": {
-        "conda_feedstock": "pending_external",
+        "conda_feedstock": "pending_review",
         "conda_package": "pending_external"
       }
     },
@@ -129,7 +135,14 @@
       "status": "pending_review",
       "actor": "Release Owner",
       "objective": "Prepare and review EN/JA release/history updates",
-      "evidence": [],
+      "evidence": [
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "8a5037b1b2210429d0e2db988cd53337355035d657d7c590384305c9833fef46",
+          "observed_at_utc": "2026-12-16T02:31:15Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"520aa85512cc7db46370c772d83b3068457633e4\", \"status\": \"pending_external\"}"
+        }
+      ],
       "pending_reason": "Docs preparation and human review outstanding",
       "resume_condition": "Record GitHub/PyPI/Zenodo observations, prepare docs, then human review"
     },
@@ -137,9 +150,18 @@
       "status": "pending_external",
       "actor": "GitHub Actions",
       "objective": "Verify live EN/JA revision and artifact manifest hash",
-      "evidence": [],
-      "pending_reason": "Deployment not observed",
-      "resume_condition": "After docs merge, run isolated Pages and revision/hash readback"
+      "evidence": [
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "8a5037b1b2210429d0e2db988cd53337355035d657d7c590384305c9833fef46",
+          "observed_at_utc": "2026-12-16T02:31:15Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"520aa85512cc7db46370c772d83b3068457633e4\", \"status\": \"pending_external\"}"
+        }
+      ],
+      "pending_reason": "Published Docs revision does not include this release yet",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "pages",
+      "readback_succeeded": false
     },
     "remote_cleanup": {
       "status": "pending_external",
@@ -158,7 +180,7 @@
       "resume_condition": "Supply maintainer local-host assessment"
     },
     "conda_feedstock": {
-      "status": "pending_external",
+      "status": "pending_review",
       "actor": "GitHub Actions",
       "objective": "Observe conda_feedstock",
       "evidence": [
@@ -167,9 +189,15 @@
           "sha256": "a6c038aa728e4859af04d42b82064b274e3230ef85e59c23fd5438245efb4f58",
           "observed_at_utc": "2026-12-15T23:48:18Z",
           "observation": "{\"reason\": \"Exact-version feedstock PR absent\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://api.github.com/repos/conda-forge/gwexpy-feedstock/pulls",
+          "sha256": "341389207cc0a58b8f6cae8d7a60a48a2c12026ed2c7d9d15fd26451daf55256",
+          "observed_at_utc": "2026-12-16T02:31:09Z",
+          "observation": "{\"author\": \"regro-cf-autotick-bot\", \"head_branch\": \"0.2.11_h375139\", \"head_sha\": \"629a3d54240a56576cf1d99e45d14fa1afce0073\", \"merged_at\": null, \"number\": 21, \"pull_url\": \"https://github.com/conda-forge/gwexpy-feedstock/pull/21\", \"reason\": \"Feedstock maintainer review outstanding\", \"recipe\": {\"head_sha\": \"629a3d54240a56576cf1d99e45d14fa1afce0073\", \"path\": \"recipe/recipe.yaml\", \"recipe_sha256\": \"cb70fe50cdd32ee04e1d6d5b326add23eda860bc3249fd4450c1e8992e813cbe\", \"source_sha256\": \"a70b7fce2d1a9f3e9697444f61cbc8111821d5eae79c7e41e50e2b18aa94a51d\", \"source_url\": \"https://pypi.org/packages/source/g/gwexpy/gwexpy-0.2.11.tar.gz\", \"version\": \"0.2.11\"}, \"status\": \"pending_review\", \"updated_at\": \"2026-12-16T02:04:16Z\"}"
         }
       ],
-      "pending_reason": "Exact-version feedstock PR absent",
+      "pending_reason": "Feedstock maintainer review outstanding",
       "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
       "observer": "conda_feedstock",
       "readback_succeeded": false
