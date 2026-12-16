@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Triaxial Ground Motion: Per-Axis PSD Changes Under Rotation, Trace Invariance (Synthetic) &#8212; GWexpy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=27e7dca1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=79b8d4f2"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=ccdb6887"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/case-studies/case_triaxial_ground_motion';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_triaxial_ground_motion.html" />
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Case Study: Geophone Velocity Recovery in a Finite Band" href="case_geophone_velocity_calibration.html" />
+    <link rel="prev" title="Finite Line-Mass Gravity: Signed Cancellation and the Infinite-Line Limit (Synthetic)" href="case_finite_line_mass_gravity.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  <link rel="alternate" hreflang="en" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_triaxial_ground_motion.html" />
+  <link rel="alternate" hreflang="ja" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_triaxial_ground_motion.html" />
+  <link rel="alternate" hreflang="x-default" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_triaxial_ground_motion.html" />
+
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">GWexpy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    How-to guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    Explanation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item"><div class="navbar-item language-switcher">
+    <span class="active">EN / </span>
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_triaxial_ground_motion.html" title="日本語">
+      <i class="fa-solid fa-language"></i> 日本語</a>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    How-to guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    Explanation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item"><div class="navbar-item language-switcher">
+    <span class="active">EN / </span>
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_triaxial_ground_motion.html" title="日本語">
+      <i class="fa-solid fa-language"></i> 日本語</a>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Data and formats</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../io_formats.html">Read and write data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../virgo_data_access.html">Virgo data access</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interop.html">Convert scientific Python objects</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../interop/intro_interop.html">Interoperability: Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interop/root_to_python_migration.html">Pure-Python Migration of Legacy ROOT Reverberation Time (RT60) Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_utilities.html">GPS Time Utility Functions (<code class="docutils literal notranslate"><span class="pre">gwexpy.time</span></code>)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tools and operations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating Between GWexpy Versions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gui.html">Graphical User Interface (Standalone pyaggui Project)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Technique recipes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../containers/index.html">Containers &amp; matrices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_frequencyseries.html">FrequencySeriesMatrix: Matrix Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_spectrogram.html">SpectrogramMatrix: Matrix Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_scalar_intro.html">Field API: ScalarField Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_advanced_workflow.html">Field API: Advanced Analysis Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/scalarfield_slicing.html">Scalar Field Slicing Guide (Why 4D is Preserved)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/intro_histogram.html">Histogram: Basics</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../spectral/index.html">Spectral &amp; time-frequency</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_spectrogram_processing.html">Spectrogram: Normalization and Cleaning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_hht.html">HHT: Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_detection.html">Peak Detection: Finding Peaks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_tracking.html">Peak Tracking: Time Evolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/time_frequency_analysis_comparison.html">Time-Frequency Analysis: Interactive Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/resonance_discovery_q.html">Discover Resonances and Estimate Q Factors</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fitting/index.html">Fitting &amp; statistics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_fitting.html">Fitting: Spectral Line Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_arima.html">ARIMA: Time Series Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_decomposition.html">Decomposition Analysis: PCA, ICA, and Eigenmodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_correlation.html">Correlation Analysis: Statistical Methods</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../fitting/rayleigh_gauch_tutorial.html">Non-Gaussian Noise Analysis: Rayleigh and Gaussian-Chi</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../control/index.html">Control &amp; modeling</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_basics.html">Control Analysis: Resonance and Feedback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_modeling.html">Control Analysis: Plant Modeling from Measured Response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_discretization.html">Control Analysis: Discretization (ZOH vs Tustin)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_modal_analysis.html">High-Precision Modal Analysis of Suspension Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/control_frd_roundtrip.html">Compare Control Models with Synthetic Frequency Responses</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../coupling/index.html">Coupling &amp; correlation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_bruco.html">Bruco: Coherence Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_coupling.html">Coupling Analysis: Multi-Channel Coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_field_analysis.html">Multi-Dimensional Field Analysis: Beam Profiles and Spatial Statistics</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../segments/index.html">Segments &amp; tables</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_asd_pipeline.html">ASD Analysis: Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_visualization.html">Segment Analysis: Visualization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_segment_table.html">SegmentTable: Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_table.html">Segment Analysis: Basic Pipeline</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../monitoring/index.html">Monitoring and Event Workflows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/long_term_trend.html">Analyze Long-Term Trends and Detect State Changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/event_catalog_timeseries.html">Align Event Catalogs with Time-Series Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/chunked_long_data.html">Process Long Time Series in Chunks</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../calibration/index.html">Calibration and Physical Units</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../calibration/calibration_units_contract.html">Calibration Transfer Function and Physical Units Contract</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../viz/index.html">Visualization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../viz/intro_mapplotting.html">Map Plotting: Basics</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Case studies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="case_active_damping.html">Active Damping for 6-DOF Active Vibration Isolation System (Non-Collocated Configuration)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_transfer_function.html">Tutorial: Transfer Function Measurement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_calibration_pipeline.html">Calibration Pipeline: Counts → Strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_dttxml_calibration.html">Reading and Using DTT XML Files with gwexpy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finesse_optics.html">Finesse 3 Interoperability: Simulation vs. Measurement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_seismic_obspy.html">Case Study: Seismic Analysis with ObsPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gbd_format.html">Case Study: GBD Format I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_hdf5_provenance.html">Reproducible Metadata Management with HDF5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pycbc_search.html">PyCBC Interoperability: From gwexpy Preprocessing to GW Search</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bootstrap_gls_fitting.html">Case Study: Bootstrap PSD and GLS Fitting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_ml_preprocessing.html">Case Study: ML Preprocessing Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_segment_analysis.html">Case Study: Event-Synchronized Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_physics_validation.html">Physical Validity Checking: Units, Floors, and Sanity Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_arima_burst_search.html">ARIMA-Based Burst Detection</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="case_signal_extraction.html">Signal Extraction: Weak Signal Recovery from Colored Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_noise_budget.html">Noise Budgeting and Multi-Channel Correlation Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_lockin_detection.html">Lock-in Detection: Recovering Weak AM/PM Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wiener_filter.html">Wiener Filtering: Coherent Noise Subtraction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_coupling_analysis.html">Coupling Analysis: Estimating Transfer Paths Between Channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_power_sag_witness.html">Power Sag and a Coupled Witness: 50 Hz ASD Ratios (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_ica_denoising.html">Case Study: Bruco and ICA Noise Reduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_advanced.html">Bruco: Bilinear Coupling and AM/FM Demodulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_violin_mode.html">Case Study: Violin Mode Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_schumann_resonance.html">Case Study: Schumann Resonance Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_glitch_analysis.html">Glitch Analysis: Q-Transform and Omega-Scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_environmental_spectral_statistics.html">Case Study: Environmental Spectral Statistics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_acoustic_rt60.html">RT60 from a Synthetic Impulse Response: Backward Squared-Pressure Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_infrasound_arrival_window.html">Infrasound Arrival Window: Is the Pulse Where Propagation Predicts It? (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pump_shaft_orders.html">Pump Shaft Orders: Aligning Spectral Lines by Shaft Speed (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gamma_count_rate_difference.html">Gamma Count-Rate Difference: Exposure- and Bin-Width-Normalized Subtraction (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wave_microseism_status.html">Case Study: Wave Height and Microseism Bands with Observing State</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_weather_station_irregular.html">Case Study: Comparing Two Weather Stations on Irregular Grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_notch_detuning_tradeoff.html">Notch Detuning Tradeoff: Width Versus Witness Retention (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finite_line_mass_gravity.html">Finite Line-Mass Gravity: Signed Cancellation and the Infinite-Line Limit (Synthetic)</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Triaxial Ground Motion: Per-Axis PSD Changes Under Rotation, Trace Invariance (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_geophone_velocity_calibration.html">Case Study: Geophone Velocity Recovery in a Finite Band</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">How-to guides</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Case studies</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Triaxial Ground Motion: Per-Axis PSD Changes Under Rotation, Trace Invariance (Synthetic)</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
+  <span>Development documentation · 0.3.0b1</span>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/c5123c9b78b8d7df0301a515cda9d22bde946804">c5123c9b</a>
+  · Intro examples tested with 0.2.4
+  · <a href="../../about/documentation_version.html">Version details</a>
+  · <a href="../../about/known_limitations.html">Known limitations</a>
+</div>
+  <aside class="admonition note gwexpy-case-status">
+  <p class="admonition-title">Case study conditions</p>
+  <dl>
+    <dt>Audience</dt><dd>Scientific Python User</dd>
+    <dt>Level</dt>
+    <dd>Intermediate</dd>
+    <dt>Dependencies</dt><dd>GWexpy base dependencies</dd>
+    <dt>Data</dt>
+    <dd>Synthetic data generated by the code below</dd>
+    <dt>Execution</dt>
+    <dd>
+      Passed · 4.5 s · GWexpy 0.3.0b1
+      (Measured in the build environment; cached builds retain the original runtime. Optional section skips are reported in the output.)
+    </dd>
+    <dt>Validation</dt>
+    <dd>Illustrative example. Successful execution does not establish an independent review of the physical model.</dd>
+  </dl>
+</aside>
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="triaxial-ground-motion-per-axis-psd-changes-under-rotation-trace-invariance-synthetic">
+<h1>Triaxial Ground Motion: Per-Axis PSD Changes Under Rotation, Trace Invariance (Synthetic)<a class="headerlink" href="#triaxial-ground-motion-per-axis-psd-changes-under-rotation-trace-invariance-synthetic" title="Link to this heading">#</a></h1>
+<p>This synthetic case study studies a three-component acceleration record measured in two sensor settings. In setting A the sensor axes are aligned with the ground axes. In setting B the same physical ground motion is expressed in sensor axes obtained by a proper orthogonal rotation (a yaw, pitch, and roll combination below). The ground acceleration components are populated differently: each ground axis carries its own sinusoidal tones at different frequencies plus its own broadband noise level, all invented fixture values. Every number below is recomputed from the stated fixture, so the example can be checked without any measured data.</p>
+<p>The physical point is the contrast between a single component and the three-component total. Rotating the sensor mixes the ground components, so the power spectral density (PSD) of one selected sensor channel changes, sometimes by orders of magnitude at a frequency where another ground axis is populated. The sum of the three component PSDs, the trace of the spectral matrix at each frequency, is unchanged by an orthogonal rotation. Its square root, <span class="math notranslate nohighlight">\(\sqrt{P_1+P_2+P_3}\)</span>, is therefore the same in both settings at every frequency bin. That quantity is not the amplitude spectral density (ASD) of the time-domain magnitude <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|=\sqrt{a_1^2+a_2^2+a_3^2}\)</span>: the magnitude is a nonlinear, rectified scalar, and its spectrum is computed and compared explicitly so the two are not confused.</p>
+<section id="setup-fixture-ground-motion-rotation-and-welch-parameters">
+<h2>Setup: fixture ground motion, rotation, and Welch parameters<a class="headerlink" href="#setup-fixture-ground-motion-rotation-and-welch-parameters" title="Link to this heading">#</a></h2>
+<p>The ground axes are labelled axis 1 (east), axis 2 (north), and axis 3 (up). The invented fixture populates them differently. Axis 1 carries tones at 2 Hz with amplitude <span class="math notranslate nohighlight">\(1.4\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span> and at 3 Hz with amplitude <span class="math notranslate nohighlight">\(0.8\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>, plus white noise of standard deviation <span class="math notranslate nohighlight">\(2.0\times10^{-7}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>. Axis 2 carries tones at 6 Hz (<span class="math notranslate nohighlight">\(1.1\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>) and 11 Hz (<span class="math notranslate nohighlight">\(0.6\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>), plus white noise of standard deviation <span class="math notranslate nohighlight">\(1.2\times10^{-7}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>. Axis 3 carries tones at 9 Hz (<span class="math notranslate nohighlight">\(1.2\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>) and 17 Hz (<span class="math notranslate nohighlight">\(0.7\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>), plus white noise of standard deviation <span class="math notranslate nohighlight">\(1.6\times10^{-7}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span>. The sample rate is 100 Hz, the record length is 64 s (6400 samples), and the noise is a fixed-seed Gaussian sequence, so the fixture is exactly reproducible.</p>
+<p>Setting B applies the proper rotation <span class="math notranslate nohighlight">\(\mathbf{a}_{\mathrm{meas}} = R\,\mathbf{a}_{\mathrm{ground}}\)</span> with <span class="math notranslate nohighlight">\(R = R_z(30^\circ)\,R_y(-20^\circ)\,R_x(10^\circ)\)</span>, where <span class="math notranslate nohighlight">\(R_x\)</span>, <span class="math notranslate nohighlight">\(R_y\)</span>, and <span class="math notranslate nohighlight">\(R_z\)</span> are the elementary rotations about the three ground axes. The code below asserts <span class="math notranslate nohighlight">\(R R^{\mathsf{T}} = I\)</span> and <span class="math notranslate nohighlight">\(\det R = +1\)</span> to numerical precision, so <span class="math notranslate nohighlight">\(R\)</span> rotates axes without reflection, scaling, or shear. Numerically, <span class="math notranslate nohighlight">\(R\)</span> is approximately <span class="math notranslate nohighlight">\(\begin{pmatrix} 0.814 &amp; -0.544 &amp; -0.205 \\ 0.470 &amp; 0.823 &amp; -0.319 \\ 0.342 &amp; 0.163 &amp; 0.925 \end{pmatrix}\)</span>, so, for example, sensor channel 1 in setting B is <span class="math notranslate nohighlight">\(0.814\,a_1 - 0.544\,a_2 - 0.205\,a_3\)</span>.</p>
+<p>All PSDs use one identical Welch configuration in both settings and for every channel: segment length 2 s (200 samples), overlap 1 s (100 samples), periodic Hann window, constant detrend (the segment mean is subtracted before windowing), one-sided density scaling, and a linear (arithmetic) mean over segments. Averaging is never done in decibels or on a logarithmic scale, because the trace identity below is an identity for linear PSD values: if the three PSDs were averaged in log space, their sum would no longer be the mean spectral trace.</p>
+<p>As an independent check, the notebook recomputes every Welch PSD with a segmented real-FFT density oracle written directly from the definition. Segments start at samples <span class="math notranslate nohighlight">\(0, 100, 200, \ldots\)</span> with step 100 samples (segment length minus overlap); an incomplete trailing segment would be dropped, although in this fixture the last segment starts at sample 6200 and ends exactly at sample 6400, giving 63 complete segments. Each segment has its mean subtracted, is multiplied by the periodic Hann window (window length 200, <code class="docutils literal notranslate"><span class="pre">fftbins=True</span></code>), and contributes <span class="math notranslate nohighlight">\(|{\rm rFFT}(w x)|^2 / (f_s \sum w^2)\)</span>. Because the spectrum is one-sided, interior bins are doubled, while the DC bin at 0 Hz and the Nyquist bin at 50 Hz are not doubled (the segment length 200 is even). The oracle then takes the same linear mean over the 63 segments. Agreement between GWexpy and this oracle at the <span class="math notranslate nohighlight">\(10^{-9}\)</span> relative level, on bins including both endpoints, verifies that the density scaling, the endpoint rule, and the segment handling are the ones stated here and not an undocumented convention.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span> <span class="k">as</span> <span class="n">u</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">20261216</span>
+<span class="n">FS</span> <span class="o">=</span> <span class="mf">100.0</span>                      <span class="c1"># sample rate [Hz]</span>
+<span class="n">DURATION</span> <span class="o">=</span> <span class="mf">64.0</span>                 <span class="c1"># record length [s]</span>
+<span class="n">N_SAMPLES</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">FS</span> <span class="o">*</span> <span class="n">DURATION</span><span class="p">)</span>  <span class="c1"># 6400 samples</span>
+<span class="n">FFT_SECONDS</span> <span class="o">=</span> <span class="mf">2.0</span>               <span class="c1"># Welch segment length [s] (200 samples)</span>
+<span class="n">OVERLAP_SECONDS</span> <span class="o">=</span> <span class="mf">1.0</span>           <span class="c1"># Welch overlap [s] (100 samples)</span>
+<span class="n">PSD_UNIT</span> <span class="o">=</span> <span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">m</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span>
+
+<span class="c1"># Invented synthetic fixture: differently populated ground axes.</span>
+<span class="c1"># tone frequencies are exact multiples of the 0.5 Hz Welch bin spacing.</span>
+<span class="n">TONES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="p">[(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.4e-6</span><span class="p">),</span> <span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.8e-6</span><span class="p">)],</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="p">[(</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">1.1e-6</span><span class="p">),</span> <span class="p">(</span><span class="mf">11.0</span><span class="p">,</span> <span class="mf">0.6e-6</span><span class="p">)],</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="p">[(</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">1.2e-6</span><span class="p">),</span> <span class="p">(</span><span class="mf">17.0</span><span class="p">,</span> <span class="mf">0.7e-6</span><span class="p">)],</span>
+<span class="p">}</span>
+<span class="n">NOISE_SIGMA</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.0e-7</span><span class="p">,</span> <span class="mf">1.2e-7</span><span class="p">,</span> <span class="mf">1.6e-7</span><span class="p">]</span>  <span class="c1"># per-axis white-noise std [m/s^2]</span>
+<span class="n">TONE_FREQUENCIES</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">11.0</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">]</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">t_s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N_SAMPLES</span><span class="p">)</span> <span class="o">/</span> <span class="n">FS</span>
+<span class="n">ground</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">N_SAMPLES</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">amp</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">TONES</span><span class="p">[</span><span class="n">axis</span><span class="p">]):</span>
+        <span class="n">ground</span><span class="p">[</span><span class="n">axis</span><span class="p">]</span> <span class="o">+=</span> <span class="n">amp</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">freq_hz</span> <span class="o">*</span> <span class="n">t_s</span> <span class="o">+</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="n">axis</span> <span class="o">+</span> <span class="mf">1.1</span> <span class="o">*</span> <span class="n">j</span><span class="p">)</span>
+    <span class="n">ground</span><span class="p">[</span><span class="n">axis</span><span class="p">]</span> <span class="o">+=</span> <span class="n">NOISE_SIGMA</span><span class="p">[</span><span class="n">axis</span><span class="p">]</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N_SAMPLES</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rotation_x</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+    <span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="o">-</span><span class="n">s</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">c</span><span class="p">]])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rotation_y</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+    <span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">s</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">c</span><span class="p">]])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rotation_z</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+    <span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+
+
+<span class="c1"># Setting B sensor axes: proper rotation of the ground frame.</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">rotation_z</span><span class="p">(</span><span class="mf">30.0</span><span class="p">)</span> <span class="o">@</span> <span class="n">rotation_y</span><span class="p">(</span><span class="o">-</span><span class="mf">20.0</span><span class="p">)</span> <span class="o">@</span> <span class="n">rotation_x</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">R</span> <span class="o">@</span> <span class="n">R</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">R</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+
+<span class="n">settings</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;A aligned&quot;</span><span class="p">:</span> <span class="n">ground</span><span class="p">,</span>
+    <span class="s2">&quot;B rotated&quot;</span><span class="p">:</span> <span class="n">R</span> <span class="o">@</span> <span class="n">ground</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;rotation matrix R (rows = sensor channels, columns = ground axes):&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;setting </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: per-axis std [m/s^2] = </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mi">9</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>rotation matrix R (rows = sensor channels, columns = ground axes):
+[[ 0.8138 -0.5438 -0.2049]
+ [ 0.4698  0.8232 -0.3188]
+ [ 0.342   0.1632  0.9254]]
+setting A aligned: per-axis std [m/s^2] = [1.157e-06 8.930e-07 9.930e-07]
+setting B rotated: per-axis std [m/s^2] = [1.078e-06 9.670e-07 1.013e-06]
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="per-axis-welch-psds-and-the-independent-rfft-density-oracle">
+<span id="1-per-axis-welch-psds-and-the-independent-rfft-density-oracle"></span><h2>1. Per-axis Welch PSDs and the independent rFFT density oracle<a class="headerlink" href="#per-axis-welch-psds-and-the-independent-rfft-density-oracle" title="Link to this heading">#</a></h2>
+<p>The code below computes the Welch PSD of every channel in both settings with <code class="docutils literal notranslate"><span class="pre">TimeSeries.psd(method=&quot;welch&quot;,</span> <span class="pre">...)</span></code>, and then recomputes the same six PSDs with the segmented rFFT oracle described above. Identical parameters are used throughout: 2 s segments, 1 s overlap, periodic Hann window, constant detrend, one-sided density, linear mean. The printed maximum relative difference covers all 101 returned bins, including the DC bin at 0 Hz and the Nyquist bin at 50 Hz where the one-sided doubling rule differs from the interior bins.</p>
+<p>At a tone frequency populated mainly by one ground axis, a rotated channel approximately receives the fraction <span class="math notranslate nohighlight">\(R_{ij}^2\)</span> of that ground axis PSD. The approximation has a precise form. Let <span class="math notranslate nohighlight">\(S_A\)</span> be the full spectral matrix in the aligned frame at that frequency. The full spectral matrix in the rotated frame is <span class="math notranslate nohighlight">\(S_B = R S_A R^{\mathsf{T}}\)</span>. The measured channel PSDs in setting B are <span class="math notranslate nohighlight">\(\mathrm{diag}(S_B)\)</span>. An entry of this diagonal is <span class="math notranslate nohighlight">\(\sum_j R_{ij}^2 (S_A)_{jj}\)</span> plus cross-spectral terms <span class="math notranslate nohighlight">\(2\sum_{j&lt;k} R_{ij}R_{ik}\,\mathrm{Re}\,(S_A)_{jk}\)</span>. A diagonal <span class="math notranslate nohighlight">\(S_A\)</span> is sufficient for squared weights to be exact. The precise per-channel condition is weaker. It is that the sum of the relevant real cross terms is zero. Estimated cross power need not vanish even for synthetic data. The table printed below therefore already shows the central effect before any figure. Sensor channel 1 at the 2 Hz tone falls to about <span class="math notranslate nohighlight">\(0.66\)</span> of its aligned value. That ratio is close to <span class="math notranslate nohighlight">\(R_{11}^2 = 0.814^2 \approx 0.66\)</span>. Agreement is expected here only because the 2 Hz bin is dominated by one isolated ground-axis tone. At the 6 Hz tone, which belongs to ground axis 2, the same channel rises by a factor of about 360. That factor is also only approximately explained by <span class="math notranslate nohighlight">\(R_{12}^2\)</span> multiplied by the large ratio of axis-2 tone power to the almost empty aligned channel-1 power at 6 Hz. A single selected sensor has no invariant meaning under rotation when ground axes are populated differently. It measures one projection of the vector motion. The projection mixes all ground components. Cross-spectral terms control part of that mixing.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">welch_psd</span><span class="p">(</span><span class="n">values_1d</span><span class="p">):</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">values_1d</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">FS</span><span class="p">)</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">m</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">psd</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">&quot;welch&quot;</span><span class="p">,</span>
+        <span class="n">fftlength</span><span class="o">=</span><span class="n">FFT_SECONDS</span><span class="p">,</span>
+        <span class="n">overlap</span><span class="o">=</span><span class="n">OVERLAP_SECONDS</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="s2">&quot;hann&quot;</span><span class="p">,</span>
+        <span class="n">detrend</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">freq</span> <span class="o">=</span> <span class="n">psd</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">freq</span><span class="p">,</span> <span class="n">psd</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">PSD_UNIT</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">oracle_psd</span><span class="p">(</span><span class="n">values_1d</span><span class="p">):</span>
+    <span class="c1"># Independent segmented rFFT density oracle (periodic Hann, density</span>
+    <span class="c1"># scaling 1/(fs*sum(w^2)), interior bins doubled, DC and Nyquist not</span>
+    <span class="c1"># doubled, incomplete trailing segment dropped, linear mean).</span>
+    <span class="n">n_seg</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">FFT_SECONDS</span> <span class="o">*</span> <span class="n">FS</span><span class="p">))</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="n">n_seg</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">OVERLAP_SECONDS</span> <span class="o">*</span> <span class="n">FS</span><span class="p">))</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hanning</span><span class="p">(</span><span class="n">n_seg</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># periodic Hann (fftbins=True)</span>
+    <span class="n">denom</span> <span class="o">=</span> <span class="n">FS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">window</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">spectra</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">values_1d</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_seg</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+        <span class="n">segment</span> <span class="o">=</span> <span class="n">values_1d</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">n_seg</span><span class="p">]</span>
+        <span class="n">segment</span> <span class="o">=</span> <span class="n">segment</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">segment</span><span class="p">)</span>  <span class="c1"># constant detrend</span>
+        <span class="n">power</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">segment</span> <span class="o">*</span> <span class="n">window</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">denom</span>
+        <span class="k">if</span> <span class="n">n_seg</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">power</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*=</span> <span class="mf">2.0</span>  <span class="c1"># DC and Nyquist bins stay undoubled</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">power</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">*=</span> <span class="mf">2.0</span>
+        <span class="n">spectra</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">power</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">spectra</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">spectra</span><span class="p">)</span>
+
+
+<span class="n">psd_by_setting</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">freq_hz</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">n_oracle_segments</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">max_oracle_rel_diff</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">psds</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">freq</span><span class="p">,</span> <span class="n">psd_values</span> <span class="o">=</span> <span class="n">welch_psd</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">axis</span><span class="p">])</span>
+        <span class="n">oracle_values</span><span class="p">,</span> <span class="n">n_segments</span> <span class="o">=</span> <span class="n">oracle_psd</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">axis</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">freq_hz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">freq_hz</span> <span class="o">=</span> <span class="n">freq</span>
+            <span class="n">n_oracle_segments</span> <span class="o">=</span> <span class="n">n_segments</span>
+        <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span> <span class="n">freq_hz</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">psd_values</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">psd_values</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">rel_diff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">psd_values</span> <span class="o">-</span> <span class="n">oracle_values</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">oracle_values</span><span class="p">,</span> <span class="mf">1e-300</span><span class="p">)</span>
+        <span class="n">max_oracle_rel_diff</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">max_oracle_rel_diff</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">rel_diff</span><span class="p">)))</span>
+        <span class="n">psds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">psd_values</span><span class="p">)</span>
+    <span class="n">psd_by_setting</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">psds</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;frequency bins: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">)</span><span class="si">}</span><span class="s2"> (0 Hz to </span><span class="si">{</span><span class="n">freq_hz</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> Hz, &quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;spacing </span><span class="si">{</span><span class="n">freq_hz</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">freq_hz</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> Hz); oracle segments per PSD: </span><span class="si">{</span><span class="n">n_oracle_segments</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;max |GWexpy - oracle| / oracle over all channels, settings and bins: </span><span class="si">{</span><span class="n">max_oracle_rel_diff</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">max_oracle_rel_diff</span> <span class="o">&lt;</span> <span class="mf">1e-9</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">PSD at tone bins [(m/s^2)^2/Hz]: setting A -&gt; setting B&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">tone</span> <span class="ow">in</span> <span class="n">TONE_FREQUENCIES</span><span class="p">:</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">freq_hz</span> <span class="o">==</span> <span class="n">tone</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">a_val</span> <span class="o">=</span> <span class="n">psd_by_setting</span><span class="p">[</span><span class="s1">&#39;A aligned&#39;</span><span class="p">][</span><span class="n">axis</span><span class="p">,</span> <span class="n">idx</span><span class="p">]</span>
+        <span class="n">b_val</span> <span class="o">=</span> <span class="n">psd_by_setting</span><span class="p">[</span><span class="s1">&#39;B rotated&#39;</span><span class="p">][</span><span class="n">axis</span><span class="p">,</span> <span class="n">idx</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  f=</span><span class="si">{</span><span class="n">tone</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> Hz  channel </span><span class="si">{</span><span class="n">axis</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a_val</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">b_val</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">  (ratio </span><span class="si">{</span><span class="n">b_val</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a_val</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>frequency bins: 101 (0 Hz to 50.0 Hz, spacing 0.5 Hz); oracle segments per PSD: 63
+max |GWexpy - oracle| / oracle over all channels, settings and bins: 3.004e-15
+
+PSD at tone bins [(m/s^2)^2/Hz]: setting A -&gt; setting B
+  f=  2.0 Hz  channel 1: 1.305e-12 -&gt; 8.655e-13  (ratio 0.663)
+  f=  2.0 Hz  channel 2: 3.602e-16 -&gt; 2.870e-13  (ratio 797)
+  f=  2.0 Hz  channel 3: 4.334e-16 -&gt; 1.530e-13  (ratio 353)
+  f=  3.0 Hz  channel 1: 4.292e-13 -&gt; 2.828e-13  (ratio 0.659)
+  f=  3.0 Hz  channel 2: 3.204e-16 -&gt; 9.581e-14  (ratio 299)
+  f=  3.0 Hz  channel 3: 5.400e-16 -&gt; 5.144e-14  (ratio 95.3)
+  f=  6.0 Hz  channel 1: 6.530e-16 -&gt; 2.366e-13  (ratio 362)
+  f=  6.0 Hz  channel 2: 8.073e-13 -&gt; 5.514e-13  (ratio 0.683)
+  f=  6.0 Hz  channel 3: 5.555e-16 -&gt; 2.053e-14  (ratio 37)
+  f=  9.0 Hz  channel 1: 9.111e-16 -&gt; 3.912e-14  (ratio 42.9)
+  f=  9.0 Hz  channel 2: 2.701e-16 -&gt; 9.482e-14  (ratio 351)
+  f=  9.0 Hz  channel 3: 9.580e-13 -&gt; 8.252e-13  (ratio 0.861)
+  f= 11.0 Hz  channel 1: 8.400e-16 -&gt; 7.152e-14  (ratio 85.2)
+  f= 11.0 Hz  channel 2: 2.364e-13 -&gt; 1.595e-13  (ratio 0.675)
+  f= 11.0 Hz  channel 3: 5.506e-16 -&gt; 6.800e-15  (ratio 12.4)
+  f= 17.0 Hz  channel 1: 8.296e-16 -&gt; 1.362e-14  (ratio 16.4)
+  f= 17.0 Hz  channel 2: 3.143e-16 -&gt; 3.247e-14  (ratio 103)
+  f= 17.0 Hz  channel 3: 3.236e-13 -&gt; 2.787e-13  (ratio 0.861)
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="figure-1-one-selected-sensor-channel-changes-under-rotation">
+<span id="2-figure-1-one-selected-sensor-channel-changes-under-rotation"></span><h2>2. Figure 1: one selected sensor channel changes under rotation<a class="headerlink" href="#figure-1-one-selected-sensor-channel-changes-under-rotation" title="Link to this heading">#</a></h2>
+<p>Figure 1 shows the three sensor-channel PSDs in both settings on logarithmic axes from 0.5 Hz to 50 Hz (the 0 Hz bin is excluded because a logarithmic axis cannot show it, and the detrend makes it uninformative here). Vertical dotted lines mark the six fixture tones. In the aligned setting each panel is dominated by its own ground-axis tones: channel 1 by the 2 Hz and 3 Hz peaks near <span class="math notranslate nohighlight">\(10^{-12}\)</span> (m/s<span class="math notranslate nohighlight">\(^2\)</span>)<span class="math notranslate nohighlight">\(^2\)</span>/Hz, channel 2 by the 6 Hz and 11 Hz peaks, and channel 3 by the 9 Hz and 17 Hz peaks, with the white-noise floors between the tones at levels set by each axis noise sigma. In the rotated setting every panel is a mixture. Each rotated PSD entry is a diagonal entry of <span class="math notranslate nohighlight">\(R S R^{\mathsf{T}}\)</span> at that frequency. Squared rotation entries weight the diagonal terms of <span class="math notranslate nohighlight">\(S_A\)</span>. Cross-spectral terms also contribute. A diagonal <span class="math notranslate nohighlight">\(S_A\)</span> is sufficient for squared weights to be exact. The precise per-channel condition is that the weighted real cross terms cancel. They are a good approximation near an isolated tone dominated by one ground axis. Concretely, channel 1 at 6 Hz rises from <span class="math notranslate nohighlight">\(6.5\times10^{-16}\)</span> to <span class="math notranslate nohighlight">\(2.4\times10^{-13}\)</span> (m/s<span class="math notranslate nohighlight">\(^2\)</span>)<span class="math notranslate nohighlight">\(^2\)</span>/Hz. That is a factor of about 360. The strong axis-2 tone near 6 Hz projects onto channel 1 with coefficient <span class="math notranslate nohighlight">\(R_{12}^2 \approx 0.30\)</span>. Channel 2 at 2 Hz rises by a factor of about 800 for the analogous reason. The coefficient <span class="math notranslate nohighlight">\(R_{21}^2 \approx 0.22\)</span> explains the size of that rise approximately. Channel 3 at 9 Hz falls to about <span class="math notranslate nohighlight">\(0.86\)</span> of its aligned value. That ratio is close to <span class="math notranslate nohighlight">\(R_{33}^2 = 0.925^2 \approx 0.86\)</span>. Axis 3 mostly stays axis 3 under this rotation. The 9 Hz bin is dominated by one isolated tone. That dominance makes the squared-coefficient estimate useful there.</p>
+<p>The lesson is that a per-axis spectrum is a statement about a chosen axis, not about the ground motion alone. Reporting “the PSD in channel 1 decreased by 34% at 2 Hz” after reorienting the sensor would describe the projection, not a change in the physical motion, which is identical in the two settings by construction. Only a rotation-invariant combination of the three channels can be compared across settings without tracking the orientation. That comparison assumes the same underlying vector motion in both settings. It also assumes matched and ideally calibrated sensor axes. It does not apply to arbitrary independent field records.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerLine2D</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">7.5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">axes</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">psd_by_setting</span><span class="p">[</span><span class="s1">&#39;A aligned&#39;</span><span class="p">][</span><span class="n">axis</span><span class="p">,</span> <span class="mi">1</span><span class="p">:],</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span>
+              <span class="n">color</span><span class="o">=</span><span class="s1">&#39;tab:blue&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;setting A (aligned)&#39;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">psd_by_setting</span><span class="p">[</span><span class="s1">&#39;B rotated&#39;</span><span class="p">][</span><span class="n">axis</span><span class="p">,</span> <span class="mi">1</span><span class="p">:],</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span>
+              <span class="n">color</span><span class="o">=</span><span class="s1">&#39;tab:orange&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;--&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;setting B (rotated by R)&#39;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">tone</span> <span class="ow">in</span> <span class="n">TONE_FREQUENCIES</span><span class="p">:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">tone</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;0.7&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;:&#39;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;channel </span><span class="si">{</span><span class="n">axis</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> PSD</span><span class="se">\n</span><span class="s2">[(m/s$^2$)$^2$/Hz]&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s1">&#39;both&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">handles</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_legend_handles_labels</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="s1">&#39;small&#39;</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper center&#39;</span><span class="p">,</span>
+           <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mf">2.8</span><span class="p">,</span>
+           <span class="n">handler_map</span><span class="o">=</span><span class="p">{</span><span class="n">plt</span><span class="o">.</span><span class="n">Line2D</span><span class="p">:</span> <span class="n">HandlerLine2D</span><span class="p">(</span><span class="n">marker_pad</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)})</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;Per-axis Welch PSD: aligned vs rotated sensor (identical Welch settings)&#39;</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">44</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;frequency [Hz]&#39;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/14839948ba2c6db313e26bdb57aca5189adae22fdbd1c30b73c6ce42d4f6ebf0.png" src="../../_images/14839948ba2c6db313e26bdb57aca5189adae22fdbd1c30b73c6ce42d4f6ebf0.png" />
+</div>
+</div>
+</section>
+<section id="figure-2-sqrt-mathrm-trace-is-invariant-the-asd-of-mathbf-a-t-is-a-different-quantity">
+<span id="3-figure-2--is-invariant-the-asd-of--is-a-different-quantity"></span><h2>3. Figure 2: <span class="math notranslate nohighlight">\(\sqrt{\mathrm{trace}}\)</span> is invariant; the ASD of <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span> is a different quantity<a class="headerlink" href="#figure-2-sqrt-mathrm-trace-is-invariant-the-asd-of-mathbf-a-t-is-a-different-quantity" title="Link to this heading">#</a></h2>
+<p>Figure 2 compares three curves in ASD units. The solid blue and dashed orange curves are <span class="math notranslate nohighlight">\(\sqrt{P_1+P_2+P_3}\)</span>, the square root of the sum (trace) of the three component PSDs, for settings A and B. They coincide at every bin. The maximum relative difference between the two traces is at the <span class="math notranslate nohighlight">\(10^{-15}\)</span> level. That difference is floating-point roundoff. Rotation commutes with the linear FFT. It also commutes with segment detrending. An orthogonal rotation preserves the squared norm at each frequency bin. Trace invariance is therefore exact mathematics for exact arithmetic. The linear Welch mean preserves that equality because averaging is linear. The lower panel uses a linear frequency axis from 0 Hz to 50 Hz. It shows the deviation <span class="math notranslate nohighlight">\(P_{\mathrm{trace},B}/P_{\mathrm{trace},A}-1\)</span> in units of <span class="math notranslate nohighlight">\(10^{-15}\)</span>. The DC bin at 0 Hz and the Nyquist bin at 50 Hz are included in that panel. The dashed zero guide sits behind the plotted samples.</p>
+<p>The grey dotted curve is a deliberate counterexample to a common confusion: the ASD of the scalar time-domain magnitude <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span>, obtained by Welch-averaging the single scalar series <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span> and taking its square root. This curve is also the same in both settings, because <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span> itself is unchanged by a rotation applied at each time sample. But it is <em>not</em> <span class="math notranslate nohighlight">\(\sqrt{\mathrm{trace}}\)</span>: at the tone bins it lies below <span class="math notranslate nohighlight">\(\sqrt{\mathrm{trace}}\)</span> by factors of roughly 3 to 30 (for example at 2 Hz, <span class="math notranslate nohighlight">\(3.5\times10^{-8}\)</span> versus <span class="math notranslate nohighlight">\(1.14\times10^{-6}\)</span> (m/s<span class="math notranslate nohighlight">\(^2\)</span>)/<span class="math notranslate nohighlight">\(\sqrt{\mathrm{Hz}}\)</span>). Rotation commutes with the linear operations. It commutes with the FFT. It commutes with detrending. It commutes with linear segment averaging. The squared norm is preserved by orthogonal rotation at each bin. Taking the magnitude in the time domain is nonlinear instead. It rectifies the three-component motion into a positive scalar with a large mean (about <span class="math notranslate nohighlight">\(1.7\times10^{-6}\)</span> m/s<span class="math notranslate nohighlight">\(^2\)</span> here, removed by the constant detrend), mixes the tone frequencies into sum and difference products, and discards the distribution of power among components. Its spectrum therefore differs in shape and level from <span class="math notranslate nohighlight">\(\sqrt{\mathrm{trace}}\)</span>, and neither its invariance nor its level can be used as a substitute for the three-component result.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">trace_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">psd_by_setting</span><span class="p">[</span><span class="s1">&#39;A aligned&#39;</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">trace_b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">psd_by_setting</span><span class="p">[</span><span class="s1">&#39;B rotated&#39;</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">max_trace_rel_diff</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">trace_b</span> <span class="o">-</span> <span class="n">trace_a</span><span class="p">)</span> <span class="o">/</span> <span class="n">trace_a</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;sqrt(trace) unit: (m/s^2)/sqrt(Hz); max relative trace difference A vs B: </span><span class="si">{</span><span class="n">max_trace_rel_diff</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">magnitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">ground</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;time-domain magnitude: mean=</span><span class="si">{</span><span class="n">magnitude</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> m/s^2, std=</span><span class="si">{</span><span class="n">magnitude</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> m/s^2&quot;</span><span class="p">)</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">magnitude_psd</span> <span class="o">=</span> <span class="n">welch_psd</span><span class="p">(</span><span class="n">magnitude</span><span class="p">)</span>
+<span class="n">oracle_magnitude_psd</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">oracle_psd</span><span class="p">(</span><span class="n">magnitude</span><span class="p">)</span>
+<span class="n">magnitude_oracle_rel_diff</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">magnitude_psd</span> <span class="o">-</span> <span class="n">oracle_magnitude_psd</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">oracle_magnitude_psd</span><span class="p">,</span> <span class="mf">1e-300</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;magnitude PSD oracle max relative difference: </span><span class="si">{</span><span class="n">magnitude_oracle_rel_diff</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">magnitude_oracle_rel_diff</span> <span class="o">&lt;</span> <span class="mf">1e-9</span>
+<span class="c1"># magnitude series is identical for setting B, check:</span>
+<span class="n">magnitude_b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">settings</span><span class="p">[</span><span class="s1">&#39;B rotated&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;max |magnitude_B - magnitude_A| = </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">magnitude_b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">magnitude</span><span class="p">))</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> m/s^2&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">magnitude_b</span><span class="p">,</span> <span class="n">magnitude</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-18</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">tone</span> <span class="ow">in</span> <span class="n">TONE_FREQUENCIES</span><span class="p">:</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">freq_hz</span> <span class="o">==</span> <span class="n">tone</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;f=</span><span class="si">{</span><span class="n">tone</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> Hz: sqrt(trace)=</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">trace_a</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;ASD(|a|)=</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">magnitude_psd</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> (m/s^2)/sqrt(Hz)&quot;</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerLine2D</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax_top</span><span class="p">,</span> <span class="n">ax_bottom</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">6.8</span><span class="p">),</span>
+                                        <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;height_ratios&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]})</span>
+<span class="n">pos</span> <span class="o">=</span> <span class="n">freq_hz</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">[</span><span class="n">pos</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">trace_a</span><span class="p">[</span><span class="n">pos</span><span class="p">]),</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;tab:blue&#39;</span><span class="p">,</span>
+              <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">&#39;A: $\sqrt{P_1+P_2+P_3}$&#39;</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">[</span><span class="n">pos</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">trace_b</span><span class="p">[</span><span class="n">pos</span><span class="p">]),</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;tab:orange&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;--&#39;</span><span class="p">,</span>
+              <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">&#39;B: $\sqrt{P_1+P_2+P_3}$ (overlaps A)&#39;</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">[</span><span class="n">pos</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">magnitude_psd</span><span class="p">[</span><span class="n">pos</span><span class="p">]),</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;0.35&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;:&#39;</span><span class="p">,</span>
+              <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">&#39;ASD of $|\mathbf</span><span class="si">{a}</span><span class="s1">(t)|$ (different quantity)&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">tone</span> <span class="ow">in</span> <span class="n">TONE_FREQUENCIES</span><span class="p">:</span>
+    <span class="n">ax_top</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">tone</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;0.8&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;:&#39;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;$\sqrt{\mathrm</span><span class="si">{trace}</span><span class="s1">}$ and ASD [(m/s$^2$)/$\sqrt{\mathrm</span><span class="si">{Hz}</span><span class="s1">}$]&#39;</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;Rotation invariance of sqrt(trace) vs ASD of the time-domain magnitude&#39;</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s1">&#39;both&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">ax_top</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="s1">&#39;small&#39;</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s1">&#39;lower left&#39;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+              <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mf">2.8</span><span class="p">,</span>
+              <span class="n">handler_map</span><span class="o">=</span><span class="p">{</span><span class="n">plt</span><span class="o">.</span><span class="n">Line2D</span><span class="p">:</span> <span class="n">HandlerLine2D</span><span class="p">(</span><span class="n">marker_pad</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)})</span>
+
+<span class="n">residual_in_1e_minus_15</span> <span class="o">=</span> <span class="p">(</span><span class="n">trace_b</span> <span class="o">/</span> <span class="n">trace_a</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e-15</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;0.35&#39;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">&#39;--&#39;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq_hz</span><span class="p">,</span> <span class="n">residual_in_1e_minus_15</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;tab:purple&#39;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">])</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;frequency [Hz]&#39;</span><span class="p">)</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;trace ratio B/A $-$ 1</span><span class="se">\n</span><span class="s1">[1e-15]&#39;</span><span class="p">)</span>
+<span class="n">ax_bottom</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s1">&#39;both&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>sqrt(trace) unit: (m/s^2)/sqrt(Hz); max relative trace difference A vs B: 7.064e-16
+time-domain magnitude: mean=1.695e-06 m/s^2, std=4.994e-07 m/s^2
+magnitude PSD oracle max relative difference: 1.831e-15
+max |magnitude_B - magnitude_A| = 8.470e-22 m/s^2
+f=  2.0 Hz: sqrt(trace)=1.143e-06, ASD(|a|)=3.478e-08 (m/s^2)/sqrt(Hz)
+f=  3.0 Hz: sqrt(trace)=6.558e-07, ASD(|a|)=3.423e-08 (m/s^2)/sqrt(Hz)
+f=  6.0 Hz: sqrt(trace)=8.992e-07, ASD(|a|)=7.722e-08 (m/s^2)/sqrt(Hz)
+f=  9.0 Hz: sqrt(trace)=9.794e-07, ASD(|a|)=3.225e-08 (m/s^2)/sqrt(Hz)
+f= 11.0 Hz: sqrt(trace)=4.877e-07, ASD(|a|)=2.642e-08 (m/s^2)/sqrt(Hz)
+f= 17.0 Hz: sqrt(trace)=5.699e-07, ASD(|a|)=1.564e-07 (m/s^2)/sqrt(Hz)
+</pre></div>
+</div>
+<img alt="../../_images/38f5ce5ac50a3fd04596d3ca9dad6f5ea82505c6af32c2250474288b05af0b8a.png" src="../../_images/38f5ce5ac50a3fd04596d3ca9dad6f5ea82505c6af32c2250474288b05af0b8a.png" />
+</div>
+</div>
+</section>
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<p>With one fixed synthetic ground motion expressed in two sensor settings related by a proper orthogonal rotation, the three per-axis Welch PSDs change substantially: each rotated PSD entry is a diagonal entry of <span class="math notranslate nohighlight">\(S_B = R S_A R^{\mathsf{T}}\)</span>. Squared rotation entries weight only the diagonal terms of <span class="math notranslate nohighlight">\(S_A\)</span>. Cross-spectral terms also contribute. A channel can still lose most of a tone it used to own. It can also gain orders of magnitude at tones owned by other axes. The trace <span class="math notranslate nohighlight">\(P_1+P_2+P_3\)</span> at each frequency bin is identical in the two settings to floating-point roundoff, and so is its square root in (m/s<span class="math notranslate nohighlight">\(^2\)</span>)/<span class="math notranslate nohighlight">\(\sqrt{\mathrm{Hz}}\)</span>. Rotation commutes with the FFT. It commutes with detrending. It commutes with linear segment averaging. Orthogonal rotation preserves the squared norm at each frequency bin. Trace invariance is exact mathematics. It assumes exact arithmetic. The ASD of the time-domain magnitude <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span> is a third, distinct curve: rotation invariant as a time series, but spectrally different from <span class="math notranslate nohighlight">\(\sqrt{\mathrm{trace}}\)</span> because the magnitude is a nonlinear rectification. The independent segmented rFFT oracle, with its DC and Nyquist endpoint rule and linear segment mean, reproduces the GWexpy Welch PSDs to better than <span class="math notranslate nohighlight">\(10^{-9}\)</span> relative on every bin. That invariance assumes the same underlying vector motion in both settings. It assumes matched and ideally calibrated axes. It does not apply to arbitrary independent field records. The practical rule is to compare single-channel spectra only within a fixed stated orientation. Rotationally moved triaxial records should be compared through <span class="math notranslate nohighlight">\(\sqrt{P_1+P_2+P_3}\)</span>. Their full spectral matrices can be compared after transforming them to a common frame. A single selected sensor should not be used for that comparison. The ASD of <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span> should not be treated as the same quantity.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="case_finite_line_mass_gravity.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Finite Line-Mass Gravity: Signed Cancellation and the Infinite-Line Limit (Synthetic)</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="case_geophone_velocity_calibration.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Case Study: Geophone Velocity Recovery in a Finite Band</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup-fixture-ground-motion-rotation-and-welch-parameters">Setup: fixture ground motion, rotation, and Welch parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-axis-welch-psds-and-the-independent-rfft-density-oracle">1. Per-axis Welch PSDs and the independent rFFT density oracle</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-1-one-selected-sensor-channel-changes-under-rotation">2. Figure 1: one selected sensor channel changes under rotation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-sqrt-mathrm-trace-is-invariant-the-asd-of-mathbf-a-t-is-a-different-quantity">3. Figure 2: <span class="math notranslate nohighlight">\(\sqrt{\mathrm{trace}}\)</span> is invariant; the ASD of <span class="math notranslate nohighlight">\(|\mathbf{a}(t)|\)</span> is a different quantity</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/how-to/case-studies/case_triaxial_ground_motion.ipynb">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, GWexpy Developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
