@@ -87,6 +87,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Wave height and microseism bands with observing state <case_wave_microseism_status>`
 - {doc}`Weather station comparison on irregular grids <case_weather_station_irregular>`
 - {doc}`Notch detuning tradeoff: width versus witness retention <case_notch_detuning_tradeoff>`
+- {doc}`Finite line-mass gravity: signed cancellation and the infinite-line limit <case_finite_line_mass_gravity>`
 
 :::{note}
 Thumbnails are shown for the featured case studies above; the remaining
@@ -130,5 +131,6 @@ case_gamma_count_rate_difference
 case_wave_microseism_status
 case_weather_station_irregular
 case_notch_detuning_tradeoff
+case_finite_line_mass_gravity
 case_geophone_velocity_calibration
 ```

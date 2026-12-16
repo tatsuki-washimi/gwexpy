@@ -1,0 +1,87 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 00:50+0900\n"
+"PO-Revision-Date: 2026-12-16 00:50+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: GWexpy autonomy\n"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:0
+msgid "Finite Line-Mass Gravity: Signed Cancellation and the Infinite-Line Limit (Synthetic)"
+msgstr "有限線質量の重力: 符号付き相殺と無限線極限（合成）"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:0
+msgid "This synthetic case study evaluates the Newtonian gravitational acceleration of a test particle near a uniform finite line mass. The line density, distance, and segment lengths are invented fixture constants, chosen so every number below can be recomputed by hand from the stated formulas. The study makes no claim about any real cable, geological structure, or detector environment."
+msgstr "この合成ケーススタディでは、一様な有限線質量の近くにある試験粒子のニュートン重力加速度を評価します。線密度、距離、線分の長さは作ったフィクスチャ定数であり、以下のすべての数値は述べた公式から手計算で再現できます。本研究は実際のケーブル、地質構造、検出器環境に関する主張をするものではありません。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:0
+msgid "The physical point is sign discipline. Transverse contributions from every element of the line point the same way and add. Longitudinal contributions from opposite sides point in opposite directions and cancel on a symmetric line. Plotting absolute values alone hides that cancellation, so every component here is kept signed, and a one-sided line is used as a control that breaks the cancellation."
+msgstr "物理的な要点は符号の規律です。線のすべての要素からの横方向の寄与は同じ方向を向き加算されます。一方、線の反対側からの縦方向の寄与は逆方向を向き、対称な線では相殺します。絶対値だけをプロットするとこの相殺は隠れてしまうため、すべての成分は符号付きのまま保持し、相殺を壊す対照として一側線を使用します。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:1
+msgid "Setup: geometry, fixture constants, and closed forms"
+msgstr "準備: 幾何、フィクスチャ定数、閉形式"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:1
+msgid "The line lies on the $z$ axis from $z=-L$ to $z=+L$, where $L$ is the half-length. The test particle sits on the perpendicular ($x$) axis at transverse distance $b$ from the midpoint. The linear mass density is uniform, $\\lambda$ in kg/m. An element at $z$ contributes $G\\,\\lambda\\,dz\\,(b,0,-z)/(b^2+z^2)^{3/2}$ to the acceleration, in m/s$^2$."
+msgstr "線は半長を $L$ として $z=-L$ から $z=+L$ までの $z$ 軸上にあります。試験粒子は中点から横方向距離 $b$ の垂直（$x$）軸上にあります。線密度は一様で $\\lambda$ [kg/m] です。$z$ にある要素は加速度に $G\\,\\lambda\\,dz\\,(b,0,-z)/(b^2+z^2)^{3/2}$ [m/s$^2$] を寄与します。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:1
+msgid "Integrating analytically gives two components. The transverse component is $a_x = (2G\\lambda/b)\\, L/\\sqrt{b^2+L^2}$. The longitudinal component vanishes by symmetry, $a_z=0$. For a one-sided line occupying only $0\\le z\\le L$, the transverse component is half of the symmetric value and the longitudinal component is $a_z = G\\lambda\\,(1/\\sqrt{b^2+L^2}-1/b)$, which is negative and nonzero."
+msgstr "解析的に積分すると2つの成分が得られます。横方向成分は $a_x = (2G\\lambda/b)\\, L/\\sqrt{b^2+L^2}$ です。縦方向成分は対称性により消失します $a_z=0$。$0\\le z\\le L$ の範囲だけを占める一側線については、横方向成分は対称値の半分であり、縦方向成分は $a_z = G\\lambda\\,(1/\\sqrt{b^2+L^2}-1/b)$ で、負で非零です。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:1
+msgid "As $L\\to\\infty$ the transverse component tends to the infinite-line result $a_\\infty = 2G\\lambda/b$, reached in this fixture at the ratio $a_x/a_\\infty = L/\\sqrt{b^2+L^2}$. The fixture uses $\\lambda = 2$ kg/m and $b = 0.5$ m, so $a_\\infty = 5.34\\times10^{-10}$ m/s$^2$. The half-length is swept from 0.05 m to 10 m."
+msgstr "$L\\to\\infty$ の極限では横方向成分は無限線の結果 $a_\\infty = 2G\\lambda/b$ に近づきます。これは本フィクスチャでは比 $a_x/a_\\infty = L/\\sqrt{b^2+L^2}$ で表されます。フィクスチャは $\\lambda = 2$ kg/m、$b = 0.5$ m を用い、$a_\\infty = 5.34\\times10^{-10}$ m/s$^2$ です。半長は 0.05 m から 10 m まで掃引します。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:3
+msgid "1. Transverse acceleration versus half-length"
+msgstr "1. 半長に対する横方向加速度"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:3
+msgid "Figure 1 compares three curves on the same axes: the midpoint numerical sum (markers), the closed-form finite-line result (solid line), and the infinite-line limit (dashed horizontal line at $5.34\\times10^{-10}$ m/s$^2$). At a half-length of 0.05 m, one tenth of the transverse distance, the acceleration is only about $5.3\\times10^{-11}$ m/s$^2$, roughly 10% of the infinite-line value. At $L=b=0.5$ m it reaches $3.78\\times10^{-10}$ m/s$^2$ (71% of the limit), at $L=1$ m it is $4.78\\times10^{-10}$ m/s$^2$ (89%), and by $L=10$ m it is within 0.2% of the limit. The numerical markers sit on the analytic curve to plotting accuracy at every swept half-length, which separates the $L/\\sqrt{b^2+L^2}$ saturation shape from any discretisation artifact."
+msgstr "図1は同じ軸上に3本の曲線を比較します。中点数値和（マーカー）、閉形式の有限線の結果（実線）、無限線極限（$5.34\\times10^{-10}$ m/s$^2$ の破線水平線）です。半長 0.05 m（横方向距離の10分の1）では加速度は約 $5.3\\times10^{-11}$ m/s$^2$ で、無限線値の約10%です。$L=b=0.5$ m では $3.78\\times10^{-10}$ m/s$^2$（極限の71%）に達し、$L=1$ m では $4.78\\times10^{-10}$ m/s$^2$（89%）、$L=10$ m では極限の0.2%以内になります。掃引したすべての半長で数値マーカーは解析曲線上にプロットの精度で重なり、$L/\\sqrt{b^2+L^2}$ の飽和形状が離散化の人工物ではないことが分かります。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:5
+msgid "2. Signed longitudinal components: cancellation and the one-sided control"
+msgstr "2. 符号付き縦方向成分: 相殺と一側対照"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:5
+msgid "Figure 2 keeps the sign of every longitudinal contribution. The top panel splits the symmetric line at its midpoint: the left half ($-L\\le z\\le0$) pulls the test particle toward negative $z$ in source coordinates, giving a positive $a_z$ in the convention of the setup cell, while the right half gives the equal negative contribution. Their sum is zero at every swept half-length, to floating-point roundoff, because the segment centres are paired symmetrically. At $L=0.5$ m each side contributes about $7.8\\times10^{-11}$ m/s$^2$ in magnitude; by $L=5$ m each side reaches about $2.4\\times10^{-10}$ m/s$^2$ and is still growing, even though their sum remains zero. Cancellation is therefore not smallness of the individual terms."
+msgstr "図2はすべての縦方向の寄与の符号を保持します。上のパネルは対称線を中点で分割します。左半分（$-L\\le z\\le0$）は、準備セルで用いた規約では正の $a_z$ となる寄与を与え、右半分は等しい負の寄与を与えます。セグメント中心が対称に対になっているため、その和は掃引したすべての半長で浮動小数点の丸めの範囲でゼロです。$L=0.5$ m では各側が大きさ約 $7.8\\times10^{-11}$ m/s$^2$ を寄与し、$L=5$ m では各側が約 $2.4\\times10^{-10}$ m/s$^2$ に達してまだ増え続けますが、その和はゼロのままです。したがって相殺とは個々の項が小さいことではありません。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:5
+msgid "The bottom panel repeats the sum for the one-sided control occupying only $0\\le z\\le L$. With no opposite side to cancel it, the longitudinal acceleration is the analytic $G\\lambda(1/\\sqrt{b^2+L^2}-1/b)$: about $-7.8\\times10^{-11}$ m/s$^2$ at $L=0.5$ m and $-2.40\\times10^{-10}$ m/s$^2$ at $L=5$ m. The symmetric total stays on the zero axis in the same panel, so the contrast between the two curves is the cancellation itself."
+msgstr "下のパネルは $0\\le z\\le L$ の範囲だけを占める一側対照について同じ和を繰り返します。相殺する反対側がないため、縦方向加速度は解析式 $G\\lambda(1/\\sqrt{b^2+L^2}-1/b)$ となります。$L=0.5$ m で約 $-7.8\\times10^{-11}$ m/s$^2$、$L=5$ m で $-2.40\\times10^{-10}$ m/s$^2$ です。同じパネルで対称線の合計はゼロ軸上に留まるため、2本の曲線の対比そのものが相殺を示します。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:7
+msgid "3. Convergence under grid refinement"
+msgstr "3. 格子細分化による収束"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:7
+msgid "Figure 3 fixes $L=1$ m and $b=0.5$ m and measures the absolute error of the midpoint transverse sum against the closed form as the segment count doubles from 10 to 640. The error falls from about $3.8\\times10^{-13}$ m/s$^2$ at 10 segments to about $9\\times10^{-17}$ m/s$^2$ at 640 segments. On logarithmic axes the points follow a straight line of slope $-2$ (dashed reference), the expected second-order convergence of the midpoint rule for this smooth integrand, until the error approaches floating-point roundoff relative to the $4.78\\times10^{-10}$ m/s$^2$ signal. Refinement therefore confirms the analytic curve independently of the sweep in Figure 1: doubling the grid quarters the error rather than moving the result toward a different value."
+msgstr "図3は $L=1$ m、$b=0.5$ m を固定し、セグメント数を10から640まで倍増するにつれて中点横方向和の閉形式に対する絶対誤差を測ります。誤差は10セグメントでの約 $3.8\\times10^{-13}$ m/s$^2$ から640セグメントでの約 $9\\times10^{-17}$ m/s$^2$ まで減少します。対数軸上では点は傾き $-2$ の直線（破線の参照）に沿います。これはこの滑らかな被積分関数に対する中点則の期待される2次収束であり、誤差が $4.78\\times10^{-10}$ m/s$^2$ の信号に対する浮動小数点の丸めに近づくまで続きます。したがって細分化は図1の掃引とは独立に解析曲線を確認します。格子を倍増すると結果が別の値に向かうのではなく誤差が4分の1になるためです。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:9
+msgid "4. Independent checks: other units and rotated coordinates"
+msgstr "4. 独立チェック: 別の単位と回転座標"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:9
+msgid "The same fixture is recomputed below in centimetre-based units ($\\lambda$ in g/cm, $b$ and $L$ in cm) and converted back to SI; the result must agree with the SI computation to roundoff. The acceleration vector $(a_x, 0)$ of the symmetric line is also rotated by angles from $0^\\circ$ to $360^\\circ$ in the $x$--$z$ plane. Figure 4 shows the rotated components: each component oscillates and takes both signs, while the magnitude stays constant at its $L=1$ m value of $4.78\\times10^{-10}$ m/s$^2$. A sign or axis error in the longitudinal cancellation would rotate into a magnitude error here, because the symmetric vector has no longitudinal part to hide behind. The one-sided control, by contrast, keeps its nonzero $a_z$ under the same rotation."
+msgstr "同じフィクスチャをセンチメートル単位（$\\lambda$ は g/cm、$b$ と $L$ は cm）で再計算し、SIに変換して戻します。結果はSI計算と丸めの範囲で一致しなければなりません。対称線の加速度ベクトル $(a_x, 0)$ は $x$--$z$ 平面で $0^\\circ$ から $360^\\circ$ まで回転させます。図4は回転した成分を示します。各成分は振動して両符号を取りますが、その大きさは $L=1$ m での値 $4.78\\times10^{-10}$ m/s$^2$ のままで一定です。縦方向相殺における符号や軸の誤りはここでは大きさの誤りとして現れます。対称ベクトルには隠れることができる縦方向部分がないためです。一方、一側対照は同じ回転の下でも非零の $a_z$ を保持します。"
+
+#: ../../how-to/case-studies/case_finite_line_mass_gravity.ipynb:11
+msgid "In this synthetic fixture the finite-line result is governed by one ratio, $L/\\sqrt{b^2+L^2}$: at $L=b$ the transverse acceleration is 71% of the infinite-line limit, at $L=10b$ it is 99.5%, and the midpoint sum reproduces the closed form at every swept half-length with second-order convergence. The longitudinal story is the opposite. Each half of a symmetric line contributes a signed term as large as $2.4\\times10^{-10}$ m/s$^2$ at $L=5$ m, yet the two halves cancel exactly, while the one-sided control keeps its full analytic longitudinal acceleration. Keeping signs, units, and coordinates explicit is what separates that cancellation from a merely small residual. The numbers describe only this invented uniform line at the stated distance; they imply nothing about any real mass distribution."
+msgstr "この合成フィクスチャでは、有限線の結果は1つの比 $L/\\sqrt{b^2+L^2}$ で決まります。$L=b$ では横方向加速度は無限線極限の71%であり、$L=10b$ では99.5%であり、中点和は掃引したすべての半長で2次収束をもって閉形式を再現します。縦方向の物語は逆です。対称線の各半分は $L=5$ m で $2.4\\times10^{-10}$ m/s$^2$ に達する符号付き項を寄与しますが、2つの半分は正確に相殺し、一側対照は完全な解析的縦方向加速度を保持します。符号、単位、座標を明示的に保持することが、この相殺を単なる小さい残差と区別します。これらの数値は述べた距離でのこの発明した一様線についてのみを記述し、実際の質量分布について何を示唆するものでもありません。"
