@@ -198,6 +198,7 @@ class TestExternalHdf5Dataset:
             assert str(overridden.unit) == "s"
             assert overridden.name == "override"
             assert str(overridden.channel) == "X1:OVERRIDE"
+            assert overridden.value.dtype == data.dtype
             np.testing.assert_array_equal(overridden.value, data)
 
             # Neither read mutated the stored dataset.
