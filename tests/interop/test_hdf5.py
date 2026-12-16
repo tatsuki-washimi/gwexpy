@@ -133,3 +133,73 @@ class TestFromHdf5:
                 ts2 = from_hdf5(TimeSeries, h5f, "ch", t0=0.0, dt=2.0)
         assert ts2.t0.value == pytest.approx(0.0)
         assert ts2.dt.value == pytest.approx(2.0)
+
+
+class TestExternalHdf5Dataset:
+    def test_h5py_authored_dataset_via_from_hdf5_dataset(self, tmp_path):
+        # Authored directly with h5py, not via the GWexpy writer, so the
+        # reader is checked against an independent on-disk layout.
+        data = np.array([0.5, -1.25, 2.0, 3.75, -0.125, 42.0], dtype=np.float32)
+        t0 = 1234567892.0
+        dt = 0.25  # exact binary fraction; the GPS grid below is exact too
+        expected_times = t0 + dt * np.arange(data.size, dtype=np.float64)
+
+        fp = tmp_path / "external.h5"
+        path = "strain"
+        with h5py.File(fp, "w") as h5f:
+            dset = h5f.create_dataset(
+                path, data=data, chunks=(2,), compression="gzip", compression_opts=4
+            )
+            dset.attrs["t0"] = t0
+            dset.attrs["dt"] = dt
+            dset.attrs["unit"] = "m"
+            dset.attrs["name"] = "external"
+            dset.attrs["channel"] = "X1:EXT-CHAN"
+
+        # Read after closing via the public TimeSeries wrapper.
+        with h5py.File(fp, "r") as h5f:
+            original = h5f[path]
+            assert original.compression == "gzip"
+            assert original.chunks == (2,)
+            attrs_before = dict(original.attrs)
+            values_before = original[()]
+
+            ts = TimeSeries.from_hdf5_dataset(h5f, path)
+            assert ts.value.dtype == data.dtype
+            np.testing.assert_array_equal(ts.value, data)
+            assert ts.t0.value == t0
+            assert ts.dt.value == dt
+            np.testing.assert_array_equal(ts.times.value, expected_times)
+            assert str(ts.unit) == "m"
+            assert ts.name == "external"
+            assert str(ts.channel) == "X1:EXT-CHAN"
+
+            # Explicit arguments take priority over stored attributes,
+            # even when they contradict them.
+            override_t0 = t0 + 100.0
+            override_dt = 0.5
+            expected_override_times = override_t0 + override_dt * np.arange(
+                data.size, dtype=np.float64
+            )
+            overridden = TimeSeries.from_hdf5_dataset(
+                h5f,
+                path,
+                unit="s",
+                name="override",
+                channel="X1:OVERRIDE",
+                t0=override_t0,
+                dt=override_dt,
+            )
+            assert overridden.t0.value == override_t0
+            assert overridden.dt.value == override_dt
+            np.testing.assert_array_equal(
+                overridden.times.value, expected_override_times
+            )
+            assert str(overridden.unit) == "s"
+            assert overridden.name == "override"
+            assert str(overridden.channel) == "X1:OVERRIDE"
+            np.testing.assert_array_equal(overridden.value, data)
+
+            # Neither read mutated the stored dataset.
+            assert dict(original.attrs) == attrs_before
+            np.testing.assert_array_equal(original[()], values_before)
