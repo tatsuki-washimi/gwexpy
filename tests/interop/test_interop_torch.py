@@ -203,7 +203,7 @@ def _ndarray_subclass():
 def test_implicit_meta_device_uses_legacy_fallback(scope, monkeypatch):
     source = np.arange(4, dtype=np.float64)
     calls = _record_array_extraction(monkeypatch)
-    previous = torch.get_default_device()
+    previous_context = getattr(torch._GLOBAL_DEVICE_CONTEXT, "device_context", None)
 
     try:
         if scope == "scoped":
@@ -213,7 +213,8 @@ def test_implicit_meta_device_uses_legacy_fallback(scope, monkeypatch):
             torch.set_default_device("meta")
             result = to_torch(source, copy=True)
     finally:
-        torch.set_default_device(previous)
+        previous_device = None if previous_context is None else previous_context.device
+        torch.set_default_device(previous_device)
 
     assert calls == [True]
     assert result.device.type == "meta"
@@ -296,11 +297,22 @@ def test_copy_true_direct_path_forwards_dtype_and_gradient_options():
 
 def test_copy_false_readonly_keeps_legacy_warning_and_sharing():
     source = _readonly_array()
+    previous_warn_always = torch.is_warn_always_enabled()
 
-    with pytest.warns(UserWarning, match="NumPy array is not writable"):
-        result = to_torch(source, copy=False)
+    try:
+        torch.set_warn_always(False)
+        with pytest.warns(UserWarning, match="NumPy array is not writable"):
+            to_torch(source, copy=False)
+
+        # PyTorch's NumPy warning is once-only unless warn_always is enabled.
+        torch.set_warn_always(True)
+        with pytest.warns(UserWarning, match="NumPy array is not writable"):
+            result = to_torch(source, copy=False)
+    finally:
+        torch.set_warn_always(previous_warn_always)
 
     assert result.data_ptr() == source.__array_interface__["data"][0]
+    assert torch.is_warn_always_enabled() is previous_warn_always
 
 
 def test_copy_true_negative_stride_keeps_legacy_values_and_contiguous_output(
@@ -338,3 +350,84 @@ def test_fallback_errors_match_legacy_conversion(source_factory):
         to_torch(source, device="cpu", copy=True)
 
     assert str(actual.value) == str(baseline.value)
+
+
+def test_truthy_copy_object_keeps_legacy_evaluation_order(monkeypatch):
+    class CopyFlag:
+        def __init__(self):
+            self.calls = []
+
+        def __bool__(self):
+            self.calls.append(len(self.calls) + 1)
+            return len(self.calls) == 1
+
+    source = np.arange(4, dtype=np.float64)
+    copy_flag = CopyFlag()
+    calls = _record_array_extraction(monkeypatch)
+
+    result = to_torch(source, device="cpu", copy=copy_flag)
+
+    assert copy_flag.calls == [1, 2]
+    assert calls == [copy_flag]
+    assert result.device.type == "cpu"
+    np.testing.assert_array_equal(result.numpy(), source)
+
+
+@pytest.mark.parametrize("dispatch_key", ["PreDispatch", "PythonDispatcher"])
+def test_dispatcher_hooks_see_legacy_staging_not_caller_storage(
+    dispatch_key, monkeypatch
+):
+    from torch._dispatch.python import enable_python_dispatcher
+    from torch._subclasses.schema_check_mode import SchemaCheckMode
+    from torch.overrides import _get_current_function_mode
+    from torch.utils._python_dispatch import _get_current_dispatch_mode
+
+    class StopAtLiftFresh(RuntimeError):
+        pass
+
+    source = np.arange(16, dtype=np.float64)
+    caller_pointer = source.__array_interface__["data"][0]
+    stage_pointers = []
+    original = interop_base.to_plain_array
+
+    def record_staging(data, copy=False):
+        result = original(data, copy=copy)
+        if copy:
+            stage_pointers.append(result.__array_interface__["data"][0])
+        return result
+
+    monkeypatch.setattr(interop_base, "to_plain_array", record_staging)
+    hook_pointers = []
+    library = torch.library.Library("aten", "IMPL", dispatch_key)
+
+    def intercept_lift_fresh(tensor):
+        hook_pointers.append(tensor.data_ptr())
+        raise StopAtLiftFresh
+
+    library.impl("lift_fresh", intercept_lift_fresh)
+
+    if dispatch_key == "PreDispatch":
+        mode = SchemaCheckMode()
+        mode._dispatch_key = torch._C.DispatchKey.PreDispatch
+
+        def invoke():
+            with mode:
+                assert _get_current_dispatch_mode() is None
+                assert _get_current_function_mode() is None
+                to_torch(source, device="cpu", copy=True)
+
+    else:
+
+        def invoke():
+            with enable_python_dispatcher():
+                assert _get_current_dispatch_mode() is None
+                assert _get_current_function_mode() is None
+                to_torch(source, device="cpu", copy=True)
+
+    with pytest.raises(StopAtLiftFresh):
+        invoke()
+
+    assert len(stage_pointers) == 1
+    assert hook_pointers == stage_pointers
+    assert hook_pointers[0] != caller_pointer
+    del library

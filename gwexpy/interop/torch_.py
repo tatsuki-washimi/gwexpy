@@ -36,16 +36,42 @@ _DIRECT_COPY_DTYPES = frozenset(
 )
 
 
-def _torch_modes_are_inactive() -> bool:
+def _torch_modes_are_inactive(torch: Any) -> bool:
     """Return False when PyTorch mode state cannot be checked safely."""
     try:
-        from torch.overrides import _get_current_function_mode
-        from torch.utils._python_dispatch import _get_current_dispatch_mode
-
-        return (
-            _get_current_function_mode() is None
-            and _get_current_dispatch_mode() is None
+        from torch._ops import (
+            _get_current_dispatch_mode_pre_dispatch,
+            _len_torch_dispatch_stack_pre_dispatch,
+            mode_stack_state_for_pre_dispatch,
         )
+        from torch.overrides import (
+            _get_current_function_mode,
+            _get_current_function_mode_stack,
+        )
+        from torch.utils._python_dispatch import (
+            _get_current_dispatch_mode,
+            _get_current_dispatch_mode_stack,
+        )
+
+        pre_dispatch_state = mode_stack_state_for_pre_dispatch()
+        if (
+            _get_current_function_mode() is not None
+            or _get_current_function_mode_stack()
+            or _get_current_dispatch_mode() is not None
+            or _get_current_dispatch_mode_stack()
+            or _get_current_dispatch_mode_pre_dispatch() is not None
+            or _len_torch_dispatch_stack_pre_dispatch() != 0
+            or pre_dispatch_state.count() != 0
+        ):
+            return False
+
+        dispatch_key = torch._C.DispatchKey
+        for key in (dispatch_key.PreDispatch, dispatch_key.PythonDispatcher):
+            if torch._C._dispatch_tls_is_dispatch_key_included(
+                key
+            ) or torch._C._dispatch_tls_is_dispatch_key_excluded(key):
+                return False
+        return True
     except Exception:
         return False
 
@@ -61,7 +87,7 @@ def _can_direct_cpu_copy(torch: Any, series: Any, device: Any) -> bool:
             explicit_cpu = device.type == "cpu" and device.index is None
         else:
             explicit_cpu = False
-        if not explicit_cpu or not _torch_modes_are_inactive():
+        if not explicit_cpu or not _torch_modes_are_inactive(torch):
             return False
 
         dtype = series.dtype
@@ -115,22 +141,18 @@ def to_torch(
 
     """
     torch = require_optional("torch")
-    if copy:
-        if _can_direct_cpu_copy(torch, series, device):
-            tensor = torch.tensor(
-                series, device=device, dtype=dtype, requires_grad=requires_grad
-            )
-        else:
-            from .base import to_plain_array
-
-            data = to_plain_array(series, copy=copy)
-            tensor = torch.tensor(
-                data, device=device, dtype=dtype, requires_grad=requires_grad
-            )
+    if copy is True and _can_direct_cpu_copy(torch, series, device):
+        data = series
     else:
         from .base import to_plain_array
 
         data = to_plain_array(series, copy=copy)
+
+    if copy:
+        tensor = torch.tensor(
+            data, device=device, dtype=dtype, requires_grad=requires_grad
+        )
+    else:
         tensor = torch.as_tensor(data, device=device, dtype=dtype)
         if requires_grad:
             tensor.requires_grad_(True)
