@@ -9,16 +9,26 @@ The files are organized with prefixes to distinguish between basic feature intro
 | Location | Purpose | Audience |
 | --- | --- | --- |
 | `examples/` **(here)** | Legacy notebooks, local runnable examples, and incubation material for future public docs. | Contributors and users exploring unpublished or in-progress examples |
-| `docs/web/*/user_guide/tutorials/` | Canonical notebook sources for the published Sphinx site. | Users reading or downloading the public documentation notebooks |
+| `docs_redesign/` | Canonical notebook sources for the published Sphinx site (introductions under `tutorials/`, case studies under `how-to/case-studies/`). | Users reading or downloading the public documentation notebooks |
+| `docs/web/` | Legacy input for older tutorial generators and historical release evidence; not built or published as a second site. Deployed old `/docs/web/` URLs are redirect stubs. | Historical reference only |
 
-Public notebook pages are maintained from `docs/web/{en,ja}/user_guide/tutorials/`.
-If a notebook exists in both `examples/` and `docs/web/.../tutorials/`, the public-docs copy is authoritative for published content.
-Use `examples/` as a staging area for notebooks that may later be promoted into the published tutorial or case-study set.
+Public notebook pages are prepared from the single `docs_redesign/` source tree by
+`scripts/prepare_public_docs.py` and built in both languages by
+`.github/workflows/docs-pages-isolated.yml`. The Japanese pages are generated from the
+same English sources through the gettext catalogs under `docs_redesign/locales/ja/`,
+not from a separate Japanese notebook tree.
+If a notebook exists in both `examples/` and `docs_redesign/`, the public-docs copy is
+authoritative for published content.
+Use `examples/` as a staging area for notebooks that may later be promoted into the
+published tutorial or case-study set.
 
 Generated outputs should not be committed here. In particular,
 `advanced-methods/tutorial_Bruco.ipynb` may create
-`advanced-methods/bruco_report/` via `generate_report(...)`; the published
-copies live under `docs/web/*/user_guide/tutorials/bruco_report/`.
+`advanced-methods/bruco_report/` via `generate_report(...)`; keep such outputs local.
+The published BruCo notebook (`docs_redesign/how-to/coupling/advanced_bruco.ipynb`) is
+executed during the docs build with outputs kept out of the repository; the committed
+`docs/web/*/user_guide/tutorials/bruco_report/` files are legacy material, not published
+site content.
 
 ## 1. Feature Introductions (`basic-new-methods/intro_*.ipynb`)
 
