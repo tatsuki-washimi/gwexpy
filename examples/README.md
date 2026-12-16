@@ -14,8 +14,8 @@ The files are organized with prefixes to distinguish between basic feature intro
 
 Public notebook pages are prepared from the single `docs_redesign/` source tree by
 `scripts/prepare_public_docs.py` and built in both languages by
-`.github/workflows/docs-pages-isolated.yml`. Japanese pages use gettext catalogs
-alongside the English sources under `docs_redesign/locales/ja/`.
+`.github/workflows/docs-pages-isolated.yml`. Japanese pages are built from the same
+English sources using gettext catalogs under `docs_redesign/locales/ja/`.
 If a notebook exists in both `examples/` and `docs_redesign/`, the public-docs copy is
 authoritative for published content.
 Use `examples/` as a staging area for notebooks that may later be promoted into the
