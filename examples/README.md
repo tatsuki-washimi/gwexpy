@@ -8,15 +8,14 @@ The files are organized with prefixes to distinguish between basic feature intro
 
 | Location | Purpose | Audience |
 | --- | --- | --- |
-| `examples/` **(here)** | Legacy notebooks, local runnable examples, and incubation material for future public docs. | Contributors and users exploring unpublished or in-progress examples |
-| `docs_redesign/` | Canonical notebook sources for the published Sphinx site (introductions under `tutorials/`, case studies under `how-to/case-studies/`). | Users reading or downloading the public documentation notebooks |
-| `docs/web/` | Legacy input for older tutorial generators and historical release evidence; not built or published as a second site. Selected legacy URLs have redirect stubs generated from the explicit map in `scripts/generate_docs_redirect_stubs.py`. | Historical reference only |
+| `examples/` **(here)** | Legacy notebooks, local runnable examples, and candidate notebooks for future public docs. | Contributors and users exploring unpublished or in-progress examples |
+| [`docs_redesign/`](../docs_redesign/) | Canonical notebook sources for the published Sphinx site (introductions under `tutorials/`, case studies under `how-to/case-studies/`). | Users reading or downloading the public documentation notebooks |
+| `docs/web/` | Legacy tree retained for older generators and historical evidence. Selected old URLs redirect to the published site. | Historical reference |
 
 Public notebook pages are prepared from the single `docs_redesign/` source tree by
 `scripts/prepare_public_docs.py` and built in both languages by
-`.github/workflows/docs-pages-isolated.yml`. The Japanese pages are generated from the
-same English sources through the gettext catalogs under `docs_redesign/locales/ja/`,
-not from a separate Japanese notebook tree.
+`.github/workflows/docs-pages-isolated.yml`. Japanese pages use gettext catalogs
+alongside the English sources under `docs_redesign/locales/ja/`.
 If a notebook exists in both `examples/` and `docs_redesign/`, the public-docs copy is
 authoritative for published content.
 Use `examples/` as a staging area for notebooks that may later be promoted into the
@@ -49,7 +48,7 @@ These notebooks focus on introducing specific classes and methods within the `gw
 
 These notebooks demonstrate how to combine multiple `gwexpy` features to solve practical data analysis problems.
 
-Current published guides for these cases are in [`docs_redesign/how-to/case-studies/`](../docs_redesign/how-to/case-studies/): [active damping](../docs_redesign/how-to/case-studies/case_active_damping.ipynb), [noise budget](../docs_redesign/how-to/case-studies/case_noise_budget.ipynb), and [transfer function](../docs_redesign/how-to/case-studies/case_transfer_function.ipynb).
+Published guides are available for [active damping](../docs_redesign/how-to/case-studies/case_active_damping.ipynb), [noise budget](../docs_redesign/how-to/case-studies/case_noise_budget.ipynb), and [transfer function](../docs_redesign/how-to/case-studies/case_transfer_function.ipynb).
 
 - **[case_signal_extraction.ipynb](case-studies/case_signal_extraction.ipynb)**: Extracting a weak tone from synthetic white noise using spectral analysis and bandpass filtering.
 - **[case_trend_analysis.ipynb](case-studies/case_trend_analysis.ipynb)**: Monitoring long-term stability and detecting impulsive glitches.
