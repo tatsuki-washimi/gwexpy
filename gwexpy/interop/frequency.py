@@ -192,7 +192,9 @@ def from_hdf5_frequencyseries(
         Quantity or assigns units to numeric values; a missing or empty string
         leaves Quantity units intact and uses the constructor default for
         numeric values. A falsey non-string ``frequency_unit`` is rejected
-        only when an explicit axis is supplied.
+        only when an explicit axis is supplied. Fixed-width HDF5 byte strings
+        are decoded as UTF-8; an empty byte string uses the default-unit
+        behavior of an empty Python string.
 
     """
     require_optional("h5py")
@@ -210,14 +212,13 @@ def from_hdf5_frequencyseries(
             f"{sorted(stored_axis_attrs)}"
         )
     external_axis = frequencies is not None
-    if external_axis and not isinstance(freq_unit, str):
-        try:
-            has_frequency_unit = bool(freq_unit)
-        except (TypeError, ValueError):
-            raise ValueError(
-                "frequency_unit must be a string when an explicit axis is supplied"
-            ) from None
-        if not has_frequency_unit:
+    if external_axis:
+        if isinstance(freq_unit, (bytes, np.bytes_)):
+            try:
+                freq_unit = freq_unit.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError("frequency_unit bytes must be valid UTF-8") from exc
+        elif not isinstance(freq_unit, str):
             raise ValueError(
                 "frequency_unit must be a string when an explicit axis is supplied"
             )
@@ -231,9 +232,10 @@ def from_hdf5_frequencyseries(
 
         if freq_unit:
             parsed_frequency_unit = u.Unit(freq_unit)
-        if (
-            parsed_frequency_unit is not None
-            and not parsed_frequency_unit.is_equivalent(u.Hz)
+        if parsed_frequency_unit is not None and not (
+            parsed_frequency_unit.is_equivalent(u.Hz, equivalencies=None)
+            if external_axis
+            else parsed_frequency_unit.is_equivalent(u.Hz)
         ):
             raise u.UnitConversionError(
                 "HDF5 frequency_unit must have frequency dimensions "
@@ -244,12 +246,12 @@ def from_hdf5_frequencyseries(
         if np.ndim(freqs) != 1:
             raise ValueError("frequencies must be one-dimensional")
         if isinstance(freqs, u.Quantity):
-            if not freqs.unit.is_equivalent(u.Hz):
+            if not freqs.unit.is_equivalent(u.Hz, equivalencies=None):
                 raise u.UnitConversionError(
                     "Explicit frequencies must have units compatible with Hz"
                 )
             if parsed_frequency_unit is not None:
-                freqs = freqs.to(parsed_frequency_unit)
+                freqs = freqs.to(parsed_frequency_unit, equivalencies=None)
         elif parsed_frequency_unit is not None:
             freqs = np.asarray(freqs) * parsed_frequency_unit
     elif freqs is not None and parsed_frequency_unit is not None:

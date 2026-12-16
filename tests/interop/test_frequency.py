@@ -358,6 +358,68 @@ class TestHdf5FrequencySeries:
             legacy = FrequencySeries.from_hdf5_dataset(h5f, "falsey_non_string_unit")
             np.testing.assert_array_equal(legacy.frequencies.value, [0.0, 1.0, 2.0])
 
+    def test_explicit_axis_units_under_spectral_equivalencies_and_fixed_bytes(
+        self, tmp_path
+    ):
+        h5py = pytest.importorskip("h5py")
+        fp = tmp_path / "explicit_axis_unit_encodings.h5"
+        with h5py.File(fp, "w") as h5f:
+            for key in (
+                "quantity_without_unit",
+                "stored_length_unit",
+                "empty_bytes_unit",
+                "khz_bytes_unit",
+                "numeric_unit",
+                "boolean_unit",
+                "empty_array_unit",
+            ):
+                h5f.create_dataset(key, data=np.array([1, 2, 3]))
+            h5f["stored_length_unit"].attrs["frequency_unit"] = "m"
+            h5f["empty_bytes_unit"].attrs.create(
+                "frequency_unit", np.bytes_(b""), dtype="S1"
+            )
+            h5f["khz_bytes_unit"].attrs.create(
+                "frequency_unit", np.bytes_(b"kHz"), dtype="S3"
+            )
+            h5f["numeric_unit"].attrs["frequency_unit"] = 0
+            h5f["boolean_unit"].attrs["frequency_unit"] = False
+            h5f["empty_array_unit"].attrs["frequency_unit"] = np.array([], dtype="i4")
+
+        with h5py.File(fp, "r") as h5f:
+            readers = (
+                lambda key, axis: FrequencySeries.from_hdf5_dataset(
+                    h5f, key, frequencies=axis
+                ),
+                lambda key, axis: from_hdf5_frequencyseries(
+                    FrequencySeries, h5f, key, frequencies=axis
+                ),
+            )
+            with u.set_enabled_equivalencies(u.spectral()):
+                for read in readers:
+                    with pytest.raises(
+                        u.UnitConversionError, match="compatible with Hz"
+                    ):
+                        read("quantity_without_unit", np.array([1.0, 2.0, 3.0]) * u.m)
+                    with pytest.raises(
+                        u.UnitConversionError, match="frequency dimensions"
+                    ):
+                        read("stored_length_unit", [1.0, 2.0, 3.0])
+
+            for read in readers:
+                default_unit = read("empty_bytes_unit", [1.0, 2.0, 3.0])
+                assert default_unit.frequencies.unit == u.Hz
+                np.testing.assert_array_equal(default_unit.frequencies.value, [1, 2, 3])
+
+                converted = read("khz_bytes_unit", [1.0, 2.0, 3.0])
+                assert converted.frequencies.unit == u.kHz
+                np.testing.assert_array_equal(converted.frequencies.value, [1, 2, 3])
+
+                for malformed in ("numeric_unit", "boolean_unit", "empty_array_unit"):
+                    with pytest.raises(
+                        ValueError, match="frequency_unit must be a string"
+                    ):
+                        read(malformed, [1.0, 2.0, 3.0])
+
     def test_roundtrip(self, tmp_path):
         h5py = pytest.importorskip("h5py")
         fs = _make_fs()

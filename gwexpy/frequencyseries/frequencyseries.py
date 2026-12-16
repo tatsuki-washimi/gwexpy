@@ -822,8 +822,9 @@ class FrequencySeries(
             to numeric values. A missing or empty string keeps Quantity units
             and gives numeric values the constructor's default frequency unit.
             A falsey non-string ``frequency_unit`` raises `ValueError` on this
-            explicit-axis path. The axis must be one-dimensional and match the
-            data length.
+            explicit-axis path. Fixed-width HDF5 byte strings are decoded as
+            UTF-8; empty bytes use the same default-unit behavior as an empty
+            string. The axis must be one-dimensional and match the data length.
 
         """
         from gwexpy.interop import from_hdf5_frequencyseries
