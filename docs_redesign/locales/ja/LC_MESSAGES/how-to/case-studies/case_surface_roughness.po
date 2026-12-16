@@ -38,8 +38,8 @@ msgid "Reference line, height distributions, and metrics"
 msgstr "基準線、高さ分布、指標"
 
 #: ../../how-to/case-studies/case_surface_roughness.ipynb
-msgid "Ra is the arithmetic mean of absolute deviations from the reference mean line; Rq is their root-mean-square. The 99th percentile of absolute deviations is included as a tail summary: unlike a maximum, it is less sensitive to one isolated sample while still describing the upper tail. These are finite-window statistics for this synthetic grid, not a standards-compliant measurement."
-msgstr "Raは基準平均線からの偏差の絶対値の算術平均、Rqはその二乗平均平方根です。裾の要約には絶対偏差の99パーセンタイルを使います。最大値と異なり単独サンプルの影響を受けにくく、分布の上側を表せます。これらはこの人工格子の有限窓統計であり、規格に準拠した測定値ではありません。"
+msgid "Ra is the arithmetic mean of absolute deviations from the reference mean line. Rq is their root-mean-square. We define p99 as the 99th percentile of absolute deviations from the reference mean line. This tail summary describes upper-tail height with limited sensitivity to a single sample. These are finite-window statistics for this synthetic grid. They do not make a standards-compliant measurement claim."
+msgstr "Raは基準平均線からの絶対偏差の算術平均です。Rqはその二乗平均平方根です。p99は基準平均線からの絶対偏差の99パーセンタイルと定義します。この裾の要約値は単一サンプルの影響を抑えながら上側の高さを示します。これらは人工格子の有限窓統計です。規格準拠の測定値を示すものではありません。"
 
 #: ../../how-to/case-studies/case_surface_roughness.ipynb
 msgid "Independent NumPy checks"
@@ -54,16 +54,16 @@ msgid "Profile comparison"
 msgstr "プロファイルの比較"
 
 #: ../../how-to/case-studies/case_surface_roughness.ipynb
-msgid "The upper panel shows the same finite evaluation window for both profiles. The lower panel isolates their height deviations from their own reference mean lines; the control overlaps the smooth trace exactly."
-msgstr "上段は両プロファイルの同じ有限評価窓を示します。下段はそれぞれの基準平均線からの高さ偏差を示し、対照は平滑プロファイルに完全に重なります。"
+msgid "Only the smooth and scratched traces appear here. We omit the no-scratch control because it exactly matches the smooth samples."
+msgstr "図には平滑と傷ありの2本だけを描きます。無傷対照は平滑サンプルと完全一致するため省略します。"
 
 #: ../../how-to/case-studies/case_surface_roughness.ipynb
 msgid "Distribution and finite-window summaries"
 msgstr "分布と有限窓の要約値"
 
 #: ../../how-to/case-studies/case_surface_roughness.ipynb
-msgid "Both histograms use equal-width bins over the displayed height range. The summary panel reports Ra, Rq, and the absolute-height 99th percentile in µm for the same 8,001 samples."
-msgstr "両ヒストグラムでは表示範囲を等幅のビンに分けます。要約図には同じ8,001サンプルから計算したRa、Rq、絶対高さ偏差の99パーセンタイルをµm単位で示します。"
+msgid "The plot shows the central range from −1 to 1 µm. Each density divides its bin count by all 8,001 evaluation samples and the bin width. Its integral equals the fraction inside the displayed range. The code reports the fraction outside that range. We define p99 as the 99th percentile of absolute deviations from the reference mean line. The summary panel reports Ra, Rq, and p99 in µm."
+msgstr "図には−1〜1 µmの中央範囲を示します。各密度はビンの件数を全8,001評価サンプル数とビン幅で割って求めます。積分値は表示範囲内の割合に一致します。コードは範囲外の割合も出力します。p99は基準平均線からの絶対偏差の99パーセンタイルと定義します。要約図にはRa、Rq、p99をµm単位で示します。"
 
 #: ../../how-to/case-studies/case_surface_roughness.ipynb
 msgid "Scope and limitations"

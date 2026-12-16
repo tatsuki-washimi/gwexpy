@@ -115,6 +115,7 @@ case_segment_analysis
 case_physics_validation
 case_arima_burst_search
 case_signal_extraction
+case_surface_roughness
 case_noise_budget
 case_lockin_detection
 case_wiener_filter
