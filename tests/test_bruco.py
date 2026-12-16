@@ -1,12 +1,15 @@
 import os
 import time
+from concurrent.futures import Future
+from concurrent.futures.process import BrokenProcessPool
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 from astropy import units as u
 from gwpy.timeseries import TimeSeries, TimeSeriesDict
 
-from gwexpy.analysis.bruco import Bruco, BrucoResult
+from gwexpy.analysis.bruco import Bruco, BrucoResult, _ComputePoolState
 
 
 # モックデータの生成ヘルパー
@@ -99,8 +102,122 @@ class TestBruco:
         assert "H1:AUX2" in result.top_channels[max_idx]
 
     def test_process_batch_error_handling(self):
-        # バッチ処理中にエラーが発生しても全体が止まらないかテスト
-        pass  # 時間があれば実装
+        class FakeExecutor:
+            def __init__(self, outcomes):
+                self.outcomes = iter(outcomes)
+                self.shutdown_calls = []
+
+            def submit(self, *args):
+                return next(self.outcomes)
+
+            def shutdown(self, wait=True):
+                self.shutdown_calls.append(wait)
+
+        def completed(value=None, error=None):
+            future = Future()
+            if error is not None:
+                future.set_exception(error)
+            else:
+                future.set_result(value)
+            return future
+
+        first_good = completed([("A", np.array([0.5]))])
+        broken = completed(error=BrokenProcessPool("worker exited"))
+        later_good = completed([("B", np.array([0.75]))])
+        first_executor = FakeExecutor([first_good, broken])
+        second_executor = FakeExecutor([later_good])
+        executors = iter([first_executor, second_executor])
+        bruco = Bruco("TARGET", [])
+        pool_state = _ComputePoolState(2)
+
+        with (
+            patch(
+                "gwexpy.analysis.bruco.ProcessPoolExecutor",
+                side_effect=lambda **_: next(executors),
+            ),
+            patch(
+                "gwexpy.analysis.bruco.as_completed",
+                side_effect=lambda futures: futures,
+            ),
+        ):
+            try:
+                first = bruco._process_batch(
+                    object(),
+                    {"A": object(), "B": object()},
+                    1,
+                    0,
+                    2,
+                    np.array([0]),
+                    pool_state,
+                )
+                second = bruco._process_batch(
+                    object(), {"C": object()}, 1, 0, 2, np.array([0]), pool_state
+                )
+            finally:
+                pool_state.close()
+
+        assert first[0][0] == "A"
+        np.testing.assert_array_equal(first[0][1], [0.5])
+        assert second[0][0] == "B"
+        np.testing.assert_array_equal(second[0][1], [0.75])
+        assert first_executor.shutdown_calls == [True]
+        assert second_executor.shutdown_calls == [True]
+
+    def test_process_batch_is_lazy_for_empty_and_serial_inputs(self):
+        bruco = Bruco("TARGET", [])
+        pool_state = _ComputePoolState(2)
+        with patch("gwexpy.analysis.bruco.ProcessPoolExecutor") as executor:
+            assert (
+                bruco._process_batch(object(), {}, 1, 0, 2, np.array([0]), pool_state)
+                == []
+            )
+            with patch.object(
+                bruco,
+                "_calculate_batch_coherence_fast",
+                return_value=[("A", np.array([1]))],
+            ) as calculate:
+                result = bruco._process_batch(
+                    object(), {"A": object()}, 1, 0, 1, np.array([0]), pool_state
+                )
+            assert result[0][0] == "A"
+            calculate.assert_called_once()
+            executor.assert_not_called()
+
+    def test_process_batch_submit_failure_propagates_and_shuts_down(self):
+        class FailingExecutor:
+            instance = None
+
+            def __init__(self, **kwargs):
+                self.shutdown_calls = []
+                self.submit_calls = 0
+                type(self).instance = self
+
+            def submit(self, *args):
+                self.submit_calls += 1
+                if self.submit_calls == 1:
+                    return Future()
+                raise BrokenProcessPool("submit failed")
+
+            def shutdown(self, wait=True):
+                self.shutdown_calls.append(wait)
+
+        bruco = Bruco("TARGET", [])
+        pool_state = _ComputePoolState(2)
+        with patch("gwexpy.analysis.bruco.ProcessPoolExecutor", FailingExecutor):
+            with pytest.raises(BrokenProcessPool, match="submit failed"):
+                bruco._process_batch(
+                    object(),
+                    {"A": object(), "B": object()},
+                    1,
+                    0,
+                    2,
+                    np.array([0]),
+                    pool_state,
+                )
+            pool_state.close()
+        assert pool_state.executor is None
+        assert FailingExecutor.instance.submit_calls == 2
+        assert FailingExecutor.instance.shutdown_calls == [True]
 
     def test_resampling_logic(self):
         # サンプリングレートが異なる場合のロジックテスト
