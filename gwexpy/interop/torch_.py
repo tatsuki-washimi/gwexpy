@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Optional, TypeVar, Union
 
+import numpy as np
+
 from ._optional import require_optional
 
 if TYPE_CHECKING:
@@ -14,6 +16,74 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="TimeSeries")
 
 __all__ = ["to_torch", "from_torch"]
+
+
+_DIRECT_COPY_DTYPES = frozenset(
+    np.dtype(dtype)
+    for dtype in (
+        np.float16,
+        np.float32,
+        np.float64,
+        np.complex64,
+        np.complex128,
+        np.int8,
+        np.int16,
+        np.int32,
+        np.int64,
+        np.uint8,
+        np.bool_,
+    )
+)
+
+
+def _torch_modes_are_inactive() -> bool:
+    """Return False when PyTorch mode state cannot be checked safely."""
+    try:
+        from torch.overrides import _get_current_function_mode
+        from torch.utils._python_dispatch import _get_current_dispatch_mode
+
+        return (
+            _get_current_function_mode() is None
+            and _get_current_dispatch_mode() is None
+        )
+    except Exception:
+        return False
+
+
+def _can_direct_cpu_copy(torch: Any, series: Any, device: Any) -> bool:
+    """Check the narrow case where torch.tensor can copy the source directly."""
+    try:
+        if type(series) is not np.ndarray:
+            return False
+        if type(device) is str:
+            explicit_cpu = device == "cpu"
+        elif isinstance(device, torch.device):
+            explicit_cpu = device.type == "cpu" and device.index is None
+        else:
+            explicit_cpu = False
+        if not explicit_cpu or not _torch_modes_are_inactive():
+            return False
+
+        dtype = series.dtype
+        if (
+            series.size == 0
+            or not series.flags.writeable
+            or not series.flags.aligned
+            or not series.flags.c_contiguous
+            or not dtype.isnative
+            or dtype.metadata is not None
+            or dtype not in _DIRECT_COPY_DTYPES
+        ):
+            return False
+
+        expected_strides = []
+        stride = dtype.itemsize
+        for dimension in reversed(series.shape):
+            expected_strides.append(stride)
+            stride *= dimension
+        return series.strides == tuple(reversed(expected_strides))
+    except Exception:
+        return False
 
 
 def to_torch(
@@ -45,16 +115,22 @@ def to_torch(
 
     """
     torch = require_optional("torch")
-
-    from .base import to_plain_array
-
-    data = to_plain_array(series, copy=copy)
-
     if copy:
-        tensor = torch.tensor(
-            data, device=device, dtype=dtype, requires_grad=requires_grad
-        )
+        if _can_direct_cpu_copy(torch, series, device):
+            tensor = torch.tensor(
+                series, device=device, dtype=dtype, requires_grad=requires_grad
+            )
+        else:
+            from .base import to_plain_array
+
+            data = to_plain_array(series, copy=copy)
+            tensor = torch.tensor(
+                data, device=device, dtype=dtype, requires_grad=requires_grad
+            )
     else:
+        from .base import to_plain_array
+
+        data = to_plain_array(series, copy=copy)
         tensor = torch.as_tensor(data, device=device, dtype=dtype)
         if requires_grad:
             tensor.requires_grad_(True)
