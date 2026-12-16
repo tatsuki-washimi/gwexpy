@@ -83,6 +83,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Environmental spectral statistics: PSD percentiles by wind condition <case_environmental_spectral_statistics>`
 - {doc}`RT60 from a synthetic impulse response: backward squared-pressure integration <case_acoustic_rt60>`
 - {doc}`Infrasound arrival window: is the pulse where propagation predicts it? <case_infrasound_arrival_window>`
+- {doc}`Infrasound array direction: fitting apparent slowness from relative delays <case_infrasound_array_direction>`
 - {doc}`Pump shaft orders: aligning spectral lines by shaft speed <case_pump_shaft_orders>`
 - {doc}`Gamma count-rate difference: exposure- and bin-width-normalized subtraction <case_gamma_count_rate_difference>`
 - {doc}`Wave height and microseism bands with observing state <case_wave_microseism_status>`
@@ -129,6 +130,7 @@ case_glitch_analysis
 case_environmental_spectral_statistics
 case_acoustic_rt60
 case_infrasound_arrival_window
+case_infrasound_array_direction
 case_pump_shaft_orders
 case_gamma_count_rate_difference
 case_wave_microseism_status
