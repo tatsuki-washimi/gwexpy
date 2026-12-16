@@ -73,6 +73,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Noise budgeting: identifying dominant noise couplings <case_noise_budget>`
 - {doc}`Lock-in detection: recovering weak AM/PM structure <case_lockin_detection>`
 - {doc}`Wiener filtering: coherent noise subtraction <case_wiener_filter>`
+- {doc}`Witness signal leakage: injection bias from noise subtraction <case_witness_signal_leakage>`
 - {doc}`Coupling analysis: estimating transfer paths between channels <case_coupling_analysis>`
 - {doc}`Power sag and a coupled witness: 50 Hz ASD ratios <case_power_sag_witness>`
 - {doc}`Bruco and ICA noise reduction: witness selection to subtraction <case_bruco_ica_denoising>`
@@ -120,6 +121,7 @@ case_surface_roughness
 case_noise_budget
 case_lockin_detection
 case_wiener_filter
+case_witness_signal_leakage
 case_coupling_analysis
 case_power_sag_witness
 case_bruco_ica_denoising

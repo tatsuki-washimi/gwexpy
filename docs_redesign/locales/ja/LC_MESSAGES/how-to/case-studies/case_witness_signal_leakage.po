@@ -1,0 +1,59 @@
+# Japanese translations for the witness signal leakage case study.
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy\n"
+"PO-Revision-Date: 2026-12-17 00:00+0000\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Witness signal leakage: injection bias from noise subtraction"
+msgstr "ウィットネスへの信号漏れ: ノイズ差し引きによる注入信号の偏り"
+
+msgid "A witness-based noise filter can subtract a real signal when that signal leaks into the witness. This case measures the bias with a **frozen, single-witness Wiener filter**. All records are synthetic: the training record contains independent noise only, and held-out ON/OFF records reuse exactly the same noise samples."
+msgstr "ウィットネスを使うノイズフィルタは、実信号がウィットネスにも漏れると、その信号まで差し引くことがあります。この例では、**単一ウィットネスのウィーナーフィルタを固定**し、その偏りを測ります。すべて合成データです。学習記録には互いに独立なノイズだけを含めます。held-out の ON と OFF では、ノイズのサンプルを完全に同一にします。"
+
+msgid "The public [Wiener filtering case](case_wiener_filter.ipynb) provides the cross-spectral matrix convention and implementation provenance; the [noise-budget case](case_noise_budget.ipynb) shows the broader projected-noise workflow. This case asks a separate question from the Wiener case’s held-out joint-versus-diagonal comparison: how much of a known injection is removed when it leaks into a witness?"
+msgstr "公開されている[ウィーナーフィルタのケース](case_wiener_filter.ipynb)には、クロススペクトル行列の規約と実装例があります。[ノイズバジェットのケース](case_noise_budget.ipynb)では、投影ノイズを扱う全体的な流れを示しています。この例は Wiener ケースの held-out joint 対 diagonal 比較とは別の問い、つまり既知信号がウィットネスに漏れたとき注入信号の何割が差し引かれるかを扱います。"
+
+msgid "**Scope:** one stationary periodic tone, one witness, one rectangular 32 s record, and an 18–22 Hz analysis band. This controlled example does not model detector channels, calibration uncertainty, time-varying couplings, or transient edges."
+msgstr "**対象範囲:** 定常な周期トーンを1つ、ウィットネスを1つ、矩形窓の32秒記録、解析帯域18–22 Hzに限定した制御例です。検出器チャンネル、較正誤差、時間変動する結合、過渡信号の端点はモデル化していません。"
+
+msgid "1. Train the filter on noise only"
+msgstr "1\\. ノイズだけでフィルタを学習する"
+
+msgid "The training witness $x$ is unit-variance white noise in V. The target is $y=0.65x+\\epsilon$ in m, where $\\epsilon$ is independent Gaussian noise. GWexpy estimates the Wiener transfer using identical Hann segments for $C_{xx}$ and $C_{yx}$, with $H=(C_{yx}C_{xx}^{-1})^*$. The filter is fit once; no injection is present in training."
+msgstr "学習用ウィットネス $x$ は単位分散の白色ノイズ（V）です。ターゲットは $y=0.65x+\\epsilon$（m）で、$\\epsilon$ は独立なガウスノイズです。GWexpy で、$C_{xx}$ と $C_{yx}$ に同じ Hann 区間を使い、$H=(C_{yx}C_{xx}^{-1})^*$ のウィーナー伝達関数を推定します。フィルタは一度だけ適合し、学習記録に注入信号は含みません。"
+
+msgid "Synthetic training inputs (first 0.5 s)"
+msgstr "合成した学習入力（先頭0.5秒）"
+
+msgid "**How to read this plot:** the upper panel shows the training witness in V; the lower panel shows the target in m. Separate axes keep unlike units on their own scales. The target contains a coupled witness component and independent target noise; only these samples estimate the filter."
+msgstr "**図の見方:** 上段は学習用ウィットネス（V）、下段はターゲット（m）です。異なる単位を別々の軸で示します。ターゲットにはウィットネスに結合した成分と独立なノイズが含まれます。フィルタ推定に使うのはこの記録だけです。"
+
+msgid "2. Freeze the filter and make paired held-out records"
+msgstr "2\\. フィルタを固定し、対になる held-out 記録を作る"
+
+msgid "Held-out witness $x_h$ and target noise $y_h$ are independent of training. OFF is $(x_h,y_h)$. ON is $(x_h+\\lambda s,y_h+s)$, where $s=A\\cos(2\\pi f_0t+\\phi)$ is the target injection and $\\lambda$ is known witness leakage in V/m. The control uses $\\lambda=0$. The filter coefficients stay fixed for both records."
+msgstr "held-out のウィットネス $x_h$ とターゲットノイズ $y_h$ は学習記録とは独立です。OFF は $(x_h,y_h)$、ON は $(x_h+\\lambda s,y_h+s)$ です。ここで $s=A\\cos(2\\pi f_0t+\\phi)$ はターゲット注入信号、$\\lambda$ は既知のウィットネス漏れ（V/m）です。対照では $\\lambda=0$ とします。両方の記録でフィルタ係数を固定します。"
+
+msgid "For the selected Fourier bin the independent prediction is the signed complex gain $G_{\\rm pred}=1-H(f_0)\\lambda$. Its magnitude is the recovered amplitude ratio and its argument is the phase shift. The predicted series is $|G_{\\rm pred}|A\\cos(2\\pi f_0t+\\phi+\\arg G_{\\rm pred})$. We calculate $H(f_0)$ from the frozen training estimate before applying it to held-out data, then compare with the measured ON-minus-OFF residual."
+msgstr "選択したフーリエビンの独立な予測は、符号付き複素利得 $G_{\\rm pred}=1-H(f_0)\\lambda$ です。絶対値は回収振幅比、偏角は位相シフトです。予測系列は $|G_{\\rm pred}|A\\cos(2\\pi f_0t+\\phi+\\arg G_{\\rm pred})$ です。held-out データに適用する前に、学習で固定した推定値から $H(f_0)$ を求め、ON–OFF 残差と比較します。"
+
+msgid "Held-out subtraction and recovered injection"
+msgstr "held-out の差し引きと回収した注入信号"
+
+msgid "**How to read this plot:** the left panel shows common held-out target noise, its fixed-filter prediction, and the residual. The right panel compares the injected tone with ON-minus-OFF recovered tones for zero and known nonzero leak. The dashed curve is the independent prediction. Legends are outside the axes so they do not cover data."
+msgstr "**図の見方:** 左パネルはheld-out ターゲットノイズ、固定フィルタによる予測、残差を示します。右パネルでは注入トーンと、漏れなし・既知の非ゼロ漏れでの ON–OFF 回収トーンを比較します。破線は独立な予測です。凡例はデータ線を隠さないよう軸の外に置いています。"
+
+msgid "Interpretation and limits"
+msgstr "解釈と限界"
+
+msgid "The complex ratio uses the rectangular full-record phasor $2N^{-1}\\sum_n z_n e^{-i2\\pi f_0t_n}$ at the exact 20.125 Hz bin of the 32 s, 256 Hz record. The tone completes an integer number of cycles, so this fixture has no onset/offset edge or spectral leakage. Filtering is limited to the 18–22 Hz Fourier-bin mask; plots show the first 0.5 s. The zero-leak residual difference must preserve the injection; the nonzero-leak ratio must match $1-H(f_0)\\lambda$ within floating-point tolerance."
+msgstr "複素比は、32秒・256 Hz記録の20.125 Hzという厳密なビンで、矩形窓を用いた全記録フェーザ $2N^{-1}\\sum_n z_n e^{-i2\\pi f_0t_n}$ から求めます。このトーンは整数周期で記録に収まるため、この例では開始・終了端の不連続やスペクトル漏れがありません。フィルタは18–22 Hzのフーリエビンマスクに限定し、図には先頭0.5秒を表示します。漏れなしでは残差差分が注入信号を保ち、非ゼロ漏れでは回収比が浮動小数点精度内で $1-H(f_0)\\lambda$ に一致します。"
+
+msgid "This is a narrow synthetic consistency check, not a real-channel performance claim. Real analyses need measured transfer functions, calibration and timing checks, transient-appropriate windows, and uncertainty estimates."
+msgstr "これは狭い範囲の合成データによる整合性確認で、実チャンネルの性能主張ではありません。実データ解析では測定伝達関数、較正と時刻の確認、過渡信号に適した窓、誤差評価が必要です。"
