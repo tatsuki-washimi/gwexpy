@@ -425,6 +425,7 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         *,
         unit: Any | None = None,
         name_policy: str = "id",
+        gap_policy: Literal["nan"] | None = None,
     ) -> Any:
         """Create TimeSeries from obspy.Trace.
 
@@ -440,6 +441,12 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
             Physical unit.
         name_policy : str
             How to derive name: 'id', 'station', etc.
+        gap_policy : {None, 'nan'}, optional
+            ``None`` preserves the legacy conversion. ``'nan'`` converts masked
+            samples in a Trace or one-trace Stream to NaN. Masked integer data
+            is promoted to a floating dtype; integers outside the exact range
+            of that dtype may lose precision. This option does not apply to
+            dictionary, list, or spectrogram conversions.
 
         Returns
         -------
@@ -448,7 +455,9 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         """
         from gwexpy.interop import from_obspy
 
-        return from_obspy(cls, tr, unit=unit, name_policy=name_policy)
+        return from_obspy(
+            cls, tr, unit=unit, name_policy=name_policy, gap_policy=gap_policy
+        )
 
     @classmethod
     def from_obspy_trace(

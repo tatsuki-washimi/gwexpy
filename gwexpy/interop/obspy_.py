@@ -55,9 +55,23 @@ def to_obspy_trace(ts, stats_extra=None, dtype=None):
     return _ts_to_obspy_trace(ts, stats_extra, dtype)
 
 
-def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id"):
+def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id", gap_policy=None):
     data = tr.data
     stats = tr.stats
+
+    if gap_policy is not None and gap_policy != "nan":
+        raise ValueError("gap_policy must be None or 'nan'")
+    if (
+        gap_policy == "nan"
+        and np.ma.isMaskedArray(data)
+        and np.ma.getmaskarray(data).any()
+    ):
+        data = np.asarray(
+            np.ma.filled(
+                np.ma.asarray(data).astype(np.result_type(data.dtype, np.float64)),
+                np.nan,
+            )
+        )
 
     t0 = datetime_utc_to_gps(stats.starttime.datetime)
     dt = 1.0 / stats.sampling_rate
@@ -67,10 +81,10 @@ def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id"):
     return cls(data, t0=t0, dt=dt, unit=unit, name=name)
 
 
-def from_obspy_trace(cls, tr, unit=None, name_policy="id"):
+def from_obspy_trace(cls, tr, unit=None, name_policy="id", gap_policy=None):
     """Legacy alias."""
     require_optional("obspy")
-    return _from_obspy_trace_to_ts(cls, tr, unit, name_policy)
+    return _from_obspy_trace_to_ts(cls, tr, unit, name_policy, gap_policy)
 
 
 def _stream_to_tsdict(cls, st, unit=None, name_policy="id"):
