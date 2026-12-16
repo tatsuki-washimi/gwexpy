@@ -64,6 +64,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`ML preprocessing pipeline: feature engineering and comparison <case_ml_preprocessing>`
 - {doc}`Event-synchronized analysis: SegmentTable-driven window selection <case_segment_analysis>`
 - {doc}`Physical validity checking: units, floors, and sanity tests <case_physics_validation>`
+- {doc}`Surface roughness scan: synthetic line-profile metrics <case_surface_roughness>`
 - {doc}`ARIMA-based burst detection <case_arima_burst_search>`
 - {doc}`Signal extraction: weak signal recovery from colored noise <case_signal_extraction>`
 
@@ -114,6 +115,7 @@ case_segment_analysis
 case_physics_validation
 case_arima_burst_search
 case_signal_extraction
+case_surface_roughness
 case_noise_budget
 case_lockin_detection
 case_wiener_filter
