@@ -798,11 +798,38 @@ class FrequencySeries(
         )
 
     @classmethod
-    def from_hdf5_dataset(cls: type[FrequencySeries], group: Any, path: str) -> Any:
-        """Read FrequencySeries from HDF5 dataset."""
+    def from_hdf5_dataset(
+        cls: type[FrequencySeries],
+        group: Any,
+        path: str,
+        *,
+        frequencies: Any | None = None,
+    ) -> Any:
+        """Read a FrequencySeries from an HDF5 dataset.
+
+        Parameters
+        ----------
+        group : HDF5 group
+            Open group containing the dataset.
+        path : str
+            Dataset path within ``group``.
+        frequencies : array-like or `~astropy.units.Quantity`, optional
+            Provide a frequency axis only if none of ``frequencies``, ``df``,
+            ``f0``, ``xindex``, ``x0``, or ``dx`` is stored. Any of those
+            attributes, including a partial ``df``/``f0`` pair, raises
+            `ValueError`. Quantities must have frequency dimensions. A
+            nonempty ``frequency_unit`` converts a Quantity or assigns units
+            to numeric values. A missing or empty string keeps Quantity units
+            and gives numeric values the constructor's default frequency unit.
+            A falsey non-string ``frequency_unit`` raises `ValueError` on this
+            explicit-axis path. Fixed-width HDF5 byte strings are decoded as
+            UTF-8; empty bytes use the same default-unit behavior as an empty
+            string. The axis must be one-dimensional and match the data length.
+
+        """
         from gwexpy.interop import from_hdf5_frequencyseries
 
-        return from_hdf5_frequencyseries(cls, group, path)
+        return from_hdf5_frequencyseries(cls, group, path, frequencies=frequencies)
 
     # --- Time Calculus ---
 
