@@ -566,7 +566,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/6704e0a0b1646f4b4527f1fea310b5570ddfac52">6704e0a0</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/fdde70ee2e9063c2f841ece9eb24cc360ac04e1d">fdde70ee</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -628,7 +628,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t5-gqm33t4d
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t5-lj7lkvou
 </pre></div>
 </div>
 </div>
@@ -1064,11 +1064,11 @@
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Streaming vs Monolithic Reference: RMS rel diff = 1.511e-16, PSD max rel diff = 9.992e-16
 Stopping execution at chunk 7 as requested.
 Resumed from generation 7, next block 7
+Resumed RMS difference: 0.000e+00, PSD max difference: 0.000e+00
+Negative test - Chunk size mismatch rejected: True
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Resumed RMS difference: 0.000e+00, PSD max difference: 0.000e+00
-Negative test - Chunk size mismatch rejected: True
-Negative test - FFT condition change rejected: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Negative test - FFT condition change rejected: True
 Negative test - Channel order mismatch rejected: True
 Negative test - Source content mismatch rejected: True
 Negative test - Intermediate data tampering rejected: True
@@ -1233,16 +1233,67 @@ Short dataset test: True, Empty dataset test: True
 <span class="n">display</span><span class="p">(</span><span class="n">fig2</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig2</span><span class="p">)</span>
 
-<span class="c1"># 3. Filter boundary error plot</span>
-<span class="n">fig3</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
-<span class="n">t_err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ref_filtered_ch1</span><span class="p">[:</span><span class="mi">1024</span><span class="p">]))</span> <span class="o">*</span> <span class="n">dt_s</span>
-<span class="n">err_slice</span> <span class="o">=</span> <span class="p">(</span><span class="n">ref_filtered_ch1</span> <span class="o">-</span> <span class="n">streaming_filtered_ch1</span><span class="p">)[:</span><span class="mi">1024</span><span class="p">]</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t_err</span><span class="p">,</span> <span class="n">err_slice</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;purple&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time [s]&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Difference [V]&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Streaming vs Monolithic Filter Difference across Chunk Edge (Max ~ 1e-16 V)&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
-<span class="n">fig3</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="c1"># 3. Focused filter comparison around the first 20 s block boundary</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerLine2D</span>
+
+<span class="n">boundary_index</span> <span class="o">=</span> <span class="n">block_samples</span>  <span class="c1"># 5,120 samples at 256 Hz = 20.000 s</span>
+<span class="n">half_window_samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)</span>
+<span class="n">window_start</span> <span class="o">=</span> <span class="n">boundary_index</span> <span class="o">-</span> <span class="n">half_window_samples</span>
+<span class="n">window_stop</span> <span class="o">=</span> <span class="n">boundary_index</span> <span class="o">+</span> <span class="n">half_window_samples</span>
+<span class="n">relative_time_s</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_stop</span><span class="p">)</span> <span class="o">-</span> <span class="n">boundary_index</span><span class="p">)</span> <span class="o">*</span> <span class="n">dt_s</span>
+
+<span class="n">continuous_window</span> <span class="o">=</span> <span class="n">ref_filtered_ch1</span><span class="p">[</span><span class="n">window_start</span><span class="p">:</span><span class="n">window_stop</span><span class="p">]</span>
+<span class="n">carried_window</span> <span class="o">=</span> <span class="n">streaming_filtered_ch1</span><span class="p">[</span><span class="n">window_start</span><span class="p">:</span><span class="n">window_stop</span><span class="p">]</span>
+<span class="n">raw_after_boundary</span> <span class="o">=</span> <span class="n">ref_raw_ch1</span><span class="p">[</span><span class="n">boundary_index</span><span class="p">:</span><span class="n">window_stop</span><span class="p">]</span>
+<span class="n">reset_after_boundary</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">sosfilt</span><span class="p">(</span>
+    <span class="n">sos</span><span class="p">,</span> <span class="n">raw_after_boundary</span><span class="p">,</span> <span class="n">zi</span><span class="o">=</span><span class="n">initial_zi</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="n">reset_window</span> <span class="o">=</span> <span class="n">continuous_window</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">reset_window</span><span class="p">[</span><span class="n">half_window_samples</span><span class="p">:]</span> <span class="o">=</span> <span class="n">reset_after_boundary</span>
+<span class="n">reset_residual</span> <span class="o">=</span> <span class="n">reset_window</span> <span class="o">-</span> <span class="n">continuous_window</span>
+<span class="n">reset_peak_v</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">reset_residual</span><span class="p">[</span><span class="n">half_window_samples</span><span class="p">:])))</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">reset_peak_v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">reset_peak_v</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Zero-state reset peak difference at first boundary: </span><span class="si">{</span><span class="n">reset_peak_v</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> V&quot;</span><span class="p">)</span>
+
+<span class="n">fig3</span><span class="p">,</span> <span class="p">(</span><span class="n">ax3</span><span class="p">,</span> <span class="n">ax4</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">5.8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;height_ratios&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
+<span class="p">)</span>
+<span class="n">continuous_line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax3</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">relative_time_s</span><span class="p">,</span> <span class="n">continuous_window</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.25&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Continuous reference&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">carried_line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax3</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">relative_time_s</span><span class="p">,</span> <span class="n">carried_window</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Carried SOS state&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">reset_line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax3</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">relative_time_s</span><span class="p">,</span> <span class="n">reset_window</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:orange&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Zero-state reset&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">boundary_line</span> <span class="o">=</span> <span class="n">ax3</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.4&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">)</span>
+<span class="n">ax3</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Filtered CH1 (V)&quot;</span><span class="p">)</span>
+<span class="n">ax4</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">relative_time_s</span><span class="p">,</span> <span class="n">reset_residual</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:red&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+<span class="n">ax4</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.4&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">)</span>
+<span class="n">ax4</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.5&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax4</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Time relative to block boundary (s)&quot;</span><span class="p">)</span>
+<span class="n">ax4</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Reset − continuous (V)&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax3</span><span class="p">,</span> <span class="n">ax4</span><span class="p">):</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+
+<span class="n">fig3</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;CH1:RAW filter output at first 20 s block boundary&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.99</span><span class="p">)</span>
+<span class="n">fig3</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handles</span><span class="o">=</span><span class="p">[</span><span class="n">continuous_line</span><span class="p">,</span> <span class="n">carried_line</span><span class="p">,</span> <span class="n">reset_line</span><span class="p">,</span> <span class="n">boundary_line</span><span class="p">],</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">&quot;Continuous reference&quot;</span><span class="p">,</span> <span class="s2">&quot;Carried SOS state&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Zero-state reset&quot;</span><span class="p">,</span> <span class="s2">&quot;Block boundary&quot;</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.925</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">columnspacing</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span>
+    <span class="n">handler_map</span><span class="o">=</span><span class="p">{</span><span class="n">Line2D</span><span class="p">:</span> <span class="n">HandlerLine2D</span><span class="p">(</span><span class="n">numpoints</span><span class="o">=</span><span class="mi">2</span><span class="p">)},</span>
+<span class="p">)</span>
+<span class="n">fig3</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mf">0.14</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.82</span><span class="p">),</span> <span class="n">h_pad</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
 <span class="n">fig3_path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;figures/filter_boundary_error.png&quot;</span>
 <span class="n">fig3</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">fig3_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">fig3</span><span class="p">)</span>
@@ -1254,12 +1305,16 @@ Short dataset test: True, Empty dataset test: True
 <div class="cell_output docutils container">
 <img alt="../../_images/4405eff2573a6c8578c6071961d7e8fc9b8f98609bd8b21935185dcb95a6af88.png" src="../../_images/4405eff2573a6c8578c6071961d7e8fc9b8f98609bd8b21935185dcb95a6af88.png" />
 <img alt="../../_images/987210c05df7abaf0ecbafc603c0908396bbc80e0cd1e654f77eda01d995577a.png" src="../../_images/987210c05df7abaf0ecbafc603c0908396bbc80e0cd1e654f77eda01d995577a.png" />
-<img alt="../../_images/bee744cb50d042baec20c5996bf4e389d5290cadaa631f57bbc103a755b4cd81.png" src="../../_images/bee744cb50d042baec20c5996bf4e389d5290cadaa631f57bbc103a755b4cd81.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Zero-state reset peak difference at first boundary: 0.559585 V
+</pre></div>
+</div>
+<img alt="../../_images/f736413799832a2c1c044c32f1defbfc39cac544db6b0f0092b34d80f95ac754.png" src="../../_images/f736413799832a2c1c044c32f1defbfc39cac544db6b0f0092b34d80f95ac754.png" />
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Saved RMS, PSD, and filter boundary figures.
 </pre></div>
 </div>
 </div>
 </div>
+<p>At the first 20 s block boundary (sample index 5,120; 20.000 s), the upper panel compares the continuous 5-minute reference with the output from the existing carried <code class="docutils literal notranslate"><span class="pre">sosfilt</span></code> state and a deliberate zero-state reset. Both use the same synthetic <code class="docutils literal notranslate"><span class="pre">CH1:RAW</span></code> samples and fourth-order 10 Hz high-pass filter. The carried-state output follows the continuous reference; the zero-state reset produces a short, nonzero difference at the boundary, shown in volts below. This is the filter’s state-initialization transient in this synthetic example and does not indicate field significance.</p>
 </section>
 <section id="verification-metrics-and-bounds-assessment">
 <h2>Verification Metrics and Bounds Assessment<a class="headerlink" href="#verification-metrics-and-bounds-assessment" title="Link to this heading">#</a></h2>
