@@ -814,12 +814,16 @@ class FrequencySeries(
         path : str
             Dataset path within ``group``.
         frequencies : array-like or `~astropy.units.Quantity`, optional
-            Provide the frequency axis if the dataset has no stored
-            ``frequencies`` attribute or complete ``df``/``f0`` pair. This
-            raises `ValueError` when stored axis metadata is also present.
-            Numeric values use the dataset's ``frequency_unit`` attribute when
-            present; otherwise they use the constructor's default frequency
-            unit. The axis must be one-dimensional and match the data length.
+            Provide a frequency axis only if none of ``frequencies``, ``df``,
+            ``f0``, ``xindex``, ``x0``, or ``dx`` is stored. Any of those
+            attributes, including a partial ``df``/``f0`` pair, raises
+            `ValueError`. Quantities must have frequency dimensions. A
+            nonempty ``frequency_unit`` converts a Quantity or assigns units
+            to numeric values. A missing or empty string keeps Quantity units
+            and gives numeric values the constructor's default frequency unit.
+            A falsey non-string ``frequency_unit`` raises `ValueError` on this
+            explicit-axis path. The axis must be one-dimensional and match the
+            data length.
 
         """
         from gwexpy.interop import from_hdf5_frequencyseries

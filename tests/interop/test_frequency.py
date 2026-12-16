@@ -197,6 +197,13 @@ class TestHdf5FrequencySeries:
                 assert str(result.channel) == "H1:EXTERNAL"
                 assert result.frequencies.unit == u.kHz
                 np.testing.assert_array_equal(result.frequencies.value, [1.0, 1.5, 4.0])
+            numeric_with_unit = FrequencySeries.from_hdf5_dataset(
+                h5f, "wrapper", frequencies=[1.0, 1.5, 4.0]
+            )
+            assert numeric_with_unit.frequencies.unit == u.kHz
+            np.testing.assert_array_equal(
+                numeric_with_unit.frequencies.value, [1.0, 1.5, 4.0]
+            )
             np.testing.assert_array_equal(h5f["wrapper"][()], [5, 6, 7])
             assert "frequencies" not in h5f["wrapper"].attrs
             numeric = from_hdf5_frequencyseries(
@@ -266,10 +273,90 @@ class TestHdf5FrequencySeries:
                 paired.frequencies.to_value(u.Hz), [10.0, 12.0, 14.0]
             )
             for key in ("conflict_explicit", "conflict_paired"):
-                with pytest.raises(ValueError, match="already stores frequency-axis"):
+                with pytest.raises(ValueError, match="stores coordinate metadata"):
                     FrequencySeries.from_hdf5_dataset(
                         h5f, key, frequencies=[0.0, 1.0, 2.0]
                     )
+
+    def test_external_axis_rejects_partial_and_native_coordinate_metadata(
+        self, tmp_path
+    ):
+        h5py = pytest.importorskip("h5py")
+        fp = tmp_path / "coordinate_metadata.h5"
+        attrs_by_name = {
+            "partial_df": {"df": 2.0},
+            "partial_f0": {"f0": 10.0},
+            "partial_dx": {"dx": 2.0},
+            "partial_x0": {"x0": 10.0},
+            "native_xindex": {"xindex": [10.0, 11.0, 12.0], "xunit": "Hz"},
+            "native_gwpy_layout": {
+                "xindex": [10.0, 11.0, 12.0],
+                "x0": 10.0,
+                "dx": 1.0,
+                "xunit": "Hz",
+            },
+        }
+        with h5py.File(fp, "w") as h5f:
+            for key, attrs in attrs_by_name.items():
+                dataset = h5f.create_dataset(key, data=np.array([1, 2, 3]))
+                dataset.attrs.update(attrs)
+
+        with h5py.File(fp, "r") as h5f:
+            for key in attrs_by_name:
+                # The no-keyword legacy path keeps its constructor defaults,
+                # including for native GWpy coordinate attributes.
+                legacy = from_hdf5_frequencyseries(FrequencySeries, h5f, key)
+                np.testing.assert_array_equal(legacy.frequencies.value, [0.0, 1.0, 2.0])
+                with pytest.raises(ValueError, match="stores coordinate metadata"):
+                    from_hdf5_frequencyseries(
+                        FrequencySeries, h5f, key, frequencies=[0.0, 1.0, 2.0]
+                    )
+                with pytest.raises(ValueError, match="stores coordinate metadata"):
+                    FrequencySeries.from_hdf5_dataset(
+                        h5f, key, frequencies=[0.0, 1.0, 2.0]
+                    )
+
+    def test_external_quantity_dimensions_and_frequency_unit_edge_cases(self, tmp_path):
+        h5py = pytest.importorskip("h5py")
+        fp = tmp_path / "external_axis_unit_edges.h5"
+        with h5py.File(fp, "w") as h5f:
+            for key, unit in (
+                ("missing_unit", None),
+                ("empty_unit", ""),
+                ("falsey_non_string_unit", 0),
+            ):
+                dataset = h5f.create_dataset(key, data=np.array([1, 2, 3]))
+                if unit is not None:
+                    dataset.attrs["frequency_unit"] = unit
+
+        with h5py.File(fp, "r") as h5f:
+            hz_axis = np.array([1000.0, 1500.0, 4000.0]) * u.Hz
+            result = FrequencySeries.from_hdf5_dataset(
+                h5f, "missing_unit", frequencies=hz_axis
+            )
+            assert result.frequencies.unit == u.Hz
+            np.testing.assert_array_equal(result.frequencies.value, hz_axis.value)
+
+            empty_unit = from_hdf5_frequencyseries(
+                FrequencySeries, h5f, "empty_unit", frequencies=[1.0, 2.0, 3.0]
+            )
+            assert empty_unit.frequencies.unit == u.Hz
+            np.testing.assert_array_equal(empty_unit.frequencies.value, [1.0, 2.0, 3.0])
+
+            with pytest.raises(u.UnitConversionError, match="compatible with Hz"):
+                FrequencySeries.from_hdf5_dataset(
+                    h5f, "missing_unit", frequencies=np.array([1.0, 2.0, 3.0]) * u.m
+                )
+            with pytest.raises(ValueError, match="frequency_unit must be a string"):
+                from_hdf5_frequencyseries(
+                    FrequencySeries,
+                    h5f,
+                    "falsey_non_string_unit",
+                    frequencies=[1.0, 2.0, 3.0],
+                )
+            # The malformed falsey unit remains ignored by the legacy path.
+            legacy = FrequencySeries.from_hdf5_dataset(h5f, "falsey_non_string_unit")
+            np.testing.assert_array_equal(legacy.frequencies.value, [0.0, 1.0, 2.0])
 
     def test_roundtrip(self, tmp_path):
         h5py = pytest.importorskip("h5py")

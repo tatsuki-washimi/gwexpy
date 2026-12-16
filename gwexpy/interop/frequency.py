@@ -184,11 +184,15 @@ def from_hdf5_frequencyseries(
     path : str
         Dataset path within ``group``.
     frequencies : array-like or `~astropy.units.Quantity`, optional
-        Supply the frequency axis when the dataset has no stored
-        ``frequencies`` attribute or complete ``df``/``f0`` pair. Supplying it
-        alongside stored axis metadata raises `ValueError` because precedence
-        is undefined. Numeric values use ``frequency_unit`` when present;
-        otherwise the constructor's default frequency unit applies.
+        Supply the frequency axis only when none of ``frequencies``, ``df``,
+        ``f0``, ``xindex``, ``x0``, or ``dx`` is stored on the dataset. Any of
+        those attributes, including a partial ``df``/``f0`` pair, raises
+        `ValueError` when this argument is supplied. Quantities must have
+        frequency dimensions. A nonempty ``frequency_unit`` converts a
+        Quantity or assigns units to numeric values; a missing or empty string
+        leaves Quantity units intact and uses the constructor default for
+        numeric values. A falsey non-string ``frequency_unit`` is rejected
+        only when an explicit axis is supplied.
 
     """
     require_optional("h5py")
@@ -197,23 +201,40 @@ def from_hdf5_frequencyseries(
     attrs = dset.attrs
     freqs = attrs.get("frequencies", None)
     freq_unit = attrs.get("frequency_unit", "")
-    has_stored_axis = freqs is not None or ("df" in attrs and "f0" in attrs)
-    if frequencies is not None and has_stored_axis:
+    axis_attrs = {"frequencies", "df", "f0", "xindex", "x0", "dx"}
+    stored_axis_attrs = axis_attrs.intersection(attrs.keys())
+    if frequencies is not None and stored_axis_attrs:
         raise ValueError(
             "frequencies cannot be supplied when the HDF5 dataset already "
-            "stores frequency-axis metadata"
+            "stores coordinate metadata: "
+            f"{sorted(stored_axis_attrs)}"
         )
     external_axis = frequencies is not None
+    if external_axis and not isinstance(freq_unit, str):
+        try:
+            has_frequency_unit = bool(freq_unit)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "frequency_unit must be a string when an explicit axis is supplied"
+            ) from None
+        if not has_frequency_unit:
+            raise ValueError(
+                "frequency_unit must be a string when an explicit axis is supplied"
+            )
     if freqs is None and "df" in attrs and "f0" in attrs:
         df = attrs["df"]
         f0 = attrs["f0"]
         freqs = f0 + np.arange(len(data)) * df
     parsed_frequency_unit = None
-    if freq_unit:
+    if freq_unit or external_axis:
         import astropy.units as u
 
-        parsed_frequency_unit = u.Unit(freq_unit)
-        if not parsed_frequency_unit.is_equivalent(u.Hz):
+        if freq_unit:
+            parsed_frequency_unit = u.Unit(freq_unit)
+        if (
+            parsed_frequency_unit is not None
+            and not parsed_frequency_unit.is_equivalent(u.Hz)
+        ):
             raise u.UnitConversionError(
                 "HDF5 frequency_unit must have frequency dimensions "
                 f"compatible with Hz, got {freq_unit!r}"
@@ -222,13 +243,15 @@ def from_hdf5_frequencyseries(
         freqs = frequencies
         if np.ndim(freqs) != 1:
             raise ValueError("frequencies must be one-dimensional")
-        if parsed_frequency_unit is not None:
-            import astropy.units as u
-
-            if hasattr(freqs, "to"):
+        if isinstance(freqs, u.Quantity):
+            if not freqs.unit.is_equivalent(u.Hz):
+                raise u.UnitConversionError(
+                    "Explicit frequencies must have units compatible with Hz"
+                )
+            if parsed_frequency_unit is not None:
                 freqs = freqs.to(parsed_frequency_unit)
-            else:
-                freqs = np.asarray(freqs) * parsed_frequency_unit
+        elif parsed_frequency_unit is not None:
+            freqs = np.asarray(freqs) * parsed_frequency_unit
     elif freqs is not None and parsed_frequency_unit is not None:
         freqs = np.asarray(freqs) * parsed_frequency_unit
     unit = attrs.get("unit", "")
