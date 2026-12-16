@@ -59,19 +59,36 @@ def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id", gap_policy=Non
     data = tr.data
     stats = tr.stats
 
-    if gap_policy is not None and gap_policy != "nan":
-        raise ValueError("gap_policy must be None or 'nan'")
-    if (
-        gap_policy == "nan"
-        and np.ma.isMaskedArray(data)
-        and np.ma.getmaskarray(data).any()
+    if gap_policy is not None and (
+        not isinstance(gap_policy, str) or gap_policy != "nan"
     ):
-        data = np.asarray(
-            np.ma.filled(
-                np.ma.asarray(data).astype(np.result_type(data.dtype, np.float64)),
-                np.nan,
-            )
-        )
+        raise ValueError("gap_policy must be None or 'nan'")
+    if gap_policy == "nan" and np.ma.isMaskedArray(data):
+        mask = np.ma.getmaskarray(data)
+        if mask.any():
+            source = np.ma.getdata(data)
+            kind = source.dtype.kind
+            if kind in "iu":
+                limit = 2**53
+                if kind == "i":
+                    possibly_inexact = (source > limit) | (source < -limit)
+                else:
+                    possibly_inexact = source > limit
+                candidates = source[(~mask) & possibly_inexact]
+                for sample in candidates:
+                    integer = int(sample)
+                    if integer != float(integer):
+                        raise ValueError(
+                            "valid masked-integer samples must be exactly "
+                            "representable as float64 when gap_policy='nan'"
+                        )
+                dtype = np.dtype(np.float64)
+            elif kind in "fc":
+                dtype = source.dtype
+            else:
+                dtype = np.result_type(source.dtype, np.float64)
+
+            data = np.asarray(np.ma.filled(np.ma.asarray(data).astype(dtype), np.nan))
 
     t0 = datetime_utc_to_gps(stats.starttime.datetime)
     dt = 1.0 / stats.sampling_rate

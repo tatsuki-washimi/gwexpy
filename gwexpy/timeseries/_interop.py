@@ -444,9 +444,9 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         gap_policy : {None, 'nan'}, optional
             ``None`` preserves the legacy conversion. ``'nan'`` converts masked
             samples in a Trace or one-trace Stream to NaN. Masked integer data
-            is promoted to a floating dtype; integers outside the exact range
-            of that dtype may lose precision. This option does not apply to
-            dictionary, list, or spectrogram conversions.
+            is promoted to float64 and rejected if any valid sample is not
+            exactly representable. This option does not apply to dictionary,
+            list, or spectrogram conversions.
 
         Returns
         -------

@@ -5,7 +5,7 @@ import pytest
 
 obspy = pytest.importorskip("obspy")
 
-from gwexpy.interop.obspy_ import from_obspy, to_obspy
+from gwexpy.interop.obspy_ import from_obspy, from_obspy_trace, to_obspy
 from gwexpy.timeseries import TimeSeries
 
 
@@ -19,12 +19,14 @@ def _make_ts(n=100, t0=1000000000.0):
     )
 
 
-def _make_masked_integer_trace():
+def _make_masked_integer_trace(values=None):
     from obspy import Trace, UTCDateTime
 
-    values = np.ma.array(
-        np.array([7, 11, 13, 17], dtype=np.int16), mask=[False, True, False, False]
-    )
+    if values is None:
+        values = np.ma.array(
+            np.array([7, 11, 13, 17], dtype=np.int16),
+            mask=[False, True, False, False],
+        )
     trace = Trace(
         data=values,
         header={
@@ -73,6 +75,83 @@ def test_timeseries_from_obspy_gap_policy_rejects_unknown_value():
     trace = _make_masked_integer_trace()
     with pytest.raises(ValueError, match="gap_policy must be None or 'nan'"):
         TimeSeries.from_obspy(trace, gap_policy="fill")
+
+
+@pytest.mark.parametrize(
+    ("dtype", "values"),
+    [
+        (np.float32, [1.25, 2.5, 3.75]),
+        (np.complex64, [1.25 + 2j, 2.5 + 3j, 3.75 + 4j]),
+    ],
+)
+def test_timeseries_from_obspy_gap_policy_preserves_nan_capable_dtype(dtype, values):
+    trace = _make_masked_integer_trace(
+        np.ma.array(np.asarray(values, dtype=dtype), mask=[False, True, False])
+    )
+
+    converted = TimeSeries.from_obspy(trace, gap_policy="nan")
+
+    assert converted.value.dtype == np.dtype(dtype)
+    np.testing.assert_array_equal(
+        converted.value[[0, 2]], np.asarray(values, dtype=dtype)[[0, 2]]
+    )
+    assert np.isnan(converted.value[1])
+
+
+@pytest.mark.parametrize(
+    ("dtype", "values", "mask", "should_raise"),
+    [
+        (np.int64, [2**53 + 1, 0], [False, True], True),
+        (np.uint64, [2**53 + 1, 0], [False, True], True),
+        (np.uint64, [np.iinfo(np.uint64).max, 0], [False, True], True),
+        (np.int64, [2**60, 2**53 + 1], [False, True], False),
+        (
+            np.uint64,
+            [2**63, np.iinfo(np.uint64).max],
+            [False, True],
+            False,
+        ),
+        (np.int64, [7, 2**53 + 1], [False, True], False),
+        (np.uint64, [7, np.iinfo(np.uint64).max], [False, True], False),
+    ],
+)
+def test_timeseries_from_obspy_gap_policy_checks_only_valid_integer_samples(
+    dtype, values, mask, should_raise
+):
+    trace = _make_masked_integer_trace(
+        np.ma.array(np.asarray(values, dtype=dtype), mask=mask)
+    )
+
+    if should_raise:
+        with pytest.raises(ValueError, match="exactly representable as float64"):
+            TimeSeries.from_obspy(trace, gap_policy="nan")
+    else:
+        converted = TimeSeries.from_obspy(trace, gap_policy="nan")
+        assert converted.value.dtype == np.dtype(np.float64)
+        np.testing.assert_array_equal(
+            converted.value[~np.asarray(mask)],
+            np.asarray(values, dtype=np.float64)[~np.asarray(mask)],
+        )
+        assert np.isnan(converted.value[np.asarray(mask)]).all()
+
+
+def test_timeseries_from_obspy_gap_policy_rejects_array_policy_consistently():
+    trace = _make_masked_integer_trace()
+    with pytest.raises(ValueError, match="gap_policy must be None or 'nan'"):
+        TimeSeries.from_obspy(trace, gap_policy=np.array(["nan"]))
+
+
+def test_from_obspy_trace_helper_preserves_complex64_when_filling_mask():
+    values = np.ma.array(
+        np.asarray([1 + 2j, 3 + 4j], dtype=np.complex64), mask=[False, True]
+    )
+    trace = _make_masked_integer_trace(values)
+
+    converted = from_obspy_trace(TimeSeries, trace, gap_policy="nan")
+
+    assert converted.value.dtype == np.dtype(np.complex64)
+    assert converted.value[0] == np.complex64(1 + 2j)
+    assert np.isnan(converted.value[1])
 
 
 def test_timeseries_from_obspy_gap_policy_preserves_multitrace_failure():
