@@ -27,8 +27,8 @@ msgid "This case estimates the horizontal propagation direction of a synthetic p
 msgstr "このケースでは、4つの非共線受信機で合成平面波の圧力パルスを捉え、水平伝播方向を推定します。4番目の受信機はフィットから除外します。独立な2つのベースラインで水平スローネスの東西・南北成分を求め、その値から4番目の受信機の相対遅延を予測します。信号と座標はすべてこのノートブック内で生成し、実観測やネットワークデータは使いません。"
 
 #: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:2
-msgid "The source is a short broadband packet with a configurable common emission-time shift. That shift is not supplied to the estimator and cancels from pairwise delays. The geometry is local Cartesian **east, north** in metres. Azimuth is measured clockwise from north toward the horizontal propagation direction (0° north, 90° east)."
-msgstr "波源には、共通の放射時刻シフトを設定できる短い広帯域パケットを使います。このシフトは推定器に与えず、受信機間の遅延を取ると相殺されます。幾何座標は局所直交座標の**東・北**（m）です。方位角は水平伝播方向を北から時計回りに測り、0°を北、90°を東とします。"
+msgid "The source is a short broadband packet with a configurable common emission-time shift. That shift is not supplied to the estimator and cancels from pairwise delays. The geometry is local Cartesian **east, north** in metres. Azimuth is measured clockwise from north toward the horizontal propagation direction (0° north, 90° east). This azimuth describes wave propagation, not a bearing toward the source; only in this ideal plane-wave geometry would the reciprocal source bearing be 180° opposite. No source bearing or real-field direction precision is inferred."
+msgstr "波源には、共通の放射時刻シフトを設定できる短い広帯域パケットを使います。このシフトは推定器に与えず、受信機間の遅延を取ると相殺されます。幾何座標は局所直交座標の**東・北**（m）です。方位角は波の伝播方向を北から時計回りに測り、0°を北、90°を東とします。この方位角は波源へ向かう方位ではありません。この理想的な平面波の幾何で波源方向を指すなら、その向きは180°反対です。実データの波源方位や方向の精度を推定するものではありません。"
 
 #: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:10002
 msgid "1. Reproducible plane-wave fixture and array geometry"
@@ -79,8 +79,8 @@ msgid "For each receiver, $\\Delta t_i=\\mathbf{r}_i\\cdot\\mathbf{s}$, where $\
 msgstr "各受信機で $\\Delta t_i=\\mathbf{r}_i\\cdot\\mathbf{s}$ が成り立ちます。ここで $\\mathbf{s}=\\mathbf{d}/c$ は水平スローネス（s/m）です。R1 と R2 の遅延だけから東西・南北成分をフィットし、相関ピークをフィットに使わず、R3 の座標から遅延を予測します。"
 
 #: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:140002
-msgid "The first two baselines determine the fitted slowness. R3's predicted delay is the slowness dotted with its position; its measured correlation delay is shown only for the out-of-fit check. The chart also overlays the independent geometric oracle so the fitted curve is not used as its own truth."
-msgstr "最初の2つのベースラインからスローネスを求めます。R3 の予測遅延は、推定スローネスとR3の位置ベクトルとの内積です。R3の相関測定値は、フィット後の検証にだけ使います。図には独立な幾何学的真値も重ね、フィット結果を自分自身の真値として扱わないようにしています。"
+msgid "The first two baselines determine the fitted slowness. R3's predicted delay is the slowness dotted with its position; its measured correlation delay is shown only for the out-of-fit check. The top panel plots every series at its actual receiver coordinate, using a filled marker, an unfilled prediction marker, and an oracle cross. The lower panel shows residuals against the independent geometry truth. Its shaded band applies only to the prediction-minus-oracle residual and is a deterministic fit-only geometry bound, not a confidence interval. The separate R3 measured-versus-predicted acceptance allowance includes one sample of measured lag quantization."
+msgstr "最初の2つのベースラインからスローネスを求めます。R3 の予測遅延は、推定スローネスとR3の位置ベクトルとの内積です。R3の相関測定値は、フィット後の検証にだけ使います。上段には各受信機の実際の横軸位置に測定・予測・真値を重ね、塗りつぶしマーカー、白抜きマーカー、×印で区別します。下段は独立した幾何学的真値に対する残差です。網掛けは予測−真値の残差にのみ適用する決定論的なフィット単独の幾何学的上限であり、信頼区間ではありません。別途示すR3の測定値−予測値の判定許容差には、測定ラグの1サンプル量子化を含みます。"
 
 #: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:150002
 msgid "5. Reversed-direction and collinear controls"
@@ -91,9 +91,13 @@ msgid "The reversed control uses the same array and waveform with azimuth rotate
 msgstr "反転対照では同じアレイと波形を使い、方位角を180°回転させます。相対遅延の符号は反転するはずです。共線対照では4台を一直線上に配置します。2成分の設計行列の階数は1なので、遅延だけから方位角を一意に推定できません。"
 
 #: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:170002
-msgid "With the clockwise-from-north convention, the reverse control returns approximately the negative of each forward relative delay, and the collinear control is rank deficient. In the delay comparison figure the fitted predictions track the measured R1 and R2 delays; the R3 prediction falls within the geometry-amplified sample tolerance of its measured peak and independent geometric truth. The estimated direction is near the fixture's 35° azimuth."
-msgstr "北から時計回りの方位角規約では、逆向き対照の相対遅延は順方向の値とほぼ反対符号になります。また、共線対照の階数は不足します。遅延比較図では、フィットに使ったR1とR2の測定値と予測値が一致し、除外したR3の予測は、幾何配置とサンプル間隔から導いた許容差内で測定ピークおよび独立真値と一致します。推定方向はフィクスチャの35°に近い値になります。"
+msgid "The fit estimates 34.91° against the synthetic 35° propagation azimuth. Forward R3 is measured at 2.750 s, predicted at 2.746 s, and has independent analytic truth 2.747 s: the prediction differs from truth by less than the ±22.515 ms fit-only deterministic bound, and measurement differs from prediction by less than the separate ±32.515 ms holdout allowance. These are sampling-and-geometry bounds, not confidence intervals."
+msgstr "推定した伝播方位角は34.91°で、合成データの35°に近い値です。順方向R3の測定遅延は2.750 s、予測は2.746 s、独立な解析的真値は2.747 sです。予測と真値の差はフィット単独の決定論的上限 ±22.515 ms 未満で、測定値と予測値の差も別途定めた除外チャネルの許容差 ±32.515 ms 未満です。いずれもサンプリング間隔と幾何から得た上限であり、信頼区間ではありません。"
 
 #: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:170002
-msgid "This is a controlled demonstration of relative-delay direction finding for a single coherent plane wave. It does not establish that real infrasound fields are planar, stationary, or free of multipath, wind effects, or sensor timing error."
-msgstr "これは、単一のコヒーレントな平面波について相対遅延から方向を推定する制御された例です。実際のインフラサウンド場が平面波であること、定常であること、または多重経路・風の影響・センサーの時刻誤差がないことを示すものではありません。"
+msgid "In the reversed control, the measured R1–R3 delays are approximately −1.010, −1.930, and −2.750 s; they track the independently calculated reverse oracle within one sample (10 ms). The forward and reverse direction controls have opposite delay signs, while the collinear control remains rank deficient."
+msgstr "逆向き対照では、R1〜R3の測定遅延は約 −1.010、−1.930、−2.750 s です。独立に計算した逆向きの解析的真値と、1サンプル（10 ms）以内で一致します。順方向と逆方向では遅延の符号が反転し、共線対照では階数が不足します。"
+
+#: ../../how-to/case-studies/case_infrasound_array_direction.ipynb:170002
+msgid "The stated azimuth is the direction of wave propagation. A bearing pointing back toward a source would be reciprocal (180° opposite) only for this ideal plane wave. This synthetic fixture does not locate a source or establish real-field bearing accuracy. It does not establish that real infrasound fields are planar, stationary, or free of multipath, wind effects, or sensor timing error."
+msgstr "ここで示す方位角は波の伝播方向です。波源へ向かう方位は、この理想的な平面波の場合に限り180°反対になります。この合成例は波源を位置特定せず、実環境における波源方位の精度も示しません。実際のインフラサウンド場が平面波、定常であること、または多重経路・風の影響・センサー時刻誤差がないことを示すものでもありません。"
