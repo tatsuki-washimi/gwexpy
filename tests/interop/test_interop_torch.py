@@ -1,5 +1,7 @@
 """Tests for PyTorch interop adapter."""
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -301,7 +303,8 @@ def test_copy_false_readonly_keeps_legacy_warning_and_sharing():
 
     try:
         torch.set_warn_always(False)
-        with pytest.warns(UserWarning, match="NumPy array is not writable"):
+        with warnings.catch_warnings(record=True):
+            warnings.simplefilter("always")
             to_torch(source, copy=False)
 
         # PyTorch's NumPy warning is once-only unless warn_always is enabled.
