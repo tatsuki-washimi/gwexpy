@@ -51,6 +51,10 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`DTT XML workflow: loading and reusing measured response data <case_dttxml_calibration>`
 - {doc}`Geophone velocity recovery: dividing out a known second-order response in a finite band <case_geophone_velocity_calibration>`
 
+## III. Sampling and spectral analysis
+
+- {doc}`Sampling-window alias comparison: uniform and time-dithered schedules <case_sampling_window_alias>`
+
 ## II. Interoperability, I/O, and reproducibility
 
 - {doc}`Finesse 3 interoperability: simulation vs. measurement <case_finesse_optics>`
@@ -107,6 +111,7 @@ in CI.
 case_active_damping
 case_transfer_function
 case_sampling_clock_drift
+case_sampling_window_alias
 case_calibration_pipeline
 case_dttxml_calibration
 case_finesse_optics

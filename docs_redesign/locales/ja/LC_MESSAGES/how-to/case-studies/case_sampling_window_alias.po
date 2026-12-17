@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 11:00+0900\n"
+"PO-Revision-Date: 2026-12-17 11:00+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_sampling_window_alias.ipynb
+msgid "# Sampling-window alias comparison: uniform and time-dithered schedules\n\nThis synthetic case compares two schedules with the same 160 observations. The reference schedule samples at integer seconds (1 Hz); the second moves each timestamp by a fixed-seed amount bounded by ±0.35 s, while keeping the first timestamp at zero and preserving order. Observation index `n` and time coordinate `t` in seconds are shown separately.\n\nBoth records evaluate the same analytic voltage signal, $y(t)=0.2+1.2\\sin(2\\pi\\,0.23t+0.43)$ V, at their own actual timestamps. We use GWexpy `TimeSeries` Lomb–Scargle with `standard` normalization, a fitted mean and centered data, plus its sampling-window method. Trial frequencies are explicitly specified in Hz."
+msgstr "サンプリング窓によるエイリアス比較: 等間隔と時間ディザの観測時刻\n\nこの人工ケースでは、観測数が同じ160点の2つのスケジュールを比較します。基準スケジュールは整数秒ごと（1 Hz）にサンプリングし、もう一方は固定シードで生成した±0.35秒以内の量だけ各時刻を移動します。最初の時刻はゼロに固定し、順序を保ちます。観測インデックス `n` と秒単位の時刻座標 `t` は別々に示します。\n\n両方の記録で同じ解析的な電圧信号 $y(t)=0.2+1.2\\sin(2\\pi\\,0.23t+0.43)$ V を、それぞれの実際の時刻で評価します。GWexpy `TimeSeries` の `standard` 正規化、平均値フィット、中心化を指定したLomb–Scargle法と、サンプリング窓メソッドを使います。試行周波数はHzで明示します。"
+
+#: ../../how-to/case-studies/case_sampling_window_alias.ipynb
+msgid "## Two schedules, one analytic signal\n\nFigure 1 places each observation at its actual time coordinate in seconds; the observation index is a separate integer label for sample order. The time-dithered record re-evaluates the same sinusoid at changed times, rather than moving the original voltage values. Both schedules contain 160 observations. The printed provenance identifies the GWexpy class and public methods used here."
+msgstr "図1では各観測点を実際の時刻座標（秒）に配置します。観測インデックスはサンプル順を示す別の整数ラベルです。時間ディザ記録では、元の電圧値を時刻だけ移動するのではなく、変更後の時刻で同じ正弦波を再評価しています。両スケジュールの観測数は160点です。出力された来歴情報は、ここで使用したGWexpyクラスと公開メソッドを示します。"
+
+#: ../../how-to/case-studies/case_sampling_window_alias.ipynb
+msgid "## Standard Lomb–Scargle power at the two declared frequencies\n\nFigure 2 shows the GWexpy standard power on a trial grid containing 0.23 and 0.77 Hz exactly. These are the injected frequency and its 1 Hz mirror. Each panel uses the schedule named in its title; the distinct markers identify the two frequencies. With the uniform integer-second coordinates, the cosine/sine design columns at the mirror span the same one-harmonic model (including the intercept), so the two fitted powers agree. The dithered schedule instead evaluates the signal at its changed times and gives a different mirror-frequency fit."
+msgstr "図2は、0.23 Hzと0.77 Hzを正確に含む試行グリッドでのGWexpy standard powerを示します。前者は注入した周波数、後者は1 Hzの鏡像周波数です。各パネルはタイトルに示すスケジュールを使い、異なるマーカーで2つの周波数を示します。整数秒座標の等間隔スケジュールでは、鏡像周波数の余弦・正弦設計列が切片を含む同じ1調波モデルの部分空間を張るため、2つのフィットパワーは一致します。ディザしたスケジュールでは変更後の時刻で信号を評価するため、鏡像周波数のフィットが変わります。"
+
+#: ../../how-to/case-studies/case_sampling_window_alias.ipynb
+msgid "## Compare the sampling window with the fitted periodogram\n\nFigure 3 places the normalized squared-magnitude sampling window and the two fitted Lomb–Scargle powers in separate panels with separate vertical axes. At a 1 Hz offset, the uniform schedule aligns the window phases; that spacing is the sample rate in the mirror relation 0.77 = 1.00 - 0.23 Hz. The dithered schedule reduces that window power. The lower panel reports the actual one-harmonic fit at 0.23 and 0.77 Hz. Window power describes the timestamp pattern, while Lomb–Scargle power describes how well the measured values fit a sinusoid plus mean at each frequency; the two are separate diagnostics."
+msgstr "図3では、正規化した二乗振幅のサンプリング窓と、2つのLomb–Scargleフィットパワーを、別々の縦軸を持つパネルに分けて示します。1 Hzの周波数差では、等間隔スケジュールの窓位相が揃います。この間隔は鏡像関係 0.77 = 1.00 - 0.23 Hz におけるサンプルレートです。時間ディザしたスケジュールでは、その窓パワーが小さくなります。下段は0.23 Hzと0.77 Hzでの実際の1調波フィットを示します。窓パワーは時刻配置を表し、Lomb–Scargleパワーは各周波数における測定値と正弦波・平均値モデルの適合度を表します。これらは別の診断量です。"
+
+#: ../../how-to/case-studies/case_sampling_window_alias.ipynb
+msgid "## What this controlled comparison establishes\n\nFor this noiseless 0.23 Hz voltage sinusoid and these two equal-count schedules, the public GWexpy results agree with independent least-squares fits using `[1, cos(2πft), sin(2πft)]` and with direct normalized window sums. The regular schedule has equal fitted power at the 0.23 Hz tone and 0.77 Hz mirror; the seeded time dither changes the mirror fit and the 1 Hz window value. The comparison covers these declared times, frequencies and one-harmonic calculations."
+msgstr "このノイズのない0.23 Hz電圧正弦波と、観測数を揃えた2つのスケジュールでは、GWexpyの公開結果が `[1, cos(2πft), sin(2πft)]` を使う独立最小二乗フィット、および窓の正規化直接和と一致します。等間隔スケジュールでは0.23 Hzのトーンと0.77 Hzの鏡像のフィットパワーが等しくなります。固定シードの時間ディザにより、鏡像フィットと1 Hzの窓値が変化します。この比較の対象は、ここで明示した時刻、周波数、1調波計算です。"
