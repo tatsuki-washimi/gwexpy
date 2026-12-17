@@ -49,13 +49,18 @@ msgstr "**外部レガシー依存ゼロ**: `ROOT`、`pyroot`、または外部 
 #: ../../how-to/interop/root_to_python_migration.ipynb:10008
 #: cd69697652b2435c8bf5aec464bce858
 msgid ""
-"**Reverberation Decay Model Semantics**: Model the energy decay as $y(t) = A "
-"\\cdot 1000^{(t_0 - t)/\\mathrm{RT}_{60}}$, representing a "
-"$-60\\,\\mathrm{dB}$ ($10^{-3}$) power drop over time $\\mathrm{RT}_{60}$."
+"**Reverberation Decay Model Semantics**: Model the signal amplitude as $"
+"y(t) = A_0 \\cdot 1000^{(t_0 - t)/\\mathrm{RT}_{60}}$, where $A_0=y(t_0)$."
+" After one $\\mathrm{RT}_{60}$, the decayed-to-reference amplitude ratio "
+"$y(t_0 + \\mathrm{RT}_{60})/A_0=10^{-3}$ corresponds to $-60\\,\\mathrm{dB}"
+"$ under $20\\log_{10}(A/A_0)$, where $A$ is the decayed amplitude. Since "
+"power is proportional to amplitude squared, the corresponding power rati"
+"o is $10^{-6}$."
 msgstr ""
-"**残響減衰モデルのセマンティクス**: 時間 $\\mathrm{RT}_{60}$ にわたる "
-"$-60\\,\\mathrm{dB}$（$10^{-3}$）のパワー低下を表す $y(t) = A \\cdot 1000^{(t_0 - "
-"t)/\\mathrm{RT}_{60}}$ としてエネルギー減衰をモデル化します。"
+"**残響減衰モデルの意味**: 信号振幅を $y(t) = A_0 \\cdot 1000^{(t_0 - t)/\\mathrm{RT}_{60}"
+"}$ （$A_0=y(t_0)$）でモデル化します。$\\mathrm{RT}_{60}$ 経過後の 減衰振幅と基準振幅の比 $y(t_0 + \\"
+"mathrm{RT}_{60})/A_0=10^{-3}$ は、 $20\\log_{10}(A/A_0)$（$A$ は減衰振幅）で $-60\\,"
+"\\mathrm{dB}$ に相当します。電力は振幅の二乗に比例するため、対応する電力比は $10^{-6}$ です。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:10009
 #: 3adca81052b44b86a432345b26d29b99
@@ -116,14 +121,16 @@ msgstr ""
 #: ../../how-to/interop/root_to_python_migration.ipynb:40009
 #: 2a901e21072546feba5bd1b331d41d6f
 msgid ""
-"Pairwise rebinning combines two consecutive time bins: $$t_{\\mathrm{rebin}} "
-"= \\frac{t_{2i} + t_{2i+1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + "
-"y_{2i+1}, \\quad \\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + "
-"\\sigma_{2i+1}^2}$$"
+"Pairwise rebinning combines two consecutive time bins: $$t_{\\mathrm{rebi"
+"n}} = \\frac{t_{2i} + t_{2i+1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + y"
+"_{2i+1}, \\quad \\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + \\sigma_{2"
+"i+1}^2}$$ This quadrature rule assumes independent (uncorrelated) input "
+"errors."
 msgstr ""
-"ペア単位のリビンは2つの連続する時間ビンを結合します： $$t_{\\mathrm{rebin}} = \\frac{t_{2i} + "
-"t_{2i+1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + y_{2i+1}, \\quad "
-"\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + \\sigma_{2i+1}^2}$$"
+"ペア単位のリビンは2つの連続する時間ビンを結合します： $$t_{\\mathrm{rebin}} = \\frac{t_{2i} + t_{2i+"
+"1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + y_{2i+1}, \\quad \\sigma_{\\mat"
+"hrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + \\sigma_{2i+1}^2}$$ この二乗和平方根による誤差伝播は、"
+"入力誤差が独立（無相関）であることを仮定します。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:60002
 #: 63339dacd7ac4819b1f682be6c000ce3
@@ -203,6 +210,16 @@ msgstr ""
 msgid "**rejected**: other unconstrained fits."
 msgstr "**rejected（棄却）**: その他の制約を満たさないフィット。"
 
+#: ../../how-to/interop/root_to_python_migration.ipynb:60014
+msgid ""
+"The simulation cell displays two results: the sample-fit plot compares t"
+"he raw 10 ms trace, 20 ms rebinned points with uncertainties, and fitted"
+" decay; its lower panel shows residuals normalized by σ. The histogram c"
+"ompares fitted and injected RT60 values for accepted trials."
+msgstr ""
+"シミュレーションセルでは2つの結果を表示します。サンプルフィット図は、生の10 ms系列、誤差棒付き20 msリビン点、減衰フィットを比較し、下"
+"段は残差をσで規格化して示します。ヒストグラムは採択試行の推定RT60と注入した真値を比較します。"
+
 #: ../../how-to/interop/root_to_python_migration.ipynb:80002
 #: 3f844b6408a8406f90f3ca09cef17819
 msgid "3. Band Aggregation and Summary Statistics"
@@ -230,34 +247,39 @@ msgstr "平均残響時間 $\\overline{\\mathrm{RT}}_{60}$"
 msgid "Standard deviation $s_{\\mathrm{RT}_{60}}$"
 msgstr "標準偏差 $s_{\\mathrm{RT}_{60}}$"
 
+#: ../../how-to/interop/root_to_python_migration.ipynb:80007
+msgid ""
+"The plot after this table shows each band's mean RT60 in seconds against"
+" its center frequency in hertz; error bars are the sample standard devia"
+"tion among accepted trials, not a confidence interval."
+msgstr "この表の後の図は、各帯域の平均RT60（秒）を中心周波数（Hz）に対して示します。誤差棒は採択試行間の標本標準偏差であり、信頼区間ではありません。"
+
 #: ../../how-to/interop/root_to_python_migration.ipynb:100002
 #: a4f7e1a93e394cfab13868d5fdca0e92
-msgid "4. Visual Diagnostics and Artifact Generation"
-msgstr "4. 診断可視化と成果物生成"
+msgid "4. Diagnostic Artifact Paths"
+msgstr "4. 診断図の成果物パス"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:100004
 #: 0adb736ee86f4c46879192c24134b5e5
-msgid "We generate three required diagnostic figures and display them inline:"
-msgstr "3つの必須診断図面を生成し、インライン表示します："
+msgid ""
+"The simulation and band-summary cells display their figures beside the c"
+"orresponding results. The saved PNG artifacts are:"
+msgstr "シミュレーションと帯域集計のセルは、対応する結果の直後に図を表示します。保存されるPNG成果物は次のとおりです："
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:100005
 #: c0d6b69b567144e3b32379635dca51e4
-msgid ""
-"`figures/rt60_sample_fit.png`: Sample fit showing raw data, rebinned data, "
-"fitted model, and residual."
-msgstr "`figures/rt60_sample_fit.png`: 生データ、リビン後データ、フィットモデル、残差を示す代表的フィット図。"
+msgid "`figures/rt60_sample_fit.png`"
+msgstr "`figures/rt60_sample_fit.png`"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:100006
 #: 095376de16f245589763715b09479238
-msgid ""
-"`figures/rt60_distribution.png`: Histogram of fitted RT60 vs true values for "
-"accepted trials."
-msgstr "`figures/rt60_distribution.png`: 採択された試行における推定 RT60 と真値のヒストグラム。"
+msgid "`figures/rt60_distribution.png`"
+msgstr "`figures/rt60_distribution.png`"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:100007
 #: 458ffd3f5cc44f1bafd77010de401dd9
-msgid "`figures/rt60_by_band.png`: Mean RT60 with error bars across frequency bands."
-msgstr "`figures/rt60_by_band.png`: 周波数帯域ごとの誤差棒付き平均 RT60。"
+msgid "`figures/rt60_by_band.png`"
+msgstr "`figures/rt60_by_band.png`"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:120002
 #: fe07b79228a940a182216d3cab2ff912
@@ -317,4 +339,3 @@ msgstr ""
 #: bb747456430d4c4194fda1d07be44114
 msgid "**rt60_export_roundtrip**: Round-trip validation of CSV tables."
 msgstr "**rt60_export_roundtrip**: CSV テーブルの往復検証。"
-
