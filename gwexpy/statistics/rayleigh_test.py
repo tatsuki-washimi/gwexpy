@@ -54,12 +54,12 @@ def rayleigh_pvalue(
         one-sided FFT output; pass ``None`` for a frequency-restricted
         spectrogram, in which case only the DC bin is masked.
     rng : numpy.random.Generator, optional
-        Generator for the Monte Carlo null distribution. See
-        `_get_rayleigh_stat_null_distribution` for the reproducibility
-        contract; takes priority over `seed` when both are given.
+        Generator for the Monte Carlo null; takes priority over `seed` when both
+        are given and bypasses the simulated-null cache.
     seed : int, optional
-        Seed for the null distribution's Generator, used only when `rng`
-        is not given.
+        Seed for the null Generator; used only when `rng` is absent and
+        bypasses that cache. Without either, misses draw from NumPy's legacy
+        global RNG (prior draws matter); hits reuse the null without draws.
 
     Returns
     -------
