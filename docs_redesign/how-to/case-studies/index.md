@@ -61,6 +61,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 
 ## III. Statistical and ML workflows
 
+- {doc}`Sampling-window alias comparison: uniform and time-dithered schedules <case_sampling_window_alias>`
 - {doc}`Bootstrap PSD and GLS fitting <case_bootstrap_gls_fitting>`
 - {doc}`ML preprocessing pipeline: feature engineering and comparison <case_ml_preprocessing>`
 - {doc}`Event-synchronized analysis: SegmentTable-driven window selection <case_segment_analysis>`
@@ -107,6 +108,7 @@ in CI.
 case_active_damping
 case_transfer_function
 case_sampling_clock_drift
+case_sampling_window_alias
 case_calibration_pipeline
 case_dttxml_calibration
 case_finesse_optics
