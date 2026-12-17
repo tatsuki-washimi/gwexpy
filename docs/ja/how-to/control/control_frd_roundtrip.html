@@ -574,7 +574,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/5e8f1f72dc8682ea15e60589d583bcd130edae78">5e8f1f72</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/11710f592754040304a3975357db1f00edde8c2f">11710f59</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -635,7 +635,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t4-12nw1d_x
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t4-0vt3_4_k
 </pre></div>
 </div>
 </div>
@@ -709,6 +709,62 @@
         <span class="n">H_obs</span><span class="p">[</span><span class="n">out_i</span><span class="p">,</span> <span class="n">in_j</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">H_obs_norm</span><span class="p">[</span><span class="n">out_i</span><span class="p">,</span> <span class="n">in_j</span><span class="p">,</span> <span class="p">:]</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Constructed 2x2 MIMO physical FRD over </span><span class="si">{</span><span class="n">n_freqs</span><span class="si">}</span><span class="s2"> frequencies (DC scale: </span><span class="si">{</span><span class="n">output_scales</span><span class="p">[</span><span class="s1">&#39;DISP&#39;</span><span class="p">]</span><span class="o">/</span><span class="n">input_scales</span><span class="p">[</span><span class="s1">&#39;FORCE&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> m/N).&quot;</span><span class="p">)</span>
+
+<span class="c1"># Plot one physical pair so the fixture overview has a single transfer-function unit.</span>
+<span class="n">fixture_unit</span> <span class="o">=</span> <span class="n">output_units</span><span class="p">[</span><span class="s2">&quot;DISP&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">input_units</span><span class="p">[</span><span class="s2">&quot;FORCE&quot;</span><span class="p">]</span>
+<span class="n">fixture_model</span> <span class="o">=</span> <span class="n">FrequencySeries</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">H_model</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]),</span>
+    <span class="n">frequencies</span><span class="o">=</span><span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="n">fixture_unit</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;Control model (5.0 Hz natural frequency)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fixture_observed</span> <span class="o">=</span> <span class="n">FrequencySeries</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">H_obs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]),</span>
+    <span class="n">frequencies</span><span class="o">=</span><span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="n">fixture_unit</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;Synthetic response (5.1 Hz; seeded noise)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.plot</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+
+<span class="n">fixture_plot</span> <span class="o">=</span> <span class="n">Plot</span><span class="p">(</span>
+    <span class="n">fixture_model</span><span class="p">,</span>
+    <span class="n">fixture_observed</span><span class="p">,</span>
+    <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;log&quot;</span><span class="p">,</span>
+    <span class="n">yscale</span><span class="o">=</span><span class="s2">&quot;linear&quot;</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">4.6</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">fixture_ax</span> <span class="o">=</span> <span class="n">fixture_plot</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_color</span><span class="p">(</span><span class="s2">&quot;black&quot;</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_linewidth</span><span class="p">(</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_color</span><span class="p">(</span><span class="s2">&quot;crimson&quot;</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_linewidth</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;|H| DISP/FORCE [m/N]&quot;</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">fixture_plot</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;T4 fixture: DISP/FORCE channel&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.98</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">8.5</span><span class="p">)</span>
+<span class="n">fixture_ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handles</span><span class="o">=</span><span class="n">fixture_ax</span><span class="o">.</span><span class="n">lines</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">&quot;Control model (f_n = 5.0 Hz)&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Seeded synthetic response (f_n = 5.1 Hz)&quot;</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span>
+    <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.07</span><span class="p">),</span>
+    <span class="n">ncol</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">6.7</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fixture_plot</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span>
+    <span class="n">left</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.98</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.70</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.20</span>
+<span class="p">)</span>
+<span class="n">_fixture_png</span> <span class="o">=</span> <span class="n">BytesIO</span><span class="p">()</span>
+<span class="n">fixture_plot</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">_fixture_png</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;png&quot;</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">_fixture_png</span><span class="o">.</span><span class="n">getvalue</span><span class="p">(),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;png&quot;</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fixture_plot</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -716,8 +772,10 @@
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Constructed 2x2 MIMO physical FRD over 300 frequencies (DC scale: 1.0e-03 m/N).
 </pre></div>
 </div>
+<img alt="../../_images/b348cdafc3932916012561c0d30356ef3e2d99df435ecff33a5e7088fe71f7ea.png" src="../../_images/b348cdafc3932916012561c0d30356ef3e2d99df435ecff33a5e7088fe71f7ea.png" />
 </div>
 </div>
+<p>概要図では DISP/FORCE の対だけを使うため、両曲線の単位は m/N で共通です。黒線は固有周波数を 5.0 Hz に設定した制御モデル、赤線は固有周波数を 5.1 Hz に設定した、乱数シード固定の合成応答です。単位を揃え、乱数シード固定の雑音を含む応答と意図的な固有周波数の変更を示します。</p>
 </section>
 <section id="interop-angular-frequency-contract-and-siso-round-trip">
 <h2>相互運用：角周波数契約とSISO往復変換<a class="headerlink" href="#interop-angular-frequency-contract-and-siso-round-trip" title="Link to this heading">#</a></h2>
@@ -745,6 +803,7 @@
 <span class="n">metadata_observed_units</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="n">pair_errors</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">roundtrip_relative_errors</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="c1"># 2. Extract SISO elements, convert to control.FRD, and round-trip back</span>
 <span class="k">for</span> <span class="n">out_i</span><span class="p">,</span> <span class="n">out_name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">outputs</span><span class="p">):</span>
@@ -780,11 +839,223 @@
             <span class="s2">&quot;max_complex_err&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">complex_err</span><span class="p">),</span>
             <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;passed&quot;</span> <span class="k">if</span> <span class="n">complex_err</span> <span class="o">&lt;</span> <span class="mf">1e-12</span> <span class="k">else</span> <span class="s2">&quot;failed&quot;</span><span class="p">,</span>
         <span class="p">})</span>
+        <span class="n">reference_peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">fs_orig</span><span class="o">.</span><span class="n">value</span><span class="p">)))</span>
+        <span class="n">absolute_residual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">fs_orig</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="n">fs_roundtrip</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">relative_residual</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">absolute_residual</span> <span class="o">/</span> <span class="n">reference_peak</span>
+            <span class="k">if</span> <span class="n">reference_peak</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+            <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">absolute_residual</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">roundtrip_relative_errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">&quot;pair&quot;</span><span class="p">:</span> <span class="n">pair_key</span><span class="p">,</span> <span class="s2">&quot;relative_error&quot;</span><span class="p">:</span> <span class="n">relative_residual</span><span class="p">}</span>
+        <span class="p">)</span>
 
 <span class="n">df_errors</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">pair_errors</span><span class="p">)</span>
 <span class="n">df_errors</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;tables/frd_pair_errors.csv&quot;</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;MIMO -&gt; SISO complex round-trip error summary:&quot;</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">df_errors</span><span class="p">)</span>
+
+<span class="c1"># Display the three Hz coordinates at their exact locations, then their offsets</span>
+<span class="c1"># and the dimensionless complex residual for each SISO pair.</span>
+<span class="n">control_f_hz</span> <span class="o">=</span> <span class="n">frd_model</span><span class="o">.</span><span class="n">omega</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
+<span class="n">gwexpy_f_hz</span> <span class="o">=</span> <span class="n">fsm_mimo</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="s2">&quot;Hz&quot;</span><span class="p">)</span>
+
+<span class="n">fig_roundtrip</span><span class="p">,</span> <span class="n">axes_roundtrip</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">4.6</span><span class="p">,</span> <span class="mf">6.4</span><span class="p">))</span>
+<span class="n">ax_coords</span><span class="p">,</span> <span class="n">ax_axis_error</span><span class="p">,</span> <span class="n">ax_data_error</span> <span class="o">=</span> <span class="n">axes_roundtrip</span>
+
+<span class="n">marker_every</span> <span class="o">=</span> <span class="mi">25</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span>
+    <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">markeredgewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+    <span class="n">markersize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#2166ac&quot;</span><span class="p">,</span>
+    <span class="n">markevery</span><span class="o">=</span><span class="n">marker_every</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Original Hz&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">control_f_hz</span><span class="p">,</span>
+    <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span>
+    <span class="n">markersize</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d97706&quot;</span><span class="p">,</span>
+    <span class="n">markevery</span><span class="o">=</span><span class="n">marker_every</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;control omega / (2 pi)&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">gwexpy_f_hz</span><span class="p">,</span>
+    <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;^&quot;</span><span class="p">,</span>
+    <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">markeredgewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+    <span class="n">markersize</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span>
+    <span class="n">markevery</span><span class="o">=</span><span class="n">marker_every</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;GWexpy returned Hz&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">f_hz</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1.08</span><span class="p">,</span> <span class="n">f_hz</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1.08</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">f_hz</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1.08</span><span class="p">,</span> <span class="n">f_hz</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1.08</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Original frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Compared axis [Hz]&quot;</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">ax_coords</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span>
+    <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">),</span>
+    <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">6.7</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">control_axis_error</span> <span class="o">=</span> <span class="n">control_f_hz</span> <span class="o">-</span> <span class="n">f_hz</span>
+<span class="n">gwexpy_axis_error</span> <span class="o">=</span> <span class="n">gwexpy_f_hz</span> <span class="o">-</span> <span class="n">f_hz</span>
+<span class="n">max_axis_error</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+    <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">control_axis_error</span><span class="p">))),</span>
+    <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gwexpy_axis_error</span><span class="p">))),</span>
+<span class="p">)</span>
+<span class="n">axis_display_limit</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+    <span class="n">max_axis_error</span> <span class="o">*</span> <span class="mf">1.25</span><span class="p">,</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">f_hz</span><span class="p">)),</span>
+<span class="p">)</span>
+<span class="n">axis_linthresh</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">axis_display_limit</span> <span class="o">/</span> <span class="mf">100.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">tiny</span><span class="p">)</span>
+<span class="n">control_axis_max_index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">control_axis_error</span><span class="p">)))</span>
+<span class="n">gwexpy_axis_max_index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gwexpy_axis_error</span><span class="p">)))</span>
+<span class="n">control_axis_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">control_axis_error</span><span class="p">[</span><span class="n">control_axis_max_index</span><span class="p">]))</span>
+<span class="n">gwexpy_axis_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gwexpy_axis_error</span><span class="p">[</span><span class="n">gwexpy_axis_max_index</span><span class="p">]))</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">control_axis_error</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d97706&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+    <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;-&quot;</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;control offset&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">gwexpy_axis_error</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+    <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;GWexpy offset&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">[</span><span class="n">gwexpy_axis_max_index</span><span class="p">],</span>
+    <span class="n">gwexpy_axis_error</span><span class="p">[</span><span class="n">gwexpy_axis_max_index</span><span class="p">],</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;D&quot;</span><span class="p">,</span>
+    <span class="n">facecolors</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">edgecolors</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
+    <span class="n">linewidths</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">[</span><span class="n">control_axis_max_index</span><span class="p">],</span>
+    <span class="n">control_axis_error</span><span class="p">[</span><span class="n">control_axis_max_index</span><span class="p">],</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;*&quot;</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d97706&quot;</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span>
+    <span class="n">zorder</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.4&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;symlog&quot;</span><span class="p">,</span> <span class="n">linthresh</span><span class="o">=</span><span class="n">axis_linthresh</span><span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">axis_display_limit</span><span class="p">,</span> <span class="n">axis_display_limit</span><span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([</span><span class="o">-</span><span class="mf">1e-14</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1e-14</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;−1e−14&quot;</span><span class="p">,</span> <span class="s2">&quot;0&quot;</span><span class="p">,</span> <span class="s2">&quot;+1e−14&quot;</span><span class="p">])</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;y&quot;</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;minor&quot;</span><span class="p">,</span> <span class="n">labelleft</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Original frequency [Hz]&quot;</span><span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Axis offset [Hz]&quot;</span><span class="p">)</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+
+<span class="n">axis_error_handles</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Line2D</span><span class="p">(</span>
+        <span class="p">[],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d97706&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;-&quot;</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="s2">&quot;control offset&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">Line2D</span><span class="p">(</span>
+        <span class="p">[],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="s2">&quot;GWexpy offset&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">Line2D</span><span class="p">(</span>
+        <span class="p">[],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d97706&quot;</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;*&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+        <span class="n">markersize</span><span class="o">=</span><span class="mf">6.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;control max </span><span class="si">{</span><span class="n">control_axis_max</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">Line2D</span><span class="p">(</span>
+        <span class="p">[],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+        <span class="n">markeredgecolor</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;GWexpy max </span><span class="si">{</span><span class="n">gwexpy_axis_max</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">]</span>
+<span class="n">ax_axis_error</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handles</span><span class="o">=</span><span class="n">axis_error_handles</span><span class="p">,</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span>
+    <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">),</span>
+    <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">6.4</span><span class="p">,</span>
+    <span class="n">handlelength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">handletextpad</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span>
+    <span class="n">columnspacing</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
+    <span class="n">labelspacing</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">pair_max_errors</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">&quot;relative_error&quot;</span><span class="p">]))</span>
+    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">roundtrip_relative_errors</span>
+<span class="p">]</span>
+<span class="n">max_relative_error</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pair_max_errors</span><span class="p">)</span>
+<span class="n">relative_display_limit</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">max_relative_error</span> <span class="o">*</span> <span class="mf">1.25</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+<span class="n">pair_positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">roundtrip_relative_errors</span><span class="p">))</span>
+<span class="n">pair_markers</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="s2">&quot;s&quot;</span><span class="p">,</span> <span class="s2">&quot;^&quot;</span><span class="p">,</span> <span class="s2">&quot;D&quot;</span><span class="p">]</span>
+<span class="n">pair_colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;#2166ac&quot;</span><span class="p">,</span> <span class="s2">&quot;#d97706&quot;</span><span class="p">,</span> <span class="s2">&quot;#14804a&quot;</span><span class="p">,</span> <span class="s2">&quot;#9b4f96&quot;</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">marker</span><span class="p">,</span> <span class="n">color</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
+    <span class="nb">zip</span><span class="p">(</span><span class="n">pair_max_errors</span><span class="p">,</span> <span class="n">pair_markers</span><span class="p">,</span> <span class="n">pair_colors</span><span class="p">)</span>
+<span class="p">):</span>
+    <span class="n">ax_data_error</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="n">index</span><span class="p">,</span>
+        <span class="n">error</span><span class="p">,</span>
+        <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span>
+        <span class="n">facecolors</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+        <span class="n">edgecolors</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+        <span class="n">s</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span>
+        <span class="n">linewidths</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>
+        <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.4&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">relative_display_limit</span><span class="p">,</span> <span class="n">relative_display_limit</span><span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">roundtrip_relative_errors</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span>
+    <span class="n">pair_positions</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">&quot;DISP/</span><span class="se">\n</span><span class="s2">FORCE&quot;</span><span class="p">,</span> <span class="s2">&quot;DISP/</span><span class="se">\n</span><span class="s2">TORQUE&quot;</span><span class="p">,</span> <span class="s2">&quot;ANGLE/</span><span class="se">\n</span><span class="s2">FORCE&quot;</span><span class="p">,</span> <span class="s2">&quot;ANGLE/</span><span class="se">\n</span><span class="s2">TORQUE&quot;</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Input/output pair&quot;</span><span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Max relative complex residual</span><span class="se">\n</span><span class="s2">[dimensionless]&quot;</span><span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">ticklabel_format</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;y&quot;</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">&quot;sci&quot;</span><span class="p">,</span> <span class="n">scilimits</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">&quot;y&quot;</span><span class="p">)</span>
+<span class="n">ax_data_error</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+    <span class="mf">0.98</span><span class="p">,</span>
+    <span class="mf">0.94</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">&quot;max = </span><span class="si">{</span><span class="n">max_relative_error</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="n">transform</span><span class="o">=</span><span class="n">ax_data_error</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+    <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span>
+    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;facecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;edgecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig_roundtrip</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span>
+    <span class="n">left</span><span class="o">=</span><span class="mf">0.23</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.97</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.94</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.09</span><span class="p">,</span> <span class="n">hspace</span><span class="o">=</span><span class="mf">0.88</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="n">_roundtrip_png</span> <span class="o">=</span> <span class="n">BytesIO</span><span class="p">()</span>
+<span class="n">fig_roundtrip</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">_roundtrip_png</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;png&quot;</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">_roundtrip_png</span><span class="o">.</span><span class="n">getvalue</span><span class="p">(),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;png&quot;</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig_roundtrip</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -859,8 +1130,10 @@ MIMO -&gt; SISO complex round-trip error summary:
     </tr>
   </tbody>
 </table>
-</div></div></div>
+</div></div><img alt="../../_images/45b421ad16b8f5572e95b5a5ab839cc9af71f59a254b9e56df6d500dfc7b59d9.png" src="../../_images/45b421ad16b8f5572e95b5a5ab839cc9af71f59a254b9e56df6d500dfc7b59d9.png" />
 </div>
+</div>
+<p>上段では元の Hz 値に対し、control の角周波数を 2π で割った値と GWexpy が返す Hz 値を正確な座標で比較します。サイズを入れ子にしたマーカーで一致点を区別し、位置はずらしません。中段は symlog の Hz 軸に両変換の軸残差 300 点すべてを示し、主目盛を −1e−14、0、+1e−14 に明示します。y 軸の補助目盛にラベルは付けません。実線の橙色 control 残差と破線の緑色 GWexpy 残差は、同じ座標で最大値に達します。control の最大点は橙色の星印、GWexpy の最大点は緑色の白抜きひし形です。凡例には各残差系列とそれぞれの最大値を示す別々の記号を表示するため、マーカーの座標が一致しても両方を区別できます。下段には各入出力対の最大複素往復残差を、その対の最大応答で規格化した無次元値として個別カテゴリに示します。4 対の最大残差はすべて厳密にゼロで、ゼロに置いたままです。機械精度幅の表示窓はゼロのマーカーを見えるようにするだけです。</p>
 </section>
 <section id="bode-comparison-model-vs-simulated-response">
 <h2>ボード線図比較：モデルと模擬応答<a class="headerlink" href="#bode-comparison-model-vs-simulated-response" title="Link to this heading">#</a></h2>
@@ -1008,6 +1281,177 @@ MIMO -&gt; SISO complex round-trip error summary:
 
 <span class="n">zero_ref_ok</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">near_zero_mask</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">status_bins</span><span class="p">[</span><span class="n">zero_bin_idx</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;invalid_near_zero&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Near-zero response safely masked: </span><span class="si">{</span><span class="n">zero_ref_ok</span><span class="si">}</span><span class="s2"> (bin </span><span class="si">{</span><span class="n">zero_bin_idx</span><span class="si">}</span><span class="s2"> status: </span><span class="si">{</span><span class="n">status_bins</span><span class="p">[</span><span class="n">zero_bin_idx</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+<span class="c1"># Show the injected near-zero reference, the safe ratio, phase wrapping, and</span>
+<span class="c1"># the intentionally invalid negative controls. These figures are display-only.</span>
+<span class="n">reference_magnitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">H_test_zero</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:])</span>
+<span class="n">fig_checks</span><span class="p">,</span> <span class="n">axes_checks</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">4</span><span class="p">,</span>
+    <span class="mi">1</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">4.6</span><span class="p">,</span> <span class="mf">8.7</span><span class="p">),</span>
+    <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;height_ratios&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]},</span>
+<span class="p">)</span>
+<span class="n">ax_reference</span><span class="p">,</span> <span class="n">ax_safe_ratio</span><span class="p">,</span> <span class="n">ax_phase</span><span class="p">,</span> <span class="n">ax_negative</span> <span class="o">=</span> <span class="n">axes_checks</span>
+
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">f_hz</span><span class="p">,</span> <span class="n">reference_magnitude</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#315b8a&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">[</span><span class="n">zero_bin_idx</span><span class="p">],</span>
+    <span class="n">reference_magnitude</span><span class="p">[</span><span class="n">zero_bin_idx</span><span class="p">],</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;crimson&quot;</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">1e-8</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.35&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;|H test| [m/N]&quot;</span><span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s2">&quot;Reference magnitude&quot;</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+    <span class="mf">0.02</span><span class="p">,</span>
+    <span class="mf">0.06</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">&quot;bin </span><span class="si">{</span><span class="n">zero_bin_idx</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">reference_magnitude</span><span class="p">[</span><span class="n">zero_bin_idx</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> m/N&quot;</span><span class="p">,</span>
+    <span class="n">transform</span><span class="o">=</span><span class="n">ax_reference</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;bottom&quot;</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;facecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;edgecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+    <span class="mf">0.98</span><span class="p">,</span>
+    <span class="mf">0.96</span><span class="p">,</span>
+    <span class="s2">&quot;dashed: 1e-8 m/N&quot;</span><span class="p">,</span>
+    <span class="n">transform</span><span class="o">=</span><span class="n">ax_reference</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+    <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span>
+    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">6.5</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;facecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;edgecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">ax_reference</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">,</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">ratio_safe</span><span class="p">),</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#315b8a&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span>
+    <span class="n">f_hz</span><span class="p">[</span><span class="n">zero_bin_idx</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;crimson&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span>
+<span class="p">)</span>
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Safe ratio</span><span class="se">\n</span><span class="s2">[dimensionless]&quot;</span><span class="p">)</span>
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s2">&quot;Safe magnitude ratio&quot;</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+    <span class="mf">0.98</span><span class="p">,</span>
+    <span class="mf">0.96</span><span class="p">,</span>
+    <span class="s2">&quot;red line: ratio omitted&quot;</span><span class="p">,</span>
+    <span class="n">transform</span><span class="o">=</span><span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+    <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span>
+    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">6.5</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;facecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;edgecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>
+<span class="n">ax_safe_ratio</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+
+<span class="n">unit_circle_angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">361</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">unit_circle_angle</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">unit_circle_angle</span><span class="p">),</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.75&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">short_arc_angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">179.0</span><span class="p">,</span> <span class="mf">181.0</span><span class="p">,</span> <span class="mi">31</span><span class="p">))</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">short_arc_angle</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">short_arc_angle</span><span class="p">),</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#14804a&quot;</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">z_179</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>
+    <span class="n">z_179</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span>
+    <span class="n">facecolors</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+    <span class="n">edgecolors</span><span class="o">=</span><span class="s2">&quot;#2166ac&quot;</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">linewidths</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">z_neg179</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>
+    <span class="n">z_neg179</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;crimson&quot;</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">linewidths</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span>
+    <span class="s2">&quot;179°&quot;</span><span class="p">,</span>
+    <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="n">z_179</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">z_179</span><span class="o">.</span><span class="n">imag</span><span class="p">),</span>
+    <span class="n">xytext</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.28</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">),</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="n">arrowprops</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;arrowstyle&quot;</span><span class="p">:</span> <span class="s2">&quot;-&quot;</span><span class="p">,</span> <span class="s2">&quot;color&quot;</span><span class="p">:</span> <span class="s2">&quot;#2166ac&quot;</span><span class="p">,</span> <span class="s2">&quot;linewidth&quot;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span>
+    <span class="s2">&quot;−179°&quot;</span><span class="p">,</span>
+    <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="n">z_neg179</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">z_neg179</span><span class="o">.</span><span class="n">imag</span><span class="p">),</span>
+    <span class="n">xytext</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.28</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.34</span><span class="p">),</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="n">arrowprops</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;arrowstyle&quot;</span><span class="p">:</span> <span class="s2">&quot;-&quot;</span><span class="p">,</span> <span class="s2">&quot;color&quot;</span><span class="p">:</span> <span class="s2">&quot;crimson&quot;</span><span class="p">,</span> <span class="s2">&quot;linewidth&quot;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+    <span class="mf">1.08</span><span class="p">,</span>
+    <span class="mf">0.28</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">&quot;raw difference</span><span class="se">\n</span><span class="s2">358°</span><span class="se">\n</span><span class="s2">wrapped</span><span class="se">\n</span><span class="si">{</span><span class="n">phase_diff_wrap</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">°&quot;</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;equal&quot;</span><span class="p">,</span> <span class="n">adjustable</span><span class="o">=</span><span class="s2">&quot;box&quot;</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mf">1.42</span><span class="p">,</span> <span class="mf">2.42</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">1.3</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Real part&quot;</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Imaginary part&quot;</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Phase wrap near ±180°&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">8.0</span><span class="p">)</span>
+<span class="n">ax_phase</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+
+<span class="n">negative_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Swapped output</span><span class="se">\n</span><span class="s2">labels&quot;</span><span class="p">,</span> <span class="s2">&quot;Wrong frequency</span><span class="se">\n</span><span class="s2">grid&quot;</span><span class="p">]</span>
+<span class="n">negative_results</span> <span class="o">=</span> <span class="p">[</span><span class="n">perm_rejected</span><span class="p">,</span> <span class="n">grid_mismatch_rejected</span><span class="p">]</span>
+<span class="n">negative_y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">negative_names</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">y_value</span><span class="p">,</span> <span class="n">rejected</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">negative_y</span><span class="p">,</span> <span class="n">negative_results</span><span class="p">):</span>
+    <span class="n">marker_color</span> <span class="o">=</span> <span class="s2">&quot;#14804a&quot;</span> <span class="k">if</span> <span class="n">rejected</span> <span class="k">else</span> <span class="s2">&quot;crimson&quot;</span>
+    <span class="n">outcome</span> <span class="o">=</span> <span class="s2">&quot;rejected&quot;</span> <span class="k">if</span> <span class="n">rejected</span> <span class="k">else</span> <span class="s2">&quot;accepted&quot;</span>
+    <span class="n">ax_negative</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="nb">int</span><span class="p">(</span><span class="n">rejected</span><span class="p">),</span> <span class="n">y_value</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">marker_color</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span>
+    <span class="p">)</span>
+    <span class="n">ax_negative</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+        <span class="nb">int</span><span class="p">(</span><span class="n">rejected</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.07</span><span class="p">,</span>
+        <span class="n">y_value</span><span class="p">,</span>
+        <span class="n">outcome</span><span class="p">,</span>
+        <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+        <span class="n">fontsize</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">negative_y</span><span class="p">,</span> <span class="n">negative_names</span><span class="p">)</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="mf">1.65</span><span class="p">)</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.45</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">negative_names</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.55</span><span class="p">)</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;Accepted&quot;</span><span class="p">,</span> <span class="s2">&quot;Rejected&quot;</span><span class="p">])</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Validator outcome&quot;</span><span class="p">)</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Negative controls&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">8.0</span><span class="p">)</span>
+<span class="n">ax_negative</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">fig_checks</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;T4 validation&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">9.0</span><span class="p">)</span>
+<span class="n">fig_checks</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span>
+    <span class="n">top</span><span class="o">=</span><span class="mf">0.94</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.06</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="mf">0.32</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.97</span><span class="p">,</span> <span class="n">hspace</span><span class="o">=</span><span class="mf">0.68</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="n">_checks_png</span> <span class="o">=</span> <span class="n">BytesIO</span><span class="p">()</span>
+<span class="n">fig_checks</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">_checks_png</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;png&quot;</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">_checks_png</span><span class="o">.</span><span class="n">getvalue</span><span class="p">(),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;png&quot;</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig_checks</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1018,8 +1462,10 @@ Phase wrap robust (-2 deg instead of 358 deg): True (-2.00 deg)
 Near-zero response safely masked: True (bin 150 status: invalid_near_zero)
 </pre></div>
 </div>
+<img alt="../../_images/58ebb3a7385d5e53077c6e5009b8e813619ec50459b3797dcff6cfd4a61a4885.png" src="../../_images/58ebb3a7385d5e53077c6e5009b8e813619ec50459b3797dcff6cfd4a61a4885.png" />
 </div>
 </div>
+<p>参照振幅パネルは、注入した 1e-15 m/N のビンが 1e-8 m/N のマスクしきい値を下回ることを示します。安全比のパネルでは、その比を NaN のまま除外し、過大な値を描きません。位相が 179° と −179° の単位複素数では、単純差が 358° になる一方、共役積から得る折り返し後の差は −2° です。ラベルを入れ替えた入力と誤った周波数グリッドの負例はいずれも期待どおり拒否されます。</p>
 </section>
 <section id="export-settings-and-verification-metrics">
 <h2>解析設定と検証メトリクスの保存<a class="headerlink" href="#export-settings-and-verification-metrics" title="Link to this heading">#</a></h2>
