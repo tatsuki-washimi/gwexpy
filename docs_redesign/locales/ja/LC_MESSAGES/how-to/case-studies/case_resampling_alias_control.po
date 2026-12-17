@@ -1,12 +1,13 @@
 # Japanese translations for the resampling alias control case study.
 # Copyright (C) 2026, GWexpy Developers
 # This file is distributed under the same license as the GWexpy package.
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: GWexpy \n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 10:27+0900\n"
-"PO-Revision-Date: 2026-12-17 10:38+0900\n"
+"Project-Id-Version: GWexpy VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 11:00+0900\n"
+"PO-Revision-Date: 2026-12-17 11:00+0900\n"
 "Last-Translator: GWexpy Developers\n"
 "Language: ja\n"
 "Language-Team: Japanese\n"
@@ -16,13 +17,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:10002
-#: 48949893686d480a88c9b3cc01d7f605
 msgid "Resampling alias control: preserve an in-band line beside an out-of-band tone"
 msgstr "リサンプリング時のエイリアス制御: 帯域外トーンがあっても帯域内の線信号を保つ"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:10004
-#: b53be8bf4d35440cb355fbc91ee67bee
 msgid ""
 "A lower sample rate is useful only when the acquisition path suppresses energy that would fold "
 "into the measurement band. This synthetic instrumentation check compares ordinary every-fourth-"
@@ -34,8 +31,6 @@ msgstr ""
 "Hzの出力グリッドを使い、単純な4点ごとの間引きと `TimeSeries.resample` "
 "を比較します。目的はサンプルレート変換時に帯域外の干渉を抑えることです。プロット点を減らす処理やナイキスト周波数だけの確認では、この抑制を検証できません。"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:10006
-#: 44e2b4f867884deba15a76ac83668b32
 msgid ""
 "The fixture contains a 1 V peak 7 Hz signal and, in the interferer case, a 0.4 V peak 53 Hz tone."
 " At 64 Hz, direct selection makes 53 Hz indistinguishable from 11 Hz because 53 = 64 − 11. A pure"
@@ -46,87 +41,77 @@ msgstr ""
 "の関係により53 Hzは11 Hzと区別できなくなります。7 "
 "Hzだけの記録を干渉なしの対照にします。信号はすべて4秒間のFFTビンに一致する正弦波で、エポックはGPS時刻1,000,000,000秒、信号単位はVです。"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:30002
-#: 7dc62ff557b2453bbcff47c480eabaa6
+msgid "Read the acquisition overview"
+msgstr "取得波形の概要を読む"
+
+msgid ""
+"The overview shows both 256 Hz inputs and the supported 64 Hz resampled outputs. The two 64 Hz "
+"traces are shifted by +1.55 V and −1.55 V for display only; the acquisition limits are calculated"
+" from all displayed samples with padding, so neither offset curve is clipped. The shaded area "
+"marks the same 1–3 s interval used below."
+msgstr ""
+"概要図には256 Hzの入力と、サポートされる64 Hzリサンプル出力の両方を示します。2本の64 Hzトレースは表示のためだけに+1.55 Vおよび−1.55 "
+"Vだけ移動しています。取得パネルの上下限は表示される全サンプルの極値から余白を加えて決めるため、オフセットした曲線も切れません。網掛け部分は後で解析する1〜3秒の区間です。"
+
 msgid "One shared interior window; do not interpret filter edges"
 msgstr "共通の内部解析窓を使い、フィルター端部は評価しない"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:30004
-#: fded85fe9b524b6fb9320594df5a5690
 msgid ""
 "The common analysis interval is GPS epoch + 1 s through +3 s. Its 128 output samples span exactly"
 " two seconds, so 7 Hz and 11 Hz are integer Fourier bins. The window excludes one second at "
 "either record end to avoid treating resampler boundary transients as steady-state behavior. We "
 "measure each frequency with a complex projection on the actual samples in this same window; the "
 "reported sinusoid amplitude is twice the projection magnitude divided by the sample count. The 7 "
-"Hz phase uses a local time origin at the start of the window. The same samples also give the "
-"expected complex naive 11 Hz alias, including its sign/phase convention."
+"Hz phase uses a local time origin at the start of the window."
 msgstr ""
 "共通解析区間はGPSエポックから+1秒〜+3秒です。出力サンプル128点がちょうど2秒に相当するため、7 Hzと11 "
 "Hzは整数ビンになります。リサンプラーの端部過渡応答を定常応答と誤認しないよう、記録の両端から1秒ずつ除外します。同じ窓の実サンプルに複素射影を適用して各周波数を測定し、射影の絶対値をサンプル数で割って2倍した値を正弦波の振幅として報告します。7"
-" Hzの位相は窓の開始時刻を基準にします。同じサンプルから、符号と位相の規約を含む、単純間引き時の11 Hz複素エイリアス期待値も計算します。"
+" Hzの位相は窓の開始時刻を基準にします。"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:50002
-#: 0cbe38e55fca496b9d7ec487bd925c1a
-msgid "Read the acquisition and common-window plots"
-msgstr "取得波形と共通窓のプロットを読む"
+msgid "Read the shared-window and spectral panels"
+msgstr "共通窓とスペクトルの各パネルを読む"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:50004
-#: 45546a985fa444faa9edaaf06e1cb561
 msgid ""
-"The first panel shows the full synthetic acquisition and the 64 Hz outputs; the resampled trace "
-"is offset slightly for visibility only in this overview. The second panel overlays the exact "
-"shared-window samples without offsets, so the contaminating 11 Hz component can be compared "
-"directly. The third panel shows complex-projection amplitudes on a logarithmic vertical axis, "
-"keeping both the 1 V passband line and small residuals visible. The gray dashed level marks the "
-"0.4 V peak alias expected from unfiltered point selection; the resampled interferer result is "
-"measured from its samples. Marker shapes distinguish methods and colors distinguish the no-"
-"interferer control from the interferer fixture. Legends use plotted handles and sit above the "
-"axes, clear of the data points."
+"The upper panel compares all four methods at the same sample times; each line uses the unshifted "
+"samples, and marker shapes distinguish methods while hollow and filled faces keep coincident "
+"traces visible. The lower panel places every projection at its true frequency (7 Hz target and 11"
+" Hz alias) on a logarithmic amplitude scale. The black X marks the independent 0.4 V expected "
+"alias at exactly (11 Hz, 0.4 V); it intentionally overlays the direct-decimation point. The "
+"separate legend columns use actual plotted line handles and do not cover data."
 msgstr ""
-"1段目には合成した全取得波形と64 "
-"Hz出力を示します。全体図で見やすくするため、リサンプル波形のみ表示上のオフセットを加えています。2段目は共通窓のサンプルをオフセットなしで重ね、干渉による11 "
-"Hz成分を直接比較します。3段目は対数縦軸の複素射影振幅を示し、1 Vの通過帯域信号と小さな残留成分を同時に確認できます。灰色の破線はフィルターなしの間引きで予想されるピーク0.4 "
-"Vのエイリアスを示し、リサンプル後の干渉成分は実サンプルから測定した値です。マーカー形状で方式を、色で干渉なしの対照と干渉ありのデータを区別します。凡例には実際のプロットハンドルを使い、データ点と重ならないよう軸の上側に配置します。"
+"上段では4方式を同じサンプル時刻で比較します。各線に表示オフセットはなく、マーカー形状と塗りつぶしの有無で、重なるトレースも見分けられます。下段では各射影を真の周波数（7 Hzの目標信号、11 "
+"Hzのエイリアス）に対数振幅軸で配置します。黒いXは独立に求めたエイリアス期待値0.4 Vを正確な座標(11 Hz, 0.4 "
+"V)に示し、間引きデータ点に重ねています。凡例は別欄に実際のプロットハンドルを使って配置し、データを覆いません。"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:50006
-#: 06f364a31f52476596fe25f4527c3bd7
 msgid ""
-"This demonstrates a deterministic synthetic response, not a real digitizer’s anti-alias "
-"rejection. The result depends on this resampler implementation, chosen tones, exact grid "
-"alignment, and finite precision. It does not establish a hardware stop-band specification. The 7 "
-"Hz passband error is reported alongside the suppression, and the control’s measured 11 Hz value "
-"is the fixture detection floor for this noiseless calculation."
+"The plotted lower bound is chosen below the smallest positive control projection, and the printed"
+" 11 Hz control value is a noiseless numerical floor, not a calibrated instrument detection limit."
+" The printed passband amplitude and alias suppression are measurements from the same 1–3 s "
+"window."
 msgstr ""
-"これは決定論的な合成応答の例であり、実際のデジタイザのエイリアス除去性能を示すものではありません。結果は、このリサンプラーの実装、選択したトーン、グリッドの厳密な整合、有限精度に依存します。ハードウェアの阻止帯域仕様を確立するものではありません。抑圧量とともに7"
-" Hz通過帯域の誤差を示し、干渉なし対照の11 Hz測定値を、このノイズなし計算における検出床として記録します。"
+"図の下限は正の対照射影の最小値より低く設定しています。出力される11 "
+"Hz対照値はノイズのない計算上の数値床であり、校正された装置の検出限界ではありません。通過帯域振幅とエイリアス抑圧量も同じ1〜3秒窓から測定しています。"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:80002
-#: fc7db101bd594fb19c50b093cba16a91
 msgid "Interpretation and limits"
 msgstr "解釈と適用限界"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:80004
-#: 8ff1dabc80494c83a797398ced7adbce
 msgid ""
-"The naive path should show the expected 0.4 V peak at 11 Hz with the same complex sign/phase "
-"verified from its samples. In the resampled interferer case, read the measured 11 Hz amplitude "
-"and its suppression relative to that naive value; compare the pure-control floor to judge what "
-"this finite synthetic fixture can detect. Separately check that the 7 Hz control amplitude "
-"remains near 1 V peak and use the printed passband error as the measured change."
+"For direct selection, the 53 Hz samples obey $\\sin(2\\pi\\,53\\,n/64)=-\\sin(2\\pi\\,11\\,n/64)$"
+" on the 64 Hz output grid. Since the local 1 s window begins after a whole number of cycles at "
+"both tones, the negative-exponent complex projection predicts $+0.4j$ V at 11 Hz; the measured "
+"samples are checked against that independent signed expectation. Compare that result with the "
+"resampled interferer projection, then check that the 7 Hz target remains near 1 V peak."
 msgstr ""
-"単純間引きでは、サンプルから確認した複素符号・位相と一致する、11 Hzでピーク0.4 Vの成分が現れます。リサンプルした干渉ありケースでは、測定された11 "
-"Hz振幅と単純間引きに対する抑圧量を読み取ります。純粋な対照信号の床と比べ、この有限長の合成データで検出できる範囲を判断してください。また、7 Hz対照の振幅がピーク1 "
-"V付近に保たれているかを確認し、表示された通過帯域誤差を変化量として読み取ります。"
+"単純間引きでは、64 Hz出力グリッド上で53 Hzのサンプルが $\\sin(2\\pi\\,53\\,n/64)=-\\sin(2\\pi\\,11\\,n/64)$ "
+"を満たします。局所的な1秒窓は両トーンとも整数周期後に始まるため、指数部が負符号の複素射影は11 Hzで $+0.4j$ V "
+"を予測します。実測サンプルをこの独立な符号付き期待値と照合します。その結果をリサンプル後の干渉信号の射影と比較し、7 Hzの目標信号がピーク1 V付近に保たれることを確認してください。"
 
-#: ../docs_redesign/how-to/case-studies/case_resampling_alias_control.ipynb:80006
-#: 5e905b79900c495c96962bf1642365c3
 msgid ""
 "No physical device is configured in this fixture: ADC resolution, input gain, sampling clock, and"
 " analog filter corner/order are unspecified and are not simulated. For an instrument, configure "
 "acquisition so the analog anti-alias filter is enabled before the ADC rate change, record the "
 "filter and digitizer settings, and verify the complete hardware path with calibrated injected "
 "tones across the passband and stop band. This notebook models only the digital post-acquisition "
-"resampler. It cannot demonstrate analog protection against frequencies that already folded at the"
+"resampler and cannot demonstrate analog protection against frequencies that already folded at the"
 " ADC."
-msgstr "このデータには実機を設定していません。ADC分解能、入力ゲイン、サンプリングクロック、アナログフィルターのコーナー周波数・次数は未指定であり、モデル化していません。実機では、ADCのサンプルレート変換より前にアナログアンチエイリアスフィルターが有効になるよう取得系を設定してください。フィルターとデジタイザの設定を記録し、通過帯域および阻止帯域に校正済みトーンを注入してハードウェア全体を検証します。このノートブックがモデル化するのは取得後のデジタルリサンプラーだけです。ADCですでに折り返した周波数へのアナログ保護は実証できません。"
+msgstr "このデータには実機を設定していません。ADC分解能、入力ゲイン、サンプリングクロック、アナログフィルターのコーナー周波数・次数は未指定であり、モデル化していません。実機では、ADCのサンプルレート変換より前にアナログアンチエイリアスフィルターが有効になるよう取得系を設定してください。フィルターとデジタイザの設定を記録し、通過帯域および阻止帯域に校正済みトーンを注入してハードウェア全体を検証します。このノートブックがモデル化するのは取得後のデジタルリサンプラーだけであり、ADCですでに折り返した周波数へのアナログ保護は実証できません。"
