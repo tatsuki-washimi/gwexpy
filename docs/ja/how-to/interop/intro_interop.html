@@ -509,6 +509,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_triaxial_ground_motion.html">三軸地面運動：回転による軸別PSDの変化とトレースの不変性（合成）</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_geophone_velocity_calibration.html">実例: 有限帯域でのジオフォン速度復元</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_resampling_alias_control.html">リサンプリング時のエイリアス制御: 帯域外トーンがあっても帯域内の線信号を保つ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_fft_tone_scalloping.html">FFT トーンのスキャロッピング: FFT ビン間の振幅低下</a></li>
 </ul>
 </details></li>
 </ul>
@@ -571,7 +572,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/0bc2b1a7e5a214a4f4378b9413d0c9e44ebbb0d8">0bc2b1a7</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/5e8f1f72dc8682ea15e60589d583bcd130edae78">5e8f1f72</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -1894,14 +1895,14 @@ TimeSeries([ 0.        ,  0.06279052,  0.12533323, ...,
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span class=" -Color -Color-Bold">2026-12-17T16:58:17.178675+0000 | INFO | mth5.mth5 | _initialize_file | line: 900 | Initialized MTH5 0.2.0 file /tmp/tmpohcwq2vw.h5 in mode a</span>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span class=" -Color -Color-Bold">2026-12-17T18:52:43.572204+0000 | INFO | mth5.mth5 | _initialize_file | line: 900 | Initialized MTH5 0.2.0 file /tmp/tmpiy4ipzt0.h5 in mode a</span>
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span class=" -Color -Color-Bold">2026-12-17T16:58:17.298648+0000 | INFO | mth5.mth5 | close_mth5 | line: 1035 | Flushing and closing /tmp/tmpohcwq2vw.h5</span>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span class=" -Color -Color-Bold">2026-12-17T18:52:43.795918+0000 | INFO | mth5.mth5 | close_mth5 | line: 1035 | Flushing and closing /tmp/tmpiy4ipzt0.h5</span>
 </pre></div>
 </div>
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Saved to temporary MTH5 file
-<span class=" -Color -Color-Bold">2026-12-17T16:58:17.321828+0000 | INFO | mth5.mth5 | close_mth5 | line: 1035 | Flushing and closing /tmp/tmpohcwq2vw.h5</span>
+<span class=" -Color -Color-Bold">2026-12-17T18:52:43.838721+0000 | INFO | mth5.mth5 | close_mth5 | line: 1035 | Flushing and closing /tmp/tmpiy4ipzt0.h5</span>
 </pre></div>
 </div>
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Recovered from MTH5: TimeSeries([ 0.        ,  0.06279052,  0.12533323, ...,
@@ -2319,9 +2320,9 @@ Value at centre ≈ 0.500
 cls=FrequencySeriesDict -&gt; type: _FSD, keys: [&#39;psd&#39;, &#39;ci_lower&#39;, &#39;ci_upper&#39;]
 </pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/tmp/ipykernel_5662/297830298.py:17: UserWarning: ConverterRegistry: overwriting constructor &#39;FrequencySeries&#39; (&lt;class &#39;gwexpy.frequencyseries.frequencyseries.FrequencySeries&#39;&gt; -&gt; &lt;class &#39;__main__._FS&#39;&gt;)
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/tmp/ipykernel_6392/297830298.py:17: UserWarning: ConverterRegistry: overwriting constructor &#39;FrequencySeries&#39; (&lt;class &#39;gwexpy.frequencyseries.frequencyseries.FrequencySeries&#39;&gt; -&gt; &lt;class &#39;__main__._FS&#39;&gt;)
   ConverterRegistry.register_constructor(&quot;FrequencySeries&quot;, _FS)
-/tmp/ipykernel_5662/297830298.py:18: UserWarning: ConverterRegistry: overwriting constructor &#39;FrequencySeriesDict&#39; (&lt;class &#39;gwexpy.frequencyseries.collections.FrequencySeriesDict&#39;&gt; -&gt; &lt;class &#39;__main__._FSD&#39;&gt;)
+/tmp/ipykernel_6392/297830298.py:18: UserWarning: ConverterRegistry: overwriting constructor &#39;FrequencySeriesDict&#39; (&lt;class &#39;gwexpy.frequencyseries.collections.FrequencySeriesDict&#39;&gt; -&gt; &lt;class &#39;__main__._FSD&#39;&gt;)
   ConverterRegistry.register_constructor(&quot;FrequencySeriesDict&quot;, _FSD)
 </pre></div>
 </div>

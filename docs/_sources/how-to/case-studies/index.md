@@ -72,6 +72,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 
 ## IV. Noise hunting and detector diagnostics
 
+- {doc}`FFT tone scalloping: amplitude loss between FFT bins <case_fft_tone_scalloping>`
 - {doc}`Noise budgeting: identifying dominant noise couplings <case_noise_budget>`
 - {doc}`Lock-in detection: recovering weak AM/PM structure <case_lockin_detection>`
 - {doc}`Wiener filtering: coherent noise subtraction <case_wiener_filter>`
@@ -147,4 +148,5 @@ case_finite_line_mass_gravity
 case_triaxial_ground_motion
 case_geophone_velocity_calibration
 case_resampling_alias_control
+case_fft_tone_scalloping
 ```

@@ -510,6 +510,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_triaxial_ground_motion.html">Triaxial Ground Motion: Per-Axis PSD Changes Under Rotation, Trace Invariance (Synthetic)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_geophone_velocity_calibration.html">Case Study: Geophone Velocity Recovery in a Finite Band</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_resampling_alias_control.html">Resampling alias control: preserve an in-band line beside an out-of-band tone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_fft_tone_scalloping.html">FFT Tone Scalloping: Amplitude Loss Between Bins</a></li>
 </ul>
 </details></li>
 </ul>
@@ -572,7 +573,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/0bc2b1a7e5a214a4f4378b9413d0c9e44ebbb0d8">0bc2b1a7</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/5e8f1f72dc8682ea15e60589d583bcd130edae78">5e8f1f72</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -1072,9 +1073,7 @@ Calculated wavelengths range: 1.00 - 8.00 m
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>All spatial axes in K space: {&#39;kx&#39;: &#39;k&#39;, &#39;ky&#39;: &#39;k&#39;, &#39;kz&#39;: &#39;k&#39;}
-</pre></div>
-</div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Back to real space: {&#39;x&#39;: &#39;real&#39;, &#39;y&#39;: &#39;real&#39;, &#39;z&#39;: &#39;real&#39;}
+Back to real space: {&#39;x&#39;: &#39;real&#39;, &#39;y&#39;: &#39;real&#39;, &#39;z&#39;: &#39;real&#39;}
 Max reconstruction error: 2.29e-16
 </pre></div>
 </div>
