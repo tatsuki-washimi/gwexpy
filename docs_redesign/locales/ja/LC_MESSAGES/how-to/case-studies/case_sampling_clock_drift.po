@@ -32,6 +32,14 @@ msgstr "**依存関係:** GWexpyの基本依存。**データ:** 決定論的な
 msgid "This case separates a constant delay from a small sample-interval mismatch. Both channels have the same declared 512 Hz rate and timestamps `n/fs`; only the response waveform uses physical time `(1+e)n/fs - tau`."
 msgstr "このケースでは一定遅延と小さなサンプル間隔差を区別します。両チャンネルの宣言サンプリング周波数は512 Hzで、タイムスタンプは`n/fs`です。応答波形だけが物理時刻`(1+e)n/fs - tau`を使います。"
 
+#: ../../how-to/case-studies/case_sampling_clock_drift.ipynb:10006
+msgid "In the start zoom, the fixed-delay and interval-excess traces nearly coincide; their line styles and open markers identify both. In the end zoom, accumulated drift separates them. Both panels use actual time since record start."
+msgstr "開始時の拡大図では、固定遅延とサンプル間隔超過の波形はほぼ重なりますが、線種と中抜きマーカーで見分けられます。終了時の拡大図では、累積したドリフトにより両者が分離します。両パネルは記録開始からの実時間を表示します。"
+
+#: ../../how-to/case-studies/case_sampling_clock_drift.ipynb:10007
+msgid "All three records span the same 64 s support. On the shared reported time grid, the response appears at frequency `f0(1+e)`, while the reference remains at `f0`."
+msgstr "3つの記録はすべて同じ64秒の範囲を持ちます。共通の報告時刻格子では、応答の周波数は`f0(1+e)`に見え、参照信号は`f0`のままです。"
+
 #: ../../how-to/case-studies/case_sampling_clock_drift.ipynb:20002
 msgid "All records have the same 64 s support and use 32 disjoint 2 s segments. Each segment has 1024 samples, periodic Hann weighting, constant detrending, and the 32 Hz FFT bin. Cross phase is computed as `conjugate(X) * Y`. A positive delay gives a negative phase offset; positive interval excess gives a positive phase slope."
 msgstr "全記録は同じ64秒の範囲を持ち、重なりのない2秒区間を32個使います。各区間は1024サンプルで、周期Hann窓、定数トレンド除去、32 Hz FFTビンを用います。クロス位相は`conjugate(X) * Y`で計算します。正の遅延は負の位相オフセットを生み、正のサンプル間隔超過は正の位相傾きを生みます。"
@@ -41,8 +49,8 @@ msgid "For a periodic Hann window, the weighted sample-time centroid is exactly 
 msgstr "周期Hann窓の重み付きサンプル時刻重心は、各区間の先頭から正確に`L/2`サンプルの位置です。アンラップは順序付けられた区間中心の位相列に限定します。独立な位相則は`−2π f0 tau + 2π f0 e t_center`で、傾き0.06031858 rad/s、2秒あたり0.12063716 radを予測します。応答は`f0(1+e)`の一定周波数正弦波です。フィットしたゲインは、独立した正負周波数を含む有限窓コサイン和と比較します。約0.000238の減衰は、300 ppmの周波数オフセットに対するHann窓の予測応答です。"
 
 #: ../../how-to/case-studies/case_sampling_clock_drift.ipynb:40002
-msgid "The public, Welch, and direct-DFT values are evaluated at the same 32 Hz bin. The public `FrequencySeries` coherence unit is equivalent to dimensionless. The two no-drift controls remain coherent: a constant phase rotation preserves magnitude-squared coherence. The interval-mismatch result is compared with the geometric-square oracle calculated from the declared 32-segment count and phase step. Finite-window leakage, including the negative-frequency image, and floating-point round-off explain the small oracle difference. The `2e-5` tolerance checks numerical agreement for this synthetic fixture."
-msgstr "公開API、Welch法、直接DFTの値は同じ32 Hzビンで評価します。公開APIの`FrequencySeries`コヒーレンス単位は無次元単位と等価です。ドリフトなしの2つの対照ではコヒーレンスが維持されます。一定の位相回転は二乗振幅コヒーレンスを保ちます。サンプル間隔差の結果は、宣言した区間数32と位相ステップから計算した幾何級数二乗の理論値と比較します。負周波数成分の像を含む有限窓の漏れと浮動小数点丸めが、理論値との差を説明します。この合成例では`2e-5`の許容差で数値的一致を確認します。"
+msgid "The GWexpy, SciPy Welch cross-check, and direct-DFT values are evaluated at the same 32 Hz bin. The public `FrequencySeries` coherence unit is equivalent to dimensionless. The x-axis groups the three signal conditions. Circles mark GWexpy coherence, squares mark the SciPy Welch cross-check, and triangles mark the direct finite-window DFT. The direct finite-window DFT and geometric-square oracle are independently constructed controls. The two no-drift conditions remain coherent because a constant phase rotation preserves magnitude-squared coherence. The interval-mismatch result is compared with the geometric-square oracle calculated from the declared 32-segment count and phase step. Finite-window leakage, including the negative-frequency image, and floating-point round-off explain the small oracle difference. The `2e-5` tolerance checks numerical agreement for this synthetic fixture."
+msgstr "GWexpy、SciPy Welch法による照合値、直接DFTの値は同じ32 Hzビンで評価します。公開APIの`FrequencySeries`コヒーレンス単位は無次元単位と等価です。横軸は3つの信号条件をまとめています。丸印はGWexpyのコヒーレンス、四角印はSciPy Welch法の照合値、三角印は直接の有限窓DFTを示します。直接の有限窓DFTと幾何級数二乗の理論値は、それぞれ独立に構成した対照です。ドリフトのない2条件では、一定の位相回転が二乗振幅コヒーレンスを保つため、コヒーレンスも維持されます。サンプル間隔差の結果は、宣言した区間数32と位相ステップから計算した幾何級数二乗の理論値と比較します。負周波数成分の像を含む有限窓の漏れと浮動小数点丸めが、理論値との差を説明します。この合成例では`2e-5`の許容差で数値的一致を確認します。"
 
 #: ../../how-to/case-studies/case_sampling_clock_drift.ipynb:50002
 msgid "Interpretation"

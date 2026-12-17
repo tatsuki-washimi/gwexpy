@@ -106,6 +106,7 @@ in CI.
 
 case_active_damping
 case_transfer_function
+case_sampling_clock_drift
 case_calibration_pipeline
 case_dttxml_calibration
 case_finesse_optics
