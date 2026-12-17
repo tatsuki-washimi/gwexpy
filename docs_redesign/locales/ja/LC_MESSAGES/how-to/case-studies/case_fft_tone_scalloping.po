@@ -46,8 +46,8 @@ msgid "This is a single-tone amplitude example. It does not add noise or claim a
 msgstr "これは単一トーンの振幅例です。雑音を加えず、一般的なスペクトル漏れの上限も主張しません。"
 
 #: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:20002 531b878b7aaf44ad9a3fc74fdfcecbc5
-msgid "1. Build the finite voltage record"
-msgstr "1. 有限長の電圧記録を作る"
+msgid "Build the finite voltage record"
+msgstr "有限長の電圧記録を作る"
 
 #: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:20004 6221ca88040a4c22bd47b0dfa52991e7
 msgid ""
@@ -68,8 +68,8 @@ msgstr ""
 "の重みを掛ける前と後で最初の0.125秒について示します。下段は1秒記録全体の2つの窓列を示します。矩形窓の重みはすべて1なので、矩形窓を掛けた電圧は元の電圧と同じです。"
 
 #: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50002 5da36bb63e0e40b38d3e1ec2d4a788e5
-msgid "2. Compare the actual FFT bins with a direct finite sum"
-msgstr "2. 実際の FFT ビンを直接有限和と比較する"
+msgid "Compare the actual FFT bins with a direct finite sum"
+msgstr "実際の FFT ビンを直接有限和と比較する"
 
 #: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50004 c385f236a3994d52ad2da3eae9e3879f
 msgid ""
@@ -108,16 +108,15 @@ msgstr ""
 
 #: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:70002 0ee0e765e18e4a2094d70eb82b4b8401
 msgid ""
-"**Reading Figure 2.** The vertical axis is corrected bin amplitude divided by the known 1.25 V "
-"peak, so its values are dimensionless; the dashed horizontal line at $y=1$ corresponds to 1.25 V."
-" Each marker and vertical stem is one actual integer-Hz FFT bin; the marks are deliberately not "
-"connected. The 128.5 Hz tone falls halfway between the 128 Hz and 129 Hz coordinates, so its "
-"reported observation is the larger of those two sampled bins. The printed absolute amplitudes are"
-" in volts, and the dB loss is specific to this record, phase, tone, and window."
+"**Reading Figure 2.** The four aligned panels show each combination of tone condition and window, "
+"with shared frequency and normalized-amplitude axes. The vertical axis is corrected bin amplitude "
+"divided by the known 1.25 V peak, so its values are dimensionless; the dashed horizontal line at "
+"$y=1$ corresponds to 1.25 V. Each unconnected marker stays at its actual integer-Hz FFT bin. The "
+"128.5 Hz tone falls halfway between the 128 Hz and 129 Hz coordinates, so its reported observation "
+"is the larger of those two sampled bins. The printed absolute amplitudes are in volts, and the dB loss "
+"is specific to this record, phase, tone, and window."
 msgstr ""
-"**図2の見方。** 縦軸は補正後のビン振幅を既知の1.25 Vピークで割った値なので無次元です。破線の水平線 $y=1$ は1.25 Vに相当します。マーカーと縦棒は実際の整数 Hz FFT "
-"ビンを表し、点同士は結びません。128.5 Hzのトーンは128 Hzと129 Hzの中間にあるため、報告する観測値はその2つのサンプルビンのうち大きい方です。出力する絶対振幅の単位は V "
-"です。dB 損失はこの記録、位相、トーン、窓に固有です。"
+"**図2の見方。** 4つのパネルは、トーン条件と窓の各組み合わせを、共通の周波数軸と正規化振幅軸で示します。縦軸は補正後のビン振幅を既知の1.25 Vピークで割った値なので無次元です。破線 $y=1$ は1.25 Vに相当します。点は実際の整数 Hz FFT ビンの座標にあり、線で結びません。128.5 Hz のトーンは128 Hzと129 Hzの中間にあるため、報告する観測値はその隣接ビンのうち大きい方です。出力した絶対振幅の単位は V です。dB 損失はこの記録、位相、トーン、窓に固有です。"
 
 #: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:80002 19beeac5c1964072891537a1bce7e51d
 msgid "Scope and interpretation"
