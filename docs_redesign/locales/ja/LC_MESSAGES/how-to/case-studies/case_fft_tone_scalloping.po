@@ -1,0 +1,155 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C)
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 01:55+0900\n"
+"PO-Revision-Date: 2026-12-18 01:55+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:10002 11a67577be194b22b29501cc54af5db6
+msgid "FFT Tone Scalloping: Amplitude Loss Between Bins"
+msgstr "FFT トーンのスキャロッピング: FFT ビン間の振幅低下"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:10004 7c29e0c09c1045c4a739b34455c064a1
+msgid ""
+"**Goal:** Measure how a finite-record FFT underestimates a sinusoid when its frequency lies "
+"halfway between two bins, and compare rectangular and periodic-Hann windows after coherent-gain "
+"correction."
+msgstr "**目的:** トーン周波数が2つのビンの中間にあるとき、有限長記録の FFT が正弦波の振幅をどれだけ過小評価するかを測り、コヒーレントゲイン補正後の矩形窓と周期 Hann 窓を比較します。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:10006 754d69f0afa64abcae38b00bc2f69301
+msgid ""
+"The noise-free real voltage is a cosine with a fixed peak amplitude of 1.25 V and phase of 0.37 "
+"rad. The record uses $F_s=1024$ Hz and $N=1024$ samples, so its length is $N/F_s=1$ s and its "
+"FFT-bin spacing is $\\Delta f=1$ Hz. We compare a 128.0 Hz on-bin tone with a 128.5 Hz half-bin "
+"tone. Both frequencies are interior to the one-sided spectrum and far from DC and Nyquist."
+msgstr ""
+"雑音のない実数電圧信号は、ピーク振幅1.25 V、位相0.37 radの余弦波です。サンプリング周波数は $F_s=1024$ Hz、サンプル数は $N=1024$ なので、記録長 "
+"$N/F_s=1$ s、FFT ビン間隔は $\\Delta f=1$ Hz です。128.0 Hz のオンビントーンと128.5 "
+"Hzのハーフビントーンを比較します。どちらも片側スペクトルの内部にあり、DC とナイキスト周波数から十分離れています。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:10008 d2721dc2f76c4889ba5dceaf4f334e78
+msgid "This is a single-tone amplitude example. It does not add noise or claim a general leakage bound."
+msgstr "これは単一トーンの振幅例です。雑音を加えず、一般的なスペクトル漏れの上限も主張しません。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:20002 531b878b7aaf44ad9a3fc74fdfcecbc5
+msgid "1. Build the finite voltage record"
+msgstr "1. 有限長の電圧記録を作る"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:20004 6221ca88040a4c22bd47b0dfa52991e7
+msgid ""
+"The samples use $t_n=n/F_s$ for $n=0,\\ldots,N-1$. The periodic Hann window is created with "
+"`sym=False`. The code measures each coherent gain as $S_1/N$, where $S_1=\\sum_n w_n$."
+msgstr ""
+"サンプル時刻は $t_n=n/F_s$（$n=0,\\ldots,N-1$）です。周期 Hann 窓は `sym=False` で作成します。コードでは $S_1=\\sum_n w_n$ "
+"とし、各コヒーレントゲインを $S_1/N$ として実測します。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:40002 4e177ce12e7946a0a015708aa14bc646
+msgid ""
+"**Reading Figure 1.** The upper panel shows the 128.5 Hz voltage before and after applying the "
+"periodic Hann weights over the first 0.125 s. The lower panel shows both complete window "
+"sequences across the one-second record. The rectangular-windowed voltage equals the raw voltage "
+"because its weights are all one."
+msgstr ""
+"**図1の見方。** 上段は128.5 Hzの電圧を、周期 Hann "
+"の重みを掛ける前と後で最初の0.125秒について示します。下段は1秒記録全体の2つの窓列を示します。矩形窓の重みはすべて1なので、矩形窓を掛けた電圧は元の電圧と同じです。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50002 5da36bb63e0e40b38d3e1ec2d4a788e5
+msgid "2. Compare the actual FFT bins with a direct finite sum"
+msgstr "2. 実際の FFT ビンを直接有限和と比較する"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50004 c385f236a3994d52ad2da3eae9e3879f
+msgid ""
+"The default `TimeSeries.fft()` returns GWpy-compatible one-sided complex peak amplitudes in "
+"volts: it divides the real FFT by $N$ and doubles every bin except DC. For an interior bin, "
+"dividing that result by the measured coherent gain $S_1/N$ gives the amplitude normalization "
+"$2X_k/S_1$. The normalization uses the **sum of window weights**, not the window RMS; this is a "
+"sinusoidal peak-amplitude comparison, not an ASD or PSD estimate."
+msgstr ""
+"デフォルトの `TimeSeries.fft()` は、GWpy と互換性のある片側複素ピーク振幅を V 単位で返します。実 FFT を $N$ で割り、DC "
+"以外のすべてのビンを2倍します。内部ビンでは、この結果を実測したコヒーレントゲイン $S_1/N$ で割ると、振幅正規化 $2X_k/S_1$ になります。この正規化には窓 RMS "
+"ではなく、**窓重みの和**を使います。これは正弦波のピーク振幅を比較するもので、ASD/PSD の推定ではありません。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50006 19bec90d6e234edfafb2c4594fa5d7cb
+msgid ""
+"An independent direct sum evaluates the windowed real samples at each actual integer-bin "
+"frequency:"
+msgstr "独立した直接和を使い、窓を掛けた実数サンプルを各整数 FFT ビンの周波数で評価します。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50008 ad378eb6d46b467e823a58003e4c324e
+#, python-brace-format
+msgid "X(f)=\\sum_{n=0}^{N-1} w_n x_n e^{-j2\\pi f t_n},\\qquad A(f)=\\frac{2|X(f)|}{S_1}."
+msgstr "X(f)=\\sum_{n=0}^{N-1} w_n x_n e^{-j2\\pi f t_n},\\qquad A(f)=\\frac{2|X(f)|}{S_1}."
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:50010 9998f7210eee4fd799a65b8887b6a580
+msgid ""
+"The finite real record includes both positive- and negative-frequency terms. The code compares "
+"the complex direct sums with the public FFT bins at 128 Hz and 129 Hz, checks that the on-bin "
+"control recovers 1.25 V, and evaluates the exact sum at the true tone frequency as a separate "
+"control. For the half-bin result, it selects the larger amplitude of the two adjacent FFT bins; "
+"it does not fit a peak or shift the frequency axis."
+msgstr ""
+"有限長の実数記録には正負両方の周波数成分が含まれます。コードは128 Hzと129 Hzの公開 FFT ビンで複素直接和を比較し、オンビン対照が1.25 "
+"Vを復元することを確認します。また、真のトーン周波数での正確な和も別の対照として評価します。ハーフビンでは隣接する2つの FFT "
+"ビンのうち大きい振幅を選びます。ピークフィットや周波数軸のシフトは行いません。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:70002 0ee0e765e18e4a2094d70eb82b4b8401
+msgid ""
+"**Reading Figure 2.** The vertical axis is corrected bin amplitude divided by the known 1.25 V "
+"peak, so its values are dimensionless; the dashed horizontal line at $y=1$ corresponds to 1.25 V."
+" Each marker and vertical stem is one actual integer-Hz FFT bin; the marks are deliberately not "
+"connected. The 128.5 Hz tone falls halfway between the 128 Hz and 129 Hz coordinates, so its "
+"reported observation is the larger of those two sampled bins. The printed absolute amplitudes are"
+" in volts, and the dB loss is specific to this record, phase, tone, and window."
+msgstr ""
+"**図2の見方。** 縦軸は補正後のビン振幅を既知の1.25 Vピークで割った値なので無次元です。破線の水平線 $y=1$ は1.25 Vに相当します。マーカーと縦棒は実際の整数 Hz FFT "
+"ビンを表し、点同士は結びません。128.5 Hzのトーンは128 Hzと129 Hzの中間にあるため、報告する観測値はその2つのサンプルビンのうち大きい方です。出力する絶対振幅の単位は V "
+"です。dB 損失はこの記録、位相、トーン、窓に固有です。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:80002 19beeac5c1964072891537a1bce7e51d
+msgid "Scope and interpretation"
+msgstr "適用範囲と解釈"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:80004 c631f6137c7549b3b371172224607be6
+msgid ""
+"The result describes this one-second, noise-free, single-tone fixture with no zero-padding. It "
+"does not establish behavior for multiple tones, broadband noise, other record lengths, other "
+"window definitions, or every frequency offset. Coherent-gain correction restores the on-bin peak "
+"for this fixture; it does not remove the half-bin scalloping loss."
+msgstr "この結果は、ゼロパディングなしの1秒、雑音のない単一トーン記録についてのものです。複数トーン、広帯域雑音、別の記録長や窓の定義、任意の周波数オフセットで同じ挙動を示すとは限りません。コヒーレントゲイン補正はこの記録のオンビン振幅を復元しますが、ハーフビンのスキャロッピング損失は除去しません。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:80006 ca79f18e975b4629bc1c06f6db81593b
+msgid ""
+"Figure 1's voltage panel, the public FFT coefficients, and the printed absolute peak amplitudes "
+"use volts. Figure 2 plots corrected peak amplitude divided by the known 1.25 V peak, so its y "
+"values are dimensionless; its dashed $y=1$ line corresponds to 1.25 V. These peak-amplitude "
+"results are not amplitude spectral density or power spectral density. The window's RMS is "
+"relevant to noise-density normalization, while coherent sinusoidal amplitude uses $S_1=\\sum_n "
+"w_n$."
+msgstr ""
+"図1の電圧パネル、公開 FFT 係数、出力した絶対ピーク振幅の単位は V です。図2は補正後のピーク振幅を既知の1.25 Vピークで割って示すため、縦軸は無次元です。破線 $y=1$ は1.25"
+" Vに相当します。これらはピーク振幅であり、振幅スペクトル密度やパワースペクトル密度ではありません。窓の RMS は雑音密度の正規化に関係し、コヒーレントな正弦波の振幅には "
+"$S_1=\\sum_n w_n$ を使います。"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:80008 26536d590e7a463284d839f0722f8074
+msgid "**Related API:** [Time Series API](../../reference/api/timeseries)"
+msgstr "**関連 API:** [時系列 API](../../reference/api/timeseries)"
+
+#: ../../how-to/case-studies/case_fft_tone_scalloping.ipynb:80009 d6b5b15d5af04888bdbd74031f0e2dbc
+msgid ""
+"**Related theory:** [Fourier Transform and Spectral "
+"Conventions](../../explanation/spectral_conventions.md)"
+msgstr "**関連理論:** [フーリエ変換とスペクトルの規約](../../explanation/spectral_conventions.md)"
