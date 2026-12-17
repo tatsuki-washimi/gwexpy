@@ -46,6 +46,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 
 - {doc}`Active damping: MIMO control for a 6-DOF isolation system <case_active_damping>`
 - {doc}`Transfer function measurement: estimation, coherence, and fitting <case_transfer_function>`
+- {doc}`Segment averaging and magnitude-squared coherence <case_coherence_segment_averaging>`
 - {doc}`Sampling-clock drift and coherence <case_sampling_clock_drift>`
 - {doc}`Calibration pipeline: counts-to-strain conversion <case_calibration_pipeline>`
 - {doc}`DTT XML workflow: loading and reusing measured response data <case_dttxml_calibration>`
@@ -108,6 +109,7 @@ in CI.
 
 case_active_damping
 case_transfer_function
+case_coherence_segment_averaging
 case_sampling_clock_drift
 case_sampling_window_alias
 case_calibration_pipeline
