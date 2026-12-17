@@ -1,13 +1,12 @@
 # Japanese translations for the segment-averaging coherence case.
 # Copyright (C) 2026, GWexpy Developers
 # This file is distributed under the same license as the GWexpy package.
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: GWexpy \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 06:06+0900\n"
-"PO-Revision-Date: 2026-12-17 21:10+0000\n"
+"POT-Creation-Date: 2026-12-17 21:45+0000\n"
+"PO-Revision-Date: 2026-12-17 21:45+0000\n"
 "Last-Translator: GWexpy Developers\n"
 "Language: ja\n"
 "Language-Team: Japanese\n"
@@ -18,34 +17,36 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:10002
-#: 78e3ce3289844dbe8690b3394207a903
+#: b9f0cbaa397442d18842e0bfc5cc6d29
 msgid "How segment averaging changes magnitude-squared coherence"
 msgstr "セグメント平均化が二乗振幅コヒーレンスをどう変えるか"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:10004
-#: e725b2361f8241b99889e23f3a4a2ebc
+#: e784b902a4ad489a9a6dc01f0fdd10a8
 msgid ""
 "**Audience:** Scientific Python users learning to interpret Welch coherence.   **Dependencies:** "
 "GWexpy base dependencies. **Data:** deterministic synthetic signals only."
 msgstr "**対象:** Welchコヒーレンスの解釈を学ぶ科学技術計算ユーザー。 **依存関係:** GWexpyの基本依存。**データ:** 決定論的な合成信号のみ。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:10007
-#: 99a3ce4967574473968aa1423e9cf37c
+#: e88a9d5a077f42b7957eb7a78c5413d8
 msgid "Magnitude-squared coherence is formed from averaged spectra:"
 msgstr "二乗振幅コヒーレンスは、平均化したスペクトルから次のように求めます。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:10009
-#: 7cb21cc4c514465fb4f6de6dc5b82dd9
+#: 215600d0fd0f4fdeabf317575b368d14
 #, python-brace-format
 msgid ""
-"\\[ \\gamma^2(f) = \\frac{|\\langle X_j^*(f)Y_j(f)\\rangle|^2} {\\langle "
-"|X_j(f)|^2\\rangle\\,\\langle |Y_j(f)|^2\\rangle}. \\]"
+"\n"
+"\\gamma^2(f) = \\frac{|\\langle X_j^*(f)Y_j(f)\\rangle|^2}\n"
+"{\\langle |X_j(f)|^2\\rangle\\,\\langle |Y_j(f)|^2\\rangle}\n"
 msgstr ""
-"\\[ \\gamma^2(f) = \\frac{|\\langle X_j^*(f)Y_j(f)\\rangle|^2} {\\langle "
-"|X_j(f)|^2\\rangle\\,\\langle |Y_j(f)|^2\\rangle}. \\]"
+"\n"
+"\\gamma^2(f) = \\frac{|\\langle X_j^*(f)Y_j(f)\\rangle|^2}\n"
+"{\\langle |X_j(f)|^2\\rangle\\,\\langle |Y_j(f)|^2\\rangle}\n"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:10014
-#: 3000a4ada28c44d188a7451e98093a9a
+#: 46b35a86186f42fe98ae82a6564aeea0
 msgid ""
 "For a single nonzero segment, the squared cross spectrum divided by the two powers is one. "
 "Averaging several segments first can reduce the magnitude of the complex cross spectrum when "
@@ -56,25 +57,24 @@ msgid ""
 msgstr "スペクトルがゼロでない単一区間では、クロススペクトルの二乗振幅を2つのパワーで割ると1になります。複数区間を先に平均すると、区間ごとの位相が異なる場合に複素クロススペクトルの大きさが小さくなります。このケースでは、振幅が等しくFFTビンの中心に正確に一致するトーンを使い、この機構を直接制御します。一方の信号ペアでは応答位相を区間ごとに巡回させ、対照ペアでは位相を固定します。どちらの記録も同じ規則的なサンプル格子を使います。クロック誤差や雑音はなく、物理的な相関を主張する例でもありません。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:20002
-#: 116fc6fe4b9d4d02b702461bac69e7bb
+#: bee68efb949a40c785351a074ca4365e
 msgid "Signal setup and phase schedule"
 msgstr "信号の設定と位相スケジュール"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:20004
-#: 95bb7668a1744e8e9c5ba5a7cea2c16b
+#: ef735f61aed64822b88eed30da6a6eaa
 msgid ""
 "The records span 16 s at 256 samples/s and use eight disjoint 2 s segments (512 samples each). "
 "The 12 Hz tone is exactly FFT bin 24 for every segment. Both channels have amplitude 1 V and "
-"share `t0 = 0 s` and `dt = 1/256 s`. The phase-cycled response uses the known instructions \\([0,"
-" \\pi/2, \\pi, 3\\pi/2]\\), repeated twice; the control response keeps a \\(\\pi/3\\) offset."
+"share `t0 = 0 s` and `dt = 1/256 s`. The phase-cycled response follows the known phase schedule "
+"0, π/2, π, 3π/2 radians, repeated twice; the control response keeps a fixed π/3-radian offset."
 msgstr ""
 "記録長は16秒、サンプリング周波数は256 samples/sで、重なりのない2秒区間を8個使います（各区間は512サンプル）。12 "
 "Hzトーンは各区間のFFTビン24に正確に一致します。両チャンネルの振幅は1 Vで、`t0 = 0 s`と`dt = 1/256 "
-"s`を共有します。位相を巡回させる応答には既知の位相指示\\([0, \\pi/2, \\pi, "
-"3\\pi/2]\\)を2回繰り返して適用し、対照応答では\\(\\pi/3\\)の位相差を保ちます。"
+"s`を共有します。位相巡回応答には、既知の位相スケジュール0、π/2、π、3π/2 radを2回繰り返して適用します。対照応答の位相差はπ/3 radに固定します。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:20006
-#: 74e394f935d04af8818a7f4ff534ac73
+#: 058e49006fb24912b8a86d5d7af0157a
 msgid ""
 "The spectral calculations use one explicitly constructed periodic Hann window (`sym=False`), "
 "constant detrending, and zero overlap. The first panel shows a short acquisition view; the second"
@@ -82,7 +82,7 @@ msgid ""
 msgstr "スペクトル計算では、明示的に作成した周期Hann窓（`sym=False`）、定数トレンド除去、オーバーラップなしを使います。上のパネルは取得信号の短い区間を示し、下のパネルは8区間すべての位相指示を示します。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:40002
-#: e244c3d703534726b421a039a3a4934d
+#: 3dbaf20b715443998b106a5e4befa7f5
 msgid ""
 "The top panel uses the same time and voltage axes for both responses and the reference. In the "
 "first segment the cycled response is instructed to have zero offset, so it overlaps the "
@@ -92,31 +92,33 @@ msgid ""
 msgstr "上のパネルでは、参照信号と2つの応答信号を同じ時間軸・電圧軸に表示します。位相巡回応答には最初の区間でゼロの位相差を指示しているため、参照信号と重なります。固定位相の対照信号は位相がずれて見えます。下のパネルは、その後の位相変化を明示します。この位相スケジュールは合成データで制御した条件であり、クロックドリフトの測定結果ではありません。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:50002
-#: 3303fff24203443997ee10420cd394ad
+#: b65a83035c0c479689339229d10b75c9
 msgid "Independent finite-DFT witness"
 msgstr "独立な有限DFTによる確認"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:50004
-#: c743adfb7fb74502bfb5b1007a5a0702
+#: 5f4ef4f771f34991ab933ae37651305c
 #, python-brace-format
 msgid ""
 "The independent calculation below evaluates a windowed finite DFT at the timestamps carried by "
 "the `TimeSeries`. It removes each segment's constant mean, applies the same periodic Hann array, "
-"and forms \\(C_j=X_j^*Y_j\\), \\(P_{xx,j}=|X_j|^2\\), and \\(P_{yy,j}=|Y_j|^2\\). For a prefix of"
-" \\(m\\) segments it uses"
-msgstr "`TimeSeries`が保持するタイムスタンプで、窓を適用した有限DFTを計算します。各区間の定数平均を差し引き、同じ周期Hann窓配列を適用して、\\(C_j=X_j^*Y_j\\)、\\(P_{xx,j}=|X_j|^2\\)、\\(P_{yy,j}=|Y_j|^2\\)を求めます。\\(m\\)区間の先頭部分では、次の式を使います。"
+"and forms $C_j=X_j^*Y_j$, $P_{xx,j}=|X_j|^2$, and $P_{yy,j}=|Y_j|^2$. For a prefix of $m$ "
+"segments it uses"
+msgstr "`TimeSeries`が保持するタイムスタンプで、窓を適用した有限DFTを計算します。各区間の定数平均を差し引き、同じ周期Hann窓配列を適用して、$C_j=X_j^*Y_j$、$P_{xx,j}=|X_j|^2$、$P_{yy,j}=|Y_j|^2$を求めます。$m$区間からなる先頭部分では、次の式を使います。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:50006
-#: 360b662e0ddc463fbece4ed625552e5f
+#: a6a325381efb4dcc8c6afd5cef5a85cd
 msgid ""
-"\\[ \\frac{|\\operatorname{mean}(C_j)|^2} "
-"{\\operatorname{mean}(P_{xx,j})\\operatorname{mean}(P_{yy,j})}, \\]"
+"\n"
+"\\frac{|\\operatorname{mean}(C_j)|^2}\n"
+"{\\operatorname{mean}(P_{xx,j})\\operatorname{mean}(P_{yy,j})}\n"
 msgstr ""
-"\\[ \\frac{|\\operatorname{mean}(C_j)|^2} "
-"{\\operatorname{mean}(P_{xx,j})\\operatorname{mean}(P_{yy,j})}, \\]"
+"\n"
+"\\frac{|\\operatorname{mean}(C_j)|^2}\n"
+"{\\operatorname{mean}(P_{xx,j})\\operatorname{mean}(P_{yy,j})}\n"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:50011
-#: fe3e142ea5574341b2021c96731175e9
+#: 0db132b66371489d8bfc1aebcce428e8
 msgid ""
 "with a checked positive denominator. This direct DFT is independent of the Welch routine. The "
 "arrows below show the known phase instructions; the crosses show phases measured from the finite-"
@@ -124,7 +126,7 @@ msgid ""
 msgstr "分母が正であることも確認します。この直接DFTはWelchルーチンとは独立に計算します。下図の矢印は既知の位相指示を示し、バツ印は生成したサンプルの有限DFTクロススペクトルから測定した位相を示します。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:70002
-#: f85b83d5fc9e456ca61aad499aa5a232
+#: 3ba25890d9b44ceabd927e3e5694c8ce
 msgid ""
 "Each arrow is a unit phasor from the declared phase schedule; each cross is measured from the "
 "actual windowed DFT coefficients. The two repeated cycles place two measured crosses at each "
@@ -135,39 +137,39 @@ msgid ""
 msgstr "各矢印は指定した位相スケジュールの単位フェーザで、各バツ印は実際の窓付きDFT係数から測定した値です。位相巡回を2回繰り返すため、各角度に測定点が2つ重なります。各区間のMSCは、パワーがゼロでなく単一のスペクトル係数を比較するため1のままです。これは区間ごとの比を平均した値についての説明です。複素クロススペクトルを平均してから比を求めても1になる、という意味ではありません。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:80002
-#: a90697ef3a5348e2b6466d176d2790e7
+#: 425a6d23de7e42f6bcb6dacad591783a
 msgid "Coherence across genuine segment prefixes"
 msgstr "実際の区間先頭部分でのコヒーレンス"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:80004
-#: dad866323c7f46ebb27d45cfb87ae6ee
+#: 9f2d89816aae44b3a62fb652898d4bfc
 #, python-brace-format
 msgid ""
 "For each condition, the next cell slices a genuine prefix containing 1, 2, 4, or 8 complete "
 "segments. Every call uses the same 2 s FFT length, explicit periodic Hann array, constant "
 "detrending, and zero overlap, then reads the same 12 Hz bin. The known-phase oracle is the "
-"closed-form normalized phasor sum \\(|\\sum_j e^{i\\phi_j}/m|^2\\). A second phase-only check "
-"uses the measured finite-DFT cross phases. Both are kept separate from the public Welch result "
-"and from the direct power-normalized DFT."
+"closed-form normalized phasor sum $|\\sum_j e^{i\\phi_j}/m|^2$. A second phase-only check uses "
+"the measured finite-DFT cross phases. Both are kept separate from the public Welch result and "
+"from the direct power-normalized DFT."
 msgstr ""
 "次のセルでは各条件の記録から、1、2、4、8個の完全な区間を含む実際の先頭部分を切り出します。すべての呼び出しで2秒のFFT長、明示した周期Hann窓配列、定数トレンド除去、オーバーラップなしを使い、同じ12"
-" Hzビンを読み取ります。既知位相の理論値は正規化したフェーザ和の閉形式\\(|\\sum_j "
-"e^{i\\phi_j}/m|^2\\)です。もう一つの位相のみの確認では、有限DFTクロス位相の測定値を使います。どちらも公開Welch結果と、パワーで正規化した直接DFTの結果を区別して示します。"
+" Hzビンを読み取ります。既知位相の理論値は正規化したフェーザ和の閉形式$|\\sum_j "
+"e^{i\\phi_j}/m|^2$です。もう一つの位相のみの確認では、有限DFTクロス位相の測定値を使います。どちらも公開Welch結果と、パワーで正規化した直接DFTの結果を区別して示します。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:100002
-#: 1c45a57d731146509b2eab543d0d65b2
+#: ca06649f33be491faed0a7d02b9ca4f9
 msgid ""
-"The cycled pair gives \\(\\gamma^2 = 1, 1/2, \\approx 0, \\approx 0\\) for prefixes of 1, 2, 4, "
-"and 8 segments. The fixed-phase pair stays at one. All estimates use the same tone bin and "
-"segment settings; horizontal offsets separate the four markers at each actual segment count. The "
-"vertical range extends below zero so markers at the numerical floor are not clipped or stacked on"
-" the frame."
+"The cycled pair gives $\\gamma^2 = 1, 1/2, \\approx 0, \\approx 0$ for prefixes of 1, 2, 4, and 8"
+" segments. The fixed-phase pair stays at one. All estimates use the same tone bin and segment "
+"settings; horizontal offsets separate the four markers at each actual segment count. The vertical"
+" range extends below zero so markers at the numerical floor are not clipped or stacked on the "
+"frame."
 msgstr ""
-"位相巡回ペアでは、区間数1、2、4、8の先頭部分で\\(\\gamma^2 = 1, 1/2, \\approx 0, \\approx "
-"0\\)となります。固定位相ペアは1を保ちます。すべて同じトーンビンと区間設定を使い、横方向のずらしで各区間数に対応する4種類のマーカーを分けています。縦軸の下限をゼロより小さくし、数値床のマーカーが切れたり枠に重なったりしないようにしています。"
+"位相巡回ペアでは、区間数1、2、4、8の先頭部分で$\\gamma^2 = 1, 1/2, \\approx 0, \\approx "
+"0$となります。固定位相ペアは1を保ちます。すべて同じトーンビンと区間設定を使い、横方向のずらしで各実際の区間数に対応する4種類のマーカーを分けています。縦軸の下限をゼロより小さくし、数値床のマーカーが切れたり枠に重なったりしないようにしています。"
 
 #: ../../how-to/case-studies/case_coherence_segment_averaging.ipynb:100004
-#: 69c0988eb98b421ebf9a86bd4585e563
+#: bfb13c4b983d42ea8d63fe9dbce37a25
 msgid ""
 "The phase-only checks and the direct DFT use measured finite-window coefficients, while the "
 "closed-form schedule uses the fixture's declared phases. The residuals near zero come from "
