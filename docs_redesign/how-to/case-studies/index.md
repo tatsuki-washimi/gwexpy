@@ -46,6 +46,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 
 - {doc}`Active damping: MIMO control for a 6-DOF isolation system <case_active_damping>`
 - {doc}`Transfer function measurement: estimation, coherence, and fitting <case_transfer_function>`
+- {doc}`Sampling-clock drift and coherence <case_sampling_clock_drift>`
 - {doc}`Calibration pipeline: counts-to-strain conversion <case_calibration_pipeline>`
 - {doc}`DTT XML workflow: loading and reusing measured response data <case_dttxml_calibration>`
 - {doc}`Geophone velocity recovery: dividing out a known second-order response in a finite band <case_geophone_velocity_calibration>`
