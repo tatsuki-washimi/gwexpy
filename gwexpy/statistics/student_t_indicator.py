@@ -70,15 +70,14 @@ def compute_student_t_nu(
     FFT convention SciPy (and GWpy's periodogram-based spectral estimates)
     already rely on elsewhere: a real signal's DC and (for even segment
     length) Nyquist bins have no distinct negative-frequency counterpart
-    to fold in, so they carry half the effective degrees of freedom of an
-    ordinary bin.
+    to fold in. The fit therefore uses ``window`` scalar values at DC and
+    even-length Nyquist, compared with ``2 * window`` scalar values at
+    interior bins and the terminal bin for odd segment lengths.
 
     Concretely: re/im independence is assumed for ``0 < f < Nyquist``. At
     DC and (when the segment length is even) Nyquist, a real-valued
     input's FFT coefficient is purely real, so only the real part is used
-    for those bins -- their fit uses ``window`` samples instead of
-    ``2 * window``, so their ``nu`` estimate has higher variance. ``ts``
-    must be real-valued: `scipy.signal.stft` silently ignores
+    for those bins. ``ts`` must be real-valued: `scipy.signal.stft` silently ignores
     ``return_onesided=True`` for complex input (switching to two-sided
     output), which breaks both the DC/Nyquist real-FFT assumption above
     and the frequency-bin count/`frange` handling below. There is
@@ -92,9 +91,10 @@ def compute_student_t_nu(
     ``ts``, which is the assumption the GPS time axis reconstruction below
     depends on. Segment center times carry the usual STFT systematic
     offset of about half a ``stride`` relative to each segment's start.
-    Specifying ``overlap`` correlates adjacent STFT columns, reducing the
-    effective number of independent samples per fit window below
-    ``window`` (or ``2 * window``).
+    Specifying ``overlap`` correlates adjacent STFT columns. Consecutive
+    fit windows also share ``window - 1`` STFT columns, even when the STFT
+    hops do not overlap. Scalar count alone does not establish the
+    effective independent sample size or calibrated uncertainty.
 
     """
     if not np.isrealobj(ts.value):
