@@ -91,10 +91,10 @@ def compute_student_t_nu(
     ``ts``, which is the assumption the GPS time axis reconstruction below
     depends on. Segment center times carry the usual STFT systematic
     offset of about half a ``stride`` relative to each segment's start.
-    Specifying ``overlap`` correlates adjacent STFT columns. Consecutive
-    fit windows also share ``window - 1`` STFT columns, even when the STFT
-    hops do not overlap. Scalar count alone does not establish the
-    effective independent sample size or calibrated uncertainty.
+    Adjacent STFT columns can be dependent when hops overlap. Explicit
+    ``stride`` takes precedence over ``overlap``. Consecutive fit windows
+    share ``window - 1`` columns even at nonoverlapping hops. Scalar count
+    alone does not establish effective sample size or calibrated uncertainty.
 
     """
     if not np.isrealobj(ts.value):
