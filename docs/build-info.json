@@ -1,5 +1,5 @@
 {
-  "source_revision": "11710f592754040304a3975357db1f00edde8c2f",
+  "source_revision": "a4d0a4dd3820cae6ba60060b33fd9c5940c9b616",
   "source_ref": "main",
   "dirty": false,
   "public_notebooks": [
@@ -11,6 +11,7 @@
     "how-to/case-studies/case_bruco_advanced.ipynb",
     "how-to/case-studies/case_bruco_ica_denoising.ipynb",
     "how-to/case-studies/case_calibration_pipeline.ipynb",
+    "how-to/case-studies/case_coherence_segment_averaging.ipynb",
     "how-to/case-studies/case_coupling_analysis.ipynb",
     "how-to/case-studies/case_dttxml_calibration.ipynb",
     "how-to/case-studies/case_environmental_spectral_statistics.ipynb",
@@ -103,452 +104,457 @@
   "notebook_execution": {
     "how-to/calibration/calibration_units_contract": {
       "succeeded": true,
-      "runtime": 5.980541705999997,
+      "runtime": 7.616896702999981,
       "method": "cache"
     },
     "how-to/case-studies/case_acoustic_rt60": {
       "succeeded": true,
-      "runtime": 4.099606446999985,
+      "runtime": 4.763480165999994,
       "method": "cache"
     },
     "how-to/case-studies/case_active_damping": {
       "succeeded": true,
-      "runtime": 7.432080920000004,
+      "runtime": 9.086254870999994,
       "method": "cache"
     },
     "how-to/case-studies/case_arima_burst_search": {
       "succeeded": true,
-      "runtime": 13.35120465,
+      "runtime": 21.230765199000018,
       "method": "cache"
     },
     "how-to/case-studies/case_bootstrap_gls_fitting": {
       "succeeded": true,
-      "runtime": 25.340084351,
+      "runtime": 39.26513823199997,
       "method": "cache"
     },
     "how-to/case-studies/case_bruco_advanced": {
       "succeeded": true,
-      "runtime": 5.926492233000005,
+      "runtime": 7.147614454000006,
       "method": "cache"
     },
     "how-to/case-studies/case_bruco_ica_denoising": {
       "succeeded": true,
-      "runtime": 5.192962154999975,
+      "runtime": 6.055452742999989,
       "method": "cache"
     },
     "how-to/case-studies/case_calibration_pipeline": {
       "succeeded": true,
-      "runtime": 5.386543415999995,
+      "runtime": 6.751051294000035,
+      "method": "cache"
+    },
+    "how-to/case-studies/case_coherence_segment_averaging": {
+      "succeeded": true,
+      "runtime": 5.342234785999949,
       "method": "cache"
     },
     "how-to/case-studies/case_coupling_analysis": {
       "succeeded": true,
-      "runtime": 5.468740886000006,
+      "runtime": 6.698218769999983,
       "method": "cache"
     },
     "how-to/case-studies/case_dttxml_calibration": {
       "succeeded": true,
-      "runtime": 4.377161801,
+      "runtime": 4.961237467999979,
       "method": "cache"
     },
     "how-to/case-studies/case_environmental_spectral_statistics": {
       "succeeded": true,
-      "runtime": 4.240600076000021,
+      "runtime": 4.880918289999954,
       "method": "cache"
     },
     "how-to/case-studies/case_fft_tone_scalloping": {
       "succeeded": true,
-      "runtime": 4.0197060249999765,
+      "runtime": 4.545809861999999,
       "method": "cache"
     },
     "how-to/case-studies/case_finesse_optics": {
       "succeeded": true,
-      "runtime": 4.649040656000011,
+      "runtime": 5.798375800999963,
       "method": "cache"
     },
     "how-to/case-studies/case_finite_line_mass_gravity": {
       "succeeded": true,
-      "runtime": 4.644105508000024,
+      "runtime": 5.667722010000034,
       "method": "cache"
     },
     "how-to/case-studies/case_gamma_count_rate_difference": {
       "succeeded": true,
-      "runtime": 3.9632327439999813,
+      "runtime": 4.543735534000007,
       "method": "cache"
     },
     "how-to/case-studies/case_gbd_format": {
       "succeeded": true,
-      "runtime": 20.197305604000007,
+      "runtime": 25.82314908699999,
       "method": "cache"
     },
     "how-to/case-studies/case_geophone_velocity_calibration": {
       "succeeded": true,
-      "runtime": 4.305016018999993,
+      "runtime": 5.0087949489999914,
       "method": "cache"
     },
     "how-to/case-studies/case_glitch_analysis": {
       "succeeded": true,
-      "runtime": 10.407559350000042,
+      "runtime": 12.617564895999976,
       "method": "cache"
     },
     "how-to/case-studies/case_hdf5_provenance": {
       "succeeded": true,
-      "runtime": 4.460043427000016,
+      "runtime": 5.240270554999995,
       "method": "cache"
     },
     "how-to/case-studies/case_infrasound_array_direction": {
       "succeeded": true,
-      "runtime": 4.9342484790000185,
+      "runtime": 5.741637871999956,
       "method": "cache"
     },
     "how-to/case-studies/case_infrasound_arrival_window": {
       "succeeded": true,
-      "runtime": 4.270785283999999,
+      "runtime": 4.852511414999981,
       "method": "cache"
     },
     "how-to/case-studies/case_lockin_detection": {
       "succeeded": true,
-      "runtime": 4.879373009999995,
+      "runtime": 5.397495859000003,
       "method": "cache"
     },
     "how-to/case-studies/case_ml_preprocessing": {
       "succeeded": true,
-      "runtime": 6.518519640000022,
+      "runtime": 7.483878154999957,
       "method": "cache"
     },
     "how-to/case-studies/case_noise_budget": {
       "succeeded": true,
-      "runtime": 8.053045495999982,
+      "runtime": 9.107181630000014,
       "method": "cache"
     },
     "how-to/case-studies/case_notch_detuning_tradeoff": {
       "succeeded": true,
-      "runtime": 4.182110929999965,
+      "runtime": 4.735206129000005,
       "method": "cache"
     },
     "how-to/case-studies/case_physics_validation": {
       "succeeded": true,
-      "runtime": 4.672437959000035,
+      "runtime": 5.278848864999986,
       "method": "cache"
     },
     "how-to/case-studies/case_power_sag_witness": {
       "succeeded": true,
-      "runtime": 4.25511343200003,
+      "runtime": 4.805339043999993,
       "method": "cache"
     },
     "how-to/case-studies/case_pump_shaft_orders": {
       "succeeded": true,
-      "runtime": 4.243204838000054,
+      "runtime": 4.542471401,
       "method": "cache"
     },
     "how-to/case-studies/case_pycbc_search": {
       "succeeded": true,
-      "runtime": 4.919313061999958,
+      "runtime": 5.32891919299999,
       "method": "cache"
     },
     "how-to/case-studies/case_resampling_alias_control": {
       "succeeded": true,
-      "runtime": 4.293247450000024,
+      "runtime": 4.883112200000028,
       "method": "cache"
     },
     "how-to/case-studies/case_sampling_clock_drift": {
       "succeeded": true,
-      "runtime": 4.340748062999978,
+      "runtime": 4.8909163439999475,
       "method": "cache"
     },
     "how-to/case-studies/case_sampling_window_alias": {
       "succeeded": true,
-      "runtime": 4.240359898999998,
+      "runtime": 4.769308478000028,
       "method": "cache"
     },
     "how-to/case-studies/case_schumann_resonance": {
       "succeeded": true,
-      "runtime": 21.834760408000022,
+      "runtime": 26.830333095000015,
       "method": "cache"
     },
     "how-to/case-studies/case_segment_analysis": {
       "succeeded": true,
-      "runtime": 4.213627610000003,
+      "runtime": 4.711743417999969,
       "method": "cache"
     },
     "how-to/case-studies/case_seismic_obspy": {
       "succeeded": true,
-      "runtime": 5.232956117000015,
+      "runtime": 5.937046152999983,
       "method": "cache"
     },
     "how-to/case-studies/case_signal_extraction": {
       "succeeded": true,
-      "runtime": 11.905849878000026,
+      "runtime": 12.153234705999978,
       "method": "cache"
     },
     "how-to/case-studies/case_surface_roughness": {
       "succeeded": true,
-      "runtime": 1.4336122729999943,
+      "runtime": 1.7140931570000362,
       "method": "cache"
     },
     "how-to/case-studies/case_transfer_function": {
       "succeeded": true,
-      "runtime": 13.703839119000008,
+      "runtime": 13.87539981399999,
       "method": "cache"
     },
     "how-to/case-studies/case_triaxial_ground_motion": {
       "succeeded": true,
-      "runtime": 4.673364418999995,
+      "runtime": 5.193279221000012,
       "method": "cache"
     },
     "how-to/case-studies/case_violin_mode": {
       "succeeded": true,
-      "runtime": 5.581961035999996,
+      "runtime": 6.668034878000071,
       "method": "cache"
     },
     "how-to/case-studies/case_wave_microseism_status": {
       "succeeded": true,
-      "runtime": 4.63774985699996,
+      "runtime": 4.808941363000031,
       "method": "cache"
     },
     "how-to/case-studies/case_weather_station_irregular": {
       "succeeded": true,
-      "runtime": 4.683135149000009,
+      "runtime": 5.280337891000045,
       "method": "cache"
     },
     "how-to/case-studies/case_wiener_filter": {
       "succeeded": true,
-      "runtime": 6.352780903999985,
+      "runtime": 7.359257798000044,
       "method": "cache"
     },
     "how-to/case-studies/case_witness_signal_leakage": {
       "succeeded": true,
-      "runtime": 4.708840886000019,
+      "runtime": 5.029412142999945,
       "method": "cache"
     },
     "how-to/containers/field_advanced_workflow": {
       "succeeded": true,
-      "runtime": 4.532972604999998,
+      "runtime": 4.82125634199997,
       "method": "cache"
     },
     "how-to/containers/field_scalar_intro": {
       "succeeded": true,
-      "runtime": 5.814806073999989,
+      "runtime": 6.916812078000021,
       "method": "cache"
     },
     "how-to/containers/intro_histogram": {
       "succeeded": true,
-      "runtime": 4.535008079000022,
+      "runtime": 4.966129476000106,
       "method": "cache"
     },
     "how-to/containers/matrix_frequencyseries": {
       "succeeded": true,
-      "runtime": 18.912841096999955,
+      "runtime": 17.294258315000093,
       "method": "cache"
     },
     "how-to/containers/matrix_spectrogram": {
       "succeeded": true,
-      "runtime": 36.214361562999954,
+      "runtime": 40.460338277999995,
       "method": "cache"
     },
     "how-to/control/advanced_control_basics": {
       "succeeded": true,
-      "runtime": 4.812447163999991,
+      "runtime": 5.668275334999976,
       "method": "cache"
     },
     "how-to/control/advanced_control_discretization": {
       "succeeded": true,
-      "runtime": 4.494045478000089,
+      "runtime": 4.933280178000018,
       "method": "cache"
     },
     "how-to/control/advanced_control_modeling": {
       "succeeded": true,
-      "runtime": 4.775877610000066,
+      "runtime": 5.370805903000019,
       "method": "cache"
     },
     "how-to/control/advanced_modal_analysis": {
       "succeeded": true,
-      "runtime": 4.836183164999966,
+      "runtime": 5.622197487999983,
       "method": "cache"
     },
     "how-to/control/control_frd_roundtrip": {
       "succeeded": true,
-      "runtime": 6.510001966999994,
+      "runtime": 7.709652032999998,
       "method": "cache"
     },
     "how-to/coupling/advanced_bruco": {
       "succeeded": true,
-      "runtime": 14.413604865000025,
+      "runtime": 16.21752543799994,
       "method": "cache"
     },
     "how-to/coupling/advanced_coupling": {
       "succeeded": true,
-      "runtime": 5.8161955240000225,
+      "runtime": 6.840903123999965,
       "method": "cache"
     },
     "how-to/coupling/advanced_field_analysis": {
       "succeeded": true,
-      "runtime": 5.418533766999985,
+      "runtime": 6.9031548829999565,
       "method": "cache"
     },
     "how-to/fitting/advanced_arima": {
       "succeeded": true,
-      "runtime": 32.79827800700002,
+      "runtime": 47.453315610999994,
       "method": "cache"
     },
     "how-to/fitting/advanced_correlation": {
       "succeeded": true,
-      "runtime": 39.119279946000006,
+      "runtime": 46.20596191099992,
       "method": "cache"
     },
     "how-to/fitting/advanced_decomposition": {
       "succeeded": true,
-      "runtime": 26.076415644000008,
+      "runtime": 32.602363232000016,
       "method": "cache"
     },
     "how-to/fitting/advanced_fitting": {
       "succeeded": true,
-      "runtime": 10.206436413999995,
+      "runtime": 14.217938173999983,
       "method": "cache"
     },
     "how-to/fitting/rayleigh_gauch_tutorial": {
       "succeeded": true,
-      "runtime": 125.69364433099997,
+      "runtime": 238.69644412799994,
       "method": "cache"
     },
     "how-to/interop/intro_interop": {
       "succeeded": true,
-      "runtime": 29.905128867999906,
+      "runtime": 25.37414112400006,
       "method": "cache"
     },
     "how-to/interop/root_to_python_migration": {
       "succeeded": true,
-      "runtime": 5.590136683999958,
+      "runtime": 6.659294932999956,
       "method": "cache"
     },
     "how-to/interop/spicypy_welch": {
       "succeeded": true,
-      "runtime": 7.2138579779999645,
+      "runtime": 6.830061312999987,
       "method": "cache"
     },
     "how-to/monitoring/chunked_long_data": {
       "succeeded": true,
-      "runtime": 6.28246690900005,
+      "runtime": 7.021908143000019,
       "method": "cache"
     },
     "how-to/monitoring/event_catalog_timeseries": {
       "succeeded": true,
-      "runtime": 5.944497050999985,
+      "runtime": 7.138763098000027,
       "method": "cache"
     },
     "how-to/monitoring/long_term_trend": {
       "succeeded": true,
-      "runtime": 4.947604628000022,
+      "runtime": 5.685426700000107,
       "method": "cache"
     },
     "how-to/segments/intro_segment_table": {
       "succeeded": true,
-      "runtime": 4.05856441100002,
+      "runtime": 4.543441099999882,
       "method": "cache"
     },
     "how-to/segments/intro_table": {
       "succeeded": true,
-      "runtime": 3.8712373779999325,
+      "runtime": 4.36461342199982,
       "method": "cache"
     },
     "how-to/segments/segment_asd_pipeline": {
       "succeeded": true,
-      "runtime": 4.253975806999961,
+      "runtime": 4.640176526000005,
       "method": "cache"
     },
     "how-to/segments/segment_visualization": {
       "succeeded": true,
-      "runtime": 4.086587263999945,
+      "runtime": 4.593913938000014,
       "method": "cache"
     },
     "how-to/spectral/advanced_hht": {
       "succeeded": true,
-      "runtime": 5.4307020779999675,
+      "runtime": 6.319620372000145,
       "method": "cache"
     },
     "how-to/spectral/advanced_peak_detection": {
       "succeeded": true,
-      "runtime": 4.618440938999925,
+      "runtime": 5.176873314999966,
       "method": "cache"
     },
     "how-to/spectral/advanced_peak_tracking": {
       "succeeded": true,
-      "runtime": 5.095794794000085,
+      "runtime": 6.0864090160000615,
       "method": "cache"
     },
     "how-to/spectral/advanced_spectrogram_processing": {
       "succeeded": true,
-      "runtime": 6.685349788000053,
+      "runtime": 8.03990933,
       "method": "cache"
     },
     "how-to/spectral/resonance_discovery_q": {
       "succeeded": true,
-      "runtime": 6.323768266999991,
+      "runtime": 7.724897918000124,
       "method": "cache"
     },
     "how-to/spectral/time_frequency_analysis_comparison": {
       "succeeded": true,
-      "runtime": 8.539161973999967,
+      "runtime": 10.372595532000105,
       "method": "cache"
     },
     "how-to/viz/intro_mapplotting": {
       "succeeded": true,
-      "runtime": 4.819391042999996,
+      "runtime": 5.545143488000122,
       "method": "cache"
     },
     "tutorials/coherence_shared_signal": {
       "succeeded": true,
-      "runtime": 6.711998632999894,
+      "runtime": 7.768181707999929,
       "method": "cache"
     },
     "tutorials/intro_fitting": {
       "succeeded": true,
-      "runtime": 8.661650739999914,
+      "runtime": 9.682803612000043,
       "method": "cache"
     },
     "tutorials/intro_frequencyseries": {
       "succeeded": true,
-      "runtime": 6.543307444999982,
+      "runtime": 7.643183028000067,
       "method": "cache"
     },
     "tutorials/intro_noise": {
       "succeeded": true,
-      "runtime": 6.872557258000029,
+      "runtime": 8.118013081999834,
       "method": "cache"
     },
     "tutorials/intro_plotting": {
       "succeeded": true,
-      "runtime": 36.38287642199998,
+      "runtime": 41.180724244999965,
       "method": "cache"
     },
     "tutorials/intro_spectrogram": {
       "succeeded": true,
-      "runtime": 33.25239215700003,
+      "runtime": 40.218176819000064,
       "method": "cache"
     },
     "tutorials/intro_timeseries": {
       "succeeded": true,
-      "runtime": 7.38361017200009,
+      "runtime": 8.641108009999925,
       "method": "cache"
     },
     "tutorials/lombscargle_irregular": {
       "succeeded": true,
-      "runtime": 3.6417184160000033,
+      "runtime": 4.4286218310001,
       "method": "cache"
     },
     "tutorials/matrix_timeseries": {
       "succeeded": true,
-      "runtime": 95.65617827200003,
+      "runtime": 113.41636994700002,
       "method": "cache"
     },
     "tutorials/transfer_function_known_response": {
       "succeeded": true,
-      "runtime": 6.938449879000018,
+      "runtime": 7.976986208999961,
       "method": "cache"
     },
     "tutorials/zoom_fft_selected_band": {
       "succeeded": true,
-      "runtime": 4.065436068000054,
+      "runtime": 5.05590250299997,
       "method": "cache"
     },
     "about/changelog": {
