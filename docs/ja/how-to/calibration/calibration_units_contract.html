@@ -578,7 +578,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/e33f07a75d11d38dcb5fc016ed65552f60d6f417">e33f07a7</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/3f30ccae7108d1a8f23c05ab38c0e6b80bab48c3">3f30ccae</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -627,12 +627,15 @@
 <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;figures&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;tables&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Output directory: </span><span class="si">{</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;GWEXPY_DOCS_BUILD&quot;</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Output directory: &lt;docs-build&gt;&quot;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Output directory: </span><span class="si">{</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Output directory: /tmp/gwexpy-t6-n2h7gn1r
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Output directory: &lt;docs-build&gt;
 </pre></div>
 </div>
 </div>
@@ -906,13 +909,13 @@ Calibration response: 8193 bins, unit=ct / m
 <span id="3-defensive-unit--grid-consistency-guards"></span><h2>3. Defensive Unit &amp; Grid Consistency Guards<a class="headerlink" href="#defensive-unit-grid-consistency-guards" title="Link to this heading">#</a></h2>
 <p>以下の必須の安全性チェックを検証します：</p>
 <ol class="arabic simple">
-<li><p><strong>逆方向変換ガード</strong>: <span class="math notranslate nohighlight">\(Y \cdot C\)</span> の乗算や校正なしの <code class="docutils literal notranslate"><span class="pre">raw_counts.to(u.m)</span></code> は <code class="docutils literal notranslate"><span class="pre">UnitConversionError</span></code> を発生させる必要があります。</p></li>
-<li><p><strong>周波数グリッド不一致ガード</strong>: 互換性のない周波数ベクトル（異なる <span class="math notranslate nohighlight">\(\Delta f\)</span> や長さ）は除算前に検出される必要があります。</p></li>
-<li><p><strong>ゼロ応答DC特異点ガード</strong>: DCやノードでのゼロ応答は、人工的な微小値に置き換えることなく安全にマスク・除外される必要があります。</p></li>
+<li><p><strong>逆方向変換ガード</strong>: <code class="docutils literal notranslate"><span class="pre">ts_counts.to(u.m)</span></code> と単位積 <code class="docutils literal notranslate"><span class="pre">u.ct</span> <span class="pre">*</span> <span class="pre">(u.ct</span> <span class="pre">/</span> <span class="pre">u.m)</span></code> がメートルと 整合するかを調べます。どちらの変換でも <code class="docutils literal notranslate"><span class="pre">UnitConversionError</span></code> が発生します。</p></li>
+<li><p><strong>周波数グリッド不一致ガード</strong>: ヘルパーは同じ長さの誤ったグリッド応答に対する独立した負例チェックです。長さの完全一致を要求し、<span class="math notranslate nohighlight">\(\Delta f\)</span> と <span class="math notranslate nohighlight">\(f_0\)</span> を <code class="docutils literal notranslate"><span class="pre">np.isclose</span></code>（<code class="docutils literal notranslate"><span class="pre">rtol=1e-6</span></code>、NumPy の既定絶対許容誤差）で比較します。この例では周波数間隔の不一致分岐だけを実行し、<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> を発生させて、その応答を除算せずに拒否します。</p></li>
+<li><p><strong>ゼロ応答DC特異点ガード</strong>: <span class="math notranslate nohighlight">\(|C| &gt; 10^{-6} \times\)</span> gain のビンだけを保持します。ここでは <span class="math notranslate nohighlight">\(10^{-6} \times\)</span> gain <span class="math notranslate nohighlight">\(= 10^3\,\mathrm{ct/m}\)</span> です。しきい値以下のビンは代替値で置き換えず除外します。この例ではDCをゼロに設定します。</p></li>
 </ol>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Guard 1: Wrong direction multiplication / conversion</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Guard 1: Wrong-direction conversion and unit-product check</span>
 <span class="n">wrong_dir_caught</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">ts_counts</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">m</span><span class="p">)</span>
@@ -961,6 +964,56 @@ Calibration response: 8193 bins, unit=ct / m
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Wrong direction guard caught: </span><span class="si">{</span><span class="n">wrong_dir_caught</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Grid mismatch caught: </span><span class="si">{</span><span class="n">grid_mismatch_caught</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Zero response safely handled: </span><span class="si">{</span><span class="n">zero_response_handled</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Plot actual grid coordinates and the existing singular-bin mask.</span>
+<span class="n">grid_preview_bins</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">data_grid_hz</span> <span class="o">=</span> <span class="n">fft_counts_fs</span><span class="o">.</span><span class="n">frequencies</span><span class="p">[:</span><span class="n">grid_preview_bins</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span><span class="o">.</span><span class="n">value</span>
+<span class="n">response_grid_hz</span> <span class="o">=</span> <span class="n">same_shape_wrong_grid</span><span class="o">.</span><span class="n">frequencies</span><span class="p">[:</span><span class="n">grid_preview_bins</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span><span class="o">.</span><span class="n">value</span>
+<span class="n">comparison_bin</span> <span class="o">=</span> <span class="n">grid_preview_bins</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">grid_delta_hz</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">response_grid_hz</span><span class="p">[</span><span class="n">comparison_bin</span><span class="p">]</span> <span class="o">-</span> <span class="n">data_grid_hz</span><span class="p">[</span><span class="n">comparison_bin</span><span class="p">])</span>
+<span class="n">mask_preview_hz</span> <span class="o">=</span> <span class="n">freqs</span><span class="p">[:</span><span class="n">grid_preview_bins</span><span class="p">]</span>
+<span class="n">mask_preview</span> <span class="o">=</span> <span class="n">valid_mask</span><span class="p">[:</span><span class="n">grid_preview_bins</span><span class="p">]</span>
+
+<span class="k">with</span> <span class="n">plt</span><span class="o">.</span><span class="n">rc_context</span><span class="p">({</span><span class="s2">&quot;font.size&quot;</span><span class="p">:</span> <span class="mi">12</span><span class="p">}):</span>
+    <span class="n">fig_guards</span><span class="p">,</span> <span class="p">(</span><span class="n">ax_grid</span><span class="p">,</span> <span class="n">ax_mask</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
+        <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">5.8</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;height_ratios&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">]},</span>
+    <span class="p">)</span>
+
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">data_grid_hz</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">grid_preview_bins</span><span class="p">),</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">38</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:blue&quot;</span><span class="p">)</span>
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">response_grid_hz</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">grid_preview_bins</span><span class="p">),</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:orange&quot;</span><span class="p">)</span>
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;Response&quot;</span><span class="p">,</span> <span class="s2">&quot;Data&quot;</span><span class="p">])</span>
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.05</span><span class="p">)</span>
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Same length; different frequency grid&quot;</span><span class="p">)</span>
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+        <span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.96</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">&quot;k=</span><span class="si">{</span><span class="n">comparison_bin</span><span class="si">}</span><span class="s2">: data </span><span class="si">{</span><span class="n">data_grid_hz</span><span class="p">[</span><span class="n">comparison_bin</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;response </span><span class="si">{</span><span class="n">response_grid_hz</span><span class="p">[</span><span class="n">comparison_bin</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> Hz</span><span class="se">\n</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;delta=</span><span class="si">{</span><span class="n">grid_delta_hz</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">,</span>
+        <span class="n">transform</span><span class="o">=</span><span class="n">ax_grid</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span>
+        <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;facecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span> <span class="s2">&quot;edgecolor&quot;</span><span class="p">:</span> <span class="s2">&quot;none&quot;</span><span class="p">},</span>
+    <span class="p">)</span>
+    <span class="n">ax_grid</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+
+    <span class="n">retained_preview</span> <span class="o">=</span> <span class="n">mask_preview</span>
+    <span class="n">excluded_preview</span> <span class="o">=</span> <span class="o">~</span><span class="n">mask_preview</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="n">mask_preview_hz</span><span class="p">[</span><span class="n">retained_preview</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">retained_preview</span><span class="p">)),</span>
+        <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:green&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="n">mask_preview_hz</span><span class="p">[</span><span class="n">excluded_preview</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">excluded_preview</span><span class="p">)),</span>
+        <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;tab:red&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;Excluded&quot;</span><span class="p">,</span> <span class="s2">&quot;Retained&quot;</span><span class="p">])</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Keep iff |C| &gt; 1e-6 * gain (</span><span class="si">{</span><span class="n">threshold</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> ct/m)&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">)</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">ax_mask</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">df</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">data_grid_hz</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">response_grid_hz</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">df</span><span class="p">)</span>
+    <span class="n">fig_guards</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">fig_guards</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig_guards</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -970,8 +1023,10 @@ Grid mismatch caught: True
 Zero response safely handled: True
 </pre></div>
 </div>
+<img alt="../../_images/75ac96355d92036c56dce73c4cae11b4824ba35af68d7d87b784522acf92630d.png" src="../../_images/75ac96355d92036c56dce73c4cae11b4824ba35af68d7d87b784522acf92630d.png" />
 </div>
 </div>
+<p><strong>解釈。</strong> 図は同じ長さの各グリッドの先頭5点を示します。ビン4では、データ側が 0.2500 Hz、応答側が 0.2625 Hz（差は 0.0125 Hz）です。主たる校正除算はノートブックの前段で行い、その後、ヘルパーを意図的に誤った グリッド応答に対する独立した負例チェックとして実行します。ヘルパーは長さの完全一致を要求し、<span class="math notranslate nohighlight">\(\Delta f\)</span> と <span class="math notranslate nohighlight">\(f_0\)</span> を <code class="docutils literal notranslate"><span class="pre">np.isclose</span></code>、<code class="docutils literal notranslate"><span class="pre">rtol=1e-6</span></code>、および NumPy の既定絶対許容誤差で比較します。この例では周波数間隔の不一致分岐だけを実行し、<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> を発生させて、その応答を除算せずに拒否します。逆方向ガードは <code class="docutils literal notranslate"><span class="pre">ts_counts.to(u.m)</span></code> と、単位積 <code class="docutils literal notranslate"><span class="pre">u.ct</span> <span class="pre">*</span> <span class="pre">(u.ct</span> <span class="pre">/</span> <span class="pre">u.m)</span></code> がメートルへ変換できるかを調べます。サンプル配列の乗算は行いません。ゼロ応答の例では DC だけをゼロにし、<span class="math notranslate nohighlight">\(|C| &gt; 10^{-6} \times\)</span> gain のビンだけを保持します。ここでは <span class="math notranslate nohighlight">\(10^{-6} \times\)</span> gain <span class="math notranslate nohighlight">\(= 10^3\,\mathrm{ct/m}\)</span> なので、しきい値以下のビンを除外します。DC は <code class="docutils literal notranslate"><span class="pre">NaN</span></code> のまま、図に示す隣接ビンは保持されます。図は実際の線形 Hz 座標を使います。</p>
 </section>
 <section id="spectral-densities-asd-psd-and-strain-sensitivity">
 <span id="4-spectral-densities-asd-psd-and-strain-sensitivity"></span><h2>4. Spectral Densities (ASD, PSD) and Strain Sensitivity<a class="headerlink" href="#spectral-densities-asd-psd-and-strain-sensitivity" title="Link to this heading">#</a></h2>
