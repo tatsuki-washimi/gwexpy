@@ -111,6 +111,25 @@ msgstr "アトミックなチェックポイントとストリーミング解析
 msgid "Checkpoint Interrupt and Resume Verification"
 msgstr "チェックポイントの中断と再開の検証"
 
+#: docs_redesign/how-to/monitoring/chunked_long_data.ipynb:130002
+msgid ""
+"The upper bar reads the sample coverage from the interrupted run's returned chunk summaries. "
+"stop_after_chunk=7 is an exclusive zero-based limit: block indices 0-6 are committed "
+"(7 chunks), so the half-open interval is [0, 35,840); index 7 is the next block "
+"(chunk 8 of 90). The resumed run covers [0, 460,800) (90 chunks). For the synthetic "
+"CH1:RAW stream at 256 Hz, with 20 s blocks (5,120 samples) and Welch settings of "
+"4 s Hann segments and 2 s overlap, the resumed results match the uninterrupted run "
+"exactly: RMS difference 0 V and maximum absolute PSD difference 0 V^2/Hz."
+msgstr ""
+"上のバーは、中断実行が返したチャンク要約に基づくサンプル範囲を示します。 "
+"stop_after_chunk=7 は0始まりの排他的な上限で、ブロックインデックス0-6 "
+"（7チャンク）が確定済みなので、半開区間は[0, 35,840)です。次のブロック "
+"インデックス7は全90チャンク中の8番目です。再開後の範囲は[0, 460,800) "
+"（90チャンク）です。合成CH1:RAW信号（サンプルレート256 Hz、20秒ブロック・"
+"5,120サンプル）とWelch設定（4秒Hannセグメント、2秒オーバーラップ）では、"
+"再開結果は中断なしの実行と厳密に一致します。RMSの差は0 V、PSDの最大絶対差は"
+"0 V^2/Hzです。"
+
 #: docs_redesign/how-to/monitoring/chunked_long_data.ipynb:140002
 #: 17b7d88d680e48b69e7cad141c2d7e28
 msgid "Irregular Chunk Boundaries Verification"
@@ -163,7 +182,7 @@ msgstr ""
 "1e-10`）より厳しいため、全ビンで 1e-10 を桁違いに下回っていることから、チャンクサイズを変えても（512 "
 "サンプルのホップの倍数でないサイズでも）スペクトルが変わらないことが確認できます。"
 
-#: docs_redesign/how-to/monitoring/chunked_long_data.ipynb
+#: docs_redesign/how-to/monitoring/chunked_long_data.ipynb:170002
 msgid ""
 "At the first 20 s block boundary (sample index 5,120; 20.000 s), the "
 "upper panel compares the continuous 5-minute reference with the output "
