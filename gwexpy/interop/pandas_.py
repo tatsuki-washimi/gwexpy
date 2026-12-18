@@ -250,16 +250,18 @@ def from_pandas_dataframe(
     Each column is converted in its existing row order; the index is not
     sorted or used to reorder samples. For numeric indexes, when ``t0`` or
     ``dt`` is omitted, timing is inferred from the first index value and the
-    median of row-order differences, respectively. Substantially varying
-    intervals produce a warning, but samples still receive a regular
+    median of row-order differences, respectively. The median uses up to the
+    first 1,000 index entries. Substantially varying intervals produce a
+    warning when timing inference runs, but samples still receive a regular
     ``t0``/``dt`` grid. A nonuniform or unsorted index may therefore not
     retain each sample's original coordinate. Explicit ``t0`` and ``dt``
     assign a regular grid and can also shift samples if it differs from the
     index.
 
-    DataFrame column labels become dictionary keys. ``unit_map``, when
-    provided, supplies units by column label. This conversion does not
-    resample data or retain per-column axis metadata.
+    DataFrame column labels are stringified to become dictionary keys;
+    ``unit_map``, when provided, is looked up using the original column
+    labels. This conversion does not resample data or retain per-column axis
+    metadata.
     """
     tsd = cls()
     for col in df.columns:
