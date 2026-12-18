@@ -103,6 +103,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Notch detuning tradeoff: width versus witness retention <case_notch_detuning_tradeoff>`
 - {doc}`Finite line-mass gravity: signed cancellation and the infinite-line limit <case_finite_line_mass_gravity>`
 - {doc}`Triaxial ground motion: per-axis PSD changes under rotation, trace invariance <case_triaxial_ground_motion>`
+- {doc}`Window leakage: a weak on-bin tone beside a strong off-bin tone <case_window_leakage_weak_tone>`
 
 :::{note}
 Thumbnails are shown for the featured case studies above; the remaining
@@ -161,4 +162,5 @@ case_resampling_alias_control
 case_fft_tone_scalloping
 case_psd_onesided_endpoints
 case_fft_zero_padding_observation_span
+case_window_leakage_weak_tone
 ```
