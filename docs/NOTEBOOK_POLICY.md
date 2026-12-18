@@ -2,6 +2,8 @@
 
 GWexpy のドキュメントおよびサンプルで使用される Jupyter Notebook (.ipynb) の運用、CI での検証、および出力管理に関するガイドラインです。
 
+この文書の一般方針と旧サイト手順は `docs/web/` と `examples/` を対象にします。現行の公開再設計サイトでは、`docs_redesign/` に関する以下の節を適用します。
+
 ## 0. 正本管理 (Source of Truth)
 
 - 公開ドキュメントとして配信する notebook は `docs/web/{en,ja}/user_guide/tutorials/` を正本とします。
@@ -112,10 +114,26 @@ under the project policy.
 ## Public redesigned site (September 2026)
 
 The public site uses `docs_redesign` and MyST-NB, not the legacy nbsphinx path
-above. Its executable notebook cells are derived from the canonical EN notebooks
-by `scripts/prepare_public_docs.py`. Public English narrative and gettext
-identities remain in `docs_redesign`; Japanese public prose uses its gettext
-catalogs. The preparation step rejects unmatched code-cell counts and records
-the canonical mapping. This preserves one authoritative execution source while
-keeping the two presentation systems distinct. Run both source and rendered-link
-checks when changing lesson structure.
+above. `scripts/prepare_public_docs.py` copies `docs_redesign/` to a disposable
+directory outside the checkout. It clears outputs, execution counts, and
+`metadata.execution` on executable cells, excluding legacy `%pip` and `!pip`
+bootstrap cells, then writes `_build_identity.json` with the source revision,
+ref, dirty state, and prepared notebook paths. It does not derive those cells
+from `docs/web/`, compare them with another notebook tree, or record a canonical
+notebook mapping.
+
+The separate `docs_redesign/workflow_notebooks.json` manifest lists selected
+public/canonical notebook pairs. `tests/docs/test_workflow_manifest.py` checks
+that each listed pair has the same code-cell count and exact code-cell source,
+and that public notebook cells have IDs and clean outputs. These mirror-parity
+checks are independent of Pages preparation and apply only to listed pairs.
+
+The Pages workflow prepares one staged `docs_redesign` tree, verifies public
+examples, then builds English and Japanese HTML from that same tree. MyST-NB
+uses its fingerprinted `_build/jupyter-cache`; notebooks can execute when the
+cache has no matching result, and execution errors fail the build. Japanese
+prose is supplied through gettext catalogs. The rendered source link provides
+the source file download; prepared notebook sources remain clean, while plots
+and other execution results are generated for the site. This differs from the
+legacy `docs/web/` nbsphinx workflow described above. When changing lessons,
+check the listed mirror pairs and the rendered links separately.
