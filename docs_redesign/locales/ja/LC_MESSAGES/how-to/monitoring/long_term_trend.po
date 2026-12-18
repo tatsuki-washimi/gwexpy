@@ -1,143 +1,128 @@
-
 msgid ""
-msgstr ""
-"Project-Id-Version:  GWexpy\n"
-"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-16 22:39+0900\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language: ja\n"
-"Language-Team: ja <LL@li.org>\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.17.0\n"
+msgstr "Project-Id-Version:  GWexpy\nReport-Msgid-Bugs-To: EMAIL@ADDRESS\nPOT-Creation-Date: 2026-09-16 22:39+0900\nPO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\nLast-Translator: FULL NAME <EMAIL@ADDRESS>\nLanguage: ja\nLanguage-Team: ja <LL@li.org>\nPlural-Forms: nplurals=1; plural=0;\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nGenerated-By: Babel 2.17.0\n"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10002
 #: 3af9682554734c558c98dbe441420fe1
 msgid "Analyze Long-Term Trends and Detect State Changes"
 msgstr "長期トレンドを解析して状態変化を見つける"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10004
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10004
 #: a1cbc601d31f48b5b193725d8365cf41
-msgid ""
-"Continuous monitoring of gravitational-wave detector subsystems involves "
-"processing slow-cadence sensor records (e.g., temperatures, seismometers, "
-"vacuum gauges) over spans of 24 to 48 hours. The goal is to distinguish slow "
-"diurnal drifts from short-duration transient pulses and persistent step-like "
-"state changes, while properly handling data gaps."
+msgid "Continuous monitoring of gravitational-wave detector subsystems involves processing slow-cadence sensor records (e.g., temperatures, seismometers, vacuum gauges) over spans of 24 to 48 hours. The goal is to distinguish slow diurnal drifts from short-duration transient pulses and persistent step-like state changes, while properly handling data gaps."
 msgstr "重力波検出器サブシステムの継続的監視では、24〜48時間にわたる低速サンプリングのセンサ記録（温度計、地震計、真空計など）を処理します。目的は、データ欠損を適切に処理しながら、ゆっくりとした日周ドリフト、短時間の過渡パルス、および持続的なステップ状状態変化を正確に識別することです。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10006
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10006
 #: 3c7cf16acf394bbd973852695a0eedbe
 msgid "**What you will achieve:**"
 msgstr "**このチュートリアルで達成できること：**"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10007
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10007
 #: 3d7aa504011c4818a13c6bdde298ab41
-msgid ""
-"Generate a 48-hour 4-channel slow sensor dataset with diurnal drift, "
-"transient pulses, state changes, and data gaps."
+msgid "Generate a 48-hour 4-channel slow sensor dataset with diurnal drift, transient pulses, state changes, and data gaps."
 msgstr "日周ドリフト、過渡パルス、状態変化、データ欠損を含む48時間・4チャンネルの低速センサデータセットを生成します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10008
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10008
 #: f194e7cd5e4b4dae82ae8664420822da
-msgid ""
-"Estimate a low-pass baseline using contiguous valid segments without bridging"
-" across missing data."
+msgid "Estimate a low-pass baseline using contiguous valid segments without bridging across missing data."
 msgstr "欠損データをまたいで補間することなく、連続する有効セグメントのみを用いて低域通過基線を推定します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10009
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10009
 #: bc89e16234b3483da8242e405663fd83
-msgid ""
-"Detect positive transient pulses on the residual stream and step-like "
-"transitions on sample-to-sample differences."
+msgid "Detect positive transient pulses on the residual stream and step-like transitions on sample-to-sample differences."
 msgstr "残差系列上の正の過渡パルスと、標本間差分に基づくステップ状の遷移を検出します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10010
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10010
 #: 8969c983356f4388b95b70fbb0946133
-msgid "Verify gap policies and export structured event catalogs with unit sidecars."
-msgstr "ギャップ処理ポリシーを検証し、単位情報を付加した構造化イベントカタログを出力します。"
+msgid "Verify gap policies and export structured event catalogs with units recorded in the event CSV and settings JSON."
+msgstr "ギャップ処理ポリシーを検証し、単位をイベントCSVと設定JSONに記録した構造化イベントカタログを出力します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10011
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10011
 #: 0ab6e3f5885242068ddc49c6fb12b2c1
 msgid "Display inline figures and verify all required metrics."
 msgstr "インライン図面を表示し、すべての必須メトリクスを検証します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:10013
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:10013
 #: b7d5b3fea0284881b3725e6d6717c50c
 msgid "**Data type**: Synthetic sensor voltage records (48 hours at dt=60 s)."
 msgstr "**データ種別**: 合成センサ電圧記録（48時間、サンプリング周期 dt=60秒）。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:20002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:20002
 #: c00cf2eaed054d6fb7a22f2f932f304e
 msgid "Environment Setup"
 msgstr "環境のセットアップ"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:40002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:40002
 #: 3d77febd98fe45dd8984860d9790bcb8
 msgid "Data Contract and Synthetic Fixture Generation"
 msgstr "データ契約と合成データの生成"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:60002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:60002
 #: 8630244589bf40cdb53494cb1cad9bfd
 msgid "Visualizing Raw Sensor Trends"
 msgstr "生センサートレンドの可視化"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:80002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:80002
 #: 8bc429b0a9114e14924b5937cce1d38b
 msgid "Estimating Baselines across Contiguous Valid Blocks"
 msgstr "連続有効ブロックにわたる基線の推定"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:100002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:100002
 #: 364e458e8f944ef3b57891e6903b0957
 msgid "Transient Pulse and Step Change Detection"
 msgstr "過渡パルスおよびステップ状状態変化の検出"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:120002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:120002
 #: 4c528a4de5a449dabd3f1117c5035fb0
 msgid "Visualizing Detected Transients and Steps"
 msgstr "検出された過渡現象とステップの可視化"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:140002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:140002
 #: 7f8d01ec4a1c4e0c9d9b3cd69f49b1d4
 msgid "Negative Testing: Gap Channels and Empty Variants"
 msgstr "負例テスト：欠損チャンネルと空テーブル"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/monitoring/long_term_trend.ipynb:160002
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb:160002
 #: db56b70ae5d74b86a22a9011f8e5d2dc
 msgid "Export Settings and Verification Metrics"
 msgstr "解析設定と検証メトリクスの保存"
 
-
 msgid "Visualizing the Baseline and the Gap Policy"
 msgstr "ベースラインと欠測処理の可視化"
 
-msgid ""
-"Before detecting events, check that the low-pass baseline follows the "
-"slow variation without absorbing the pulses and that it is not "
-"interpolated across the missing data. The top panel overlays the "
-"baseline on the raw `SYN:TREND_A` record. The bottom panel zooms in on"
-" `SYN:GAP` around the 20-minute gap."
-msgstr ""
-"イベントを検出する前に、ローパスのベースラインがパルスを吸収せずにゆっくりした変動に追従していること、および欠測区間をまたいで補間されていないことを確認します。上段は生の"
-" `SYN:TREND_A` にベースラインを重ねた図、下段は 20 分間の欠測の前後を拡大した `SYN:GAP` の図です。"
+msgid "The upper panel overlays the raw `SYN:TREND_A` record with its low-pass baseline; the lower panel zooms in on `SYN:GAP`."
+msgstr "上段は生の `SYN:TREND_A` 記録に低域通過ベースラインを重ねた図です。下段は `SYN:GAP` を拡大した図です。"
 
-msgid ""
-"The baseline tracks the 24-hour oscillation and the slow drift, while "
-"the narrow 0.8 V pulses at 8 h and 32 h raise it only by a small bump "
-"(a few hundredths of a volt), because the 1 h cutoff is much longer "
-"than a one-minute pulse. The pulses therefore remain in the residual. "
-"In the zoomed panel the baseline is drawn separately for the runs "
-"before and after the gap and is left undefined (no line) inside the "
-"shaded 20-minute interval, so no value is bridged across the missing "
-"samples. At both ends of the gap, `sosfiltfilt` edge effects bend the "
-"baseline slightly (by at most about 0.01 V), which is small compared "
-"with the 0.3 V pulse detection threshold."
-msgstr ""
-"ベースラインは 24 時間周期の変動とゆっくりしたドリフトに追従します。8 時間と 32 時間にある幅の狭い 0.8 V "
-"のパルスは、遮断周期 1 時間が 1 分幅のパルスよりはるかに長いため、ベースラインをわずかな盛り上がり（数 10 mV "
-"程度）として持ち上げるだけです。したがってパルスは残差に残ります。拡大図では、欠測の前後の連続区間ごとにベースラインが別々に描かれ、影を付けた"
-" 20 分間では未定義（線なし）になっています。欠測サンプルをまたぐ値は作られていません。欠測の両端では `sosfiltfilt` "
-"の端部効果によりベースラインがわずかに曲がりますが（最大でも約 0.01 V）、パルス検出閾値 0.3 V に比べて小さい量です。"
+msgid "For this fixture, `coverage.csv` contains two valid rows: indices [0,1320) (22 h) and [1340,2880) (25 h 40 min). The lower panel shows the baseline ending before and resuming after the gap; the `NaN` interval breaks both curves. In the upper panel, the baseline follows the broad 24 h variation and slow drift, while the one-minute 0.8 V pulses remain mainly in the residual. `sosfiltfilt` applies its default odd padding separately at each run boundary; those edge samples remain in the baseline and may differ from interior samples."
+msgstr "この合成例では、`coverage.csv` に2つの有効区間が記録されます。標本番号 [0,1320) は22時間、[1340,2880) は25時間40分です。下段では欠損前後でベースラインが別々に終わり、再開します。`NaN` 区間では生データとベースラインの線が途切れています。上段ではベースラインが24時間周期の変動と遅いドリフトに追従し、1分幅で0.8 Vのパルスは主に残差に残ります。`sosfiltfilt` は区間境界ごとに既定の奇対称端点パディングを適用します。端点標本もベースラインに含まれ、区間内部の標本とは異なる値をとることがあります。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "The four panels show sensor voltages before baseline removal. `SYN:TREND_A` and `SYN:TREND_B` contain the seeded positive pulses, while `SYN:STATE` steps by +0.6 V at 12 h and by -0.6 V at 36 h. The break in `SYN:GAP` corresponds to the half-open interval [22:00, 22:20): 20 missing samples at 60 s cadence, with the next valid sample at 22:20."
+msgstr "4枚のパネルは、ベースラインを差し引く前のセンサ電圧を示します。\n`SYN:TREND_A` と `SYN:TREND_B` には、シードを固定して生成した正のパルスが含まれます。\n`SYN:STATE` は12時間で +0.6 V、36時間で -0.6 V だけ変化します。\n`SYN:GAP` の線が途切れる半開区間は22:00～22:20です。この区間には60秒間隔の欠損標本が20個あり、次の有効標本は22:20です。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "The estimator filters each contiguous finite run independently. A run shorter than 3 h is marked `insufficient_context` and its baseline stays undefined. At 60 s cadence, the minimum is $N_{\\min}=3 \\times 3600 / 60=180$ samples. For each eligible run, the notebook applies a second-order Butterworth low-pass with cutoff $f_c=\\frac{1}{3600\\,\\mathrm{s}}\\approx2.78\\times10^{-4}\\,\\mathrm{Hz}$ and SciPy's `sosfiltfilt` default odd endpoint padding. The returned edge samples are retained without trimming."
+msgstr "推定器は有限値が連続する各区間を独立にフィルタします。\n3時間未満の区間には `insufficient_context` を記録し、そのベースラインは未定義のままにします。\n60秒間隔での最小標本数は $N_{\\min}=3 \\times 3600 / 60=180$ です。\n有効区間には2次Butterworth低域通過フィルタを適用します。遮断周波数は $f_c=\\frac{1}{3600\\,\\mathrm{s}}\\approx2.78\\times10^{-4}\\,\\mathrm{Hz}$ です。\nSciPy の `sosfiltfilt` は既定の奇対称端点パディングを使います。返される端点標本も保持し、切り落としません。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "The gap mask covers sample indices [1320,1340), from 22:00 through 22:19; the next valid sample is at 22:20. `coverage.csv` records the contiguous finite-run ranges [0,1320) and [1340,2880) as valid, with no row for the missing interval. The baseline remains `NaN` at the 20 missing samples and is not interpolated across the gap."
+msgstr "ギャップマスクは標本番号 [1320,1340) を覆い、22:00から22:19までの標本が欠損します。次の有効標本は22:20です。\n`coverage.csv` は連続する有限区間 [0,1320) と [1340,2880) を valid として記録し、欠損区間の行は作りません。\n20個の欠損標本ではベースラインは `NaN` のままで、区間をまたぐ補間は行いません。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "The pulse search uses positive residual peaks at or above 0.3 V with a 30-minute minimum separation on `SYN:TREND_A` and `SYN:TREND_B`. The state rule flags adjacent samples whose absolute voltage difference exceeds 0.3 V on `SYN:STATE`. Red circles mark `SYN:TREND_A` residual peaks; orange squares mark `SYN:STATE` values at the post-step samples. The figure omits `SYN:TREND_B` pulses; their rows remain in `events.csv`."
+msgstr "パルス検索は `SYN:TREND_A` と `SYN:TREND_B` の残差から、0.3 V以上の正のピークを探し、ピーク間隔を最低30分とします。\n状態変化の判定では、`SYN:STATE` の隣接標本間の電圧差の絶対値が0.3 Vを超える箇所を選びます。\n赤い丸は `SYN:TREND_A` の残差ピークを示し、オレンジ色の四角はステップ後の標本における `SYN:STATE` の値を示します。\n図には `SYN:TREND_B` のパルスを描かず、そのイベントは `events.csv` に記録します。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "The gap control searches the finite `SYN:GAP` residual for positive peaks at or above 0.3 V. Missing samples are replaced by -999.0 only in the peak-finding input; the stored residual remains `NaN`. The empty control passes all-zero `TimeSeries` arrays through the detector and requires a zero-row event table with the same ten-column schema. The inline figure uses the existing gap residual and zero-input arrays: the missing interval appears as a break, and the zero-input panel reports the returned event count."
+msgstr "ギャップ制御では、有効な `SYN:GAP` 残差に0.3 V以上の正のピークがあるかを調べます。\nピーク検索への入力に限り、欠損標本を -999.0 に置き換えます。保存された残差の欠損値は `NaN` のままです。\n空入力制御では、すべての値が0の `TimeSeries` 配列を検出器へ渡し、10列のスキーマを保つ0行のイベント表を要求します。\nインライン図は既存のギャップ残差とゼロ入力配列を使います。欠損区間で線が途切れ、ゼロ入力のパネルには検出結果のイベント数が表示されます。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "The six required artifacts are `analysis-settings.json`, `validation-metrics.json`, `tables/events.csv`, `tables/coverage.csv`, `figures/trend_baseline.png`, and `figures/transients_and_steps.png`. The notebook also retains its existing `figures/baseline_and_gap.png` baseline/gap result. The metrics record five checks: seeded event-index recovery, voltage units, the gap policy, CSV roundtrip across all ten event columns, and the empty-event schema."
+msgstr "必須の成果物は `analysis-settings.json`、`validation-metrics.json`、`tables/events.csv`、`tables/coverage.csv`、`figures/trend_baseline.png`、`figures/transients_and_steps.png` の6点です。\n既存の `figures/baseline_and_gap.png` もベースラインとギャップの結果図として維持します。\nメトリクスには、シード固定データのイベント標本番号復元、電圧単位、ギャップ処理、イベント表の全10列のCSV往復、空イベント表のスキーマという5つの検査結果が記録されます。"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "Results for This Synthetic Run"
+msgstr "この合成例の結果"
+
+#: docs_redesign/how-to/monitoring/long_term_trend.ipynb
+msgid "With seed 2026091601 for `SYN:TREND_A`, `SYN:STATE`, and `SYN:GAP`, and seed 2026091602 for `SYN:TREND_B`, the event table contains six rows: pulses in `SYN:TREND_A` at indices 480 and 1920, pulses in `SYN:TREND_B` at 960 and 2400, and `SYN:STATE` steps at 720 and 2160. Every event unit is V. The gap check reports zero peaks; the zero-input control returns zero events and preserves the ten-column schema. The CSV roundtrip matches all 10 columns: identifiers, indices, categories, units, and status exactly; GPS timestamps within an absolute tolerance of 1e-6 s; and voltage values within rtol=atol=1e-12. All five checks apply to this seeded 48 h synthetic record and the stated thresholds."
+msgstr "乱数シード2026091601は `SYN:TREND_A`、`SYN:STATE`、`SYN:GAP` に、2026091602は `SYN:TREND_B` に使われています。イベント表には6行が含まれます。\n`SYN:TREND_A` のパルスは標本番号480と1920、`SYN:TREND_B` のパルスは960と2400、`SYN:STATE` のステップは720と2160です。\n各イベントの単位はVです。ギャップ制御のピーク数は0です。ゼロ入力制御は10列のスキーマを保ったまま0イベントを返します。\nCSV往復では10列を比較します。識別子、標本番号、種別、単位、状態は完全一致し、GPS時刻は絶対許容誤差1e-6秒、電圧値は相対・絶対許容誤差rtol=atol=1e-12以内で一致します。\n5つの検査は、ここで示したシード付き48時間の合成記録としきい値に対する結果です。"
