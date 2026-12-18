@@ -1,0 +1,189 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 00:00+0900\n"
+"PO-Revision-Date: 2026-12-19 00:00+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:10002
+#: a18e72b2f7214d31a70a50c9d9ec5c10
+msgid "Causal vs. forward–backward filtering"
+msgstr "因果フィルタと前後方向フィルタの比較"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:10004
+#: 60f7abbe570d4e539fba61fc511b4f55
+msgid ""
+"This case compares two applications of the same digital IIR filter to one "
+"synthetic voltage trace. The input is a 1 V peak, 16 Hz cosine sampled at "
+"256 Hz for 8 s. A first-order Butterworth low-pass has its cutoff at 16 Hz."
+msgstr ""
+"このケースでは、同じデジタル IIR フィルタを合成電圧信号に2通りで適用します。入力は振幅 1 V peak、周波数 16 Hz のコサイン波で、"
+"256 Hz で 8 秒間サンプリングします。1次 Butterworth 低域フィルタのカットオフも 16 Hz に設定します。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:10006
+#: e46788c4765343a0b701394e9d3c2e13
+msgid ""
+"The example applies the filter directly to the time series. It does not "
+"demodulate a carrier as the lock-in case does, and it does not create "
+"training features as the ML preprocessing case does."
+msgstr ""
+"この例ではフィルタを時系列に直接適用します。ロックインのケースのように搬送波を復調したり、ML 前処理のケースのように学習用の特徴量を"
+"作成したりはしません。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30002
+#: b67de73434b044e2a398d8534d13f4d6
+msgid "Compare the same filter in both directions"
+msgstr "同じフィルタを前後2方向で比較する"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30004
+#: c4bcb98d88214a16b8082e96b3541d26
+msgid ""
+"The causal call processes samples in time order. The forward–backward call "
+"processes the segment in both directions and compensates the phase shift in "
+"its interior. Both calls below name the same SOS array and set the filtfilt "
+"choice explicitly."
+msgstr ""
+"因果方向の呼び出しはサンプルを時刻順に処理します。前後方向の呼び出しは区間を両方向に処理し、内部領域では位相シフトを相殺します。"
+"以下では同じ SOS 配列を使い、filtfilt の選択を両方の呼び出しで明示します。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30006
+#: e94535a036d449f2860f72970682bf54
+msgid ""
+"For a real-coefficient filter with single-pass response $H(e^{j\\omega})$, "
+"the steady sinusoidal response of forward–backward filtering is"
+msgstr ""
+"実係数フィルタの1回通し応答を $H(e^{j\\omega})$ とすると、前後方向フィルタの定常正弦波応答は次のようになります。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30008
+#: 53c1e85ae5f644d49fbbe84a429fa815
+msgid ""
+"At the Butterworth cutoff, one pass has magnitude $1/\\sqrt{2}$ and phase "
+"near $-\\pi/4$. Forward–backward filtering has magnitude near $1/2$ and "
+"phase near zero. Zero phase therefore does not preserve the one-pass "
+"magnitude."
+msgstr ""
+"Butterworth のカットオフでは、1回通しの振幅比は $1/\\sqrt{2}$、位相はおよそ $-\\pi/4$ です。前後方向では振幅比が"
+"およそ $1/2$、位相がほぼゼロになります。したがって、ゼロ位相でも1回通しと同じ振幅応答にはなりません。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30010
+#: 3af0ee471cc64bdcb1427b0f7573b0bb
+msgid "Choice"
+msgstr "方式"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30012
+#: 4b9a20f7f6394b42a39af88164b3dd12
+msgid "Frequency response in the interior"
+msgstr "内部領域の周波数応答"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30014
+#: 0b72b7f73d7c4624927159ea1068e711
+msgid "Useful when"
+msgstr "適する場面"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30016
+#: 1903a0936f1744d9b73218739e49b120
+msgid "Causal, one pass"
+msgstr "因果方向に1回通す"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30018
+#: 8299503c687d4a4eb4a88d192e459b9d
+msgid "$H(e^{j\\omega})$ with its phase shift"
+msgstr "位相シフトを含む $H(e^{j\\omega})$"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30020
+#: 77549036b1d147cfad67f3c2d8331e50
+msgid "Processing must follow sample time and phase delay is acceptable"
+msgstr "サンプル時刻順の処理が必要で、位相遅れを許容できる場合"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30022
+#: 2e72b6eb1ad4492b865db7cc38d5512d
+msgid "Forward–backward"
+msgstr "前後方向"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30024
+#: a72f4c6e004140bc992c0208879355b8
+msgid "$|H(e^{j\\omega})|^2$ with near-zero phase"
+msgstr "位相がほぼゼロの $|H(e^{j\\omega})|^2$"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30026
+#: 09f3c53f49d9431c95d3338322508e91
+msgid ""
+"Offline analysis benefits from zero phase and can process a complete segment"
+msgstr "ゼロ位相が有用で、区間全体を処理できるオフライン解析"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30028
+#: 35a2703173614eac997085e137edb078
+msgid ""
+"The finite record still has edge effects. The measurement below uses the "
+"fixed interior interval from 2 s through, but not including, 6 s."
+msgstr ""
+"有限長記録では端点の影響が残ります。以下の測定では 2 s 以上 6 s 未満の内部区間を固定して使います。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30030
+#: ce4a1c75045c4ecba9d52e0ad14be1e5
+msgid ""
+"The first view below zooms into the common 2.00–2.25 s interior window. The "
+"input and both filtered outputs use their returned sample times, shown as "
+"elapsed seconds from the series start. The second view compares the measured "
+"amplitude ratio and phase with the values predicted from the same SOS "
+"coefficients."
+msgstr ""
+"最初の図は、共通の内部区間 2.00–2.25 s を拡大します。入力と2つのフィルタ出力は、それぞれが返すサンプル時刻を使い、系列の開始からの"
+"経過秒で表示します。次の図では、測定した振幅比と位相を、同じ SOS 係数から予測した値と比較します。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:50002
+#: 247e9dd9d2c64ec38f5d97d5fe71a9d1
+msgid "Interpretation and limits"
+msgstr "解釈と適用範囲"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:50004
+#: ab2f18005aa14d66a063f118962b33af
+msgid ""
+"The interior fit should be close to a causal magnitude of $1/\\sqrt{2} "
+"\\approx 0.707$ with phase $-\\pi/4$, and a forward–backward magnitude of "
+"$1/2$ with phase near zero. The assertions compare the measured coefficients "
+"with sosfreqz and allow a relative and absolute tolerance of 0.005 for "
+"finite-record and floating-point effects."
+msgstr ""
+"内部フィットは、因果方向で振幅比 $1/\\sqrt{2} \\approx 0.707$、位相 $-\\pi/4$ に近づき、前後方向では振幅比 $1/2$、"
+"位相がほぼゼロになるはずです。アサーションでは測定係数を sosfreqz と比較し、有限長記録と浮動小数点演算の影響を考慮して相対・絶対許容誤差を"
+"0.005 に設定しています。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:50006
+#: aec3349c9a3f45a79d6d2ff3863b5e12
+msgid ""
+"Forward–backward filtering uses data from both sides of a sample, so it is "
+"an offline operation on a finite segment. Its endpoint behavior depends on "
+"the finite-record initialization and padding. This example excludes two "
+"seconds at each end when estimating the steady sinusoidal response. A "
+"zero-phase result does not make forward–backward filtering suitable for "
+"online or causal use."
+msgstr ""
+"前後方向フィルタは各サンプルの前後のデータを使うため、有限区間に対するオフライン処理です。端点の挙動は有限長記録の初期化とパディングに依存します。"
+"この例では定常正弦波応答を推定する際に、両端からそれぞれ 2 秒を除外します。ゼロ位相の結果であっても、前後方向フィルタがオンライン処理や因果処理に"
+"適することにはなりません。"
+
+#: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:50008
+#: 2cc2067ebcb74797a4d70db22a435e8b
+msgid ""
+"Choose the causal pass when the output must be produced in sample order or "
+"when its phase delay is part of the interpretation. Choose the forward–"
+"backward pass for offline work when removing phase shift is useful and the "
+"changed magnitude response and edge behavior are acceptable. The comparison "
+"only demonstrates this one deterministic tone and filter."
+msgstr ""
+"出力をサンプル順に生成する必要がある場合や位相遅れを解釈に含める場合は、因果方向の1回通しを選びます。位相シフトの除去が有用で、振幅応答の変化と"
+"端点の挙動を許容できるオフライン処理では、前後方向を選びます。この比較が示すのは、決定論的な1つのトーンとフィルタに限られます。"
