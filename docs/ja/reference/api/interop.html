@@ -565,7 +565,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/3f30ccae7108d1a8f23c05ab38c0e6b80bab48c3">3f30ccae</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/746800f2bdfba8521e33c155ca4ae1b0a5a0b198">746800f2</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -615,13 +615,34 @@ supplied explicitly.</p>
 <dl class="py function">
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">gwexpy.interop.</span></span><span class="sig-name descname"><span class="pre">to_pandas_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tsd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">TimeSeriesDict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'datetime'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'seconds'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'gps'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'datetime'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">copy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pd.DataFrame</span></span></span></dt>
-<dd><p>Convert <cite>TimeSeriesDict</cite> to <cite>DataFrame</cite>.</p>
+<dd><p>Convert a <cite>TimeSeriesDict</cite> to a pandas <cite>DataFrame</cite>.</p>
+<p>Each series is converted independently and combined with
+<code class="docutils literal notranslate"><span class="pre">pandas.concat(axis=1)</span></code>. Pandas aligns column indexes by label using
+their union, so staggered grids can introduce missing values (typically
+<code class="docutils literal notranslate"><span class="pre">NaN</span></code>). Row order follows pandas concat behavior and is not guaranteed
+to be numerically sorted.</p>
+<p>Column labels are the dictionary keys. See <code class="xref py py-func docutils literal notranslate"><span class="pre">to_pandas_series()</span></code> for
+the meaning of <code class="docutils literal notranslate"><span class="pre">index</span></code>. This conversion does not resample series.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">gwexpy.interop.</span></span><span class="sig-name descname"><span class="pre">from_pandas_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">TimeSeriesDict</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pd.DataFrame</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">TimeSeriesDict</span></span></span></dt>
-<dd><p>Convert <cite>DataFrame</cite> to <cite>TimeSeriesDict</cite>.</p>
+<dd><p>Create a <cite>TimeSeriesDict</cite> from a pandas <cite>DataFrame</cite>.</p>
+<p>Each column is converted in its existing row order; the index is not
+sorted or used to reorder samples. For numeric indexes, when <code class="docutils literal notranslate"><span class="pre">t0</span></code> or
+<code class="docutils literal notranslate"><span class="pre">dt</span></code> is omitted, timing is inferred from the first index value and the
+median of row-order differences, respectively. The median uses up to the
+first 1,000 index entries. Substantially varying intervals produce a
+warning when timing inference runs, but samples still receive a regular
+<code class="docutils literal notranslate"><span class="pre">t0</span></code>/<code class="docutils literal notranslate"><span class="pre">dt</span></code> grid. A nonuniform or unsorted index may therefore not
+retain each sample's original coordinate. Explicit <code class="docutils literal notranslate"><span class="pre">t0</span></code> and <code class="docutils literal notranslate"><span class="pre">dt</span></code>
+assign a regular grid and can also shift samples if it differs from the
+index.</p>
+<p>DataFrame column labels are stringified to become dictionary keys;
+<code class="docutils literal notranslate"><span class="pre">unit_map</span></code>, when provided, is looked up using the original column
+labels. This conversion does not resample data or retain per-column axis
+metadata.</p>
 </dd></dl>
 
 <dl class="py function">
