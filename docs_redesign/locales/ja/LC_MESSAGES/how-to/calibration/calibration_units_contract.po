@@ -149,25 +149,32 @@ msgstr "以下の必須の安全性チェックを検証します："
 #: ../../how-to/calibration/calibration_units_contract.ipynb:80005
 #: 091df2c72cee46df81303a8dcace5c13
 msgid ""
-"**Wrong-direction guard**: Multiplying $Y \\cdot C$ or attempting "
-"`raw_counts.to(u.m)` without calibration must raise `UnitConversionError`."
+"**Wrong-direction guard**: The code checks `ts_counts.to(u.m)` and the unit "
+"product `u.ct * (u.ct / u.m)` for compatibility with meters; both "
+"conversions raise `UnitConversionError`."
 msgstr ""
-"**逆方向変換ガード**: $Y \\cdot C$ の乗算や校正なしの `raw_counts.to(u.m)` は "
-"`UnitConversionError` を発生させる必要があります。"
+"**逆方向変換ガード**: `ts_counts.to(u.m)` と単位積 `u.ct * (u.ct / u.m)` がメートルと "
+"整合するかを調べます。どちらの変換でも `UnitConversionError` が発生します。"
 
 #: ../../how-to/calibration/calibration_units_contract.ipynb:80006
 #: 0708824ee63347f3b332a92e41f1078c
 msgid ""
-"**Frequency grid mismatch guard**: Incompatible frequency vectors (different "
-"$\\Delta f$ or lengths) must be detected before division."
-msgstr "**周波数グリッド不一致ガード**: 互換性のない周波数ベクトル（異なる $\\Delta f$ や長さ）は除算前に検出される必要があります。"
+"**Frequency grid mismatch guard**: The helper is a standalone negative check "
+"on a same-length wrong-grid response. It requires exactly equal lengths and "
+"compares $\\Delta f$ and $f_0$ with `np.isclose`, using `rtol=1e-6` and "
+"NumPy's default absolute tolerance. Only the spacing-mismatch branch is "
+"exercised here; it raises `ValueError` without dividing by the wrong-grid "
+"response."
+msgstr "**周波数グリッド不一致ガード**: ヘルパーは同じ長さの誤ったグリッド応答に対する独立した負例チェックです。長さの完全一致を要求し、$\\Delta f$ と $f_0$ を `np.isclose`（`rtol=1e-6`、NumPy の既定絶対許容誤差）で比較します。この例では周波数間隔の不一致分岐だけを実行し、`ValueError` を発生させて、その応答を除算せずに拒否します。"
 
 #: ../../how-to/calibration/calibration_units_contract.ipynb:80007
 #: f6155cd2ba7047bca3c14370cd472404
 msgid ""
-"**Zero-response DC singularity guard**: Zero response at DC or nodes must be "
-"safely masked and excluded without artificial small values."
-msgstr "**ゼロ応答DC特異点ガード**: DCやノードでのゼロ応答は、人工的な微小値に置き換えることなく安全にマスク・除外される必要があります。"
+"**Zero-response DC singularity guard**: Bins are retained only when "
+"$|C| > 10^{-6} \\times$ gain. Here $10^{-6} \\times$ gain $= "
+"10^3\\,\\mathrm{ct/m}$; bins at or below this threshold are excluded "
+"without substitution. This example sets DC to zero."
+msgstr "**ゼロ応答DC特異点ガード**: $|C| > 10^{-6} \\times$ gain のビンだけを保持します。ここでは $10^{-6} \\times$ gain $= 10^3\\,\\mathrm{ct/m}$ です。しきい値以下のビンは代替値で置き換えず除外します。この例ではDCをゼロに設定します。"
 
 #: ../../how-to/calibration/calibration_units_contract.ipynb:100002
 #: c532d41417cd4048bebb166adb95b634
@@ -225,3 +232,29 @@ msgstr "`asd_psd_comparison.png`: 校正済み変位 ASD および対応する�
 
 msgid "The physical panel shows the injected displacement, while the counts panel shows the response after frequency-dependent gain and phase shifts from the calibration model, including its modeled delay. Because the tones receive different gain and phase shifts, the composite waveforms need not match."
 msgstr "物理変位のパネルは注入された変位を示し、カウントのパネルは校正モデルによる周波数依存のゲインと位相の変化（モデル化された遅延を含む）を受けた応答を示します。各トーンが異なるゲインと位相の変化を受けるため、合成波形は一致するとは限りません。"
+
+msgid ""
+"**Interpretation.** The plot shows the first five positions from each "
+"equal-length grid. At bin 4, the data grid is 0.2500 Hz and the response "
+"grid is 0.2625 Hz (difference 0.0125 Hz). The main calibration division "
+"occurs earlier in the notebook; the helper then runs separately on the "
+"intentionally wrong-grid response. It requires exact lengths and compares "
+"$\\Delta f$ and $f_0$ using `np.isclose`, `rtol=1e-6`, and NumPy's "
+"default absolute tolerance. Only the spacing-mismatch branch is exercised; "
+"it raises `ValueError` without dividing by that response. The wrong-direction "
+"guard tests `ts_counts.to(u.m)` and whether the unit product `u.ct * (u.ct / "
+"u.m)` converts to meters; it performs no sample-array multiplication. For "
+"zero-response handling, this example sets only DC to zero and retains bins "
+"only when $|C| > 10^{-6} \\times$ gain. Here $10^{-6} \\times$ gain "
+"$= 10^3\\,\\mathrm{ct/m}$, so bins at or below that threshold are "
+"excluded; DC remains `NaN` and the plotted neighboring bins remain "
+"retained. The plot uses actual linear Hz coordinates."
+msgstr ""
+"**解釈。** 図は同じ長さの各グリッドの先頭5点を示します。ビン4では、データ側が 0.2500 Hz、応答側が "
+"0.2625 Hz（差は 0.0125 Hz）です。主たる校正除算はノートブックの前段で行い、その後、ヘルパーを意図的に誤った "
+"グリッド応答に対する独立した負例チェックとして実行します。ヘルパーは長さの完全一致を要求し、$\\Delta f$ と $f_0$ を "
+"`np.isclose`、`rtol=1e-6`、および NumPy の既定絶対許容誤差で比較します。この例では周波数間隔の不一致分岐だけを実行し、"
+"`ValueError` を発生させて、その応答を除算せずに拒否します。逆方向ガードは `ts_counts.to(u.m)` と、単位積 "
+"`u.ct * (u.ct / u.m)` がメートルへ変換できるかを調べます。サンプル配列の乗算は行いません。ゼロ応答の例では DC だけをゼロにし、"
+"$|C| > 10^{-6} \\times$ gain のビンだけを保持します。ここでは $10^{-6} \\times$ gain $= 10^3\\,\\mathrm{ct/m}$ "
+"なので、しきい値以下のビンを除外します。DC は `NaN` のまま、図に示す隣接ビンは保持されます。図は実際の線形 Hz 座標を使います。"
