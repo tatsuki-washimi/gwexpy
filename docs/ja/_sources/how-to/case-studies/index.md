@@ -80,6 +80,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`FFT Grid Spacing and Observation Duration <case_fft_zero_padding_observation_span>`
 - {doc}`Noise budgeting: identifying dominant noise couplings <case_noise_budget>`
 - {doc}`Lock-in detection: recovering weak AM/PM structure <case_lockin_detection>`
+- {doc}`Causal vs. forward-backward filtering: magnitude and phase <case_causal_vs_forward_backward_filter>`
 - {doc}`Wiener filtering: coherent noise subtraction <case_wiener_filter>`
 - {doc}`Witness signal leakage: injection bias from noise subtraction <case_witness_signal_leakage>`
 - {doc}`Resampling alias control: protect an in-band line from out-of-band tones <case_resampling_alias_control>`
@@ -133,6 +134,7 @@ case_signal_extraction
 case_surface_roughness
 case_noise_budget
 case_lockin_detection
+case_causal_vs_forward_backward_filter
 case_wiener_filter
 case_witness_signal_leakage
 case_coupling_analysis

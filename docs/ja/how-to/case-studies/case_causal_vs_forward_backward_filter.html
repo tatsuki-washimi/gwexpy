@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+
+
+<html lang="ja" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>因果フィルタと前後方向フィルタの比較 &#8212; GWexpy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=27e7dca1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=fbfc0ccb"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=ccdb6887"></script>
+    <script src="../../_static/translations.js?v=4755f45a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/case-studies/case_causal_vs_forward_backward_filter';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_causal_vs_forward_backward_filter.html" />
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="検索" href="../../search.html" />
+    <link rel="next" title="ウィーナーフィルタ: コヒーレント雑音の差し引き" href="case_wiener_filter.html" />
+    <link rel="prev" title="ロックイン検出: 弱い AM/PM 構造の復元" href="case_lockin_detection.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="ja"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  <link rel="alternate" hreflang="en" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_causal_vs_forward_backward_filter.html" />
+  <link rel="alternate" hreflang="ja" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_causal_vs_forward_backward_filter.html" />
+  <link rel="alternate" hreflang="x-default" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_causal_vs_forward_backward_filter.html" />
+
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">本文へスキップ</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>トップに戻る</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="ドキュメントを検索..."
+         aria-label="ドキュメントを検索..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="バージョン警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="サイトナビゲーション" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">GWexpy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    チュートリアル
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    ハウツーガイド
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    リファレンス
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    解説
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    このプロジェクトについて
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="ライト"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="ダーク"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>ライト</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>ダーク</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="アイコンリンク">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item"><div class="navbar-item language-switcher">
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_causal_vs_forward_backward_filter.html" title="English">
+      <i class="fa-solid fa-language"></i> EN</a>
+    <span class="active"> / 日本語</span>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="このページでは" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    チュートリアル
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    ハウツーガイド
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    リファレンス
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    解説
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    このプロジェクトについて
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="ライト"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="ダーク"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>ライト</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>ダーク</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="アイコンリンク">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item"><div class="navbar-item language-switcher">
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_causal_vs_forward_backward_filter.html" title="English">
+      <i class="fa-solid fa-language"></i> EN</a>
+    <span class="active"> / 日本語</span>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="セクションナビゲーション">
+  <p class="bd-links__title" role="heading" aria-level="1">セクションナビゲーション</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">データとフォーマット</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../io_formats.html">データの読み書き</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../virgo_data_access.html">Virgo データアクセス</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interop.html">科学計算用 Python オブジェクトの変換</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../interop/intro_interop.html">相互運用: 基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interop/root_to_python_migration.html">レガシー ROOT 残響時間 (RT60) 解析の Pure-Python 移行</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_utilities.html">GPS 時刻ユーティリティ (<code class="docutils literal notranslate"><span class="pre">gwexpy.time</span></code>)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">ツールと操作</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">トラブルシューティング</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">GWexpy バージョン間の移行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gui.html">グラフィカルユーザーインターフェース（独立した pyaggui プロジェクト）</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">技法レシピ</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../containers/index.html">コンテナと行列</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_frequencyseries.html">FrequencySeriesMatrix: 行列処理の基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_spectrogram.html">SpectrogramMatrix: 行列処理の基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_scalar_intro.html">Field API: ScalarField の基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_advanced_workflow.html">Field API: 高度解析ワークフロー</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/scalarfield_slicing.html">スカラーフィールドのスライス操作ガイド (4次元を維持する理由)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/intro_histogram.html">ヒストグラム: 基本</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../spectral/index.html">スペクトル・時間周波数</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_spectrogram_processing.html">スペクトログラム: 正規化とクリーニング</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_hht.html">HHT: 解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_detection.html">ピーク検出: ピークを見つける</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_tracking.html">ピーク追跡: 時間変化の解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/time_frequency_analysis_comparison.html">時間周波数解析：インタラクティブ比較</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/resonance_discovery_q.html">共振モードを発見してQ値を推定する</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fitting/index.html">フィッティングと統計</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_fitting.html">フィッティング: スペクトル線解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_arima.html">ARIMA: 時系列予測</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_decomposition.html">分解解析: PCA・ICA と固有モード</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_correlation.html">相関解析: 統計的手法</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../fitting/rayleigh_gauch_tutorial.html">非ガウス雑音解析: Rayleigh と Gaussian-Chi</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../control/index.html">制御とモデリング</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_basics.html">制御解析: 共振とフィードバック</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_modeling.html">制御解析: 実測応答からのプラントモデリング</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_discretization.html">制御解析: 離散化（ZOH と Tustin の比較）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_modal_analysis.html">懸架系の高精度モーダル解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/control_frd_roundtrip.html">制御モデルと合成周波数応答を比較する</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../coupling/index.html">カップリングと相関</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_bruco.html">BruCo: コヒーレンス解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_coupling.html">カップリング解析: マルチチャンネル結合</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_field_analysis.html">多次元フィールド解析：ビームプロファイルと空間統計</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../segments/index.html">セグメントとテーブル</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_asd_pipeline.html">ASD 解析: パイプライン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_visualization.html">セグメント解析: 可視化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_segment_table.html">SegmentTable: 基本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_table.html">セグメント解析: 基本パイプライン</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../monitoring/index.html">長期監視とイベント解析</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/long_term_trend.html">長期トレンドを解析して状態変化を見つける</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/event_catalog_timeseries.html">イベントカタログと時系列データを対応付ける</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/chunked_long_data.html">長時間時系列をチャンク分割して処理する</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../calibration/index.html">校正と物理単位</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../calibration/calibration_units_contract.html">校正伝達関数と物理単位契約</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../viz/index.html">可視化</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../viz/intro_mapplotting.html">マッププロット: 基本</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">ケーススタディ</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">ケーススタディ</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="case_active_damping.html">6自由度アクティブ防振装置のアクティブダンピング (非コロケート配置)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_transfer_function.html">チュートリアル: 伝達関数の測定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_coherence_segment_averaging.html">セグメント平均化が二乗振幅コヒーレンスをどう変えるか</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_sampling_clock_drift.html">サンプリングクロックのドリフトとコヒーレンス</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_sampling_window_alias.html">サンプリング窓によるエイリアス比較: 等間隔と時間ディザの観測時刻</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_calibration_pipeline.html">キャリブレーション・パイプライン：Counts → Strain 変換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_dttxml_calibration.html">gwexpy で DTT XML ファイルを読み込む</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finesse_optics.html">Finesse 3 連携: シミュレーションと測定の統合</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_seismic_obspy.html">ケーススタディ: ObsPy 連携による地震データ解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gbd_format.html">ケーススタディ: GBD 形式 I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_hdf5_provenance.html">HDF5 による再現可能なメタデータ管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pycbc_search.html">PyCBC 連携：gwexpy 前処理から重力波探索まで</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bootstrap_gls_fitting.html">ケーススタディ: Bootstrap PSD と GLS フィッティング</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_ml_preprocessing.html">ケーススタディ: ML 前処理パイプライン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_segment_analysis.html">ケーススタディ: イベント同期解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_physics_validation.html">物理妥当性検証：単位・数値床・健全性テスト</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_arima_burst_search.html">ARIMA を用いたバーストイベント検出</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="case_signal_extraction.html">信号抽出: 色付き雑音からの微弱信号回収</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_surface_roughness.html">ケーススタディ: 人工表面粗さプロファイルの比較</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_noise_budget.html">ノイズバジェッティングと多チャンネル相関解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_lockin_detection.html">ロックイン検出: 弱い AM/PM 構造の復元</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">因果フィルタと前後方向フィルタの比較</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wiener_filter.html">ウィーナーフィルタ: コヒーレント雑音の差し引き</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_witness_signal_leakage.html">ウィットネスへの信号漏れ: ノイズ差し引きによる注入信号の偏り</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_coupling_analysis.html">カップリング解析: チャンネル間伝達経路の推定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_power_sag_witness.html">電源電圧の低下と結合ウィットネス: 50 Hz ASD比（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_ica_denoising.html">ケーススタディ: BruCo と ICA によるノイズ削減</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_advanced.html">BruCo: バイリニアカップリングと AM/FM 復調</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_violin_mode.html">ケーススタディ: バイオリンモード解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_schumann_resonance.html">ケーススタディ: シューマン共鳴解析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_glitch_analysis.html">グリッチ詳細解析：Q-変換と Omega スキャン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_environmental_spectral_statistics.html">ケーススタディ: 環境スペクトル統計</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_welch_mean_median_transient.html">Welch 法の平均と中央値: 9 セグメント中の一過性外れ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_acoustic_rt60.html">合成インパルス応答からの RT60: 圧力二乗の後方積分</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_infrasound_arrival_window.html">インフラサウンド到着窓: パルスは伝播が予測する到着時刻に現れるか（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_infrasound_array_direction.html">相対遅延から求めるインフラサウンドアレイの到来方向（合成データ）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pump_shaft_orders.html">ポンプ軸次数: 軸速度でスペクトル線を揃える（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gamma_count_rate_difference.html">ガンマ線計数率の差: 露出とビン幅で正規化する引き算（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wave_microseism_status.html">実例: 波高と微動帯域、観測状態</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_weather_station_irregular.html">実例: 不規則な格子上の2つの気象観測点の比較</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_notch_detuning_tradeoff.html">ノッチのデチューニングトレードオフ: 幅とウィットネス保持（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finite_line_mass_gravity.html">有限線質量の重力: 符号付き相殺と無限線極限（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_triaxial_ground_motion.html">三軸地面運動：回転による軸別PSDの変化とトレースの不変性（合成）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_geophone_velocity_calibration.html">実例: 有限帯域でのジオフォン速度復元</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_resampling_alias_control.html">リサンプリング時のエイリアス制御: 帯域外トーンがあっても帯域内の線信号を保つ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_fft_tone_scalloping.html">FFT トーンのスキャロッピング: FFT ビン間の振幅低下</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_psd_onesided_endpoints.html">片側 PSD の端点重み: 偶数長のナイキストと奇数長の最高周波数ビン</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_fft_zero_padding_observation_span.html">FFT グリッド間隔と観測時間</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="パンくずリスト" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="ホーム">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">ハウツーガイド</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">ケーススタディ</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">因果フィルタと前後方向フィルタの比較</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
+  <span>開発版ドキュメント · 0.3.0b1</span>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/d1aeb9f78adf892fe5be8bdd342d9bae2ded1b2b">d1aeb9f7</a>
+  · 入門例の検証対象 0.2.4
+  · <a href="../../about/documentation_version.html">版情報</a>
+  · <a href="../../about/known_limitations.html">既知の制限</a>
+</div>
+  <aside class="admonition note gwexpy-case-status">
+  <p class="admonition-title">この実例の条件</p>
+  <dl>
+    <dt>対象読者</dt><dd>科学技術計算のPythonユーザー</dd>
+    <dt>前提レベル</dt>
+    <dd>中級</dd>
+    <dt>依存パッケージ</dt><dd>GWexpyの基本依存</dd>
+    <dt>データ</dt>
+    <dd>本文のコードで生成する合成データ</dd>
+    <dt>実行確認</dt>
+    <dd>
+      成功 · 3.7 s · GWexpy 0.3.0b1
+      (ビルド環境での実測。キャッシュ利用時は元の実行時間。任意セクションの省略は本文に表示。)
+    </dd>
+    <dt>検証の種類</dt>
+    <dd>説明用の実例。実行成功は物理モデルの独立したレビューを意味しません。</dd>
+  </dl>
+</aside>
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="causal-vs-forwardbackward-filtering">
+<h1>因果フィルタと前後方向フィルタの比較<a class="headerlink" href="#causal-vs-forwardbackward-filtering" title="Link to this heading">#</a></h1>
+<p>このケースでは、同じデジタル IIR フィルタを合成電圧信号に2通りで適用します。入力は振幅 1 V peak、周波数 16 Hz のコサイン波で、256 Hz で 8 秒間サンプリングします。1次 Butterworth 低域フィルタのカットオフも 16 Hz に設定します。</p>
+<p>この例ではフィルタを時系列に直接適用します。ロックインのケースのように搬送波を復調したり、ML 前処理のケースのように学習用の特徴量を作成したりはしません。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">signal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="n">sample_rate</span> <span class="o">=</span> <span class="mf">256.0</span>  <span class="c1"># samples per second</span>
+<span class="n">duration</span> <span class="o">=</span> <span class="mf">8.0</span>  <span class="c1"># seconds</span>
+<span class="n">cutoff_hz</span> <span class="o">=</span> <span class="mf">16.0</span>  <span class="c1"># also the input tone frequency</span>
+<span class="n">sample_count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample_rate</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)</span>
+<span class="c1"># Reuse these exact second-order-section coefficients for both calls.</span>
+<span class="n">sos</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">butter</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">cutoff_hz</span><span class="p">,</span> <span class="n">btype</span><span class="o">=</span><span class="s2">&quot;lowpass&quot;</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">&quot;sos&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="compare-the-same-filter-in-both-directions">
+<h2>同じフィルタを前後2方向で比較する<a class="headerlink" href="#compare-the-same-filter-in-both-directions" title="Link to this heading">#</a></h2>
+<p>因果方向の呼び出しはサンプルを時刻順に処理します。前後方向の呼び出しは区間を両方向に処理し、内部領域では位相シフトを相殺します。以下では同じ SOS 配列を使い、filtfilt の選択を両方の呼び出しで明示します。</p>
+<p>実係数フィルタの1回通し応答を <span class="math notranslate nohighlight">\(H(e^{j\omega})\)</span> とすると、前後方向フィルタの定常正弦波応答は次のようになります。</p>
+<div class="math notranslate nohighlight">
+\[H_{\mathrm{FB}}(e^{j\omega}) = H(e^{j\omega}) H(e^{-j\omega}) = |H(e^{j\omega})|^2.\]</div>
+<p>Butterworth のカットオフでは、1回通しの振幅比は <span class="math notranslate nohighlight">\(1/\sqrt{2}\)</span>、位相はおよそ <span class="math notranslate nohighlight">\(-\pi/4\)</span> です。前後方向では振幅比がおよそ <span class="math notranslate nohighlight">\(1/2\)</span>、位相がほぼゼロになります。したがって、ゼロ位相でも1回通しと同じ振幅応答にはなりません。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方式</p></th>
+<th class="head"><p>内部領域の周波数応答</p></th>
+<th class="head"><p>適する場面</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>因果方向に1回通す</p></td>
+<td><p>位相シフトを含む <span class="math notranslate nohighlight">\(H(e^{j\omega})\)</span></p></td>
+<td><p>サンプル時刻順の処理が必要で、位相遅れを許容できる場合</p></td>
+</tr>
+<tr class="row-odd"><td><p>前後方向</p></td>
+<td><p>位相がほぼゼロの <span class="math notranslate nohighlight">\(\lvert H(e^{j\omega})\rvert^2\)</span></p></td>
+<td><p>ゼロ位相が有用で、区間全体を処理できるオフライン解析</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>有限長記録では端点の影響が残ります。以下の測定では 2 s 以上 6 s 未満の内部区間を固定して使います。</p>
+<p>以下の出力セルでは、合成データを生成し、両方のフィルタ設定を適用して、共通の 2–6 s 内部区間で複素トーン比を測定し、入力とフィルタ後の応答を表示します。拡大図では、返されたサンプル時刻を系列開始からの経過秒として使います。コンパクトな要約図では、測定した各比を同じ SOS 係数から予測した応答と比較します。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Generate the deterministic 8 s fixture and retain the original samples.</span>
+<span class="n">sample_offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">sample_count</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">/</span> <span class="n">sample_rate</span>
+<span class="n">input_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">cutoff_hz</span> <span class="o">*</span> <span class="n">sample_offsets</span><span class="p">)</span>
+<span class="n">series</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span>
+    <span class="n">input_values</span><span class="p">,</span>
+    <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+    <span class="n">t0</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;V&quot;</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;16 Hz input&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">original_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Fixture: </span><span class="si">{</span><span class="n">sample_count</span><span class="si">}</span><span class="s2"> samples, </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s at </span><span class="si">{</span><span class="n">sample_rate</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
+
+<span class="c1"># Use explicit choices so the comparison does not depend on the API default.</span>
+<span class="n">causal</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">sos</span><span class="p">,</span> <span class="n">filtfilt</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">forward_backward</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">sos</span><span class="p">,</span> <span class="n">filtfilt</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">input_times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">causal_times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">causal</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">forward_backward_times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">forward_backward</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+<span class="c1"># Confirm the call returned every original sample on the same time axis and unit.</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="p">)</span> <span class="o">==</span> <span class="n">sample_count</span> <span class="o">==</span> <span class="mi">2048</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">causal</span><span class="p">)</span> <span class="o">==</span> <span class="n">sample_count</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">forward_backward</span><span class="p">)</span> <span class="o">==</span> <span class="n">sample_count</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">causal_times</span><span class="p">,</span> <span class="n">input_times</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">forward_backward_times</span><span class="p">,</span> <span class="n">input_times</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">causal</span><span class="o">.</span><span class="n">unit</span> <span class="o">==</span> <span class="n">series</span><span class="o">.</span><span class="n">unit</span>
+<span class="k">assert</span> <span class="n">forward_backward</span><span class="o">.</span><span class="n">unit</span> <span class="o">==</span> <span class="n">series</span><span class="o">.</span><span class="n">unit</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">original_values</span><span class="p">)</span>
+
+<span class="n">sample_interval</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">sample_rate</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">input_times</span><span class="p">),</span> <span class="n">sample_interval</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+
+<span class="c1"># Fit one complex tone coefficient on exactly 64 cycles in the shared interior.</span>
+<span class="n">elapsed</span> <span class="o">=</span> <span class="n">input_times</span> <span class="o">-</span> <span class="n">input_times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">window_start</span><span class="p">,</span> <span class="n">window_stop</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">6.0</span>
+<span class="n">fit_mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">elapsed</span> <span class="o">&gt;=</span> <span class="n">window_start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">elapsed</span> <span class="o">&lt;</span> <span class="n">window_stop</span><span class="p">)</span>
+<span class="n">expected_fit_samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">window_stop</span> <span class="o">-</span> <span class="n">window_start</span><span class="p">)</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
+<span class="n">expected_cycles</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">window_stop</span> <span class="o">-</span> <span class="n">window_start</span><span class="p">)</span> <span class="o">*</span> <span class="n">cutoff_hz</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">fit_mask</span><span class="p">)</span> <span class="o">==</span> <span class="n">expected_fit_samples</span> <span class="o">==</span> <span class="mi">1024</span>
+<span class="k">assert</span> <span class="n">expected_cycles</span> <span class="o">==</span> <span class="mi">64</span>
+<span class="n">tone_reference</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="n">j</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">cutoff_hz</span> <span class="o">*</span> <span class="n">elapsed</span><span class="p">[</span><span class="n">fit_mask</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">complex_tone_coefficient</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">fit_mask</span><span class="p">]</span> <span class="o">*</span> <span class="n">tone_reference</span><span class="p">)</span>
+
+<span class="n">input_coefficient</span> <span class="o">=</span> <span class="n">complex_tone_coefficient</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">input_coefficient</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.0</span><span class="n">j</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+<span class="n">causal_ratio</span> <span class="o">=</span> <span class="n">complex_tone_coefficient</span><span class="p">(</span><span class="n">causal</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">/</span> <span class="n">input_coefficient</span>
+<span class="n">forward_backward_ratio</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">complex_tone_coefficient</span><span class="p">(</span><span class="n">forward_backward</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">/</span> <span class="n">input_coefficient</span>
+<span class="p">)</span>
+
+<span class="c1"># Compare the measured ratios with the supplied SOS frequency response.</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">response_values</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">sosfreqz</span><span class="p">(</span><span class="n">sos</span><span class="p">,</span> <span class="n">worN</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">cutoff_hz</span><span class="p">]),</span> <span class="n">fs</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
+<span class="n">single_pass_response</span> <span class="o">=</span> <span class="n">response_values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">forward_backward_response</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">single_pass_response</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">,</span> <span class="n">single_pass_response</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+    <span class="n">forward_backward_ratio</span><span class="p">,</span> <span class="n">forward_backward_response</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">5e-3</span>
+<span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">),</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">forward_backward_ratio</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-2</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">forward_backward_ratio</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-2</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Causal output: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">causal</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples, unit </span><span class="si">{</span><span class="n">causal</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s2">, time </span><span class="si">{</span><span class="n">causal_times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.9f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">causal_times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.9f</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Forward/backward output: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">forward_backward</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples, unit </span><span class="si">{</span><span class="n">forward_backward</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s2">, time </span><span class="si">{</span><span class="n">forward_backward_times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.9f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">forward_backward_times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.9f</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Interior fit: </span><span class="si">{</span><span class="n">expected_fit_samples</span><span class="si">}</span><span class="s2"> samples over </span><span class="si">{</span><span class="n">expected_cycles</span><span class="si">}</span><span class="s2"> cycles, elapsed </span><span class="si">{</span><span class="n">window_start</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">window_stop</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Causal ratio: magnitude </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, phase </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">)</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> rad&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Forward/backward ratio: magnitude </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">forward_backward_ratio</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, phase </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">forward_backward_ratio</span><span class="p">)</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> rad&quot;</span><span class="p">)</span>
+
+<span class="c1"># Compare input and both measured responses over four interior cycles.</span>
+<span class="n">zoom_mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">elapsed</span> <span class="o">&gt;=</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">elapsed</span> <span class="o">&lt;</span> <span class="mf">2.25</span><span class="p">)</span>
+<span class="n">zoom_elapsed</span> <span class="o">=</span> <span class="n">causal_times</span><span class="p">[</span><span class="n">zoom_mask</span><span class="p">]</span> <span class="o">-</span> <span class="n">input_times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">zoom_mask</span><span class="p">)</span> <span class="o">==</span> <span class="mi">64</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">4.2</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">zoom_elapsed</span><span class="p">,</span> <span class="n">series</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">zoom_mask</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Input&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">zoom_elapsed</span><span class="p">,</span> <span class="n">causal</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">zoom_mask</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Causal&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">zoom_elapsed</span><span class="p">,</span> <span class="n">forward_backward</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">zoom_mask</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Forward/backward&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.25</span><span class="p">),</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Elapsed time [s]&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Voltage [V]&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.88</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># Show measured and theoretical amplitude ratios and phases in one compact view.</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Causal&quot;</span><span class="p">,</span> <span class="s2">&quot;FB&quot;</span><span class="p">]</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">))</span>
+<span class="n">measured_magnitudes</span> <span class="o">=</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">forward_backward_ratio</span><span class="p">)]</span>
+<span class="n">expected_magnitudes</span> <span class="o">=</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">single_pass_response</span><span class="p">),</span> <span class="n">forward_backward_response</span><span class="p">]</span>
+<span class="n">measured_phases</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">causal_ratio</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">forward_backward_ratio</span><span class="p">)]</span>
+<span class="n">expected_phases</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">single_pass_response</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">4.2</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">))</span>
+<span class="n">width</span> <span class="o">=</span> <span class="mf">0.36</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">positions</span> <span class="o">-</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">measured_magnitudes</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Measured&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">positions</span> <span class="o">+</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">expected_magnitudes</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;From SOS&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xticks</span><span class="o">=</span><span class="n">positions</span><span class="p">,</span> <span class="n">xticklabels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">),</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Amplitude ratio&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">positions</span> <span class="o">-</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">measured_phases</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Measured&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">positions</span> <span class="o">+</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">expected_phases</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;From SOS&quot;</span><span class="p">)</span>
+<span class="n">measured_phase_color</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">containers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">patches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_facecolor</span><span class="p">()</span>
+<span class="n">expected_phase_color</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">containers</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">patches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_facecolor</span><span class="p">()</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.35&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">positions</span> <span class="o">-</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">measured_phases</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">measured_phase_color</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">positions</span> <span class="o">+</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">expected_phases</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">22</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">expected_phase_color</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xticks</span><span class="o">=</span><span class="n">positions</span><span class="p">,</span> <span class="n">xticklabels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">),</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Phase [rad]&quot;</span><span class="p">)</span>
+<span class="n">legend_handles</span><span class="p">,</span> <span class="n">legend_labels</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_legend_handles_labels</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">legend_handles</span><span class="p">,</span> <span class="n">legend_labels</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.88</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Fixture: 2048 samples, 8 s at 256 Hz
+Causal output: 2048 samples, unit V, time 1000.000000000 to 1007.996093750 s
+Forward/backward output: 2048 samples, unit V, time 1000.000000000 to 1007.996093750 s
+Interior fit: 1024 samples over 64 cycles, elapsed 2 to 6 s
+Causal ratio: magnitude 0.7071, phase -0.7854 rad
+Forward/backward ratio: magnitude 0.5000, phase -0.0000 rad
+</pre></div>
+</div>
+<img alt="../../_images/594e35762193c9cab70439ad7c815c5c4c875a288495986a609f6e73ff282604.png" src="../../_images/594e35762193c9cab70439ad7c815c5c4c875a288495986a609f6e73ff282604.png" />
+<img alt="../../_images/36b870fa4bac207db98cfcc0a2665f90c658f3506927e9aa06b3bb478163cb2c.png" src="../../_images/36b870fa4bac207db98cfcc0a2665f90c658f3506927e9aa06b3bb478163cb2c.png" />
+</div>
+</div>
+</section>
+<section id="interpretation-and-limits">
+<h2>解釈と適用範囲<a class="headerlink" href="#interpretation-and-limits" title="Link to this heading">#</a></h2>
+<p>内部フィットは、因果方向で振幅比 <span class="math notranslate nohighlight">\(1/\sqrt{2} \approx 0.707\)</span>、位相 <span class="math notranslate nohighlight">\(-\pi/4\)</span> に近づき、前後方向では振幅比 <span class="math notranslate nohighlight">\(1/2\)</span>、位相がほぼゼロになるはずです。アサーションでは測定係数を sosfreqz と比較し、有限長記録と浮動小数点演算の影響を考慮して相対・絶対許容誤差を0.005 に設定しています。</p>
+<p>前後方向フィルタは各サンプルの前後のデータを使うため、有限区間に対するオフライン処理です。端点の挙動は有限長記録の初期化とパディングに依存します。この例では定常正弦波応答を推定する際に、両端からそれぞれ 2 秒を除外します。ゼロ位相の結果であっても、前後方向フィルタがオンライン処理や因果処理に適することにはなりません。</p>
+<p>出力をサンプル順に生成する必要がある場合や位相遅れを解釈に含める場合は、因果方向の1回通しを選びます。位相シフトの除去が有用で、振幅応答の変化と端点の挙動を許容できるオフライン処理では、前後方向を選びます。この比較が示すのは、決定論的な1つのトーンとフィルタに限られます。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="case_lockin_detection.html"
+       title="前のページ">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">前へ</p>
+        <p class="prev-next-title">ロックイン検出: 弱い AM/PM 構造の復元</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="case_wiener_filter.html"
+       title="次ページ">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">次へ</p>
+        <p class="prev-next-title">ウィーナーフィルタ: コヒーレント雑音の差し引き</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> このページでは
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-the-same-filter-in-both-directions">同じフィルタを前後2方向で比較する</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-and-limits">解釈と適用範囲</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb">
+      <i class="fa-solid fa-file-lines"></i> ソースコードを表示
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, GWexpy Developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3 を使用して作成されました。
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0 で構築されています。
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

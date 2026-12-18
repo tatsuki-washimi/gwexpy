@@ -489,6 +489,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_surface_roughness.html">Case study: a synthetic surface roughness scan</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_noise_budget.html">Noise Budgeting and Multi-Channel Correlation Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_lockin_detection.html">Lock-in Detection: Recovering Weak AM/PM Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_causal_vs_forward_backward_filter.html">Causal vs. forward–backward filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_wiener_filter.html">Wiener Filtering: Coherent Noise Subtraction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_witness_signal_leakage.html">Witness signal leakage: injection bias from noise subtraction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_coupling_analysis.html">Coupling Analysis: Estimating Transfer Paths Between Channels</a></li>
@@ -577,7 +578,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/746800f2bdfba8521e33c155ca4ae1b0a5a0b198">746800f2</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/d1aeb9f78adf892fe5be8bdd342d9bae2ded1b2b">d1aeb9f7</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -638,7 +639,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t4-8kglaswc
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t4-3ffp0q5d
 </pre></div>
 </div>
 </div>
@@ -1133,7 +1134,7 @@ MIMO -&gt; SISO complex round-trip error summary:
     </tr>
   </tbody>
 </table>
-</div></div><img alt="../../_images/489402f342168687a4efa4638b6a5e2d125c9527c871c55daa162e149ad66161.png" src="../../_images/489402f342168687a4efa4638b6a5e2d125c9527c871c55daa162e149ad66161.png" />
+</div></div><img alt="../../_images/45b421ad16b8f5572e95b5a5ab839cc9af71f59a254b9e56df6d500dfc7b59d9.png" src="../../_images/45b421ad16b8f5572e95b5a5ab839cc9af71f59a254b9e56df6d500dfc7b59d9.png" />
 </div>
 </div>
 <p>The upper panel compares the original Hz values with control omega divided by 2 pi and GWexpy returned Hz at their exact coordinates; nested marker sizes distinguish the coincident points without jitter. The middle panel uses a symlog Hz axis with explicit major ticks at −1e−14, 0, and +1e−14 and no minor y-axis labels, while showing all 300 residual samples. The solid orange control trace and dashed green GWexpy trace reach their maxima at the same coordinate: the control maximum is an orange star and the GWexpy maximum is an open green diamond. Separate legend handles identify each trace and report each maximum, so both remain distinguishable when the markers coincide. The lower panel shows each input/output pair’s maximum complex round-trip residual, normalized by that pair’s peak response, as separate dimensionless categories. All four maxima are exactly zero and stay at zero; the machine-epsilon display window only keeps the zero markers visible.</p>
