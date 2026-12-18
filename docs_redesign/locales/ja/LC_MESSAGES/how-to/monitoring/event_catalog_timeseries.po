@@ -155,3 +155,11 @@ msgstr "E01の遅延検証結果"
 #: ../../../../../how-to/monitoring/event_catalog_timeseries.ipynb
 msgid "For event `E01`, the cell reports a SENSOR lag of 4 samples (31.25 ms) and a DISPLACEMENT lag of 8 samples (62.5 ms) relative to WITNESS. The plot above shows those peak picks on a shared time axis measured from the WITNESS peak; each panel retains its native unit (WITNESS [V], SENSOR [V], DISPLACEMENT [m]). The observed values match the injected delays in this synthetic fixture."
 msgstr "イベント `E01` について、セル出力は WITNESS を基準に SENSOR が 4 サンプル（31.25 ms）、DISPLACEMENT が 8 サンプル（62.5 ms）遅れるという観測値を示します。上の図は同じピーク位置を ウィットネスのピークからの共通時間軸で示し、各パネルは固有の単位（WITNESS [V]、SENSOR [V]、DISPLACEMENT [m]）を保ちます。これらの値はこの合成fixtureに注入した遅延と一致します。"
+
+#: ../../../../../how-to/monitoring/event_catalog_timeseries.ipynb
+msgid "Reading the channel-window status map"
+msgstr "チャンネル窓ステータスマップの読み方"
+
+#: ../../../../../how-to/monitoring/event_catalog_timeseries.ipynb
+msgid "Columns follow catalog order E00–E07, and rows follow WITNESS, SENSOR, DISPLACEMENT. The legend order is `no_peak`, `partial`, `gap`, `complete`. `no_peak` means witness refinement found no peak. `partial` means the requested window was clipped by a recording boundary. `gap` means the full-length requested window contained non-finite samples. `complete` means the full-length window contained only finite samples. The baseline table has 17 complete windows, three partial windows (E00/DISPLACEMENT, E07/SENSOR, and E07/DISPLACEMENT), one gap (E03/SENSOR), and three `no_peak` windows (all E05 channels). The map reads the existing `ch_df` statuses directly. It shows E07’s two partial windows even though the existing `event_edge_and_gap_status` predicate only checks E00 partial and E03 gap."
+msgstr "列はカタログ順の E00–E07、行は WITNESS、SENSOR、DISPLACEMENT の順です。凡例は `no_peak`、`partial`、`gap`、`complete` の順です。`no_peak` はウィットネスで時刻を精密化するピークが見つからなかった状態です。`partial` は記録境界で要求窓が切り詰められた状態です。`gap` は要求された長さの窓全体を取得できたものの、非有限値を含んでいた状態です。`complete` は要求された長さの窓全体を取得でき、すべて有限値だった状態です。ベースライン表には complete が 17 件、partial が 3 件（E00/DISPLACEMENT、E07/SENSOR、E07/DISPLACEMENT）、gap が 1 件（E03/SENSOR）、`no_peak` が 3 件（E05 の全チャンネル）あります。マップは既存の `ch_df` のステータスをそのまま参照します。E07 の 2 つの partial 窓も表示しますが、既存の `event_edge_and_gap_status` 判定条件が確認するのは E00 の partial と E03 の gap だけです。"
