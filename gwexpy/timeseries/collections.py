@@ -1378,24 +1378,14 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
     # ===============================
 
     def to_pandas(self, index="datetime", *, copy=False):
-        """Convert to a pandas DataFrame.
-
-        Columns are aligned by index label; see
-        :func:`gwexpy.interop.pandas_.to_pandas_dataframe` for alignment
-        details.
-        """
+        """Export via :func:`gwexpy.interop.pandas_.to_pandas_dataframe`."""
         from gwexpy.interop import to_pandas_dataframe
 
         return to_pandas_dataframe(self, index=index, copy=copy)
 
     @classmethod
     def from_pandas(cls, df, *, unit_map=None, t0=None, dt=None):
-        """Create a TimeSeriesDict from a pandas DataFrame.
-
-        Columns retain row order; see
-        :func:`gwexpy.interop.pandas_.from_pandas_dataframe` for timing
-        inference details.
-        """
+        """Import via :func:`gwexpy.interop.pandas_.from_pandas_dataframe`."""
         from gwexpy.interop import from_pandas_dataframe
 
         return from_pandas_dataframe(cls, df, unit_map=unit_map, t0=t0, dt=dt)
