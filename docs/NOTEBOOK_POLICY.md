@@ -113,14 +113,14 @@ under the project policy.
 
 ## Public redesigned site (September 2026)
 
-The public site uses `docs_redesign` and MyST-NB, not the legacy nbsphinx path
-above. `scripts/prepare_public_docs.py` copies `docs_redesign/` to a disposable
-directory outside the checkout. It clears outputs, execution counts, and
-`metadata.execution` on executable cells, excluding legacy `%pip` and `!pip`
-bootstrap cells, then writes `_build_identity.json` with the source revision,
-ref, dirty state, and prepared notebook paths. It does not derive those cells
-from `docs/web/`, compare them with another notebook tree, or record a canonical
-notebook mapping.
+The public site builds `docs_redesign/` with MyST-NB. The Pages workflow stages
+a disposable copy outside the checkout with
+`scripts/prepare_public_docs.py`. That preparation clears outputs, execution
+counts, and `metadata.execution` on selected code cells, excluding legacy
+`%pip` and `!pip` bootstrap cells, then writes `_build_identity.json` with the
+source revision, ref, dirty state, and prepared notebook paths. The staged copy
+supplies the executable cells. The workflow manifest records selected
+public/canonical mirror pairs, and the separate test checks them.
 
 The separate `docs_redesign/workflow_notebooks.json` manifest lists selected
 public/canonical notebook pairs. `tests/docs/test_workflow_manifest.py` checks
@@ -128,12 +128,12 @@ that each listed pair has the same code-cell count and exact code-cell source,
 and that public notebook cells have IDs and clean outputs. These mirror-parity
 checks are independent of Pages preparation and apply only to listed pairs.
 
-The Pages workflow prepares one staged `docs_redesign` tree, verifies public
-examples, then builds English and Japanese HTML from that same tree. MyST-NB
-uses its fingerprinted `_build/jupyter-cache`; notebooks can execute when the
-cache has no matching result, and execution errors fail the build. Japanese
-prose is supplied through gettext catalogs. The rendered source link provides
-the source file download; prepared notebook sources remain clean, while plots
-and other execution results are generated for the site. This differs from the
-legacy `docs/web/` nbsphinx workflow described above. When changing lessons,
-check the listed mirror pairs and the rendered links separately.
+The workflow verifies public examples, then builds English and Japanese HTML
+from the same staged tree. MyST-NB uses its fingerprinted
+`_build/jupyter-cache`; notebooks can execute when the cache has no matching
+result, and execution errors fail the build. Notebook-level MyST-NB metadata
+can select its execution mode for an individual page. Japanese prose is
+supplied through gettext catalogs. The rendered source link provides the source
+file download; prepared notebook sources remain clean, while plots and other
+execution results are generated for the site. When changing lessons, check the
+listed mirror pairs and rendered links separately.
