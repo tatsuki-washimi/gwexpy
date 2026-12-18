@@ -86,9 +86,10 @@ msgstr ""
 #: ../../how-to/interop/root_to_python_migration.ipynb:10011
 #: 63c5825d76df498cb04a0ccfd6ac7f0d
 msgid ""
-"**Round-Trip Integrity**: Export structured CSV tables and verify exact "
-"round-trip schema and value recovery."
-msgstr "**往復完全性**: 構造化 CSV テーブルを出力し、厳密な往復スキーマと数値の復元を検証します。"
+"**CSV Validation Scope**: Check 160 trial rows, 20 band-summary rows, and "
+"non-missing values in trial columns `event_id`, `band_id`, `f_center_hz`, "
+"and `status`."
+msgstr "**CSV検証の範囲**: 試行テーブル160行、帯域サマリー20行、および試行テーブルの `event_id`、`band_id`、`f_center_hz`、`status` 列に欠損値がないことを確認します。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:20002
 #: 8ad6c620900f48b6b0470cf0576da490
@@ -308,8 +309,14 @@ msgstr "**rt60_model_semantics**: $t_0 + \\mathrm{RT}_{60}$ で厳密に -60 dB 
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:120007
 #: 219e4437c9174a7480a8466043a81bd9
-msgid "**rt60_rebin_semantics**: Quadrature error compounding."
-msgstr "**rt60_rebin_semantics**: 2乗和の平方根による誤差伝播。"
+msgid ""
+"**rt60_rebin_semantics**: Pairwise rebin uncertainty is the square root "
+"of the sum of the two input-bin variances, "
+"$\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_1^2 + \\sigma_2^2}$; "
+"the propagated uncertainty is not divided by 2."
+msgstr ""
+"**rt60_rebin_semantics**: ペアワイズ・リビニングの不確かさは、2つの入力ビンの分散和の平方根 "
+"$\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_1^2 + \\sigma_2^2}$ であり、伝播した不確かさを2で割ることはありません。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:120008
 #: 0954661f496249a29815cac6ab236c07
@@ -337,5 +344,45 @@ msgstr ""
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:120012
 #: bb747456430d4c4194fda1d07be44114
-msgid "**rt60_export_roundtrip**: Round-trip validation of CSV tables."
-msgstr "**rt60_export_roundtrip**: CSV テーブルの往復検証。"
+msgid ""
+"**rt60_export_roundtrip**: Checks 160 trial rows, 20 band-summary rows, "
+"and non-missing values only in trial columns `event_id`, `band_id`, "
+"`f_center_hz`, and `status`."
+msgstr ""
+"**rt60_export_roundtrip**: 試行テーブル160行と帯域サマリー20行を確認し、試行テーブルでは `event_id`、`band_id`、`f_center_hz`、`status` の列のみ欠損値がないことを検証します。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140002
+msgid "Reading the fit selection plot"
+msgstr "RT60フィット選択プロットの読み方"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140004
+msgid ""
+"The plot shows `fit_rt60_s` on the x-axis and `error_rt60_s / "
+"fit_rt60_s` on the y-axis for all 160 synthetic trials across 20 "
+"frequency bands. Marker symbols identify each recorded `status`."
+msgstr ""
+"プロットは20の周波数帯域にわたる160件の合成試行について、横軸に `fit_rt60_s`、縦軸に `error_rt60_s / fit_rt60_s` を示します。マーカーは記録された `status` を表します。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140006
+msgid "Apply the selection rules in this order:"
+msgstr "選択規則を次の順で適用します："
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140007
+msgid "**accepted** requires `fit_rt60_s > 0.05 s` and `error_rt60_s / fit_rt60_s < 0.15`."
+msgstr "`fit_rt60_s > 0.05 s` かつ `error_rt60_s / fit_rt60_s < 0.15` の場合は **accepted** です。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140008
+msgid ""
+"Otherwise, **requires_likelihood_review** applies when `fit_rt60_s < "
+"2 * error_rt60_s`; for positive values this is above the plotted ratio "
+"of 0.5. This status is a review flag, not acceptance."
+msgstr ""
+"それ以外の場合、`fit_rt60_s < 2 * error_rt60_s` なら **requires_likelihood_review** です。正の値では、これは図の比率0.5より上の領域です。この状態はレビュー対象のフラグであり、採択を意味しません。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140009
+msgid "Remaining fits are **rejected**."
+msgstr "残りのフィットは **rejected** です。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140011
+msgid "Each comparison is strict. The 0.5 line shows the likelihood boundary; equality at 0.5 is not an explicit boundary case in the verification checks."
+msgstr "比較はいずれも厳密です。0.5の線は尤度レビューの境界を示しますが、0.5と等しいケースは検証チェックで明示的に試していません。"
