@@ -115,8 +115,8 @@ msgstr "前後方向"
 
 #: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30024
 #: a72f4c6e004140bc992c0208879355b8
-msgid "$|H(e^{j\\omega})|^2$ with near-zero phase"
-msgstr "位相がほぼゼロの $|H(e^{j\\omega})|^2$"
+msgid "$\\lvert H(e^{j\\omega})\\rvert^2$ with near-zero phase"
+msgstr "位相がほぼゼロの $\\lvert H(e^{j\\omega})\\rvert^2$"
 
 #: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30026
 #: 09f3c53f49d9431c95d3338322508e91
@@ -135,14 +135,16 @@ msgstr ""
 #: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:30030
 #: ce4a1c75045c4ecba9d52e0ad14be1e5
 msgid ""
-"The first view below zooms into the common 2.00–2.25 s interior window. The "
-"input and both filtered outputs use their returned sample times, shown as "
-"elapsed seconds from the series start. The second view compares the measured "
-"amplitude ratio and phase with the values predicted from the same SOS "
-"coefficients."
+"The output cell below generates the fixture, applies both filter choices, "
+"measures the complex tone ratio on the common 2–6 s interior window, and "
+"displays the input and filtered responses. The zoom uses returned sample "
+"times as elapsed seconds from the series start. The compact summary compares "
+"each measured ratio with the response predicted from the same SOS coefficients."
 msgstr ""
-"最初の図は、共通の内部区間 2.00–2.25 s を拡大します。入力と2つのフィルタ出力は、それぞれが返すサンプル時刻を使い、系列の開始からの"
-"経過秒で表示します。次の図では、測定した振幅比と位相を、同じ SOS 係数から予測した値と比較します。"
+"以下の出力セルでは、合成データを生成し、両方のフィルタ設定を適用して、共通の "
+"2–6 s 内部区間で複素トーン比を測定し、入力とフィルタ後の応答を表示します。"
+"拡大図では、返されたサンプル時刻を系列開始からの経過秒として使います。"
+"コンパクトな要約図では、測定した各比を同じ SOS 係数から予測した応答と比較します。"
 
 #: ../../how-to/case-studies/case_causal_vs_forward_backward_filter.ipynb:50002
 #: 247e9dd9d2c64ec38f5d97d5fe71a9d1
