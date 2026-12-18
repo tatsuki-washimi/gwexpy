@@ -140,6 +140,7 @@ case_violin_mode
 case_schumann_resonance
 case_glitch_analysis
 case_environmental_spectral_statistics
+case_welch_mean_median_transient
 case_acoustic_rt60
 case_infrasound_arrival_window
 case_infrasound_array_direction
