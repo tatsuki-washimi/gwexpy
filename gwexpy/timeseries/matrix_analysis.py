@@ -171,7 +171,18 @@ class TimeSeriesMatrixAnalysisMixin:
         ignore_nan: bool = False,
         **kwargs: Any,
     ) -> np.ndarray:
-        """Compute root-mean-square along the specified axis."""
+        """Compute root-mean-square along the specified axis.
+
+        By default, NaNs propagate within each reduced slice. Set
+        ``ignore_nan=True`` to omit NaNs. The result is a numerical
+        :class:`numpy.ndarray`.
+
+        Notes
+        -----
+        ``FrequencySeriesMatrix.rms`` defaults to ``ignore_nan=True``; pass
+        ``ignore_nan`` explicitly to choose the same NaN treatment for either
+        matrix type.
+        """
         ax = self._resolve_axis(axis)
         func = np.nanmean if ignore_nan else np.mean
         # RMS does not support all kwargs in mean (like keepdims? No, mean supports keepdims)
