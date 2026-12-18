@@ -368,20 +368,20 @@ msgid "Apply the selection rules in this order:"
 msgstr "選択規則を次の順で適用します："
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:140007
-msgid "1. **accepted** requires `fit_rt60_s > 0.05 s` and `error_rt60_s / fit_rt60_s < 0.15`."
-msgstr "1. `fit_rt60_s > 0.05 s` かつ `error_rt60_s / fit_rt60_s < 0.15` の場合は **accepted** です。"
+msgid "**accepted** requires `fit_rt60_s > 0.05 s` and `error_rt60_s / fit_rt60_s < 0.15`."
+msgstr "`fit_rt60_s > 0.05 s` かつ `error_rt60_s / fit_rt60_s < 0.15` の場合は **accepted** です。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:140008
 msgid ""
-"2. Otherwise, **requires_likelihood_review** applies when `fit_rt60_s < "
+"Otherwise, **requires_likelihood_review** applies when `fit_rt60_s < "
 "2 * error_rt60_s`; for positive values this is above the plotted ratio "
 "of 0.5. This status is a review flag, not acceptance."
 msgstr ""
-"2. それ以外の場合、`fit_rt60_s < 2 * error_rt60_s` なら **requires_likelihood_review** です。正の値では、これは図の比率0.5より上の領域です。この状態はレビュー対象のフラグであり、採択を意味しません。"
+"それ以外の場合、`fit_rt60_s < 2 * error_rt60_s` なら **requires_likelihood_review** です。正の値では、これは図の比率0.5より上の領域です。この状態はレビュー対象のフラグであり、採択を意味しません。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:140009
-msgid "3. Remaining fits are **rejected**."
-msgstr "3. 残りのフィットは **rejected** です。"
+msgid "Remaining fits are **rejected**."
+msgstr "残りのフィットは **rejected** です。"
 
 #: ../../how-to/interop/root_to_python_migration.ipynb:140011
 msgid "Each comparison is strict. The 0.5 line shows the likelihood boundary; equality at 0.5 is not an explicit boundary case in the verification checks."
