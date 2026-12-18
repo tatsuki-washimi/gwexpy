@@ -64,17 +64,8 @@ msgstr "このスナップショットはコミット `4af825bed6f37f38a0c2bd177
 msgid "[0.2.9] - 2026-11-07"
 msgstr "[0.2.9] - 2026-11-07"
 
-msgid "Changed"
-msgstr "変更"
-
-msgid "Intentional Behavior Changes (Observable Divergence Disclosure)"
-msgstr "意図した挙動変更（観測可能な動作分岐の開示）"
-
 msgid "| Area | Before | After (v0.2.9) | Reference | |---|---|---|---| | **Matrix phase values and units** | `radian()` and `degree()` copied the input dtype before assigning phase values. Integer inputs truncated fractional values, complex inputs retained a complex result dtype, and element unit metadata could disagree with the converted values. | Both methods return real floating-point phase values and set the matrix, `meta.units`, and each element's `TimeSeries.unit` to the matching `rad` or `deg`. The source matrix is unchanged. | #770, PR #867 | | **Invalid HDF5 frequency units** | An invalid nonempty `frequency_unit` could be ignored when no explicit frequency samples were stored; dimensionally invalid units could also label a numeric axis as frequency. | Every nonempty attribute is parsed and must be frequency-equivalent to Hz, even when the axis is derived from `df`/`f0` or left implicit. Malformed or incompatible values raise; valid frequency units convert the axis, and a missing attribute keeps the existing fallback. | #774, PR #868 | | **WhitenTransform inverse units** | `inverse_transform()` reconstructed numerical values but returned dimensionless element units, including for mixed-unit inputs. | `fit()` records the input feature units and `inverse_transform()` restores them in feature order without changing the whitening calculation. | #778 | | **GWpy 4.1.0 imports** | Importing `gwexpy.detector.channel` or `gwexpy.plot.gps` failed because the proxy imported internal GWpy symbols removed in 4.1.0. | Both proxy modules import on GWpy 4.1.0 and retain their curated public re-exports. | #866 |"
 msgstr "| 領域 | 変更前 | 変更後 (v0.2.9) | 参照 | |---|---|---|---| | **行列の位相値と単位** | `radian()` と `degree()` は位相値を代入する前に入力 dtype を引き継いでいました。整数入力では小数の位相値が切り捨てられ、複素入力では結果 dtype が複素数のままになり、要素の単位メタデータが変換後の値と一致しない場合がありました。 | 両メソッドは実数の浮動小数点位相値を返し、行列、`meta.units`、各要素の `TimeSeries.unit` を `rad` または `deg` に一致させます。元の行列は変更しません。 | #770, PR #867 | | **不正な HDF5 周波数単位** | 明示的な周波数サンプルが保存されていない場合、不正な非空 `frequency_unit` が無視されることがありました。また、周波数次元でない単位でも数値軸が周波数として扱われる場合がありました。 | 非空属性はすべて解析し、軸が `df`/`f0` から導出される場合や暗黙の場合も含め、Hz と周波数次元が等価であることを要求します。不正または非互換な値は例外となり、有効な周波数単位は軸に適用されます。属性がない場合は従来のフォールバックを維持します。 | #774, PR #868 | | **WhitenTransform の逆変換単位** | `inverse_transform()` は数値を復元する一方で、混合単位入力を含め要素単位を無次元として返していました。 | `fit()` は入力特徴量の単位を記録し、`inverse_transform()` はホワイトニング計算を変えずに特徴量順に単位を復元します。 | #778 | | **GWpy 4.1.0 の import** | プロキシが GWpy 4.1.0 で削除された内部シンボルを読み込むため、`gwexpy.detector.channel` または `gwexpy.plot.gps` の import に失敗していました。 | 両プロキシモジュールは GWpy 4.1.0 で import でき、選定済みの公開再エクスポートを維持します。 | #866 |"
-
-msgid "Fixed"
-msgstr "修正"
 
 msgid "**Matrix phase values and units**: Return real floating-point results without integer truncation or a spurious complex dtype, and keep matrix and per-element unit metadata consistent with the returned radians or degrees (#770, PR #867)."
 msgstr "**行列の位相値と単位**：整数値の切り捨てや不要な複素 dtype を生じさせず、実数の浮動小数点結果を返します。行列と要素ごとの単位メタデータを、返されるラジアンまたは度に一致させます（#770、PR #867）。"
