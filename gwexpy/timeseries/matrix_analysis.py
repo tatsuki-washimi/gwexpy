@@ -182,6 +182,7 @@ class TimeSeriesMatrixAnalysisMixin:
         ``FrequencySeriesMatrix.rms`` defaults to ``ignore_nan=True``; pass
         ``ignore_nan`` explicitly to choose the same NaN treatment for either
         matrix type.
+
         """
         ax = self._resolve_axis(axis)
         func = np.nanmean if ignore_nan else np.mean
