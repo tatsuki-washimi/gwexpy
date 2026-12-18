@@ -517,6 +517,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_fft_tone_scalloping.html">FFT トーンのスキャロッピング: FFT ビン間の振幅低下</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_psd_onesided_endpoints.html">片側 PSD の端点重み: 偶数長のナイキストと奇数長の最高周波数ビン</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_fft_zero_padding_observation_span.html">FFT グリッド間隔と観測時間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_window_leakage_weak_tone.html">窓漏れ: ビン外の強いトーンのそばにあるビン上の微弱トーン</a></li>
 </ul>
 </details></li>
 </ul>
@@ -579,7 +580,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b1</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/454a313d503acc6a2bf05efc97894e36996ab1ca">454a313d</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/a66ec36827aa90ab6262ac703437e3b5b909366b">a66ec368</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -641,7 +642,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t3-3mi9pkko
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Artifacts will be written to: /tmp/gwexpy-t3-a1hfemz3
 </pre></div>
 </div>
 </div>
@@ -980,7 +981,7 @@ ASD unit: V / Hz(1/2), Frequency resolution: 2.0 Hz
       <td>0.121048</td>
       <td>80.239993</td>
       <td>0.836172</td>
-      <td>4.873718e-09</td>
+      <td>4.873721e-09</td>
       <td>0.000755</td>
       <td>0.002244</td>
       <td>valid</td>
@@ -1178,7 +1179,7 @@ ASD unit: V / Hz(1/2), Frequency resolution: 2.0 Hz
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Joint signed fit (noisy): RMS=1.010e-05 V, max fn error=2.164e-05 Hz, max Q rel. error=6.162e-06
-Joint signed fit (noiseless): RMS=3.182e-16 V, max fn error=0.000e+00 Hz, max Q rel. error=3.553e-16
+Joint signed fit (noiseless): RMS=2.757e-16 V, max fn error=0.000e+00 Hz, max Q rel. error=8.290e-16
 Three-method comparison (frequency domain, Hilbert envelope, signed joint fit):
 </pre></div>
 </div>
@@ -1251,7 +1252,7 @@ Three-method comparison (frequency domain, Hilbert envelope, signed joint fit):
       <td>0.121048</td>
       <td>80.239993</td>
       <td>0.836172</td>
-      <td>4.873718e-09</td>
+      <td>4.873721e-09</td>
       <td>0.000755</td>
       <td>0.002244</td>
       <td>valid</td>
@@ -1286,8 +1287,8 @@ Three-method comparison (frequency domain, Hilbert envelope, signed joint fit):
     </tr>
   </tbody>
 </table>
-</div></div><img alt="../../_images/f1bfa8c277a2ebde3d8036b9e276d0956e936b6f45aa70777e7874c427ba7c4f.png" src="../../_images/f1bfa8c277a2ebde3d8036b9e276d0956e936b6f45aa70777e7874c427ba7c4f.png" />
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Saved ringdown envelope plot to /tmp/gwexpy-t3-3mi9pkko/figures/ringdown_envelope.png
+</div></div><img alt="../../_images/0a91b5040257817605a9d00d2e5eee3c840befd92901b650b9c30c35bdb27f26.png" src="../../_images/0a91b5040257817605a9d00d2e5eee3c840befd92901b650b9c30c35bdb27f26.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Saved ringdown envelope plot to /tmp/gwexpy-t3-a1hfemz3/figures/ringdown_envelope.png
 </pre></div>
 </div>
 </div>
