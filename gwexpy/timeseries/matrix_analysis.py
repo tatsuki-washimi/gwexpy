@@ -174,8 +174,8 @@ class TimeSeriesMatrixAnalysisMixin:
         """Compute root-mean-square along the specified axis.
 
         By default, NaNs propagate within each reduced slice. Set
-        ``ignore_nan=True`` to omit NaNs. The result is a numerical
-        :class:`numpy.ndarray`.
+        ``ignore_nan=True`` to omit NaNs. The reduction returns numerical RMS
+        values as a NumPy array or scalar.
 
         Notes
         -----
