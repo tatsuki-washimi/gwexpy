@@ -95,6 +95,7 @@ Design and validate a MIMO active-damping loop for a 6-DOF isolation system.
 - {doc}`Glitch analysis: Q-transform and Omega-scan <case_glitch_analysis>`
 - {doc}`Environmental spectral statistics: PSD percentiles by wind condition <case_environmental_spectral_statistics>`
 - {doc}`Welch mean and median: one transient among nine segments <case_welch_mean_median_transient>`
+- {doc}`Welch detrending: offset, drift, and a centered tone <case_welch_detrend_projection>`
 - {doc}`RT60 from a synthetic impulse response: backward squared-pressure integration <case_acoustic_rt60>`
 - {doc}`Infrasound arrival window: is the pulse where propagation predicts it? <case_infrasound_arrival_window>`
 - {doc}`Infrasound array direction: fitting apparent slowness from relative delays <case_infrasound_array_direction>`
@@ -151,6 +152,7 @@ case_schumann_resonance
 case_glitch_analysis
 case_environmental_spectral_statistics
 case_welch_mean_median_transient
+case_welch_detrend_projection
 case_acoustic_rt60
 case_infrasound_arrival_window
 case_infrasound_array_direction

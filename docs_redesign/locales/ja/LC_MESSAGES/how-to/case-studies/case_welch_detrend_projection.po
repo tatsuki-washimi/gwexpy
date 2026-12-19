@@ -1,0 +1,52 @@
+# Japanese translation for the Welch detrending projection case study.
+# This file is distributed under the same license as the GWexpy package.
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 19:31+0900\n"
+"PO-Revision-Date: 2026-12-19 19:31+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "Welch detrending as projection: offset, drift, and a centered tone"
+msgstr "Welch デトレンドを射影として見る: オフセット、ドリフト、中心対称トーン"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "**Goal:** Compare `detrend=False`, `'constant'`, and `'linear'` in a one-segment Welch PSD for a voltage record with a positive offset, linear drift, and an 8 Hz tone."
+msgstr "**目的:** 正のオフセット、線形ドリフト、8 Hz トーンを含む電圧記録について、1区間の Welch PSD で `detrend=False`、`'constant'`、`'linear'` を比較します。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "**Fixture:** The record has 128 samples at 128 Hz, a 6 V offset, a 0.25 V/s slope centered at the sample-time mean, and a cosine with a 1 V amplitude coefficient at Fourier bin k=8. The bin spacing is 1 Hz, and the one-sided PSD density is reported in V^2/Hz. The cosine is even about the sample-time center."
+msgstr "**合成データ:** 記録はサンプリング周波数128 Hzの128サンプルで、6 V のオフセット、サンプル時刻の平均を中心とする0.25 V/s の傾き、Fourier ビン k=8 の振幅係数1 Vの余弦波を含みます。ビン間隔は1 Hzで、片側 PSD 密度の単位は V^2/Hz です。余弦波はサンプル時刻の中心に対して偶対称です。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "For one rectangular segment, the one-sided Welch density is the squared Fourier projection divided by fs times N, with interior positive-frequency bins doubled and DC and the even-length Nyquist bin left undoubled. Constant detrending projects out the constant vector. Linear detrending projects out the constant and centered-time vectors by least squares. In this finite construction the centered cosine is orthogonal to both vectors, so linear detrending removes the slope while retaining the 8 Hz tone projection. This retention follows from the constructed symmetry and is not a general property of linear detrending."
+msgstr "矩形窓を使う1区間の場合、Welch の片側密度は Fourier 射影の二乗を fs と N の積で割った値です。内部の正周波数ビンは2倍し、DC と偶数長記録のナイキストビンは2倍しません。定数デトレンドは定数ベクトルへの射影成分を除きます。線形デトレンドは最小二乗法で定数ベクトルと中心化した時刻ベクトルへの射影成分を除きます。この有限データでは中心化した余弦波が両方のベクトルに直交するため、線形デトレンドは傾きを除きながら8 Hzのトーン射影を保ちます。この保持はここで構成した対称性によるもので、線形デトレンド一般の性質ではありません。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "The code calls public `TimeSeries.psd(method=\"welch\")` with the full record as one segment, zero overlap, a boxcar window, density scaling, and `detrend=False`, `'constant'`, or `'linear'`. It compares each result with projections computed on centered sample-time coordinates and with an independent finite rFFT. It checks the frequency grid, V^2/Hz units, one-sided endpoint weights, and the equality between the integrated PSD and each detrended residual's mean square."
+msgstr "コードは公開 API の `TimeSeries.psd(method=\"welch\")` を呼び出し、記録全体を1区間として、オーバーラップなし、矩形窓、密度スケーリング、および `detrend=False`、`'constant'`、`'linear'` を指定します。各結果を中心化したサンプル時刻座標による射影と独立した有限長 rFFT と照合します。周波数グリッド、V^2/Hz の単位、片側スペクトルの端点重み、および積分 PSD と各デトレンド後残差の二乗平均との一致を確認します。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "Each row shows a residual trace and PSD values at DC, 1 Hz, and 8 Hz. The bar panels use linear axes that start at zero, with an independent scale for each row. Bar labels round measured values and use ≈0 below 10⁻¹² V²/Hz. The table reports the measured values, including small floating-point residues."
+msgstr "各行に残差の時系列と、DC、1 Hz、8 Hz における PSD 値を示します。棒グラフはゼロから始まる線形軸を使い、行ごとにスケールを設定します。棒の値は丸めて表示し、10⁻¹² V²/Hz 未満は ≈0 と表記します。表には浮動小数点演算で生じた微小な残差も含めて計算値を示します。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "The legacy [advanced spectrogram processing tutorial](https://github.com/tatsuki-washimi/gwexpy/blob/33da629baeb28f73a5c5b58644a94c573ec540a8/docs/web/en/user_guide/tutorials/advanced_spectrogram_processing.ipynb) uses rolling-median division across time bins to detrend spectrogram powers. That is a separate cleaning operation from Welch detrending, which projects each time-domain segment against constant or linear sample-time basis vectors before the FFT. See [spectral conventions](../../explanation/spectral_conventions.md) for one-sided density normalization and Parseval's relation."
+msgstr "従来の[高度なスペクトログラム処理チュートリアル](https://github.com/tatsuki-washimi/gwexpy/blob/33da629baeb28f73a5c5b58644a94c573ec540a8/docs/web/en/user_guide/tutorials/advanced_spectrogram_processing.ipynb)では、時間ビンに沿ったローリング中央値でスペクトログラムのパワーを割り、デトレンドします。これは Welch デトレンドとは別のクリーニング処理です。Welch デトレンドは FFT の前に、時間領域の各区間を定数または線形のサンプル時刻基底に射影します。片側密度の正規化と Parseval の関係は[スペクトル規約](../../explanation/spectral_conventions.md)を参照してください。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "With no detrending, the positive offset contributes at DC. Constant detrending removes the segment mean while retaining the ramp. Linear detrending fits and removes the ramp. The 1 Hz bin shows the ramp's finite-record low-frequency leakage. At 8 Hz, the PSD is 0.50005011395 V^2/Hz with `detrend=False` and `'constant'` because the ramp also projects onto k=8; with `'linear'`, removing the ramp leaves 0.5 V^2/Hz from the centered tone."
+msgstr "デトレンドなしでは、正のオフセットが DC に寄与します。定数デトレンドは区間平均を除き、傾きを残します。線形デトレンドは傾きをフィットして除きます。1 Hz ビンには有限記録における傾きの低周波漏れが現れます。8 Hz の PSD は `detrend=False` と `'constant'` で 0.50005011395 V^2/Hz です。傾きも k=8 に射影されるためです。`'linear'` では傾きを除くと、中心化したトーンによる 0.5 V^2/Hz が残ります。"
+
+#: ../../how-to/case-studies/case_welch_detrend_projection.ipynb
+msgid "**Scope:** This deterministic example compares three detrending choices for one finite record. It does not imply that linear detrending preserves an arbitrary sinusoid's amplitude or phase."
+msgstr "**適用範囲:** この決定論的な例では、有限記録1件について3種類のデトレンドを比較します。線形デトレンドが任意の正弦波の振幅や位相を保つことを示すものではありません。"
