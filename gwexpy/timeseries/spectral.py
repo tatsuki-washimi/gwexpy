@@ -79,7 +79,7 @@ def csd_matrix_from_collection(
 
     For self-matrices (other is None), the diagonal is always the PSD (auto PSD)
     and must be computed; include_diagonal=False is not allowed.
-    Uncomputed elements are represented as complex NaN.
+    With Hermitian symmetry, the lower triangle is filled by conjugation.
     The frequency axis is taken from the first computed element without
     frequency alignment/truncation. Instead, dt and fftlength consistency is
     enforced before computation and mismatches raise ValueError.
@@ -105,11 +105,13 @@ def csd_matrix_from_collection(
     n_rows = len(series_rows)
     n_cols = len(series_cols)
 
-    matrix_data = [[None for _ in range(n_cols)] for _ in range(n_rows)]
-    ref_freqs = None
-    ref_unit = None
+    if n_rows == 0 or n_cols == 0:
+        return FrequencySeriesMatrix(np.zeros((0, 0, 0)), rows=[], cols=[])
 
-    # Iterate
+    ref_freqs = None
+    out_value = None
+    meta_array = np.empty((n_rows, n_cols), dtype=object)
+
     for i in range(n_rows):
         start_j = 0
         if is_symmetric_input and hermitian:
@@ -132,62 +134,30 @@ def csd_matrix_from_collection(
                     **kwargs,
                 )
 
-            if ref_freqs is None:
+            if out_value is None:
                 ref_freqs = val.frequencies
-                ref_unit = val.unit
+                # All cells are assigned in this loop, including the lower triangle.
+                out_value = np.empty(
+                    (n_rows, n_cols, len(ref_freqs)), dtype=np.complex128
+                )
 
-            matrix_data[i][j] = val
+            out_value[i, j, :] = val.value
+            meta_array[i, j] = MetaData(
+                unit=val.unit, name=val.name, channel=val.channel
+            )
 
             if is_symmetric_input and hermitian and i != j:
-                if (
-                    i < n_cols and j < n_rows
-                ):  # Bound check (always true if symmetric input)
-                    val_conj = val.conjugate()
-                    if val_conj.name:
-                        val_conj.name = val.name
-                    matrix_data[j][i] = val_conj
-
-    if ref_freqs is None:
-        if n_rows > 0 and n_cols > 0:
-            # Fallback compute
-            idx_row = 0
-            idx_col = 0
-            if is_symmetric_input and n_cols > 0:
-                val = series_rows[idx_row].psd(
-                    fftlength=fftlength, overlap=overlap, window=window, **kwargs
-                )
-            else:
-                val = series_rows[idx_row].csd(
-                    series_cols[idx_col],
-                    fftlength=fftlength,
-                    overlap=overlap,
-                    window=window,
-                    **kwargs,
-                )
-            ref_freqs = val.frequencies
-            ref_unit = val.unit
-        else:
-            return FrequencySeriesMatrix(np.zeros((0, 0, 0)), rows=[], cols=[])
-
-    freq_len = len(ref_freqs)
-    dtype = np.complex128
-
-    out_value = np.full((n_rows, n_cols, freq_len), np.nan + 1j * np.nan, dtype=dtype)
-    meta_array = np.empty((n_rows, n_cols), dtype=object)
-
-    for i in range(n_rows):
-        for j in range(n_cols):
-            item = matrix_data[i][j]
-            if item is None:
-                out_value[i, j, :] = np.nan + 1j * np.nan
-                meta_array[i][j] = MetaData(unit=ref_unit, name="", channel=None)
-            else:
-                # Verify frequency alignment could be added here
-                out_value[i, j, :] = item.value
-                meta_array[i][j] = MetaData(
-                    unit=item.unit, name=item.name, channel=item.channel
+                val_conj = val.conjugate()
+                if val_conj.name:
+                    val_conj.name = val.name
+                out_value[j, i, :] = val_conj.value
+                meta_array[j, i] = MetaData(
+                    unit=val_conj.unit,
+                    name=val_conj.name,
+                    channel=val_conj.channel,
                 )
 
+    assert ref_freqs is not None and out_value is not None
     meta_mat = MetaDataMatrix(meta_array)
     return FrequencySeriesMatrix(
         out_value,
