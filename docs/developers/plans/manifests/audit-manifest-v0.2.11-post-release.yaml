@@ -1,0 +1,271 @@
+{
+  "schema": "gwexpy-post-release-v1",
+  "version": "0.2.11",
+  "recorded_at_utc": "2026-12-19T12:38:02Z",
+  "post_release_status": "pending_review",
+  "release": {
+    "tag": "v0.2.11",
+    "version": "0.2.11",
+    "source_sha": "e681f6ff1ebd4b0fd2bea94b88ce56240c74c599",
+    "tag_object_sha": "2b652483b2d0e44335ed331447695417efa213d2",
+    "promotion_manifest_sha256": "1aae670c3c761b8785162ca616b293ddb7af91126e1ab90d82ee19d2b33c69bf",
+    "distributions": [
+      {
+        "name": "gwexpy-0.2.11-py3-none-any.whl",
+        "sha256": "7fa1cf4ffd6b539f6b0d3bd9b166a82e978237934a8f5fdddc2c6df8e4ff7a60",
+        "size_in_bytes": 963339
+      },
+      {
+        "name": "gwexpy-0.2.11.tar.gz",
+        "sha256": "a70b7fce2d1a9f3e9697444f61cbc8111821d5eae79c7e41e50e2b18aa94a51d",
+        "size_in_bytes": 866525
+      }
+    ]
+  },
+  "publication": {
+    "repository": "tatsuki-washimi/gwexpy",
+    "run_id": 49676174063,
+    "run_attempt": 1,
+    "workflow_path": ".github/workflows/publish-release.yml",
+    "workflow_sha": "e681f6ff1ebd4b0fd2bea94b88ce56240c74c599",
+    "event": "push",
+    "candidate_run_id": 49669716272,
+    "candidate_run_attempt": 1,
+    "readback_job": {
+      "id": 153016104124,
+      "url": "https://github.com/tatsuki-washimi/gwexpy/actions/runs/49676174063/job/153016104124",
+      "conclusion": "success"
+    }
+  },
+  "items": {
+    "publication_identity": {
+      "status": "complete",
+      "actor": "GitHub Actions",
+      "objective": "Verify publication identity and Release/PyPI bytes",
+      "evidence": [
+        {
+          "url": "https://github.com/tatsuki-washimi/gwexpy/actions/runs/49676174063/job/153016104124",
+          "sha256": "1aae670c3c761b8785162ca616b293ddb7af91126e1ab90d82ee19d2b33c69bf",
+          "observed_at_utc": "2026-12-15T23:48:16Z",
+          "observation": "Exact pypi_readback attempt succeeded; tag, manifest and Release/PyPI bytes reverified"
+        }
+      ],
+      "pending_reason": "",
+      "resume_condition": ""
+    },
+    "github": {
+      "status": "complete",
+      "actor": "GitHub Actions",
+      "objective": "Observe Release notes, frozen notes/review-evidence hashes, assets and publication time",
+      "evidence": [
+        {
+          "url": "https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.11",
+          "sha256": "cf0f6f56867df116f47a5c18fe37bbdec2a5affe22bb370fb04e24e08d1fac69",
+          "observed_at_utc": "2026-12-15T23:48:18Z",
+          "observation": "{\"assets\": [{\"browser_download_url\": \"https://github.com/tatsuki-washimi/gwexpy/releases/download/v0.2.11/distribution-sha256.json\", \"created_at\": \"2026-12-15T23:45:51Z\", \"digest\": \"sha256:01e37b8d4252ab0f4e4c8f483e2cf11d94217fa5a2a4832fa84280a6bd985b05\", \"name\": \"distribution-sha256.json\", \"size\": 388, \"updated_at\": \"2026-12-15T23:45:51Z\"}, {\"browser_download_url\": \"https://github.com/tatsuki-washimi/gwexpy/releases/download/v0.2.11/gwexpy-0.2.11-py3-none-any.whl\", \"created_at\": \"2026-12-15T23:45:51Z\", \"digest\": \"sha256:7fa1cf4ffd6b539f6b0d3bd9b166a82e978237934a8f5fdddc2c6df8e4ff7a60\", \"name\": \"gwexpy-0.2.11-py3-none-any.whl\", \"size\": 963339, \"updated_at\": \"2026-12-15T23:45:51Z\"}, {\"browser_download_url\": \"https://github.com/tatsuki-washimi/gwexpy/releases/download/v0.2.11/gwexpy-0.2.11.tar.gz\", \"created_at\": \"2026-12-15T23:45:51Z\", \"digest\": \"sha256:a70b7fce2d1a9f3e9697444f61cbc8111821d5eae79c7e41e50e2b18aa94a51d\", \"name\": \"gwexpy-0.2.11.tar.gz\", \"size\": 866525, \"updated_at\": \"2026-12-15T23:45:51Z\"}, {\"browser_download_url\": \"https://github.com/tatsuki-washimi/gwexpy/releases/download/v0.2.11/LICENSE.sha256\", \"created_at\": \"2026-12-15T23:45:51Z\", \"digest\": \"sha256:a3ed949a45e1083afa6dda0198bc8693d5278847d173fc6c9b7954ae0638a095\", \"name\": \"LICENSE.sha256\", \"size\": 65, \"updated_at\": \"2026-12-15T23:45:51Z\"}, {\"browser_download_url\": \"https://github.com/tatsuki-washimi/gwexpy/releases/download/v0.2.11/promotion-manifest.json\", \"created_at\": \"2026-12-15T23:45:51Z\", \"digest\": \"sha256:1aae670c3c761b8785162ca616b293ddb7af91126e1ab90d82ee19d2b33c69bf\", \"name\": \"promotion-manifest.json\", \"size\": 6137, \"updated_at\": \"2026-12-15T23:45:51Z\"}], \"created_at\": \"2026-12-15T23:41:05Z\", \"frozen\": {\"release_notes\": {\"path\": \"release_notes/v0.2.11.md\", \"sha256\": \"8d0d135061599d0f552e6ec4deb7ad2c3685e10751c607a59c5316d3b4036f6a\"}, \"review_evidence\": {\"path\": \"docs/developers/plans/manifests/audit-manifest-v0.2.11-release-readiness.yaml\", \"sha256\": \"9ecb1272c76f7439bb1b946ceda1c2feed789892f9c2f074daa3b1098d6974e8\"}}, \"published_at\": \"2026-12-15T23:45:52Z\", \"readback_succeeded\": true, \"source_committer_date\": \"2026-12-15T16:27:55Z\", \"tagger_date\": \"2026-12-15T23:41:05Z\"}"
+        }
+      ],
+      "pending_reason": "",
+      "resume_condition": "",
+      "observer": "github",
+      "readback_succeeded": true
+    },
+    "pypi": {
+      "status": "complete",
+      "actor": "GitHub Actions",
+      "objective": "Record PyPI files and upload timestamps",
+      "evidence": [
+        {
+          "url": "https://pypi.org/pypi/gwexpy/0.2.11/json",
+          "sha256": "d71b3455774481e85d587596fdebeec176ccc6f9878bf1028b3082ebb21337dd",
+          "observed_at_utc": "2026-12-15T23:48:18Z",
+          "observation": "{\"files\": [{\"digests\": {\"blake2b_256\": \"13d4e995cd46e0702491d8bb2972b656b03830a0cd18227c8fb461882bc84484\", \"md5\": \"42dc282f60b6faae0e57606ebbc806a1\", \"sha256\": \"7fa1cf4ffd6b539f6b0d3bd9b166a82e978237934a8f5fdddc2c6df8e4ff7a60\"}, \"filename\": \"gwexpy-0.2.11-py3-none-any.whl\", \"size\": 963339, \"upload_time_iso_8601\": \"2026-12-15T23:46:30.224654Z\", \"url\": \"https://files.pythonhosted.org/packages/13/d4/e995cd46e0702491d8bb2972b656b03830a0cd18227c8fb461882bc84484/gwexpy-0.2.11-py3-none-any.whl\"}, {\"digests\": {\"blake2b_256\": \"d25af1ff297b03816fc27615d2933df8dc85ea371f3cc498d7d091cba0629d19\", \"md5\": \"c80fad32264f9e7b74d288739e4e980a\", \"sha256\": \"a70b7fce2d1a9f3e9697444f61cbc8111821d5eae79c7e41e50e2b18aa94a51d\"}, \"filename\": \"gwexpy-0.2.11.tar.gz\", \"size\": 866525, \"upload_time_iso_8601\": \"2026-12-15T23:46:32.286757Z\", \"url\": \"https://files.pythonhosted.org/packages/d2/5a/f1ff297b03816fc27615d2933df8dc85ea371f3cc498d7d091cba0629d19/gwexpy-0.2.11.tar.gz\"}], \"readback_succeeded\": true}"
+        }
+      ],
+      "pending_reason": "",
+      "resume_condition": "",
+      "observer": "pypi",
+      "readback_succeeded": true
+    },
+    "zenodo": {
+      "status": "pending_review",
+      "actor": "GitHub Actions",
+      "objective": "Observe version DOI, archive identity and approved date disposition",
+      "evidence": [
+        {
+          "url": "https://zenodo.org/api/records?q=conceptrecid%3A19059422&all_versions=true&size=25",
+          "sha256": "1d9b6345a1dbc22f812cd7b2c886e388f82e994e9f2b3193adc46d274d38959c",
+          "observed_at_utc": "2026-12-15T23:48:18Z",
+          "observation": "{\"conceptdoi\": \"10.5281/zenodo.19059422\", \"created\": \"2026-12-15T23:46:00.898082+00:00\", \"doi\": \"10.5281/zenodo.25260250\", \"files\": [{\"checksum\": \"md5:f8fdf2283911150941e9f78cef38d055\", \"id\": \"9e373539-29af-4d0e-93be-f42f63497fc2\", \"key\": \"tatsuki-washimi/gwexpy-v0.2.11.zip\", \"links\": {\"self\": \"https://zenodo.org/api/records/25260250/files/tatsuki-washimi/gwexpy-v0.2.11.zip/content\"}, \"size\": 37583345}], \"publication_date\": \"2026-12-13\", \"readback_succeeded\": true, \"reason\": \"Owner-approved Zenodo date disposition remains outstanding\", \"record_id\": 25260250, \"updated\": \"2026-12-15T23:46:01.041807+00:00\"}"
+        }
+      ],
+      "pending_reason": "Owner-approved Zenodo date disposition remains outstanding",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "zenodo",
+      "readback_succeeded": true
+    },
+    "conda": {
+      "status": "pending_review",
+      "actor": "GitHub Actions",
+      "objective": "Observe feedstock and actual channel package",
+      "evidence": [
+        {
+          "url": "https://api.anaconda.org/package/conda-forge/gwexpy",
+          "sha256": "5506e5200623ef686007d98b60c30925386f598b0dc8c7acb599a513a49edafa",
+          "observed_at_utc": "2026-12-15T23:48:18Z",
+          "observation": "{\"components\": {\"conda_feedstock\": \"pending_external\", \"conda_package\": \"pending_external\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
+        },
+        {
+          "url": "https://api.anaconda.org/package/conda-forge/gwexpy",
+          "sha256": "f206105161aea6388977bd87d717a1972ce64539a9f131df91b4ed2f2a6e0cef",
+          "observed_at_utc": "2026-12-16T02:31:09Z",
+          "observation": "{\"components\": {\"conda_feedstock\": \"pending_review\", \"conda_package\": \"pending_external\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
+        }
+      ],
+      "pending_reason": "See separate feedstock PR and actual channel-package states",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "conda",
+      "readback_succeeded": false,
+      "components": {
+        "conda_feedstock": "pending_review",
+        "conda_package": "pending_external"
+      }
+    },
+    "docs": {
+      "status": "pending_review",
+      "actor": "Release Owner",
+      "objective": "Prepare and review EN/JA release/history updates",
+      "evidence": [
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "8a5037b1b2210429d0e2db988cd53337355035d657d7c590384305c9833fef46",
+          "observed_at_utc": "2026-12-16T02:31:15Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"520aa85512cc7db46370c772d83b3068457633e4\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "e1f7445efb0dd6fe3c67a384bcec275174ce7b5037fff5712f6711b1477f9416",
+          "observed_at_utc": "2026-12-16T17:28:13Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"7816dd806751ddda5f18b2f190fc29f562a9db73\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "b16a4a194db8152e6c1607be3121f7217b8cb8c188998411aadeb84faf3fe544",
+          "observed_at_utc": "2026-12-17T13:37:03Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"f568810d48c83e97585e2cb4be95c766cb1ee4a4\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "0561673dde4cac3bbad644004f514e455f09666896d729b4b98d6d578cb6a29d",
+          "observed_at_utc": "2026-12-18T13:08:30Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"4ddde55a411a8f4d0792928b9dee9236b0831157\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "dc2f9a4d09a8117e53fa22976edacb0eb7af4dc856a3f9419e6991efc5a0b1de",
+          "observed_at_utc": "2026-12-19T12:38:02Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"621f0ebae281c6e1a9c274b5e7b802942cf57aab\", \"status\": \"pending_external\"}"
+        }
+      ],
+      "pending_reason": "Docs preparation and human review outstanding",
+      "resume_condition": "Record GitHub/PyPI/Zenodo observations, prepare docs, then human review"
+    },
+    "pages": {
+      "status": "pending_external",
+      "actor": "GitHub Actions",
+      "objective": "Verify live EN/JA revision and artifact manifest hash",
+      "evidence": [
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "8a5037b1b2210429d0e2db988cd53337355035d657d7c590384305c9833fef46",
+          "observed_at_utc": "2026-12-16T02:31:15Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"520aa85512cc7db46370c772d83b3068457633e4\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "e1f7445efb0dd6fe3c67a384bcec275174ce7b5037fff5712f6711b1477f9416",
+          "observed_at_utc": "2026-12-16T17:28:13Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"7816dd806751ddda5f18b2f190fc29f562a9db73\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "b16a4a194db8152e6c1607be3121f7217b8cb8c188998411aadeb84faf3fe544",
+          "observed_at_utc": "2026-12-17T13:37:03Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"f568810d48c83e97585e2cb4be95c766cb1ee4a4\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "0561673dde4cac3bbad644004f514e455f09666896d729b4b98d6d578cb6a29d",
+          "observed_at_utc": "2026-12-18T13:08:30Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"4ddde55a411a8f4d0792928b9dee9236b0831157\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "dc2f9a4d09a8117e53fa22976edacb0eb7af4dc856a3f9419e6991efc5a0b1de",
+          "observed_at_utc": "2026-12-19T12:38:02Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"621f0ebae281c6e1a9c274b5e7b802942cf57aab\", \"status\": \"pending_external\"}"
+        }
+      ],
+      "pending_reason": "Published Docs revision does not include this release yet",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "pages",
+      "readback_succeeded": false
+    },
+    "remote_cleanup": {
+      "status": "pending_external",
+      "actor": "GitHub Actions",
+      "objective": "Assess remote branches using ancestry and open PRs",
+      "evidence": [],
+      "pending_reason": "Assessment missing",
+      "resume_condition": "Run read-only remote assessment"
+    },
+    "local_cleanup": {
+      "status": "pending_external",
+      "actor": "maintainer local host",
+      "objective": "Assess worktrees, dirty files and active sessions",
+      "evidence": [],
+      "pending_reason": "Local evidence missing",
+      "resume_condition": "Supply maintainer local-host assessment"
+    },
+    "conda_feedstock": {
+      "status": "pending_review",
+      "actor": "GitHub Actions",
+      "objective": "Observe conda_feedstock",
+      "evidence": [
+        {
+          "url": "https://api.github.com/repos/conda-forge/gwexpy-feedstock/pulls",
+          "sha256": "a6c038aa728e4859af04d42b82064b274e3230ef85e59c23fd5438245efb4f58",
+          "observed_at_utc": "2026-12-15T23:48:18Z",
+          "observation": "{\"reason\": \"Exact-version feedstock PR absent\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://api.github.com/repos/conda-forge/gwexpy-feedstock/pulls",
+          "sha256": "341389207cc0a58b8f6cae8d7a60a48a2c12026ed2c7d9d15fd26451daf55256",
+          "observed_at_utc": "2026-12-16T02:31:09Z",
+          "observation": "{\"author\": \"regro-cf-autotick-bot\", \"head_branch\": \"0.2.11_h375139\", \"head_sha\": \"629a3d54240a56576cf1d99e45d14fa1afce0073\", \"merged_at\": null, \"number\": 21, \"pull_url\": \"https://github.com/conda-forge/gwexpy-feedstock/pull/21\", \"reason\": \"Feedstock maintainer review outstanding\", \"recipe\": {\"head_sha\": \"629a3d54240a56576cf1d99e45d14fa1afce0073\", \"path\": \"recipe/recipe.yaml\", \"recipe_sha256\": \"cb70fe50cdd32ee04e1d6d5b326add23eda860bc3249fd4450c1e8992e813cbe\", \"source_sha256\": \"a70b7fce2d1a9f3e9697444f61cbc8111821d5eae79c7e41e50e2b18aa94a51d\", \"source_url\": \"https://pypi.org/packages/source/g/gwexpy/gwexpy-0.2.11.tar.gz\", \"version\": \"0.2.11\"}, \"status\": \"pending_review\", \"updated_at\": \"2026-12-16T02:04:16Z\"}"
+        }
+      ],
+      "pending_reason": "Feedstock maintainer review outstanding",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "conda_feedstock",
+      "readback_succeeded": false
+    },
+    "conda_package": {
+      "status": "pending_external",
+      "actor": "GitHub Actions",
+      "objective": "Observe conda_package",
+      "evidence": [
+        {
+          "url": "https://api.anaconda.org/package/conda-forge/gwexpy",
+          "sha256": "779a41aabdbb234411a3856e5ded68787158ddea314ad2522491218a01baab70",
+          "observed_at_utc": "2026-12-15T23:48:18Z",
+          "observation": "{\"inventory_files\": [], \"missing_from_repodata\": [], \"reason\": \"Exact build absent from final conda-forge repodata\", \"status\": \"pending_external\"}"
+        }
+      ],
+      "pending_reason": "Exact build absent from final conda-forge repodata",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "conda_package",
+      "readback_succeeded": false
+    }
+  }
+}
