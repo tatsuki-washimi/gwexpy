@@ -375,9 +375,10 @@ def from_obspy(cls, data, **kwargs):
     conversions.
     """
     obspy = require_optional("obspy")
-    from gwexpy.timeseries.collections import TimeSeriesDict
+    from gwexpy.timeseries.collections import TimeSeriesDict, TimeSeriesList
 
     is_timeseries_dict = isinstance(cls, type) and issubclass(cls, TimeSeriesDict)
+    is_timeseries_list = isinstance(cls, type) and issubclass(cls, TimeSeriesList)
 
     if isinstance(data, obspy.Trace):
         if is_timeseries_dict:
@@ -401,6 +402,8 @@ def from_obspy(cls, data, **kwargs):
     if isinstance(data, obspy.Stream):
         if is_timeseries_dict:
             return _stream_to_tsdict(cls, data, **kwargs)
+        if is_timeseries_list:
+            return _stream_to_tslist(cls, data, **kwargs)
         if "Spectrogram" in cls.__name__:
             return _stream_to_spec(cls, data, **kwargs)
         if "Dict" in cls.__name__:

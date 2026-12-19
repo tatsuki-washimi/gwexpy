@@ -447,8 +447,8 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
             samples in a Trace or one-trace Stream to NaN. Integer data with
             masked samples is promoted to float64. Valid samples that cannot
             be represented exactly as float64 raise ValueError. For collection
-            conversions, use ``TimeSeriesDict.from_obspy`` or the generic
-            ``from_obspy(TimeSeriesList, stream, gap_policy='nan')`` route.
+            conversions, use ``TimeSeriesDict.from_obspy`` or
+            ``TimeSeriesList.from_obspy`` for Stream input.
 
         Returns
         -------

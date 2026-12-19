@@ -216,6 +216,42 @@ def _make_trace(data, *, channel, t0=0):
 
 
 class TestStreamToList:
+    def test_classmethod_matches_generic_and_supports_subclass(self):
+        from obspy import Stream
+
+        from gwexpy.interop import from_obspy
+        from gwexpy.timeseries import TimeSeriesList
+
+        class Channels(TimeSeriesList):
+            pass
+
+        first = _make_masked_integer_trace()
+        stream = Stream([first])
+        for options in ({}, {"gap_policy": "nan"}):
+            expected = from_obspy(Channels, stream, unit="m", **options)
+            actual = Channels.from_obspy(stream, unit="m", **options)
+            assert isinstance(actual, Channels)
+            assert len(actual) == len(expected) == 1
+            np.testing.assert_array_equal(actual[0].value, expected[0].value)
+            assert actual[0].name == expected[0].name
+            assert str(actual[0].unit) == "m"
+        default = Channels.from_obspy(stream, unit="m")
+        nan_filled = Channels.from_obspy(stream, unit="m", gap_policy="nan")
+        assert default[0].value.dtype == np.dtype(np.int16)
+        np.testing.assert_array_equal(default[0].value, [7, 11, 13, 17])
+        assert nan_filled[0].value.dtype == np.dtype(np.float64)
+        assert np.isnan(nan_filled[0].value[1])
+        np.testing.assert_array_equal(nan_filled[0].value[[0, 2, 3]], [7, 13, 17])
+
+    def test_classmethod_requires_stream_without_changing_generic_trace_route(self):
+        from gwexpy.timeseries import TimeSeriesList
+
+        trace = _make_trace(np.arange(4, dtype=float), channel="HHZ")
+        with pytest.raises(TypeError, match="requires an obspy.Stream"):
+            TimeSeriesList.from_obspy(trace)
+        with pytest.raises(TypeError, match="unexpected keyword argument 't0'"):
+            from_obspy(TimeSeriesList, trace)
+
     def test_stream_to_timeserieslist_gap_policy_nan_preserves_order_and_data(self):
         from obspy import Stream
 

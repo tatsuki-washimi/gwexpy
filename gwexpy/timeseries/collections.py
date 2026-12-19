@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from fractions import Fraction
 from numbers import Integral, Real
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, SupportsIndex, cast
+from typing import TYPE_CHECKING, Any, Literal, Self, SupportsIndex, cast
 
 import h5py
 
@@ -2110,6 +2110,31 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
                 channel=None)>]
 
     """
+
+    @classmethod
+    def from_obspy(
+        cls,
+        stream: Any,
+        *,
+        unit: Any | None = None,
+        name_policy: str = "id",
+        gap_policy: Literal["nan"] | None = None,
+    ) -> Self:
+        """Create a TimeSeriesList from an ObsPy Stream.
+
+        Each Trace is converted in stream order. ``gap_policy='nan'`` converts
+        masked samples to NaN using the same rules as TimeSeriesDict.
+        A single Trace is not accepted; use an ObsPy Stream.
+        """
+        from gwexpy.interop._optional import require_optional
+        from gwexpy.interop.obspy_ import _stream_to_tslist
+
+        obspy = require_optional("obspy")
+        if not isinstance(stream, obspy.Stream):
+            raise TypeError("TimeSeriesList.from_obspy() requires an obspy.Stream")
+        return _stream_to_tslist(
+            cls, stream, unit=unit, name_policy=name_policy, gap_policy=gap_policy
+        )
 
     def csd_matrix(
         self,
