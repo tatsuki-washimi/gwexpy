@@ -25,9 +25,9 @@ point to a source commit already on `main`, match `gwexpy/_version.py`, and be
 registered in `scripts/ci/prerelease_contract.json`. Each version entry has
 `channel` (`beta` or `release-candidate`), a positive `issue_number` for the
 Release Owner GO, and the `owner_login` authorized to issue that GO.
-For example, the `versions` object can contain
-`"0.3.0b1": {"channel": "beta", "issue_number": 123, "owner_login": "tatsuki-washimi"}`,
-with the actual tracking issue number selected for that release.
+The `0.3.0b2` entry registers the `beta` channel, tracking issue
+[#1196](https://github.com/tatsuki-washimi/gwexpy/issues/1196), and Release Owner
+`tatsuki-washimi`.
 
 The candidate build is available through `workflow_dispatch` on `main` with
 `release_mode=prerelease-candidate`, `release_ref` set to the full source commit
@@ -75,8 +75,10 @@ publication partially uploads a version, do not retry different bytes under
 that version. Use the next Beta/RC serial after reviewing the failed run.
 Implementing this mechanism does not publish a package or create a tag.
 
-Install a specific Beta with `pip install gwexpy==0.3.0b1`, or request the
-latest available pre-release with `pip install --upgrade --pre gwexpy`.
+After publication, install this Beta with `pip install gwexpy==0.3.0b2`,
+or request the latest available pre-release with `pip install --upgrade --pre gwexpy`.
+The date in source release metadata is the planned date. Record actual
+publication times from each service after readback.
 
 ## v0.2.6 source review evidence v2
 

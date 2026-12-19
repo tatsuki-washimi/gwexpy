@@ -80,7 +80,12 @@ def test_prerelease_policy_is_separate_from_stable_release_contracts() -> None:
             "channel": "beta",
             "issue_number": 959,
             "owner_login": "tatsuki-washimi",
-        }
+        },
+        "0.3.0b2": {
+            "channel": "beta",
+            "issue_number": 1196,
+            "owner_login": "tatsuki-washimi",
+        },
     }
     assert contract == expected
     assert contract["publication"] == {

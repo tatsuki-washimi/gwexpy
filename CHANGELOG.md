@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.3.0b2] - 2026-12-13
+
+> Beta preview for evaluation. The stable v0.3.0 scope is still open.
+
 ### Added
 
 - `TimeSeries.zoom_fft(flow, fhigh)` evaluates the one-sided complex
@@ -21,6 +25,33 @@
   (power or complex, DC = 1) of the valid sample times of a regularly or
   irregularly sampled series on a given frequency grid, to diagnose gaps,
   periodic dropouts and aliasing in Lomb-Scargle spectra (#1001).
+- Synthetic case studies cover environmental spectra by wind condition
+  (#1096), acoustic reverberation time (#1098), wave height and microseisms
+  with observing-state coverage (#1101), weather stations on irregular
+  sampling grids (#1103), causal and forward–backward filtering (#1190),
+  weak-tone window leakage (#1192), and constant delay from cross-spectrum
+  phase (#1195).
+- Coupling identification can return a unitless result through an explicit
+  opt-in (#1031). NDScope HDF5 accepts `hdf5.ndscope` alongside `hdf.ndscope`
+  (#1029).
+
+### Fixed
+
+- `TimeSeries.zoom_fft()` preserves the input epoch on the returned spectrum
+  (#1095). The frequency grid, complex coefficients, and phase convention are
+  unchanged.
+- Plotting retains the requested epoch when applying GPS x-axis scales (#983).
+- Unit conversion fallbacks and DTT XML parse warnings report additional
+  diagnostics (#961–#963, #1027–#1028).
+
+### Performance
+
+- Eligible NDScope HDF5 reads with bounds read the requested time range
+  (#984, #985). This avoids reading payload chunks wholly outside that range,
+  so corruption in those chunks may be reported only when a read reaches them.
+- Eligible selected-channel reads limit TDMS loading or FLAC normalization to
+  the requested channels (#967, #970, #1100). Multi-file time-series merges
+  avoid gap-sized temporary arrays (#966).
 
 ## [0.3.0b1] - 2026-12-01
 
