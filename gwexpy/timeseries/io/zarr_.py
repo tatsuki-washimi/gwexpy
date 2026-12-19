@@ -409,14 +409,25 @@ def _series_from_zarr_array(
 
 
 def _select_zarr_channels(store, channels) -> list[str]:
-    """Resolve the requested array names before reading any payload."""
-    available = {str(key) for key in store.keys() if hasattr(store[key], "shape")}
+    """Resolve array names before payload reads.
+
+    Explicit selections inspect only requested root nodes; an omitted
+    selection enumerates the root arrays.
+    """
     if channels is None:
+        available = {str(key) for key in store.keys() if hasattr(store[key], "shape")}
         return sorted(available)
+
     selected = [channels] if isinstance(channels, str) else list(channels)
     if len(selected) != len(set(selected)):
         raise ValueError("Zarr channel selection contains duplicate channel names")
-    missing = [key for key in selected if key not in available]
+
+    root_keys = {str(key) for key in store.keys()}
+    missing = [
+        key
+        for key in selected
+        if key not in root_keys or not hasattr(store[key], "shape")
+    ]
     if missing:
         raise ValueError(f"Zarr channel selection contains missing channels: {missing}")
     return selected
