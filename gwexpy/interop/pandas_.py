@@ -201,13 +201,21 @@ def to_pandas_dataframe(
     index: Literal["datetime", "seconds", "gps"] = "datetime",
     copy: bool = False,
 ) -> pd.DataFrame:
-    """Convert `TimeSeriesDict` to `DataFrame`."""
+    """Convert a `TimeSeriesDict` to a pandas `DataFrame`.
+
+    Each series is converted independently and combined with
+    ``pandas.concat(axis=1)``. Pandas aligns column indexes by label using
+    their union, so staggered grids can introduce missing values (typically
+    ``NaN``). Row order follows pandas concat behavior and is not guaranteed
+    to be numerically sorted.
+
+    Column labels are the dictionary keys. See :func:`to_pandas_series` for
+    the meaning of ``index``. This conversion does not resample series.
+    """
     pd = require_optional("pandas")
 
-    # Check alignment
-    # If aligned, share index. If not, error or outer join?
-    # Requirement says "round-trip". Usually Dict implies aligned for DF conversion.
-    # We take the first series to define index.
+    # pandas.concat below aligns all series indexes by label and determines
+    # the resulting index.
 
     keys = list(tsd.keys())
     if not keys:
@@ -237,7 +245,24 @@ def from_pandas_dataframe(
     t0: Optional[float] = None,
     dt: Optional[float] = None,
 ) -> TimeSeriesDict:
-    """Convert `DataFrame` to `TimeSeriesDict`."""
+    """Create a `TimeSeriesDict` from a pandas `DataFrame`.
+
+    Each column is converted in its existing row order; the index is not
+    sorted or used to reorder samples. For numeric indexes, when ``t0`` or
+    ``dt`` is omitted, timing is inferred from the first index value and the
+    median of row-order differences, respectively. The median uses up to the
+    first 1,000 index entries. Substantially varying intervals produce a
+    warning when timing inference runs, but samples still receive a regular
+    ``t0``/``dt`` grid. A nonuniform or unsorted index may therefore not
+    retain each sample's original coordinate. Explicit ``t0`` and ``dt``
+    assign a regular grid and can also shift samples if it differs from the
+    index.
+
+    DataFrame column labels are stringified to become dictionary keys;
+    ``unit_map``, when provided, is looked up using the original column
+    labels. This conversion does not resample data or retain per-column axis
+    metadata.
+    """
     tsd = cls()
     for col in df.columns:
         s = df[col]

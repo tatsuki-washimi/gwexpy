@@ -54751,7 +54751,7 @@
               }
             },
             "source": {
-              "line": 1012,
+              "line": 1039,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -54779,7 +54779,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::differentiate_time::function",
       "resolution": "direct",
       "source": {
-        "line": 1012,
+        "line": 1039,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -55423,7 +55423,7 @@
               }
             },
             "source": {
-              "line": 1210,
+              "line": 1237,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -55451,7 +55451,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_control_frd::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1210,
+        "line": 1237,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -55518,7 +55518,7 @@
               }
             },
             "source": {
-              "line": 1612,
+              "line": 1639,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -55546,7 +55546,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_cupy::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1612,
+        "line": 1639,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -55658,7 +55658,7 @@
               }
             },
             "source": {
-              "line": 1233,
+              "line": 1260,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -55686,7 +55686,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_differometor_response::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1233,
+        "line": 1260,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -55763,7 +55763,7 @@
               }
             },
             "source": {
-              "line": 1222,
+              "line": 1249,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -55791,7 +55791,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_differometor_sensitivity::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1222,
+        "line": 1249,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -55871,7 +55871,7 @@
               }
             },
             "source": {
-              "line": 1261,
+              "line": 1288,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -55899,7 +55899,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_finesse_frequency_response::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1261,
+        "line": 1288,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -55979,7 +55979,7 @@
               }
             },
             "source": {
-              "line": 1295,
+              "line": 1322,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56007,7 +56007,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_finesse_noise::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1295,
+        "line": 1322,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56054,6 +56054,18 @@
                   },
                   "kind": "POSITIONAL_OR_KEYWORD",
                   "name": "path"
+                },
+                {
+                  "annotation": {
+                    "kind": "literal",
+                    "value": "Any | None"
+                  },
+                  "default": {
+                    "kind": "literal",
+                    "value": null
+                  },
+                  "kind": "KEYWORD_ONLY",
+                  "name": "frequencies"
                 }
               ],
               "return_annotation": {
@@ -56157,7 +56169,7 @@
               }
             },
             "source": {
-              "line": 1587,
+              "line": 1614,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56185,7 +56197,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_jax::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1587,
+        "line": 1614,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56240,7 +56252,7 @@
               }
             },
             "source": {
-              "line": 1680,
+              "line": 1707,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56268,7 +56280,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_mne::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1680,
+        "line": 1707,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56322,7 +56334,7 @@
               }
             },
             "source": {
-              "line": 1717,
+              "line": 1744,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56350,7 +56362,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_obspy::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1717,
+        "line": 1744,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56579,7 +56591,7 @@
               }
             },
             "source": {
-              "line": 1838,
+              "line": 1865,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56607,7 +56619,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_pyspeckit::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1838,
+        "line": 1865,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56687,7 +56699,7 @@
               }
             },
             "source": {
-              "line": 1328,
+              "line": 1355,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56715,7 +56727,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_pyspice_ac::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1328,
+        "line": 1355,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56783,7 +56795,7 @@
               }
             },
             "source": {
-              "line": 1389,
+              "line": 1416,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56811,7 +56823,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_pyspice_distortion::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1389,
+        "line": 1416,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56879,7 +56891,7 @@
               }
             },
             "source": {
-              "line": 1360,
+              "line": 1387,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56907,7 +56919,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_pyspice_noise::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1360,
+        "line": 1387,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -56962,7 +56974,7 @@
               }
             },
             "source": {
-              "line": 1643,
+              "line": 1670,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -56990,7 +57002,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_quantities::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1643,
+        "line": 1670,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -57139,7 +57151,7 @@
               }
             },
             "source": {
-              "line": 1764,
+              "line": 1791,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -57167,7 +57179,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_simpeg::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1764,
+        "line": 1791,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -57247,7 +57259,7 @@
               }
             },
             "source": {
-              "line": 1420,
+              "line": 1447,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -57275,7 +57287,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_skrf_network::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1420,
+        "line": 1447,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -57326,7 +57338,7 @@
               }
             },
             "source": {
-              "line": 1801,
+              "line": 1828,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -57354,7 +57366,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_specutils::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1801,
+        "line": 1828,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -57421,7 +57433,7 @@
               }
             },
             "source": {
-              "line": 1564,
+              "line": 1591,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -57449,7 +57461,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_tensorflow::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1564,
+        "line": 1591,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -57516,7 +57528,7 @@
               }
             },
             "source": {
-              "line": 1521,
+              "line": 1548,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -57544,7 +57556,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::from_torch::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 1521,
+        "line": 1548,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -57659,7 +57671,7 @@
               }
             },
             "source": {
-              "line": 1121,
+              "line": 1148,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -57687,7 +57699,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::group_delay::function",
       "resolution": "direct",
       "source": {
-        "line": 1121,
+        "line": 1148,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -57868,7 +57880,7 @@
               }
             },
             "source": {
-              "line": 932,
+              "line": 959,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -57896,7 +57908,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::idct::function",
       "resolution": "direct",
       "source": {
-        "line": 932,
+        "line": 959,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -57999,7 +58011,7 @@
               }
             },
             "source": {
-              "line": 809,
+              "line": 836,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -58027,7 +58039,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::ifft::function",
       "resolution": "direct",
       "source": {
-        "line": 809,
+        "line": 836,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -58131,7 +58143,7 @@
               }
             },
             "source": {
-              "line": 1046,
+              "line": 1073,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -58159,7 +58171,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::integrate_time::function",
       "resolution": "direct",
       "source": {
-        "line": 1046,
+        "line": 1073,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -59237,7 +59249,7 @@
               }
             },
             "source": {
-              "line": 1089,
+              "line": 1116,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -59265,7 +59277,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::quadrature_sum::function",
       "resolution": "direct",
       "source": {
-        "line": 1089,
+        "line": 1116,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -59496,7 +59508,7 @@
               }
             },
             "source": {
-              "line": 1154,
+              "line": 1181,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -59524,7 +59536,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::rebin::function",
       "resolution": "direct",
       "source": {
-        "line": 1154,
+        "line": 1181,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -60129,7 +60141,7 @@
               }
             },
             "source": {
-              "line": 1204,
+              "line": 1231,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60157,7 +60169,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_control_frd::function",
       "resolution": "direct",
       "source": {
-        "line": 1204,
+        "line": 1231,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -60201,7 +60213,7 @@
               }
             },
             "source": {
-              "line": 1600,
+              "line": 1627,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60229,7 +60241,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_cupy::function",
       "resolution": "direct",
       "source": {
-        "line": 1600,
+        "line": 1627,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -60475,7 +60487,7 @@
               }
             },
             "source": {
-              "line": 1575,
+              "line": 1602,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60503,7 +60515,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_jax::function",
       "resolution": "direct",
       "source": {
-        "line": 1575,
+        "line": 1602,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -60547,7 +60559,7 @@
               }
             },
             "source": {
-              "line": 1663,
+              "line": 1690,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60575,7 +60587,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_mne::function",
       "resolution": "direct",
       "source": {
-        "line": 1663,
+        "line": 1690,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -60618,7 +60630,7 @@
               }
             },
             "source": {
-              "line": 1700,
+              "line": 1727,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60646,7 +60658,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_obspy::function",
       "resolution": "direct",
       "source": {
-        "line": 1700,
+        "line": 1727,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -60879,7 +60891,7 @@
               }
             },
             "source": {
-              "line": 1821,
+              "line": 1848,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60907,7 +60919,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_pyspeckit::function",
       "resolution": "direct",
       "source": {
-        "line": 1821,
+        "line": 1848,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -60951,7 +60963,7 @@
               }
             },
             "source": {
-              "line": 1626,
+              "line": 1653,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -60979,7 +60991,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_quantities::function",
       "resolution": "direct",
       "source": {
-        "line": 1626,
+        "line": 1653,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -61054,7 +61066,7 @@
               }
             },
             "source": {
-              "line": 1737,
+              "line": 1764,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -61082,7 +61094,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_simpeg::function",
       "resolution": "direct",
       "source": {
-        "line": 1737,
+        "line": 1764,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -61162,7 +61174,7 @@
               }
             },
             "source": {
-              "line": 1456,
+              "line": 1483,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -61190,7 +61202,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_skrf_network::function",
       "resolution": "direct",
       "source": {
-        "line": 1456,
+        "line": 1483,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -61231,7 +61243,7 @@
               }
             },
             "source": {
-              "line": 1784,
+              "line": 1811,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -61259,7 +61271,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_specutils::function",
       "resolution": "direct",
       "source": {
-        "line": 1784,
+        "line": 1811,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -61303,7 +61315,7 @@
               }
             },
             "source": {
-              "line": 1552,
+              "line": 1579,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -61331,7 +61343,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_tensorflow::function",
       "resolution": "direct",
       "source": {
-        "line": 1552,
+        "line": 1579,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -61555,7 +61567,7 @@
               }
             },
             "source": {
-              "line": 1490,
+              "line": 1517,
               "path": "gwexpy/frequencyseries/frequencyseries.py"
             }
           }
@@ -61583,7 +61595,7 @@
       "raw_descriptor_identity": "gwexpy.frequencyseries.frequencyseries.FrequencySeries::to_torch::function",
       "resolution": "direct",
       "source": {
-        "line": 1490,
+        "line": 1517,
         "path": "gwexpy/frequencyseries/frequencyseries.py"
       }
     },
@@ -82792,7 +82804,7 @@
               }
             },
             "source": {
-              "line": 938,
+              "line": 945,
               "path": "gwexpy/timeseries/_spectral_special.py"
             }
           }
@@ -82834,7 +82846,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_special.TimeSeriesSpectralSpecialMixin::cwt::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 938,
+        "line": 945,
         "path": "gwexpy/timeseries/_spectral_special.py"
       }
     },
@@ -83688,7 +83700,7 @@
               }
             },
             "source": {
-              "line": 1077,
+              "line": 1084,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -83730,7 +83742,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_special.TimeSeriesSpectralSpecialMixin::emd::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1077,
+        "line": 1084,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -84925,7 +84937,7 @@
               }
             },
             "source": {
-              "line": 887,
+              "line": 896,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -84967,7 +84979,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_astropy_timeseries::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 887,
+        "line": 896,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -85142,7 +85154,7 @@
               }
             },
             "source": {
-              "line": 766,
+              "line": 775,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -85184,7 +85196,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_cupy::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 766,
+        "line": 775,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -85275,7 +85287,7 @@
               }
             },
             "source": {
-              "line": 596,
+              "line": 605,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -85317,7 +85329,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_dask::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 596,
+        "line": 605,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -85420,7 +85432,7 @@
               }
             },
             "source": {
-              "line": 1051,
+              "line": 1060,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -85462,7 +85474,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_dict::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1051,
+        "line": 1060,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -85697,7 +85709,7 @@
               }
             },
             "source": {
-              "line": 729,
+              "line": 738,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -85739,7 +85751,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_jax::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 729,
+        "line": 738,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -85842,7 +85854,7 @@
               }
             },
             "source": {
-              "line": 1005,
+              "line": 1014,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -85884,7 +85896,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_json::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1005,
+        "line": 1014,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -85950,7 +85962,7 @@
               }
             },
             "source": {
-              "line": 935,
+              "line": 944,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -85992,7 +86004,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_mne::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 935,
+        "line": 944,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -86106,7 +86118,7 @@
               }
             },
             "source": {
-              "line": 677,
+              "line": 686,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -86148,7 +86160,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_netcdf4::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 677,
+        "line": 686,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -86207,6 +86219,18 @@
                   },
                   "kind": "KEYWORD_ONLY",
                   "name": "name_policy"
+                },
+                {
+                  "annotation": {
+                    "kind": "literal",
+                    "value": "Literal['nan'] | None"
+                  },
+                  "default": {
+                    "kind": "literal",
+                    "value": null
+                  },
+                  "kind": "KEYWORD_ONLY",
+                  "name": "gap_policy"
                 }
               ],
               "return_annotation": {
@@ -86324,7 +86348,7 @@
               }
             },
             "source": {
-              "line": 453,
+              "line": 462,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -86366,7 +86390,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_obspy_trace::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 453,
+        "line": 462,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -86723,7 +86747,7 @@
               }
             },
             "source": {
-              "line": 842,
+              "line": 851,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -86765,7 +86789,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_pydub::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 842,
+        "line": 851,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -86832,7 +86856,7 @@
               }
             },
             "source": {
-              "line": 1259,
+              "line": 1268,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -86874,7 +86898,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_pyroomacoustics_mic_signals::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1259,
+        "line": 1268,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -86953,7 +86977,7 @@
               }
             },
             "source": {
-              "line": 1227,
+              "line": 1236,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -86995,7 +87019,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_pyroomacoustics_rir::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1227,
+        "line": 1236,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87062,7 +87086,7 @@
               }
             },
             "source": {
-              "line": 1288,
+              "line": 1297,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -87104,7 +87128,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_pyroomacoustics_source::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1288,
+        "line": 1297,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87183,7 +87207,7 @@
               }
             },
             "source": {
-              "line": 1108,
+              "line": 1117,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -87225,7 +87249,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_pyspice_transient::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1108,
+        "line": 1117,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87509,7 +87533,7 @@
               }
             },
             "source": {
-              "line": 1147,
+              "line": 1156,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -87551,7 +87575,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_skrf_impulse_response::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1147,
+        "line": 1156,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87642,7 +87666,7 @@
               }
             },
             "source": {
-              "line": 1185,
+              "line": 1194,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -87684,7 +87708,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_skrf_step_response::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1185,
+        "line": 1194,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87738,7 +87762,7 @@
               }
             },
             "source": {
-              "line": 494,
+              "line": 503,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -87780,7 +87804,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_sqlite::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 494,
+        "line": 503,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87859,7 +87883,7 @@
               }
             },
             "source": {
-              "line": 559,
+              "line": 568,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -87901,7 +87925,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_tensorflow::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 559,
+        "line": 568,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -87980,7 +88004,7 @@
               }
             },
             "source": {
-              "line": 520,
+              "line": 529,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -88022,7 +88046,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_torch::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 520,
+        "line": 529,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -88197,7 +88221,7 @@
               }
             },
             "source": {
-              "line": 636,
+              "line": 645,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -88239,7 +88263,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::from_zarr::classmethod",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 636,
+        "line": 645,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -88754,7 +88778,7 @@
               }
             },
             "source": {
-              "line": 1465,
+              "line": 1472,
               "path": "gwexpy/timeseries/_spectral_special.py"
             }
           }
@@ -88796,7 +88820,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_special.TimeSeriesSpectralSpecialMixin::hht::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1465,
+        "line": 1472,
         "path": "gwexpy/timeseries/_spectral_special.py"
       }
     },
@@ -89009,7 +89033,7 @@
               }
             },
             "source": {
-              "line": 1325,
+              "line": 1332,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -89051,7 +89075,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_special.TimeSeriesSpectralSpecialMixin::hilbert_analysis::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1325,
+        "line": 1332,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -90143,7 +90167,7 @@
               }
             },
             "source": {
-              "line": 527,
+              "line": 528,
               "path": "gwexpy/time/_reference.py"
             }
           }
@@ -90185,7 +90209,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_special.TimeSeriesSpectralSpecialMixin::laplace::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 527,
+        "line": 528,
         "path": "gwexpy/time/_reference.py"
       }
     },
@@ -94977,7 +95001,7 @@
               }
             },
             "source": {
-              "line": 740,
+              "line": 747,
               "path": "gwexpy/timeseries/_spectral_special.py"
             }
           }
@@ -95019,7 +95043,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._spectral_special.TimeSeriesSpectralSpecialMixin::stlt::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 740,
+        "line": 747,
         "path": "gwexpy/timeseries/_spectral_special.py"
       }
     },
@@ -95688,7 +95712,7 @@
               }
             },
             "source": {
-              "line": 866,
+              "line": 875,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -95730,7 +95754,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_astropy_timeseries::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 866,
+        "line": 875,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -95932,7 +95956,7 @@
               }
             },
             "source": {
-              "line": 1037,
+              "line": 1046,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -95974,7 +95998,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_dict::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1037,
+        "line": 1046,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -96212,7 +96236,7 @@
               }
             },
             "source": {
-              "line": 993,
+              "line": 1002,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -96254,7 +96278,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_json::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 993,
+        "line": 1002,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -96298,7 +96322,7 @@
               }
             },
             "source": {
-              "line": 801,
+              "line": 810,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -96340,7 +96364,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_librosa::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 801,
+        "line": 810,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -96384,7 +96408,7 @@
               }
             },
             "source": {
-              "line": 918,
+              "line": 927,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -96426,7 +96450,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_mne::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 918,
+        "line": 927,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -96470,7 +96494,7 @@
               }
             },
             "source": {
-              "line": 1087,
+              "line": 1096,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -96512,7 +96536,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_neo::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1087,
+        "line": 1096,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -96577,7 +96601,7 @@
               }
             },
             "source": {
-              "line": 660,
+              "line": 669,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -96619,7 +96643,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_netcdf4::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 660,
+        "line": 669,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -97103,7 +97127,7 @@
               }
             },
             "source": {
-              "line": 823,
+              "line": 832,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -97145,7 +97169,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_pydub::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 823,
+        "line": 832,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -97177,7 +97201,7 @@
               }
             },
             "source": {
-              "line": 1316,
+              "line": 1325,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -97219,7 +97243,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_pyroomacoustics_source::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1316,
+        "line": 1325,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -97407,7 +97431,7 @@
               }
             },
             "source": {
-              "line": 468,
+              "line": 477,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -97449,7 +97473,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_sqlite::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 468,
+        "line": 477,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -97751,7 +97775,7 @@
               }
             },
             "source": {
-              "line": 1331,
+              "line": 1340,
               "path": "gwexpy/timeseries/_interop.py"
             }
           }
@@ -97793,7 +97817,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries._interop.TimeSeriesInteropMixin::to_timeseriesdict::function",
       "resolution": "inherited-mixin",
       "source": {
-        "line": 1331,
+        "line": 1340,
         "path": "gwexpy/timeseries/_interop.py"
       }
     },
@@ -153814,7 +153838,7 @@
     ],
     "upstream_dependency_provenance": "GWpy providers retain package-relative source/line; inherited NumPy/Astropy providers retain normalized provider, member, kind, descriptor, and signature without source path or resolved version. Matplotlib UNSET is normalized by singleton identity; five NumPy ndarray C descriptors bind exact reviewed unavailable/available signature variants."
   },
-  "population_digest": "a841381e29f4c7738011b2fe7ac1e75c636b4821a0f62908814c45a5e160a9aa",
+  "population_digest": "f6bf96310dddc2d19a231a4b7160f49cd7c6213080c43513da0ce6db4acaecb3",
   "public_roots": [
     {
       "counterpart_class": "gwpy.types.array.Array",

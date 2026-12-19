@@ -55,9 +55,40 @@ def to_obspy_trace(ts, stats_extra=None, dtype=None):
     return _ts_to_obspy_trace(ts, stats_extra, dtype)
 
 
-def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id"):
+def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id", gap_policy=None):
     data = tr.data
     stats = tr.stats
+
+    if gap_policy is not None and (
+        not isinstance(gap_policy, str) or gap_policy != "nan"
+    ):
+        raise ValueError("gap_policy must be None or 'nan'")
+    if gap_policy == "nan" and np.ma.isMaskedArray(data):
+        mask = np.ma.getmaskarray(data)
+        if mask.any():
+            source = np.ma.getdata(data)
+            kind = source.dtype.kind
+            if kind in "iu":
+                limit = 2**53
+                if kind == "i":
+                    possibly_inexact = (source > limit) | (source < -limit)
+                else:
+                    possibly_inexact = source > limit
+                candidates = source[(~mask) & possibly_inexact]
+                for sample in candidates:
+                    integer = int(sample)
+                    if integer != float(integer):
+                        raise ValueError(
+                            "valid masked-integer samples must be exactly "
+                            "representable as float64 when gap_policy='nan'"
+                        )
+                dtype = np.dtype(np.float64)
+            elif kind in "fc":
+                dtype = source.dtype
+            else:
+                dtype = np.result_type(source.dtype, np.float64)
+
+            data = np.asarray(np.ma.filled(np.ma.asarray(data).astype(dtype), np.nan))
 
     t0 = datetime_utc_to_gps(stats.starttime.datetime)
     dt = 1.0 / stats.sampling_rate
@@ -67,10 +98,10 @@ def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id"):
     return cls(data, t0=t0, dt=dt, unit=unit, name=name)
 
 
-def from_obspy_trace(cls, tr, unit=None, name_policy="id"):
+def from_obspy_trace(cls, tr, unit=None, name_policy="id", gap_policy=None):
     """Legacy alias."""
     require_optional("obspy")
-    return _from_obspy_trace_to_ts(cls, tr, unit, name_policy)
+    return _from_obspy_trace_to_ts(cls, tr, unit, name_policy, gap_policy)
 
 
 def _stream_to_tsdict(cls, st, unit=None, name_policy="id"):

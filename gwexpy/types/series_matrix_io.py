@@ -451,18 +451,22 @@ class SeriesMatrixIOMixin:
         if format is None and _ext in [".h5", ".hdf5", ".hdf"]:
             format = "hdf5"
 
-        # CSV/Parquet are *wide value exports* (see ``to_pandas``/``write``);
-        # they do not store row/col keys, per-element metadata, units or attrs.
-        # Reading one back rebuilds a matrix with synthetic keys and no
-        # metadata -- warn so this lossy import is not mistaken for a roundtrip.
-        if (format in {"csv", "parquet"}) or (
-            format is None and _ext in {".csv", ".parquet", ".pq"}
-        ):
+        # These warnings describe the matrix writer's wide value exports.
+        # Parquet availability depends on a reader being registered for this
+        # matrix class.
+        if format == "csv" or (format is None and _ext == ".csv"):
             warnings.warn(
                 "Reading a matrix from CSV/Parquet is a value import only: "
                 "row/column keys, per-element metadata, units and attrs are "
                 "NOT preserved (synthetic keys are generated). Use HDF5, "
                 "NetCDF4 or Zarr for a metadata-preserving round-trip.",
+                UserWarning,
+                stacklevel=2,
+            )
+        elif format == "parquet" or (format is None and _ext in {".parquet", ".pq"}):
+            warnings.warn(
+                "Matrix Parquet files written by this class are wide value exports. "
+                "Reading them requires a reader registered for this matrix class.",
                 UserWarning,
                 stacklevel=2,
             )

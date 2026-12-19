@@ -14,12 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10002
 #: 3f63a132e365469796a10be83ecb5077
 msgid "Calibration Transfer Function and Physical Units Contract"
 msgstr "校正伝達関数と物理単位契約"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10004
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10004
 #: 370eabf540fb4e798ae60203df63cbc4
 msgid ""
 "This tutorial demonstrates rigorous application of frequency-dependent "
@@ -31,12 +31,12 @@ msgstr ""
 "を厳密に適用し、生のデジタルカウントを物理変位メートル $[\\mathrm{m}]$ および差動アームひずみ $[1 / "
 "\\sqrt{\\mathrm{Hz}}]$ へ変換する手法を実証します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10006
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10006
 #: 46b0fc26b3b846c4af612594e6f5e4d8
 msgid "Scientific and Computational Objectives"
 msgstr "科学的および計算上の目標"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10007
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10007
 #: 668e8121efcd40f28cbb80ae3246c47a
 msgid ""
 "**Physical I/O Contract**: Define frequency response $C(f)$ [count / m] and "
@@ -46,7 +46,7 @@ msgstr ""
 "**物理入出力規約**: 周波数応答 $C(f)$ [count / m] を定義し、逆校正 $X(f) = Y(f) / C(f)$ "
 "を適用して物理変位を復元します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10008
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10008
 #: 413492c767d9465186e893377fb0dbe3
 #, python-brace-format
 msgid ""
@@ -57,7 +57,7 @@ msgstr ""
 "**高調波トーン信号の復元**: 3つの離散校正ライン（40 Hz, 80 Hz, 160 Hz）を注入し、振幅復元誤差 $<2\\%$ および位相整合性"
 " $<10^{-6}$ rad を確認します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10009
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10009
 #: 91672f2990864e3396a09f4c954a82d0
 msgid ""
 "**ASD & PSD Dimensional Consistency**: Verify that displacement ASD has unit "
@@ -69,7 +69,7 @@ msgstr ""
 "の単位が $[\\mathrm{m}^2 / \\mathrm{Hz}]$ であることを検証し、アームひずみ感度 $h(f) = X(f) / L$（$L"
 " = 3000\\,\\mathrm{m}$）を算出します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:10010
+#: ../../how-to/calibration/calibration_units_contract.ipynb:10010
 #: 3c2fc6d2869244669b2e7b8a7423650b
 msgid ""
 "**Defensive Validation**: Catch wrong-direction conversions via Astropy "
@@ -79,17 +79,17 @@ msgstr ""
 "**防御的検証**: Astropy の `UnitConversionError` "
 "による逆方向変換の検出、周波数グリッド不一致の検出、およびDC特異点（ゼロ応答）の安全な除外を実証します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:20002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:20002
 #: 7b9269a152884d3884a3c901188cc5c8
 msgid "Environment Setup"
 msgstr "環境のセットアップ"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:40002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:40002
 #: cee0b160b89f476894e4d7ab8ef9d433
 msgid "1. Physical Signal and Calibration Model"
 msgstr "1. 物理信号と校正モデル"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:40004
+#: ../../how-to/calibration/calibration_units_contract.ipynb:40004
 #: 62f9734a3894406b80ca9dc24cc7c55b
 msgid ""
 "We simulate a physical displacement signal $x_{\\mathrm{phys}}(t)$ [m] "
@@ -97,7 +97,7 @@ msgid ""
 "background displacement noise."
 msgstr "3本の校正用正弦波注入ラインと広帯域背景変位ノイズを含む物理変位信号 $x_{\\mathrm{phys}}(t)$ [m] をシミュレーションします。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:40006
+#: ../../how-to/calibration/calibration_units_contract.ipynb:40006
 #: 06f2335e5f7e4b2c9edd17fe419a65ce
 #, python-brace-format
 msgid ""
@@ -110,12 +110,12 @@ msgstr ""
 "300\\,\\mathrm{Hz}$、零点 $f_z = 30\\,\\mathrm{Hz}$、および固定パイプライン遅延 $\\tau = 4 / "
 "f_s\\,\\mathrm{s}$ を持つ周波数依存の伝達関数 $C(f)$ [count / m] を導入します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:60002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:60002
 #: 05073c4de2b343b8bc2be74f667a26d9
 msgid "2. Calibration Recovery and Harmonic Line Verification"
 msgstr "2. 校正復元と調和線の検証"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:60004
+#: ../../how-to/calibration/calibration_units_contract.ipynb:60004
 #: 817e6ccc96a44bcba22b473c30e79cbc
 msgid ""
 "To calibrate from raw counts $Y(f)$ back to displacement $X(f)$, we divide by"
@@ -127,50 +127,61 @@ msgstr ""
 "\\frac{Y(f)}{C(f)}$$ 次元の整合性より次が成り立ちます： $$\\frac{\\mathrm{ct}}{\\mathrm{ct} / "
 "\\mathrm{m}} = \\mathrm{m}$$"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:60009
+#: ../../how-to/calibration/calibration_units_contract.ipynb:60009
 #: 1c2565d222ff42fcbf3cc8c263fc9a21
 msgid "We verify amplitude and phase recovery at the three injected line frequencies."
 msgstr "注入された3つのライン周波数において、振幅および位相の復元精度を検証します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:80002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:60010
+msgid "The recovered amplitudes closely track the injected values in meters, and the absolute phase errors are at the numerical floor (including zero when the computed value is zero). In this deterministic synthetic case, the forward and inverse calculations use the same modeled complex response, so this agreement checks recovery at the three bin-centred tones. It does not establish calibration accuracy for real measurements, response between these tones, or behavior when the response model is wrong."
+msgstr "回収された振幅はメートル単位で注入値に近く、絶対位相誤差は数値計算の限界に達しています（計算値がゼロの場合もゼロのまま表示します）。この決定論的な合成例では、順方向と逆方向の計算に同じ複素応答モデルを使うため、この一致はビン中心に置いた3つのトーンでの復元を確認するものです。実測の校正精度、これらのトーン間の応答、または応答モデルが誤っている場合の挙動を示すものではありません。"
+
+#: ../../how-to/calibration/calibration_units_contract.ipynb:80002
 #: cf491aeda5c140f696b5d400984e5c15
 msgid "3. Defensive Unit & Grid Consistency Guards"
 msgstr "3. 防御的単位・グリッド整合性ガード"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:80004
+#: ../../how-to/calibration/calibration_units_contract.ipynb:80004
 #: ccf5c39f04a74cde86fef74b61b36ee9
 msgid "We verify essential safety checks:"
 msgstr "以下の必須の安全性チェックを検証します："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:80005
+#: ../../how-to/calibration/calibration_units_contract.ipynb:80005
 #: 091df2c72cee46df81303a8dcace5c13
 msgid ""
-"**Wrong-direction guard**: Multiplying $Y \\cdot C$ or attempting "
-"`raw_counts.to(u.m)` without calibration must raise `UnitConversionError`."
+"**Wrong-direction guard**: The code checks `ts_counts.to(u.m)` and the unit "
+"product `u.ct * (u.ct / u.m)` for compatibility with meters; both "
+"conversions raise `UnitConversionError`."
 msgstr ""
-"**逆方向変換ガード**: $Y \\cdot C$ の乗算や校正なしの `raw_counts.to(u.m)` は "
-"`UnitConversionError` を発生させる必要があります。"
+"**逆方向変換ガード**: `ts_counts.to(u.m)` と単位積 `u.ct * (u.ct / u.m)` がメートルと "
+"整合するかを調べます。どちらの変換でも `UnitConversionError` が発生します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:80006
+#: ../../how-to/calibration/calibration_units_contract.ipynb:80006
 #: 0708824ee63347f3b332a92e41f1078c
 msgid ""
-"**Frequency grid mismatch guard**: Incompatible frequency vectors (different "
-"$\\Delta f$ or lengths) must be detected before division."
-msgstr "**周波数グリッド不一致ガード**: 互換性のない周波数ベクトル（異なる $\\Delta f$ や長さ）は除算前に検出される必要があります。"
+"**Frequency grid mismatch guard**: The helper is a standalone negative check "
+"on a same-length wrong-grid response. It requires exactly equal lengths and "
+"compares $\\Delta f$ and $f_0$ with `np.isclose`, using `rtol=1e-6` and "
+"NumPy's default absolute tolerance. Only the spacing-mismatch branch is "
+"exercised here; it raises `ValueError` without dividing by the wrong-grid "
+"response."
+msgstr "**周波数グリッド不一致ガード**: ヘルパーは同じ長さの誤ったグリッド応答に対する独立した負例チェックです。長さの完全一致を要求し、$\\Delta f$ と $f_0$ を `np.isclose`（`rtol=1e-6`、NumPy の既定絶対許容誤差）で比較します。この例では周波数間隔の不一致分岐だけを実行し、`ValueError` を発生させて、その応答を除算せずに拒否します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:80007
+#: ../../how-to/calibration/calibration_units_contract.ipynb:80007
 #: f6155cd2ba7047bca3c14370cd472404
 msgid ""
-"**Zero-response DC singularity guard**: Zero response at DC or nodes must be "
-"safely masked and excluded without artificial small values."
-msgstr "**ゼロ応答DC特異点ガード**: DCやノードでのゼロ応答は、人工的な微小値に置き換えることなく安全にマスク・除外される必要があります。"
+"**Zero-response DC singularity guard**: Bins are retained only when "
+"$|C| > 10^{-6} \\times$ gain. Here $10^{-6} \\times$ gain $= "
+"10^3\\,\\mathrm{ct/m}$; bins at or below this threshold are excluded "
+"without substitution. This example sets DC to zero."
+msgstr "**ゼロ応答DC特異点ガード**: $|C| > 10^{-6} \\times$ gain のビンだけを保持します。ここでは $10^{-6} \\times$ gain $= 10^3\\,\\mathrm{ct/m}$ です。しきい値以下のビンは代替値で置き換えず除外します。この例ではDCをゼロに設定します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:100002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:100002
 #: c532d41417cd4048bebb166adb95b634
 msgid "4. Spectral Densities (ASD, PSD) and Strain Sensitivity"
 msgstr "4. スペクトル密度（ASD, PSD）とひずみ感度"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:100004
+#: ../../how-to/calibration/calibration_units_contract.ipynb:100004
 #: 1daf38f9a40540c0b0bde4513478118c
 msgid ""
 "We compute the Amplitude Spectral Density (ASD) and Power Spectral Density "
@@ -189,29 +200,29 @@ msgstr ""
 "\\mathrm{Hz}]$$\n"
 "$$h(f) = \\frac{A_x(f)}{L} \\quad [1 / \\sqrt{\\mathrm{Hz}}]$$"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:120002
+#: ../../how-to/calibration/calibration_units_contract.ipynb:120002
 #: c6eb02f2007a468582f0452950a742c0
 msgid "5. Visual Diagnostics and Artifact Generation"
 msgstr "5. 診断可視化と成果物生成"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:120004
+#: ../../how-to/calibration/calibration_units_contract.ipynb:120004
 #: 8b82ac0f249640a19508d53ac8c8663e
 msgid "We generate three required diagnostic figures and display them inline:"
 msgstr "3つの必須診断図面を生成し、インライン表示します："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:120005
+#: ../../how-to/calibration/calibration_units_contract.ipynb:120005
 #: e6cf7cf9fce04506a6d5baaba2ee5d4b
 msgid "`calibration_response.png`: Bode magnitude and phase response of $C(f)$."
 msgstr "`calibration_response.png`: $C(f)$ のボード振幅・位相応答。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:120006
+#: ../../how-to/calibration/calibration_units_contract.ipynb:120006
 #: 8deba65fa6694573b0142d27464b32f6
 msgid ""
 "`spectrum_calibration.png`: Complex spectrum recovery showing raw counts vs "
 "calibrated displacement."
 msgstr "`spectrum_calibration.png`: 生カウントと校正済み変位を示す複素スペクトル復元。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/calibration/calibration_units_contract.ipynb:120007
+#: ../../how-to/calibration/calibration_units_contract.ipynb:120007
 #: 7718f30b1349484081696f2fe62e2ea9
 msgid ""
 "`asd_psd_comparison.png`: Calibrated displacement ASD and corresponding "
@@ -221,3 +232,29 @@ msgstr "`asd_psd_comparison.png`: 校正済み変位 ASD および対応する�
 
 msgid "The physical panel shows the injected displacement, while the counts panel shows the response after frequency-dependent gain and phase shifts from the calibration model, including its modeled delay. Because the tones receive different gain and phase shifts, the composite waveforms need not match."
 msgstr "物理変位のパネルは注入された変位を示し、カウントのパネルは校正モデルによる周波数依存のゲインと位相の変化（モデル化された遅延を含む）を受けた応答を示します。各トーンが異なるゲインと位相の変化を受けるため、合成波形は一致するとは限りません。"
+
+msgid ""
+"**Interpretation.** The plot shows the first five positions from each "
+"equal-length grid. At bin 4, the data grid is 0.2500 Hz and the response "
+"grid is 0.2625 Hz (difference 0.0125 Hz). The main calibration division "
+"occurs earlier in the notebook; the helper then runs separately on the "
+"intentionally wrong-grid response. It requires exact lengths and compares "
+"$\\Delta f$ and $f_0$ using `np.isclose`, `rtol=1e-6`, and NumPy's "
+"default absolute tolerance. Only the spacing-mismatch branch is exercised; "
+"it raises `ValueError` without dividing by that response. The wrong-direction "
+"guard tests `ts_counts.to(u.m)` and whether the unit product `u.ct * (u.ct / "
+"u.m)` converts to meters; it performs no sample-array multiplication. For "
+"zero-response handling, this example sets only DC to zero and retains bins "
+"only when $|C| > 10^{-6} \\times$ gain. Here $10^{-6} \\times$ gain "
+"$= 10^3\\,\\mathrm{ct/m}$, so bins at or below that threshold are "
+"excluded; DC remains `NaN` and the plotted neighboring bins remain "
+"retained. The plot uses actual linear Hz coordinates."
+msgstr ""
+"**解釈。** 図は同じ長さの各グリッドの先頭5点を示します。ビン4では、データ側が 0.2500 Hz、応答側が "
+"0.2625 Hz（差は 0.0125 Hz）です。主たる校正除算はノートブックの前段で行い、その後、ヘルパーを意図的に誤った "
+"グリッド応答に対する独立した負例チェックとして実行します。ヘルパーは長さの完全一致を要求し、$\\Delta f$ と $f_0$ を "
+"`np.isclose`、`rtol=1e-6`、および NumPy の既定絶対許容誤差で比較します。この例では周波数間隔の不一致分岐だけを実行し、"
+"`ValueError` を発生させて、その応答を除算せずに拒否します。逆方向ガードは `ts_counts.to(u.m)` と、単位積 "
+"`u.ct * (u.ct / u.m)` がメートルへ変換できるかを調べます。サンプル配列の乗算は行いません。ゼロ応答の例では DC だけをゼロにし、"
+"$|C| > 10^{-6} \\times$ gain のビンだけを保持します。ここでは $10^{-6} \\times$ gain $= 10^3\\,\\mathrm{ct/m}$ "
+"なので、しきい値以下のビンを除外します。DC は `NaN` のまま、図に示す隣接ビンは保持されます。図は実際の線形 Hz 座標を使います。"

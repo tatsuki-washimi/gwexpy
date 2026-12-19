@@ -1,0 +1,181 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C)
+# This file is distributed under the same license as the GWexpy package.
+# GWexpy Developers, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 11:25+0900\n"
+"PO-Revision-Date: 2026-12-18 11:25+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:10002
+#: 6b3cfeca8e954d5890ff0062b47d7fb0
+msgid "FFT Grid Spacing and Observation Duration"
+msgstr "FFT グリッド間隔と観測時間"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:10004
+#: ba89260ce3eb441caa9f4e6886a10126
+msgid ""
+"**Goal:** Separate the frequency coordinates evaluated by an FFT from the "
+"samples actually observed. We compare the same two-tone voltage record in "
+"three forms: a 256-sample record with its native FFT grid, those same 256 "
+"samples transformed with `nfft=1024`, and a 1024-sample record that contains "
+"three additional seconds of measured data."
+msgstr "**目的:** FFT が評価する周波数座標と実際に観測したサンプルを区別します。3通りの方法で同じ2トーン電圧記録を比較します。自然な FFT グリッドを使う256サンプル記録、`nfft=1024` で変換する同じ256サンプル、さらに3秒分の実測データを含む1024サンプル記録です。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:10006
+#: e6b2d3d7017e4175b4e5138b81747180
+msgid ""
+"The deterministic fixture contains two zero-phase, real cosines with 1 V "
+"peak amplitude at 30.0 Hz and 30.5 Hz. They are evaluated at $t_n=n/f_s$ "
+"with $f_s=256$ Hz and added together. The short record is exactly the first "
+"256 samples of the 1024-sample record. All records use a rectangular "
+"observation with no detrending or taper."
+msgstr "この決定論的な例では、30.0 Hz と30.5 Hzに、それぞれピーク振幅1 V、位相0の実数余弦波を使い、加算します。サンプル時刻は $t_n=n/f_s$、サンプリング周波数は $f_s=256$ Hz です。短い記録は長い記録の最初の256サンプルと完全に一致します。全記録で矩形窓を使い、トレンド除去やテーパーは適用しません。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:10008
+#: b2b55cb6984546c2a08f68aad24f1f31
+msgid ""
+"The FFT coordinate spacing is $\\Delta f=f_s/n_{\\rm fft}$. Increasing "
+"`nfft` samples the finite-record transform at more frequency coordinates. In "
+"the padded case, it does not add measured values. The long record uses the "
+"same `nfft=1024` grid while also adding three seconds of observations."
+msgstr "FFT の周波数座標間隔は $\\Delta f=f_s/n_{\\rm fft}$ です。`nfft` を増やすと、有限長記録の変換値を評価する周波数座標が増えます。パディングした例の観測サンプル数は変わりません。長い記録も同じ `nfft=1024` のグリッドを使い、さらに3秒分の実測サンプルを加えます。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:10010
+#: 80dab89152f14c5380d95f79aed4f508
+msgid ""
+"This noise-free finite-record example is specific to its tones, phase, "
+"rectangular observation, record lengths, and frequency grids. Its peak "
+"pattern is not a general resolution guarantee or detection threshold."
+msgstr "雑音のないこの有限長記録の結果は、使用したトーン、位相、矩形窓、記録長、周波数グリッドに固有です。このピークの並びから一般的な周波数分解能の保証や検出しきい値を導くことはできません。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:20002
+#: 99df3ccb5a004f498d395e8d3a5a6545
+msgid "Build the shared short and long observations"
+msgstr "短い観測記録と長い観測記録"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:20004
+#: e5a14253b5264313be59baac533c0730
+msgid ""
+"The 1 s short record has $N_{\\rm obs}=256$ measured samples, so its native "
+"grid spacing is 1 Hz. The 4 s long record has 1024 measured samples and uses "
+"a 0.25 Hz grid. We keep the cosine phases at zero and use the same time "
+"origin for both records, making the short array an exact prefix of the long "
+"array."
+msgstr "1秒の短い記録には観測サンプルが256個あり、自然なグリッド間隔は1 Hzです。4秒の長い記録には観測サンプルが1024個あり、グリッド間隔は0.25 Hzです。余弦波の位相を0にそろえ、両方で同じ時刻原点を使うため、短い配列は長い配列の先頭と完全に一致します。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:40002
+#: 3447209163be42a9930829e277944446
+msgid "See which values are observed and which are padding"
+msgstr "観測サンプルとゼロパディング"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:40004
+#: 1f038877c3f04805a4fced51dc73c44f
+msgid ""
+"The upper panel marks the short record's measured samples over its first 0.2 "
+"s. The lower panel shows all 256 measured samples in the 1 s observation, "
+"followed by the artificial zero extension implied by an FFT length of 1024. "
+"The shaded region is not part of the measured record."
+msgstr "**図1の見方。** 上段は短い記録の最初の0.2秒にある実測サンプルを示します。下段は1秒間の観測に含まれる256サンプルと、それに続く FFT 長1024による人工的なゼロ拡張を示します。網掛け部分は実測記録に含まれません。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:60002
+#: 2f5a15c09606429bbe51a4cc8b8672e9
+msgid "Compare the public FFT with a direct finite sum"
+msgstr "公開 FFT と有限長の直接和"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:60004
+#: 370ea01b6af249fcbef7789e578aa0e2
+msgid ""
+"The public `TimeSeries.fft()` default is `mode=\"gwpy\"`; on this checkout "
+"it delegates to the installed GWpy `TimeSeries.fft`. That implementation "
+"calls `rfft(x, n=nfft) / nfft` and doubles the non-DC one-sided bins. Thus "
+"`nfft` both sets the grid and the raw denominator. For 256 observed samples "
+"transformed with `nfft=1024`, multiply the raw complex bins by $n_{\\rm fft}/"
+"N_{\\rm obs}=4$ to put them on the common $2/N_{\\rm obs}$ interior-bin "
+"amplitude scale used below. This scale correction changes no samples and "
+"adds no observations."
+msgstr "公開 `TimeSeries.fft()` のデフォルトは `mode=\"gwpy\"` です。このチェックアウトでは、インストール済み GWpy の `TimeSeries.fft` に処理を委譲します。実装は `rfft(x, n=nfft) / nfft` を計算し、DC 以外の片側ビンを2倍します。そのため `nfft` は周波数グリッドと生の分母の両方を決めます。観測サンプルが256個の信号を `nfft=1024` で変換するとき、生の複素ビンに $n_{\\rm fft}/N_{\\rm obs}=4$ を掛けると、共通の内部ビン振幅 $2/N_{\\rm obs}$ にそろいます。このスケール補正によってサンプルは増えません。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:60006
+#: 81f38f7c882746b48d1fead9df767574
+msgid ""
+"For each plotted interior frequency, the independent finite sum uses only "
+"the measured record:"
+msgstr "プロットする各内部周波数では、独立した有限和が観測サンプルだけを評価します。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:60008
+#: 7b3c75064d8f450b87a5d5d5bdfa439b
+msgid ""
+"\\tilde X_{\\rm obs}(f_k)=\\frac{2}{N_{\\rm obs}}\\sum_{n=0}^{N_{\\rm obs}-1}"
+"x_n e^{-2\\pi i f_k n/f_s},\\qquad A_{\\rm obs}(f_k)=|\\tilde X_{\\rm obs}"
+"(f_k)|."
+msgstr "\\tilde X_{\\rm obs}(f_k)=\\frac{2}{N_{\\rm obs}}\\sum_{n=0}^{N_{\\rm obs}-1}x_n e^{-2\\pi i f_k n/f_s},\\qquad A_{\\rm obs}(f_k)=|\\tilde X_{\\rm obs}(f_k)|."
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:60010
+#: d0dd466145784a79ad682d0fafe5778c
+msgid ""
+"The code checks the complex values on each FFT grid, exact grid "
+"intersections, and strict local maxima in the stated 30.0–30.5 Hz search "
+"band. A strict maximum must exceed both immediately adjacent grid samples; "
+"no peak fit or interpolation is used."
+msgstr "コードは各 FFT グリッド上の複素値、グリッドの交点、指定した30.0–30.5 Hzの検索帯域における厳密な局所最大を確認します。厳密な最大は直前と直後の評価サンプルを両方とも上回る値です。ピークフィットや補間は行いません。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:80002
+#: f785ee06c1614b97bf06c699ef70a5f7
+msgid ""
+"**Reading Figure 2.** Every unconnected marker is an actual FFT coordinate "
+"from the 29.0–31.5 Hz band printed above; no curve is drawn between bins. "
+"Stars mark strict local maxima found by comparing neighboring evaluated "
+"samples. The two `nfft=1024` records share the same 0.25 Hz grid, while "
+"their values differ because the long record contains three additional "
+"seconds of measured data. The padded short result is scaled to the same $2/"
+"N_{\\rm obs}$ convention before plotting; its raw default FFT magnitude is "
+"also printed so the denominator change remains visible."
+msgstr "**図2の見方。** すべての未接続マーカーは、上に列挙した29.0–31.5 Hz帯の実際の FFT 座標です。ビン間を結ぶ線は描いていません。星印は近傍の評価サンプルと比べて選んだ厳密な局所最大を示します。`nfft=1024` の2記録は0.25 Hzの同じグリッドを使いますが、長い記録にはさらに3秒分の実測データがあるため、スペクトル値は異なります。パディングした短い記録の表示値は同じ $2/N_{\\rm obs}$ 規約にそろえています。分母が変わることを示すため、デフォルト FFT の生の振幅も出力します。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:100002
+#: 2541103fda344d7aa17703941d92454c
+msgid "Scope and related workflows"
+msgstr "適用範囲と関連ワークフロー"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:100004
+#: 95de9faa6deb4325a42028fa855ab6eb
+msgid ""
+"The grid-spacing comparison shows how this finite two-tone fixture changes "
+"when `nfft` is increased or the observation is extended. The 0.25 Hz grid "
+"alone does not guarantee separation of arbitrary tones: observed duration, "
+"phase, window, frequencies, and grid all affect the finite-record values. "
+"This case makes no detection-threshold, DC, or Nyquist claim, and these "
+"amplitude values are not an ASD or PSD."
+msgstr "グリッド間隔の比較では、この有限長2トーン例が `nfft` を大きくした場合と観測時間を延ばした場合にどう変わるかを示します。0.25 Hzのグリッドだけで任意のトーンを分離できるとは限りません。有限長のスペクトル値には観測時間、位相、窓、周波数、グリッドが影響します。この例から検出しきい値、DC、ナイキスト周波数に関する主張は行いません。振幅値は ASD や PSD ではありません。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:100006
+#: f811cf29e02f42398e1d5d85dd85a634
+msgid ""
+"For a single off-bin tone and window coherent-gain comparison, see [FFT tone "
+"scalloping](case_fft_tone_scalloping.ipynb). For a separate physical "
+"resonance workflow, see the [resonance discovery tutorial](../spectral/"
+"resonance_discovery_q.ipynb)."
+msgstr "単一のオフビントーンと窓のコヒーレントゲイン補正については、[FFT トーンのスキャロッピング](case_fft_tone_scalloping.ipynb)を参照してください。別の共振解析手順は、[共振探索チュートリアル](../spectral/resonance_discovery_q.ipynb)で扱います。"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:100008
+#: ff1e0c3191ee4c8081cb71f2b119058b
+msgid "**Related API:** [Time Series API](../../reference/api/timeseries)"
+msgstr "**関連 API:** [Time Series API](../../reference/api/timeseries)"
+
+#: ../../how-to/case-studies/case_fft_zero_padding_observation_span.ipynb:100009
+#: c61c3e8d6d7e4f689f30b133694b6778
+msgid ""
+"**Related theory:** [Fourier Transform and Spectral Conventions](../../"
+"explanation/spectral_conventions.md)"
+msgstr "**関連理論:** [フーリエ変換とスペクトル規約](../../explanation/spectral_conventions.md)"

@@ -190,12 +190,12 @@ def compute_gauch(
     n_monte_carlo : int, default=1000
         Number of Monte Carlo trials for background distribution.
     rng : numpy.random.Generator, optional
-        Generator for the null distributions. See
-        `_get_lilliefors_null_distribution` for the reproducibility
-        contract; takes priority over `seed` when both are given.
+        Generator for the null distributions; takes priority over `seed` when
+        both are given and bypasses the simulated-null caches.
     seed : int, optional
-        Seed for the null distributions' Generators, used only when `rng`
-        is not given.
+        Seed for the null distributions; used only when `rng` is absent and
+        bypasses those caches. Without either, misses draw from NumPy's legacy
+        global RNG (prior draws matter); hits reuse the null without draws.
 
     Returns
     -------

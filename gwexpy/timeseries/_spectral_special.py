@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 from astropy import units as u
+from gwpy.time import LIGOTimeGPS
 
 from gwexpy.interop._optional import require_optional
 from gwexpy.interop._registry import ConverterRegistry
@@ -14,7 +15,7 @@ from gwexpy.time._reference import inherits_time_reference
 from ._typing import TimeSeriesAttrs
 
 if TYPE_CHECKING:
-    pass
+    from .timeseries import TimeSeries
 
 
 # ---------------------------------------------------------------------------
@@ -725,9 +726,15 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
         else:
             out_unit = self.unit
 
+        # Preserve the source's nanosecond GPS authority.  Passing
+        # ``self.epoch`` through Astropy here converts it to a floating GPS
+        # value before GWpy stores the result, which can floor integer epochs
+        # and discard sub-microsecond precision.
+        epoch_ns = cast("TimeSeries", self).t0_gps_ns
+        epoch = LIGOTimeGPS(*divmod(epoch_ns, 1_000_000_000))
         fs = FrequencySeries(
             out_data,
-            epoch=self.epoch,
+            epoch=epoch,
             unit=out_unit,
             name=f"{self.name}_laplace" if self.name else "laplace",
             channel=self.channel,

@@ -106,6 +106,12 @@ msgid ""
 msgstr "{doc}`伝達関数測定: 推定・コヒーレンス・フィッティング <case_transfer_function>`"
 
 #: ../docs_redesign/how-to/case-studies/index.md:49
+#: b892a779837e47a0bc364cae87d4aa0b
+#, python-brace-format
+msgid "{doc}`Segment averaging and magnitude-squared coherence <case_coherence_segment_averaging>`"
+msgstr "{doc}`セグメント平均化と二乗振幅コヒーレンス <case_coherence_segment_averaging>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md:49
 #: 67c9f91f2d464721ab79e4413272ffba
 #, python-brace-format
 msgid ""
@@ -220,6 +226,29 @@ msgstr "{doc}`信号抽出: 有色ノイズからの微弱信号復元 <case_sig
 msgid "IV. Noise hunting and detector diagnostics"
 msgstr "IV. ノイズ探索と検出器診断"
 
+#: ../docs_redesign/how-to/case-studies/index.md:75
+#: 3d1e56ca324f401eb074f36af6d74442
+#, python-brace-format
+msgid ""
+"{doc}`FFT tone scalloping: amplitude loss between FFT bins "
+"<case_fft_tone_scalloping>`"
+msgstr "{doc}`FFT トーンのスキャロッピング: FFT ビン間の振幅低下 <case_fft_tone_scalloping>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md
+#, python-brace-format
+msgid "{doc}`One-sided PSD endpoint weights: even Nyquist and odd highest interior bin <case_psd_onesided_endpoints>`"
+msgstr "{doc}`片側 PSD の端点重み: 偶数長のナイキストと奇数長の最高内部ビン <case_psd_onesided_endpoints>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md
+msgid "Compare the DC and final positive-frequency bin weights for exact even- and odd-length records."
+msgstr "偶数長と奇数長の有限記録について、DC ビンと最高周波数ビンの重みを比較します。"
+
+#: ../docs_redesign/how-to/case-studies/index.md:77
+#: adac886063dc4e2db25e472122296393
+#, python-brace-format
+msgid "{doc}`FFT Grid Spacing and Observation Duration <case_fft_zero_padding_observation_span>`"
+msgstr "{doc}`FFT グリッド間隔と観測時間 <case_fft_zero_padding_observation_span>`"
+
 #: ../docs_redesign/how-to/case-studies/index.md:71
 #: 154f88da4426405190310ebe7cfdd1b7
 #, python-brace-format
@@ -236,11 +265,25 @@ msgid ""
 "<case_lockin_detection>`"
 msgstr "{doc}`ロックイン検出: 微弱な AM/PM 構造の復元 <case_lockin_detection>`"
 
+#: ../docs_redesign/how-to/case-studies/index.md:83
+#: 7412eeb119164564a5c8dc14a61b51bc
+#, python-brace-format
+msgid "{doc}`Causal vs. forward-backward filtering: magnitude and phase <case_causal_vs_forward_backward_filter>`"
+msgstr "{doc}`因果フィルタと前後方向フィルタ: 振幅と位相の比較 <case_causal_vs_forward_backward_filter>`"
+
 #: ../docs_redesign/how-to/case-studies/index.md:73
 #: 6c32a5c305a946cd898cdcab076605b9
 #, python-brace-format
 msgid "{doc}`Wiener filtering: coherent noise subtraction <case_wiener_filter>`"
 msgstr "{doc}`ウィーナーフィルタ: コヒーレントノイズの差し引き <case_wiener_filter>`"
+
+msgid "{doc}`Witness signal leakage: injection bias from noise subtraction <case_witness_signal_leakage>`"
+msgstr "{doc}`ウィットネスへの信号漏れ: ノイズ差し引きによる注入信号の偏り <case_witness_signal_leakage>`"
+#: ../docs_redesign/how-to/case-studies/index.md:77
+#, python-brace-format
+msgid "{doc}`Resampling alias control: protect an in-band line from out-of-band tones <case_resampling_alias_control>`"
+msgstr "{doc}`リサンプリング時のエイリアス制御: 帯域外トーンから帯域内信号を保護する <case_resampling_alias_control>`"
+
 
 #: ../docs_redesign/how-to/case-studies/index.md:74
 #: d53c70ee65b5497781ac74678d39cae3
@@ -320,6 +363,11 @@ msgstr ""
 
 #: ../docs_redesign/how-to/case-studies/index.md:83
 #, python-brace-format
+msgid "{doc}`Infrasound array direction: fitting apparent slowness from relative delays <case_infrasound_array_direction>`"
+msgstr "{doc}`インフラサウンドアレイの到来方向: 相対遅延から見かけのスローネスを推定 <case_infrasound_array_direction>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md:83
+#, python-brace-format
 msgid ""
 "{doc}`Pump shaft orders: aligning spectral lines by shaft speed "
 "<case_pump_shaft_orders>`"
@@ -376,3 +424,36 @@ msgstr "{doc}`ジオフォン速度復元: 有限帯域で既知の2次応答を
 #, python-brace-format
 msgid "{doc}`Finite line-mass gravity: signed cancellation and the infinite-line limit <case_finite_line_mass_gravity>`"
 msgstr "{doc}`有限線質量の重力: 符号付き相殺と無限線極限 <case_finite_line_mass_gravity>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md:91
+#, python-brace-format
+msgid "{doc}`Triaxial ground motion: per-axis PSD changes under rotation, trace invariance <case_triaxial_ground_motion>`"
+msgstr "{doc}`三軸地面運動: 回転による軸別PSDの変化とトレースの不変性 <case_triaxial_ground_motion>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md
+#, python-brace-format
+msgid "{doc}`Window leakage: a weak on-bin tone beside a strong off-bin tone <case_window_leakage_weak_tone>`"
+msgstr "{doc}`窓漏れ: ビン外の強いトーンのそばにあるビン上の微弱トーン <case_window_leakage_weak_tone>`"
+#: ../docs_redesign/how-to/case-studies/index.md
+msgid "{doc}`Surface roughness scan: synthetic line-profile metrics <case_surface_roughness>`"
+msgstr "{doc}`表面粗さスキャン: 人工線プロファイルの指標 <case_surface_roughness>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md:49
+#, python-brace-format
+msgid "{doc}`Sampling-clock drift and coherence <case_sampling_clock_drift>`"
+msgstr "{doc}`サンプリングクロックのドリフトとコヒーレンス <case_sampling_clock_drift>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md
+#, python-brace-format
+msgid "{doc}`Sampling-window alias comparison: uniform and time-dithered schedules <case_sampling_window_alias>`"
+msgstr "{doc}`サンプリング窓と鏡像周波数エイリアス: 等間隔と時間ディザの比較 <case_sampling_window_alias>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md:91
+#, python-brace-format
+msgid "{doc}`Welch mean and median: one transient among nine segments <case_welch_mean_median_transient>`"
+msgstr "{doc}`Welch 法の平均と中央値: 9 セグメント中の一過性外れ <case_welch_mean_median_transient>`"
+
+#: ../docs_redesign/how-to/case-studies/index.md:51
+#, python-brace-format
+msgid "{doc}`CSD phase delay from a periodic multitone <case_csd_phase_delay>`"
+msgstr "{doc}`周期マルチトーンのクロススペクトル位相遅延 <case_csd_phase_delay>`"

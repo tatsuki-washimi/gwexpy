@@ -1,4 +1,5 @@
 import warnings
+from decimal import Decimal
 
 import numpy as np
 import pytest
@@ -379,6 +380,96 @@ def test_default_fft_route_inherits_time_reference(
         assert abs(float(fs.epoch.gps) - expected_epoch) <= 16 * np.spacing(
             expected_epoch or 1.0
         )
+
+
+@pytest.mark.parametrize(
+    "epoch_ns",
+    [
+        0,
+        100_000_000_000,
+        101_000_000_000,
+        100_125_000_000,
+        1_700_000_000_123_456_789,
+        1_234_567_890_123_456_789,
+    ],
+)
+def test_laplace_preserves_exact_source_epoch_and_transform(epoch_ns):
+    values = np.sin(np.arange(128) * 0.17) + 0.02 * np.arange(128)
+    kwargs = {"sigma": 0.1, "window": "hann", "detrend": True}
+    ts = TimeSeries(
+        values,
+        t0_ns=epoch_ns,
+        dt=0.01,
+        unit=u.V,
+        name="epoch_probe",
+        channel="H1:TEST",
+    )
+    reference = TimeSeries(
+        values,
+        t0_ns=0,
+        dt=0.01,
+        unit=u.V,
+        name="epoch_probe",
+        channel="H1:TEST",
+    )
+
+    default = ts.laplace(**kwargs)  # default-grid FFT route
+    explicit = ts.laplace(frequencies=default.frequencies, **kwargs)
+    reference_default = reference.laplace(**kwargs)
+    reference_explicit = reference.laplace(
+        frequencies=reference_default.frequencies, **kwargs
+    )
+
+    expected_stored_epoch = Decimal(epoch_ns).scaleb(-9)
+    assert default._epoch == explicit._epoch == expected_stored_epoch
+    assert default.time_reference == explicit.time_reference == "absolute"
+    assert np.array_equal(default.frequencies.value, explicit.frequencies.value)
+    assert np.array_equal(
+        default.frequencies.value, reference_default.frequencies.value
+    )
+    assert np.array_equal(
+        explicit.frequencies.value, reference_explicit.frequencies.value
+    )
+    for result, reference_result in (
+        (default, reference_default),
+        (explicit, reference_explicit),
+    ):
+        np.testing.assert_allclose(
+            result.value, reference_result.value, rtol=1e-12, atol=1e-12
+        )
+        assert result.unit == u.V * u.s
+        assert result.name == "epoch_probe_laplace"
+        assert str(result.channel) == "H1:TEST"
+        assert result.laplace_sigma == 0.1
+
+
+def test_laplace_preserves_shifted_relative_epoch():
+    values = np.sin(np.arange(128) * 0.17) + 0.02 * np.arange(128)
+    source = TimeSeries(
+        values,
+        t0=None,
+        dt=0.01,
+        unit=u.V,
+        name="relative_probe",
+        channel="L1:TEST",
+    )
+    ts = source[10:]
+    kwargs = {"sigma": 0.1, "window": "hann", "detrend": True}
+    assert ts.t0_gps_ns == 100_000_000
+
+    default = ts.laplace(**kwargs)
+    explicit = ts.laplace(frequencies=default.frequencies, **kwargs)
+    expected_stored_epoch = Decimal(ts.t0_gps_ns).scaleb(-9)
+
+    assert default.time_reference == explicit.time_reference == "relative"
+    assert default._epoch == explicit._epoch == expected_stored_epoch
+    assert np.array_equal(default.frequencies.value, explicit.frequencies.value)
+    np.testing.assert_allclose(default.value, explicit.value, rtol=1e-12, atol=1e-12)
+    for result in (default, explicit):
+        assert result.unit == u.V * u.s
+        assert result.name == "relative_probe_laplace"
+        assert str(result.channel) == "L1:TEST"
+        assert result.laplace_sigma == 0.1
 
 
 # ---------------------------------------------------------------------------

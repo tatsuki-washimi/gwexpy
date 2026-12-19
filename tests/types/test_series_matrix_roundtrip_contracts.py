@@ -395,3 +395,32 @@ def test_csv_matrix_read_warns_it_is_a_lossy_value_import(tmp_path, matrix_cls):
             matrix_cls.read(path)
         except Exception:
             pass
+
+
+@pytest.mark.parametrize(
+    ("suffix", "format_name"),
+    [(".parquet", None), (".pq", None), (".csv", "parquet")],
+)
+def test_parquet_matrix_read_warns_and_preserves_registry_dispatch(
+    tmp_path, monkeypatch, suffix, format_name
+):
+    """Parquet warning preserves inferred and explicit registry dispatch."""
+    from gwpy.io.registry import default_registry
+
+    path = tmp_path / f"matrix{suffix}"
+    sentinel = object()
+    calls = []
+
+    def fake_read(cls, source, format=None, **kwargs):
+        calls.append((cls, source, format))
+        return sentinel
+
+    monkeypatch.setattr(default_registry, "read", fake_read)
+    with pytest.warns(
+        UserWarning,
+        match=r"wide value exports\. Reading them requires a reader registered",
+    ):
+        result = SeriesMatrix.read(path, format=format_name)
+
+    assert result is sentinel
+    assert calls == [(SeriesMatrix, path, format_name)]
