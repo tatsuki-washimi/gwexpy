@@ -135,15 +135,20 @@ def _stream_to_tsdict(cls, st, unit=None, name_policy="id", gap_policy=None):
     return out
 
 
-def _stream_to_tslist(cls, st, unit=None, name_policy="id"):
+def _stream_to_tslist(cls, st, unit=None, name_policy="id", gap_policy=None):
     """Convert an Obspy Stream to a TimeSeriesList-like collection."""
     require_optional("obspy")
+    _validate_obspy_gap_policy(gap_policy)
     from gwexpy.interop._registry import ConverterRegistry
 
     TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
     out = cls()
     for tr in st:
-        out.append(_from_obspy_trace_to_ts(TimeSeries, tr, unit, name_policy))
+        out.append(
+            _from_obspy_trace_to_ts(
+                TimeSeries, tr, unit, name_policy, gap_policy=gap_policy
+            )
+        )
     return out
 
 
@@ -362,7 +367,13 @@ def to_obspy(data, **kwargs):
 
 
 def from_obspy(cls, data, **kwargs):
-    """Convert an Obspy object to a GWexpy object of type `cls`."""
+    """Convert an ObsPy object to a GWexpy object of type ``cls``.
+
+    For a ``Stream`` targeting ``TimeSeriesList``, ``gap_policy='nan'`` turns
+    masked samples into NaN, matching the opt-in available for
+    ``TimeSeriesDict`` targets. The option does not apply to Spectrogram
+    conversions.
+    """
     obspy = require_optional("obspy")
     from gwexpy.timeseries.collections import TimeSeriesDict
 
