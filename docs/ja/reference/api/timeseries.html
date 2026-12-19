@@ -567,7 +567,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/db3164ddefa9cbee3dbfa14c51958a46e2ebbcd7">db3164dd</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/33da629baeb28f73a5c5b58644a94c573ec540a8">33da629b</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -3215,12 +3215,14 @@ explicit value takes priority over a stored attribute.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tr</strong> (<em>obspy.Trace</em><em> or </em><em>obspy.Stream</em>) -- Input trace (or a Stream containing exactly one trace).</p></li>
 <li><p><strong>unit</strong> (<em>Unit</em><em>, </em><em>optional</em>) -- Physical unit.</p></li>
-<li><p><strong>name_policy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) -- How to derive name: 'id', 'station', etc.</p></li>
+<li><p><strong>name_policy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) -- <code class="docutils literal notranslate"><span class="pre">'id'</span></code> uses the full Trace.id; other values use
+<code class="docutils literal notranslate"><span class="pre">stats.channel</span></code>.</p></li>
 <li><p><strong>gap_policy</strong> (<em>{None</em><em>, </em><em>'nan'}</em><em>, </em><em>optional</em>) -- <code class="docutils literal notranslate"><span class="pre">None</span></code> preserves the legacy conversion. <code class="docutils literal notranslate"><span class="pre">'nan'</span></code> converts masked
 samples in a Trace or one-trace Stream to NaN. Masked integer data
 is promoted to float64 and rejected if any valid sample is not
-exactly representable. This option does not apply to dictionary,
-list, or spectrogram conversions.</p></li>
+exactly representable. For dictionary conversion, use
+<code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.from_obspy</span></code>, which accepts the same policy. This
+option does not apply to list or spectrogram conversions.</p></li>
 </ul>
 </dd>
 <dt class="field-even">戻り値の型<span class="colon">:</span></dt>
@@ -8200,10 +8202,25 @@ forecasting) to uncertainty-bearing forecast <code class="docutils literal notra
 
 <dl class="py method">
 <dt class="sig sig-object py">
-<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_obspy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'id'</span></span></em><span class="sig-paren">)</span></dt>
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_obspy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_policy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'nan'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Create a TimeSeriesDict from an obspy.Stream (or Trace).</p>
-<p>Each Trace in the Stream becomes a TimeSeries, keyed by its name
-(per <code class="docutils literal notranslate"><span class="pre">name_policy</span></code>).</p>
+<p>Each Trace becomes a TimeSeries, keyed by its name (per <code class="docutils literal notranslate"><span class="pre">name_policy</span></code>).
+A single Trace is returned as a one-entry dictionary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">パラメータ<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stream</strong> (<em>obspy.Stream</em><em> or </em><em>obspy.Trace</em>) -- Input stream or single trace.</p></li>
+<li><p><strong>unit</strong> (<em>Unit</em><em>, </em><em>optional</em>) -- Physical unit assigned to each TimeSeries.</p></li>
+<li><p><strong>name_policy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) -- <code class="docutils literal notranslate"><span class="pre">'id'</span></code> uses the full Trace.id; other values use
+<code class="docutils literal notranslate"><span class="pre">stats.channel</span></code>.</p></li>
+<li><p><strong>gap_policy</strong> (<em>{None</em><em>, </em><em>'nan'}</em><em>, </em><em>optional</em>) -- <code class="docutils literal notranslate"><span class="pre">None</span></code> preserves the legacy conversion. <code class="docutils literal notranslate"><span class="pre">'nan'</span></code> converts masked
+samples to NaN. When masked samples are present, NaN-capable dtypes
+are preserved and masked integer data is promoted to float64. Valid
+integer samples that cannot be represented exactly as float64 raise
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
