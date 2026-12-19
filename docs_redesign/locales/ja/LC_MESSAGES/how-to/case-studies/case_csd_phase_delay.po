@@ -17,18 +17,58 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../../how-to/case-studies/case_csd_phase_delay.ipynb
-#: phase-delay-intro
-#, python-brace-format
-msgid "**Case navigation:**\n- Back to the case-study index: [Case Studies](index.md)\n- Related reference surfaces: [Time Series API](../../reference/api/timeseries), [Frequency Series API](../../reference/api/frequencyseries)\n- Related workflows: [Transfer function measurement](case_transfer_function.ipynb), [Sampling-clock drift](case_sampling_clock_drift.ipynb)\n\n# Cross-spectral phase delay from a periodic multitone\n\nEstimate a known periodic sample delay from the phase slope of cross-spectral density (CSD) across populated frequency bins.\n\n**Fixture:** Two same-length, same-epoch voltage records contain an exact periodic multitone. The second is shifted by seven samples with a circular roll.\n\n**Method:** Compare `reference.csd(delayed)` with the reversed argument order, then check both results against direct finite DFT sums at the occupied interior bins."
-msgstr "**ケース内ナビゲーション:**\n- ケーススタディ一覧へ戻る: [ケーススタディ](index.md)\n- 関連リファレンス: [時系列 API](../../reference/api/timeseries)、[周波数系列 API](../../reference/api/frequencyseries)\n- 関連ワークフロー: [伝達関数の測定](case_transfer_function.ipynb)、[サンプリングクロックのドリフト](case_sampling_clock_drift.ipynb)\n\n# 周期マルチトーンのクロススペクトル位相による遅延推定\n\n複数の信号成分が存在する周波数ビンにわたるクロススペクトル密度（CSD）の位相傾きから、既知の周期信号のサンプル遅延を推定します。\n\n**例:** 同じ長さ、同じ時刻原点を持つ電圧記録に、厳密に周期的なマルチトーンを入れます。2つ目の記録は循環シフトで7サンプル遅らせます。\n\n**方法:** `reference.csd(delayed)` と引数順を逆にした結果を比較し、さらに周波数成分がある内部ビンで有限長 DFT の直接和と照合します。"
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10002
+msgid "**Case navigation:**"
+msgstr "**ケース内ナビゲーション:**"
 
-#: ../../how-to/case-studies/case_csd_phase_delay.ipynb
-#: phase-delay-method
-msgid "## Measurement and CSD convention\n\nThe record contains $N=256$ samples at $f_s=256$ Hz, so its observation duration is 1 s and its FFT-bin spacing is 1 Hz. Ten zero-phase cosines occupy $k=4,8,\\ldots,40$. The delayed record is `np.roll(reference, +7)`, so positive lag means $y[n]=x[(n-7)\\bmod N]$ for this periodic fixture. The imposed delay is $\\tau=7/f_s=27.34375$ ms.\n\nGWpy forms the cross spectrum as $\\operatorname{conj}(X)Y$. Therefore, `reference.csd(delayed)` has phase slope $-2\\pi\\tau$; reversing the arguments changes the sign. Each call uses one full-length rectangular (`\"boxcar\"`) Welch segment, `overlap=0`, `detrend=False`, `nfft=N`, and density scaling. At the occupied interior bins, the one-sided density is $2/(f_sN)\\,\\operatorname{conj}(X_k)Y_k$.\n\nPhase is unwrapped only at those ten populated bins. The analytic phase step between adjacent occupied bins is less than $\\pi$ for this fixture. The wrapped values can still cross the $\\pm\\pi$ boundary, so the upper panel uses unconnected markers."
-msgstr "## 測定記録と CSD の規約\n\n記録はサンプリング周波数 $f_s=256$ Hz で $N=256$ サンプルからなり、観測時間は1秒、FFT ビン間隔は1 Hzです。位相0の余弦波10個が $k=4,8,\\ldots,40$ のビンにあります。遅延記録は `np.roll(reference, +7)` で作るため、この周期例では正の遅延が $y[n]=x[(n-7)\\bmod N]$ に対応します。設定した遅延は $\\tau=7/f_s=27.34375$ ms です。\n\nGWpy はクロススペクトルを $\\operatorname{conj}(X)Y$ として計算します。そのため、`reference.csd(delayed)` の位相傾きは $-2\\pi\\tau$ になり、引数を逆にすると符号が変わります。各呼び出しでは、記録全体を1つの矩形（`\"boxcar\"`）Welch セグメントとして使い、`overlap=0`、`detrend=False`、`nfft=N`、密度スケーリングを指定します。信号成分がある正の内部ビンでは、一側密度は $2/(f_sN)\\,\\operatorname{conj}(X_k)Y_k$ です。\n\n位相のアンラップには、この10個の成分ビンだけを使います。この例の解析的な位相は、隣接する成分ビン間で $\\pi$ 未満ずつ変化します。それでもラップ後の値は $\\pm\\pi$ の境界をまたぐため、上段はマーカーだけで表示します。"
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10003
+msgid "Back to the case-study index: [Case Studies](index.md)"
+msgstr "ケーススタディ一覧へ戻る: [ケーススタディ](index.md)"
 
-#: ../../how-to/case-studies/case_csd_phase_delay.ipynb
-#: phase-delay-caption
-msgid "**Figure.** Wrapped and unwrapped CSD phase at the populated bins. The lower panel compares measured phase markers with the analytical laws $\\pm2\\pi f\\tau$.\n\nBoth argument orders recover a delay of 27.34375 ms from their fitted phase slopes. This result is specific to the noiseless, same-epoch periodic fixture; phase unwrapping does not establish an unambiguous delay for arbitrary sparse or noisy spectra, or for delays outside this fixture."
-msgstr "**図。** 成分があるビンでのラップ済み位相とアンラップ済み位相を示します。下段では測定位相のマーカーを解析的な位相則 $\\pm2\\pi f\\tau$ と比較します。\n\nどちらの引数順からも、位相傾きのフィットにより遅延 27.34375 ms が得られます。この結果は、同じ時刻原点を持つ無雑音の周期記録に限られます。位相アンラップだけでは、任意の疎なスペクトルや雑音を含むスペクトル、またはこの例の範囲外の遅延について一意な値を保証しません。"
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10004
+msgid "Related reference surfaces: [Time Series API](../../reference/api/timeseries), [Frequency Series API](../../reference/api/frequencyseries)"
+msgstr "関連リファレンス: [時系列 API](../../reference/api/timeseries)、[周波数系列 API](../../reference/api/frequencyseries)"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10005
+msgid "Related workflows: [Transfer function measurement](case_transfer_function.ipynb), [Sampling-clock drift](case_sampling_clock_drift.ipynb)"
+msgstr "関連ワークフロー: [伝達関数の測定](case_transfer_function.ipynb)、[サンプリングクロックのドリフト](case_sampling_clock_drift.ipynb)"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10007
+msgid "Cross-spectral phase delay from a periodic multitone"
+msgstr "周期マルチトーンのクロススペクトル位相による遅延推定"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10009
+msgid "Estimate a known periodic sample delay from the phase slope of cross-spectral density (CSD) across populated frequency bins."
+msgstr "複数の信号成分が存在する周波数ビンにわたるクロススペクトル密度（CSD）の位相傾きから、既知の周期信号のサンプル遅延を推定します。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10011
+msgid "**Fixture:** Two same-length, same-epoch voltage records contain an exact periodic multitone. The second is shifted by seven samples with a circular roll."
+msgstr "**例:** 同じ長さ、同じ時刻原点を持つ電圧記録に、厳密に周期的なマルチトーンを入れます。2つ目の記録は循環シフトで7サンプル遅らせます。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:10013
+msgid "**Method:** Compare `reference.csd(delayed)` with the reversed argument order, then check both results against direct finite DFT sums at the occupied interior bins."
+msgstr "**方法:** `reference.csd(delayed)` と引数順を逆にした結果を比較し、さらに周波数成分がある内部ビンで有限長 DFT の直接和と照合します。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:30002
+msgid "Measurement and CSD convention"
+msgstr "測定記録と CSD の規約"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:30004
+msgid "The record contains $N=256$ samples at $f_s=256$ Hz, so its observation duration is 1 s and its FFT-bin spacing is 1 Hz. Ten zero-phase cosines occupy $k=4,8,\\ldots,40$. The delayed record is `np.roll(reference_values, +7)`, so positive lag means $y[n]=x[(n-7)\\bmod N]$ for this periodic fixture. The imposed delay is $\\tau=7/f_s=27.34375$ ms."
+msgstr "記録はサンプリング周波数 $f_s=256$ Hz で $N=256$ サンプルからなり、観測時間は1秒、FFT ビン間隔は1 Hzです。位相0の余弦波10個が $k=4,8,\\ldots,40$ のビンにあります。遅延記録は `np.roll(reference_values, +7)` で作るため、この周期例では正の遅延が $y[n]=x[(n-7)\\bmod N]$ に対応します。設定した遅延は $\\tau=7/f_s=27.34375$ ms です。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:30006
+msgid "GWpy forms the cross spectrum as $\\operatorname{conj}(X)Y$. Therefore, `reference.csd(delayed)` has phase slope $-2\\pi\\tau$; reversing the arguments changes the sign. Each call uses one full-length rectangular (`\"boxcar\"`) Welch segment, `overlap=0`, `detrend=False`, and density scaling. The segment length sets the FFT length to $N$. At the occupied interior bins, the one-sided density is $2/(f_sN)\\,\\operatorname{conj}(X_k)Y_k$."
+msgstr "GWpy はクロススペクトルを $\\operatorname{conj}(X)Y$ として計算します。そのため、`reference.csd(delayed)` の位相傾きは $-2\\pi\\tau$ になり、引数を逆にすると符号が変わります。各呼び出しでは、記録全体を1つの矩形（`\"boxcar\"`）Welch セグメントとして使い、`overlap=0`、`detrend=False` と密度スケーリングを指定します。セグメント長から FFT 長が $N$ に決まります。信号成分がある正の内部ビンでは、一側密度は $2/(f_sN)\\,\\operatorname{conj}(X_k)Y_k$ です。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:30008
+msgid "Phase is unwrapped only at those ten populated bins. The analytic phase step between adjacent occupied bins is less than $\\pi$ for this fixture. The wrapped values can still cross the $\\pm\\pi$ boundary, so the upper panel uses unconnected markers."
+msgstr "位相のアンラップには、この10個の成分ビンだけを使います。この例の解析的な位相は、隣接する成分ビン間で $\\pi$ 未満ずつ変化します。それでもラップ後の値は $\\pm\\pi$ の境界をまたぐため、上段はマーカーだけで表示します。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:50002
+msgid "**Figure.** Wrapped and unwrapped CSD phase at the populated bins. The lower panel compares measured phase markers with the analytical laws $\\pm2\\pi f\\tau$."
+msgstr "**図。** 成分があるビンでのラップ済み位相とアンラップ済み位相を示します。下段では測定位相のマーカーを解析的な位相則 $\\pm2\\pi f\\tau$ と比較します。"
+
+#: ../../how-to/case-studies/case_csd_phase_delay.ipynb:50004
+msgid "Both argument orders recover a delay of 27.34375 ms from their fitted phase slopes. This result is specific to the noiseless, same-epoch periodic fixture; phase unwrapping does not establish an unambiguous delay for arbitrary sparse or noisy spectra, or for delays outside this fixture."
+msgstr "どちらの引数順からも、位相傾きのフィットにより遅延 27.34375 ms が得られます。この結果は、同じ時刻原点を持つ無雑音の周期記録に限られます。位相アンラップだけでは、任意の疎なスペクトルや雑音を含むスペクトル、またはこの例の範囲外の遅延について一意な値を保証しません。"
