@@ -14,7 +14,7 @@ Different physical and statistical assumptions require different strategies. Cho
 | :--- | :--- | :--- | :--- | :--- |
 | **`RatioThreshold`** | None (Scalar ratio) | PSDs only | Medium | Simple physical screening; fast computation. |
 | **`SigmaThreshold`** | **Gaussian** (Normal) Distribution | PSDs + `n_avg` | **Low** | Well-behaved, stationary noise; statistical significance testing. |
-| **`PercentileThreshold`** | **Empirical** Distribution | **Raw Background Time Series** | **High** | Real-world data with glitches, outliers, or non-stationary noise. |
+| **`PercentileThreshold`** | **Empirical** Distribution | PSD rows in `bkg_table`, or `raw_bkg` + `fftlength` | **High** | Real-world data with glitches, outliers, or non-stationary noise. |
 
 ---
 
@@ -45,11 +45,15 @@ $$ \text{Threshold} = \mu_{bkg} \left( 1 + \frac{\sigma}{\sqrt{N_{avg}}} \right)
 
 **Logic**: $P_{inj} > \text{factor} \times \text{Percentile}(P_{bkg}(t))$
 
-This strategy computes the **empirical distribution** of the background power at each frequency bin by analyzing the background time series segment-by-segment (spectrogram).
+This strategy computes the **empirical distribution** of background power at each frequency bin. Supply either a `SegmentTable` as `bkg_table` with a `psd` column, or `raw_bkg` with `fftlength` to build a spectrogram and take its percentile. For table rows, retained PSDs are converted to the injection PSD unit before the per-bin percentile is computed; incompatible units raise an error. The configured `factor` multiplies the resulting percentile.
+
+For `bkg_table`, frequency grids default to `freq_align="clip"`, which requires exact grid equality and does not crop rows. With `freq_align="interpolate"`, every injection frequency must lie within the source row's coverage (no extrapolation), and the maximum index-wise shift over the common prefix must be at most one source median bin spacing. Rows that fail alignment are skipped with a warning; if all rows are skipped, threshold calculation raises `ValueError`. The returned threshold is a NumPy array indexed by the injection PSD grid (its values use the injection PSD unit; the array has no attached unit). `check()` compares injection values with the threshold using strict `>`.
+
+For example, aligned rows `[2, 4, 6]` and `[4, 6, 8]` produce `[3, 5, 7]` at the 50th percentile with `factor=1`.
 
 * **Assumption**: The background distribution over time represents the noise variability.
 * **Pros**: **Robust**. Effectively handles outliers, glitches, and non-Gaussian tails.
-* **Cons**: Slower (requires computing a full spectrogram for the background).
+* **Cons**: The `raw_bkg` path is slower because it computes a full background spectrogram.
 
 ---
 
