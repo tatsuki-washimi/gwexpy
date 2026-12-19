@@ -224,10 +224,10 @@ msgid "5.1 Wavelet (CWT): Scale-Varying Chirps"
 msgstr "5.1 ウェーブレット（CWT）：スケールが変化するチャープ"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:110006
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:130004
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:150004
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:170004
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190004
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:140004
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:160004
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:180004
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200004
 #: 2c35b8d5edec49e9bef3c6c91cc5cbab 396cbaf0ea41412e9cfa068d3461483c
 #: 64457ea7690541dd94fb5bfdd83bd939 6e2139479239461f859340ce7c4ef7f2
 #: d982b615bcaf4eb69c2910b6871eac80
@@ -242,17 +242,17 @@ msgid ""
 msgstr "チャープはウェーブレットのスケールと自然に一致します。ベンチマークのチャープ成分（3 秒で 20→150 Hz）を使用します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:110010
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:130008
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:150008
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:170008
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190008
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:140008
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:160008
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:180008
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200008
 #: 0d1fa804781d4b268be618bf58ffece3 20c60bad12414beaafecd176c65daecb
 #: 3b2b4133ec054046917c414a6ed6a4ca 50f5f3fc94fc4560af50f1f238bd9d9f
 #: 812c3900d98844998c371216b4890ba0
 msgid "What STFT/Q Cannot Show Clearly"
 msgstr "STFT/Q が明確に示せないもの"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190008
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200008
 #: dct-coefficient-retention-heading
 msgid "Coefficient retention"
 msgstr "係数保持"
@@ -266,37 +266,46 @@ msgid ""
 msgstr "STFT は時間周波数分解能が固定です（不確定性原理）。Q 変換はこれを改善しますが、正確な周波数軌跡ではなく依然として「帯」を示します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:130002
+#: time_frequency_analysis_comparison-cwt-residual-caption
+msgid ""
+"The signed residual is the PyWavelets-returned CWT ridge frequency minus "
+"the analytic chirp frequency (Hz). It is shown only for samples whose "
+"ridge falls within 10–200 Hz in the inclusive 2–5 s window; this metric "
+"describes this synthetic fixture only."
+msgstr "符号付き残差は、PyWavelets が返す CWT リッジ周波数から解析的なチャープ周波数を引いた値（Hz）です。リッジが 10–200 Hz に入る 2–5 秒（両端を含む）のサンプルのみを表示し、この指標はこの合成信号に限られます。"
+
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:140002
 #: f02752462a824da297d40241fefcc6c8
 msgid "5.2 HHT: Instantaneous Frequency for Non-Stationary Signals"
 msgstr "5.2 HHT：非定常信号の瞬時周波数"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:130006
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:140006
 #: e4d6503f4a1549f0ac3220db7c124d49
 msgid ""
 "AM/FM modulated signal where true instantaneous frequency varies smoothly. "
 "We use a frequency-modulated tone with amplitude modulation."
 msgstr "真の瞬時周波数が滑らかに変化する AM/FM 変調信号です。振幅変調を伴う周波数変調トーンを使用します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:130010
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:140010
 #: fae601fa86fc4dde98c1af73747eb086
 msgid ""
 "STFT/Q show time-frequency \"bands\" with width. HHT extracts instantaneous "
 "frequency as a **single-valued function of time**."
 msgstr "STFT/Q は幅を持つ時間周波数の「帯」を示します。HHT は瞬時周波数を**時間の一価関数**として抽出します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:150002
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:160002
 #: 7f6d3c09a0b347aeb5c49ba0efde567a
 msgid "5.3 STLT: Damped Oscillations with Decay Rate Information"
 msgstr "5.3 STLT：減衰率情報を伴う減衰振動"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:150006
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:160006
 #: 3d431e6d6e5648aab2a635336b5d100a
 msgid ""
 "Multiple exponentially damped sinusoids with different decay rates. "
 "Simulates ringdown modes with varying quality factors."
 msgstr "減衰率の異なる複数の指数減衰正弦波です。さまざまな Q 値を持つリングダウンモードを模擬します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:150010
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:160010
 #: 0e2ac59aeef34ec19ed9ee00de0e5b0c
 msgid ""
 "STFT and Q-transform only show **frequency** content. The **decay rate σ** "
@@ -306,19 +315,19 @@ msgstr ""
 "STFT と Q 変換は**周波数**成分のみを示します。**減衰率 σ**（減衰係数）は見えません。STLT は信号を周波数 ω と減衰率 σ "
 "の両方に分解します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:170002
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:180002
 #: 44cdf464e5d8431fa865c29714daf773
 msgid "5.4 Cepstrum: Echo Detection and Spectral Periodicity"
 msgstr "5.4 ケプストラム：エコー検出とスペクトル周期性"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:170006
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:180006
 #: f2d8827618574083b8cdea61586162f1
 msgid ""
 "Signal with a delayed copy (echo). Common in seismic noise when waves "
 "reflect off structures."
 msgstr "遅延した複製（エコー）を含む信号です。波が構造物で反射する地震ノイズでよく見られます。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:170010
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:180010
 #: c413fa0e8f0e4142a2924b694990fd09
 msgid ""
 "Echoes create **periodic structure in the spectrum** (comb filtering). STFT "
@@ -328,19 +337,19 @@ msgstr ""
 "エコーは**スペクトルに周期構造**を作ります（くし形フィルタリング）。STFT "
 "はこれを細かいリップルとして示しますが、遅延時間は読み取りにくいです。ケプストラムはスペクトルの周期性を遅延位置の時間領域ピーク（「ケフレンシ」）に変換します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190002
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200002
 #: e33e6c27074546278075fa21f3b9d815
 msgid "5.5 SciPy DCT: Coefficient Retention for a Smooth Signal"
 msgstr "5.5 SciPy DCT：滑らかな信号の係数保持"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190006
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200006
 #: f3dce13779b1426e898170e78f85f0a1
 msgid ""
 "Smooth signal with small perturbations. Simulates slowly-varying background "
 "trend with fine structure."
 msgstr "小さな摂動を伴う滑らかな信号です。微細構造を持つゆっくり変化する背景トレンドを模擬します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190010
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200010
 #: d4a82248934344928d2b3ddbd3220a41
 msgid ""
 "We keep only the first $k$ DCT-II coefficients (`scipy.fftpack`, "
@@ -350,7 +359,7 @@ msgstr ""
 "最初の $k$ 個の DCT-II 係数（`scipy.fftpack`、直交規格化）だけを保持し、残りをゼロにして、保持される二乗ノルムと残差 RMS "
 "を測定します。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:190014
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:200014
 #: dct-prefix-traces-vs-full-record
 msgid ""
 "The traces show only the first 2048 samples (elapsed time 0 to <1 s). The "
@@ -360,12 +369,12 @@ msgstr ""
 "トレースは最初の 2048 サンプル（経過時間 0 ～ 1 秒未満）だけを示します。係数の割合、保持される二乗ノルムの割合、RMS "
 "残差は全 8 秒記録（16384 サンプル）に対するものです。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220002
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230002
 #: 913b917c204742f28eba7446047a68f4
 msgid "6. Summary: How to Choose Your Method"
 msgstr "6\\. まとめ：手法の選び方"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220004
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230004
 #: 59c8367833ef40ddb56c7537f49ee69b
 msgid "Decision Matrix"
 msgstr "決定マトリクス"
@@ -488,112 +497,112 @@ msgid ""
 msgstr ""
 "§5.5 では、16384 個の DCT-II 係数のうち 50 個（0.305%）で二乗ノルムの 69.390% が保持されます"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220016
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230016
 #: 62c4d226a3464733a851e76990b0118a
 msgid "Quick Selection Guide"
 msgstr "クイック選択ガイド"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220018
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230018
 #: ea6d489c4a174bf68ed13521eff72e7b
 msgid "**Start with STFT** → if insufficient:"
 msgstr "**STFT から始める** → 不十分なら："
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220031
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230031
 #: 1845c14bc7a742b4804b55490ad86101
 msgid "Computational Cost Ranking"
 msgstr "計算コストのランキング"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220033
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230033
 #: 632cc6020a564f259992f9e75a78f946
 msgid "**STFT**: Fast (FFT-based)"
 msgstr "**STFT**：高速（FFT ベース）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220035
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230035
 #: 2eb4f98cee8644b0a2905d6b5fba1030
 msgid "**Q-transform**: Medium (adaptive windowing)"
 msgstr "**Q 変換**：中程度（適応的窓掛け）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220036
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230036
 #: 88abeea7dc16483da7ee07fa3f7a919e
 msgid "**Wavelet**: Medium-High (scale convolutions)"
 msgstr "**ウェーブレット**：中〜高（スケール畳み込み）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220037
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230037
 #: 6637fc0476b7406f867d63d01921df44
 msgid "**Cepstrum**: Medium (double FFT)"
 msgstr "**ケプストラム**：中程度（二重 FFT）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220038
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230038
 #: eb8ac6373b8446cdacefe49994999e90
 msgid "**STLT**: High (2D transform)"
 msgstr "**STLT**：高（2 次元変換）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220039
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230039
 #: b4cb0664a14c4b56ab6ac79dfec4620a
 msgid "**HHT**: Very High (iterative EMD)"
 msgstr "**HHT**：非常に高い（反復的 EMD）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220041
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230041
 #: c311015830064f7a8889aae2f09e10b1
 msgid "Practical Recommendations"
 msgstr "実践的な推奨事項"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220043
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230043
 #: 0c46025fe65b4d3aa38adb48038db690
 msgid "**For routine analysis**: Start with STFT"
 msgstr "**日常的な解析**：STFT から始める"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220044
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230044
 #: 72e0c7a9a63f4304beb007dc4391eabf
 msgid ""
 "**For transient detection**: Use Q-transform (standard in GW community)"
 msgstr "**過渡現象の検出**：Q 変換を使用（GW コミュニティの標準）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220045
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230045
 #: 8ab450e348284f49b9313819f9274755
 msgid "**For detailed characterization**: Combine multiple methods"
 msgstr "**詳細な特性評価**：複数の手法を組み合わせる"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220046
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230046
 #: 4fce2ae64c264e889df0ffa5ae7d7e3c
 msgid ""
 "**For publications**: Show STFT + specialized method to demonstrate "
 "robustness"
 msgstr "**論文用**：STFT ＋専用手法を示してロバスト性を実証"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220048
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230048
 #: dae6459dbece48a7ae1a53a2b7eda35c
 msgid "Conclusion"
 msgstr "結論"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220050
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230050
 #: f735e775aee84183810645679e010f25
 msgid ""
 "Each time-frequency method has a **\"winning scenario\"** where it provides "
 "information unavailable to STFT/Q-transform:"
 msgstr "各時間周波数手法には、STFT/Q 変換では得られない情報を提供する**「勝ちパターン」**があります："
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220052
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230052
 #: e5c96afeb210445288b1e8bc733c5e4f
 msgid "**Wavelet**: Sharp frequency trajectories for chirps"
 msgstr "**ウェーブレット**：チャープの鋭い周波数軌跡"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220053
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230053
 #: c684655dea824c269343f97e8c69228e
 msgid "**HHT**: Instantaneous frequency as single-valued curve"
 msgstr "**HHT**：一価曲線としての瞬時周波数"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220054
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230054
 #: 6ea0153d1b5d4733a82475103229db0e
 msgid "**STLT**: Decay rates (damping) in addition to frequencies"
 msgstr "**STLT**：周波数に加えて減衰率（ダンピング）"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220055
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230055
 #: 3f39813f57e04844ab38da809cfe5dc5
 msgid "**Cepstrum**: Echo delays via quefrency peaks"
 msgstr "**ケプストラム**：ケフレンシのピークによるエコー遅延"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220057
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230057
 #: dct-conclusion-first-200
 msgid ""
 "In the SciPy DCT example, retaining the first 200 of 16,384 coefficients "
@@ -601,29 +610,29 @@ msgid ""
 msgstr ""
 "SciPy DCT の例では、16,384 個の係数の最初の 200 個を保持することで二乗ノルムの 98.448% が保持されます。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220058
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230058
 #: dad5c36c792e4cbba862c8d45936e641
 msgid ""
 "**Choose your method based on what information you need**, not just \"better"
 " resolution.\""
 msgstr "**必要な情報に基づいて手法を選びましょう**。単に「より良い分解能」のためではなく。"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220060
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230060
 #: 0168a28ae3664fbb84cdd4f898666203
 msgid "For more details on individual methods:"
 msgstr "個々の手法の詳細については："
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220061
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230061
 #: 6f2e95d337854cfc85124481b6932a27
 msgid "[STFT/Spectrogram Tutorial](../../tutorials/intro_spectrogram.ipynb)"
 msgstr "[STFT／スペクトログラム チュートリアル](../../tutorials/intro_spectrogram.ipynb)"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220062
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230062
 #: c1cf633609874712b67e6cebd12f4f01
 msgid "[HHT Tutorial](advanced_hht.ipynb)"
 msgstr "[HHT チュートリアル](advanced_hht.ipynb)"
 
-#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:220063
+#: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230063
 #: 33c245bcd59044d498bb204aeace9948
 msgid "Field × Advanced Analysis"
 msgstr "フィールド × 高度解析"
