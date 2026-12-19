@@ -337,6 +337,41 @@ class TestStreamToDict:
             assert trace_series.dt == stream_series.dt
             assert trace_series.unit == stream_series.unit
 
+    @pytest.mark.parametrize("as_stream", [False, True])
+    def test_named_timeseriesdict_subclass_accepts_obspy_with_gap_policy(
+        self, as_stream
+    ):
+        from gwexpy.timeseries import TimeSeriesDict
+
+        class Channels(TimeSeriesDict):
+            pass
+
+        trace = _make_masked_integer_trace()
+        source = obspy.Stream([trace.copy()]) if as_stream else trace
+
+        result = Channels.from_obspy(source, gap_policy="nan")
+
+        assert isinstance(result, Channels)
+        assert list(result) == [trace.id]
+        series = result[trace.id]
+        assert series.value.dtype == np.dtype(np.float64)
+        np.testing.assert_array_equal(series.value[[0, 2, 3]], [7, 13, 17])
+        assert np.isnan(series.value[1])
+
+    def test_non_timeseriesdict_name_with_dict_uses_scalar_trace_dispatch(self):
+        class ScalarSeriesDict(TimeSeries):
+            pass
+
+        trace = _make_masked_integer_trace()
+
+        result = ScalarSeriesDict.from_obspy(trace, gap_policy="nan")
+
+        assert isinstance(result, ScalarSeriesDict)
+        assert result.name == trace.id
+        assert result.value.dtype == np.dtype(np.float64)
+        np.testing.assert_array_equal(result.value[[0, 2, 3]], [7, 13, 17])
+        assert np.isnan(result.value[1])
+
     def test_gap_policy_is_validated_for_empty_stream(self):
         from obspy import Stream
 

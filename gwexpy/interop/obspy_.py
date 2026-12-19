@@ -112,7 +112,7 @@ def _stream_to_tsdict(cls, st, unit=None, name_policy="id", gap_policy=None):
     """Convert an Obspy Stream to a TimeSeriesDict-like collection.
 
     Each Trace becomes a TimeSeries, keyed by its name (per ``name_policy``).
-    Duplicate keys are made unique to avoid silently overwriting traces.
+    Repeated names receive incrementing suffixes, such as ``_1``.
     """
     require_optional("obspy")
     _validate_obspy_gap_policy(gap_policy)
@@ -364,9 +364,12 @@ def to_obspy(data, **kwargs):
 def from_obspy(cls, data, **kwargs):
     """Convert an Obspy object to a GWexpy object of type `cls`."""
     obspy = require_optional("obspy")
+    from gwexpy.timeseries.collections import TimeSeriesDict
+
+    is_timeseries_dict = isinstance(cls, type) and issubclass(cls, TimeSeriesDict)
 
     if isinstance(data, obspy.Trace):
-        if "Dict" in cls.__name__:
+        if is_timeseries_dict:
             return _stream_to_tsdict(cls, [data], **kwargs)
 
         # Target cls determines interpretation
@@ -385,6 +388,8 @@ def from_obspy(cls, data, **kwargs):
             return _from_obspy_trace_to_ts(cls, data, **kwargs)
 
     if isinstance(data, obspy.Stream):
+        if is_timeseries_dict:
+            return _stream_to_tsdict(cls, data, **kwargs)
         if "Spectrogram" in cls.__name__:
             return _stream_to_spec(cls, data, **kwargs)
         if "Dict" in cls.__name__:

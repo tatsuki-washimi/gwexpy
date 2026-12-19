@@ -1028,9 +1028,10 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
             ``stats.channel``.
         gap_policy : {None, 'nan'}, optional
             ``None`` preserves the legacy conversion. ``'nan'`` converts masked
-            samples to NaN, preserving NaN-capable dtypes and promoting masked
-            integer data to float64. Valid integer samples that cannot be
-            represented exactly as float64 raise ``ValueError``.
+            samples to NaN. When masked samples are present, NaN-capable dtypes
+            are preserved and masked integer data is promoted to float64. Valid
+            integer samples that cannot be represented exactly as float64 raise
+            ``ValueError``.
 
         """
         from gwexpy.interop import from_obspy
