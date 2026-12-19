@@ -242,6 +242,9 @@ msgid ""
 msgstr "チャープはウェーブレットのスケールと自然に一致します。ベンチマークのチャープ成分（3 秒で 20→150 Hz）を使用します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:110010
+msgid "Frequency ridge in this example"
+msgstr "この例の周波数リッジ"
+
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:140008
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:160008
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:180008
@@ -258,12 +261,11 @@ msgid "Coefficient retention"
 msgstr "係数保持"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:110012
-#: 802a739c019b4d42be8590b166087ba1
 msgid ""
-"STFT has fixed time-frequency resolution (uncertainty principle). "
-"Q-transform improves this but still shows a \"band\" rather than a precise "
-"frequency trajectory."
-msgstr "STFT は時間周波数分解能が固定です（不確定性原理）。Q 変換はこれを改善しますが、正確な周波数軌跡ではなく依然として「帯」を示します。"
+"The STFT and Q-transform panels show how spectral magnitude varies over "
+"time and frequency. The CWT ridge picks the largest coefficient magnitude "
+"at each time and is compared with the analytic chirp."
+msgstr "STFT と Q 変換のパネルは、スペクトルの大きさが時間と周波数に沿ってどう変化するかを示します。CWT リッジは各時刻で絶対値が最大の係数を選び、解析式で与えたチャープと比較します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:130002
 #: time_frequency_analysis_comparison-cwt-residual-caption
@@ -431,8 +433,8 @@ msgstr "ウェーブレット (CWT)"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: 4e4e9b133f244a26ab130cfd1c53e096
-msgid "Natural scale matching, sharp trajectories"
-msgstr "自然なスケール整合、鋭い軌跡"
+msgid "Compare the coefficient-magnitude ridge with a known chirp"
+msgstr "係数の絶対値から求めたリッジを既知のチャープと比較"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:20002
 #: ca38021941244bc78e4d1a71d31510fb
@@ -577,15 +579,13 @@ msgstr "結論"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230050
 #: f735e775aee84183810645679e010f25
-msgid ""
-"Each time-frequency method has a **\"winning scenario\"** where it provides "
-"information unavailable to STFT/Q-transform:"
-msgstr "各時間周波数手法には、STFT/Q 変換では得られない情報を提供する**「勝ちパターン」**があります："
+msgid "The examples illustrate which feature each method highlights for these signals."
+msgstr "これらの例では、各手法がこれらの信号のどの特徴を捉えるかを示します。"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230052
 #: e5c96afeb210445288b1e8bc733c5e4f
-msgid "**Wavelet**: Sharp frequency trajectories for chirps"
-msgstr "**ウェーブレット**：チャープの鋭い周波数軌跡"
+msgid "**Wavelet**: Frequency ridge and residual for the synthetic chirp"
+msgstr "**ウェーブレット**：合成チャープの周波数リッジと残差"
 
 #: ../../how-to/spectral/time_frequency_analysis_comparison.ipynb:230053
 #: c684655dea824c269343f97e8c69228e
