@@ -55,14 +55,18 @@ def to_obspy_trace(ts, stats_extra=None, dtype=None):
     return _ts_to_obspy_trace(ts, stats_extra, dtype)
 
 
-def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id", gap_policy=None):
-    data = tr.data
-    stats = tr.stats
-
+def _validate_obspy_gap_policy(gap_policy):
     if gap_policy is not None and (
         not isinstance(gap_policy, str) or gap_policy != "nan"
     ):
         raise ValueError("gap_policy must be None or 'nan'")
+
+
+def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id", gap_policy=None):
+    _validate_obspy_gap_policy(gap_policy)
+    data = tr.data
+    stats = tr.stats
+
     if gap_policy == "nan" and np.ma.isMaskedArray(data):
         mask = np.ma.getmaskarray(data)
         if mask.any():
@@ -104,20 +108,23 @@ def from_obspy_trace(cls, tr, unit=None, name_policy="id", gap_policy=None):
     return _from_obspy_trace_to_ts(cls, tr, unit, name_policy, gap_policy)
 
 
-def _stream_to_tsdict(cls, st, unit=None, name_policy="id"):
+def _stream_to_tsdict(cls, st, unit=None, name_policy="id", gap_policy=None):
     """Convert an Obspy Stream to a TimeSeriesDict-like collection.
 
     Each Trace becomes a TimeSeries, keyed by its name (per ``name_policy``).
     Duplicate keys are made unique to avoid silently overwriting traces.
     """
     require_optional("obspy")
+    _validate_obspy_gap_policy(gap_policy)
     from gwexpy.interop._registry import ConverterRegistry
 
     TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
     out = cls()
     used: dict[str, int] = {}
     for tr in st:
-        ts = _from_obspy_trace_to_ts(TimeSeries, tr, unit, name_policy)
+        ts = _from_obspy_trace_to_ts(
+            TimeSeries, tr, unit, name_policy, gap_policy=gap_policy
+        )
         key = ts.name if ts.name is not None else tr.id
         if key in used:
             used[key] += 1
@@ -359,6 +366,9 @@ def from_obspy(cls, data, **kwargs):
     obspy = require_optional("obspy")
 
     if isinstance(data, obspy.Trace):
+        if "Dict" in cls.__name__:
+            return _stream_to_tsdict(cls, [data], **kwargs)
+
         # Target cls determines interpretation
         if hasattr(cls, "frequencies"):  # FrequencySeries?
             # How to check if cls is FrequencySeries class without importing?

@@ -245,6 +245,120 @@ class TestStreamToDict:
         # Both traces preserved despite identical ids.
         assert len(tsd) == 2
 
+    def test_gap_policy_nan_preserves_order_duplicate_keys_and_dtype(self):
+        from obspy import Stream
+
+        from gwexpy.timeseries import TimeSeriesDict
+
+        integer_trace = _make_masked_integer_trace()
+        float_values = np.ma.array(
+            np.asarray([1.25, 2.5, 3.75], dtype=np.float32),
+            mask=[False, True, False],
+        )
+        float_trace = _make_masked_integer_trace(float_values)
+        original_integer_data = np.ma.getdata(integer_trace.data).copy()
+        original_integer_mask = np.ma.getmaskarray(integer_trace.data).copy()
+        original_float_data = np.ma.getdata(float_trace.data).copy()
+        original_float_mask = np.ma.getmaskarray(float_trace.data).copy()
+
+        result = TimeSeriesDict.from_obspy(
+            Stream([integer_trace, float_trace]), unit="m", gap_policy="nan"
+        )
+
+        base_key = "XX.STATION.00.BHZ"
+        assert list(result) == [base_key, f"{base_key}_1"]
+        integer_series, float_series = result.values()
+        assert integer_series.value.dtype == np.dtype(np.float64)
+        np.testing.assert_array_equal(integer_series.value[[0, 2, 3]], [7, 13, 17])
+        assert np.isnan(integer_series.value[1])
+        assert float_series.value.dtype == np.dtype(np.float32)
+        np.testing.assert_array_equal(float_series.value[[0, 2]], [1.25, 3.75])
+        assert np.isnan(float_series.value[1])
+        assert integer_series.name == float_series.name == base_key
+        assert integer_series.t0 == float_series.t0
+        integer_dt = float(integer_series.dt.value)
+        float_dt = float(float_series.dt.value)
+        assert integer_dt == float_dt == 0.25
+        assert str(integer_series.unit) == str(float_series.unit) == "m"
+        np.testing.assert_array_equal(
+            np.ma.getdata(integer_trace.data), original_integer_data
+        )
+        np.testing.assert_array_equal(
+            np.ma.getmaskarray(integer_trace.data), original_integer_mask
+        )
+        np.testing.assert_array_equal(
+            np.ma.getdata(float_trace.data), original_float_data
+        )
+        np.testing.assert_array_equal(
+            np.ma.getmaskarray(float_trace.data), original_float_mask
+        )
+
+    def test_default_masked_integer_stream_preserves_legacy_values_and_dtype(self):
+        from obspy import Stream
+
+        from gwexpy.timeseries import TimeSeriesDict
+
+        first = _make_masked_integer_trace()
+        second = _make_masked_integer_trace(
+            np.ma.array(
+                np.asarray([23, 29, 31, 37], dtype=np.int16),
+                mask=[False, True, False, False],
+            )
+        )
+
+        result = TimeSeriesDict.from_obspy(Stream([first, second]))
+
+        base_key = "XX.STATION.00.BHZ"
+        assert list(result) == [base_key, f"{base_key}_1"]
+        assert result[base_key].value.dtype == np.dtype(np.int16)
+        assert result[f"{base_key}_1"].value.dtype == np.dtype(np.int16)
+        np.testing.assert_array_equal(result[base_key].value, [7, 11, 13, 17])
+        np.testing.assert_array_equal(result[f"{base_key}_1"].value, [23, 29, 31, 37])
+
+    def test_trace_input_matches_one_trace_stream_for_both_gap_policies(self):
+        from obspy import Stream
+
+        from gwexpy.timeseries import TimeSeriesDict
+
+        trace = _make_masked_integer_trace()
+        for options in ({}, {"gap_policy": "nan"}):
+            from_trace = TimeSeriesDict.from_obspy(trace, unit="m", **options)
+            from_stream = TimeSeriesDict.from_obspy(
+                Stream([trace.copy()]), unit="m", **options
+            )
+
+            assert list(from_trace) == list(from_stream) == [trace.id]
+            trace_series = from_trace[trace.id]
+            stream_series = from_stream[trace.id]
+            np.testing.assert_array_equal(trace_series.value, stream_series.value)
+            assert trace_series.value.dtype == stream_series.value.dtype
+            assert trace_series.name == stream_series.name == trace.id
+            assert trace_series.t0 == stream_series.t0
+            assert trace_series.dt == stream_series.dt
+            assert trace_series.unit == stream_series.unit
+
+    def test_gap_policy_is_validated_for_empty_stream(self):
+        from obspy import Stream
+
+        from gwexpy.timeseries import TimeSeriesDict
+
+        assert TimeSeriesDict.from_obspy(Stream()) == {}
+        with pytest.raises(ValueError, match="gap_policy must be None or 'nan'"):
+            TimeSeriesDict.from_obspy(Stream(), gap_policy="fill")
+
+    def test_gap_policy_rejects_inexact_valid_integer_in_stream(self):
+        from obspy import Stream
+
+        from gwexpy.timeseries import TimeSeriesDict
+
+        values = np.ma.array(
+            np.asarray([2**53 + 1, 0], dtype=np.int64), mask=[False, True]
+        )
+        trace = _make_masked_integer_trace(values)
+
+        with pytest.raises(ValueError, match="exactly representable as float64"):
+            TimeSeriesDict.from_obspy(Stream([trace]), gap_policy="nan")
+
     def test_roundtrip_dict(self):
         from gwexpy.timeseries import TimeSeriesDict
 
