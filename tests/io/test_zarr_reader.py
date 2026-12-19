@@ -362,6 +362,67 @@ class TestZarrRoundtrip:
         with pytest.raises(ValueError, match="missing"):
             TimeSeriesDict.read(str(path), format="zarr", channels=["missing"])
 
+    def test_selected_channel_does_not_open_unselected_root_nodes(
+        self, tmp_path, monkeypatch
+    ):
+        """Selected reads inspect only requested array metadata before payload."""
+        path = tmp_path / "selected-metadata.zarr"
+        TimeSeriesDict(
+            {
+                "selected": TimeSeries([1, 2, 3], t0=10.0, sample_rate=2.0, unit="V"),
+                "unselected_a": TimeSeries([4, 5, 6], t0=10.0, sample_rate=2.0),
+                "unselected_b": TimeSeries([7, 8, 9], t0=10.0, sample_rate=2.0),
+            }
+        ).write(str(path), format="zarr")
+
+        counts = {"getitem": {}, "shape": {}, "payload": {}}
+        real_open_group = zarr.open_group
+
+        class TrackedArray:
+            def __init__(self, array, key):
+                self._array = array
+                self._key = key
+
+            def __getattr__(self, name):
+                if name == "shape":
+                    counts["shape"][self._key] = counts["shape"].get(self._key, 0) + 1
+                return getattr(self._array, name)
+
+            def __getitem__(self, item):
+                counts["payload"][self._key] = counts["payload"].get(self._key, 0) + 1
+                return self._array[item]
+
+        class TrackedGroup:
+            def __init__(self, group):
+                self._group = group
+
+            def keys(self):
+                return self._group.keys()
+
+            def __getitem__(self, key):
+                counts["getitem"][str(key)] = counts["getitem"].get(str(key), 0) + 1
+                return TrackedArray(self._group[key], str(key))
+
+            def __getattr__(self, name):
+                return getattr(self._group, name)
+
+        monkeypatch.setattr(
+            zarr,
+            "open_group",
+            lambda *args, **kwargs: TrackedGroup(real_open_group(*args, **kwargs)),
+        )
+        loaded = TimeSeriesDict.read(str(path), format="zarr", channels="selected")
+
+        assert list(loaded) == ["selected"]
+        np.testing.assert_array_equal(loaded["selected"].value, [1, 2, 3])
+        assert loaded["selected"].name == "selected"
+        assert float(loaded["selected"].t0.value) == 10.0
+        assert float(loaded["selected"].sample_rate.value) == 2.0
+        assert str(loaded["selected"].unit) == "V"
+        assert set(counts["getitem"]) == {"selected"}
+        assert counts["shape"] == {"selected": 1}
+        assert counts["payload"] == {"selected": 1}
+
     def test_single_zarr_read_requires_one_channel(self, tmp_path):
         from gwexpy.timeseries.io.zarr_ import read_timeseries_zarr
 
