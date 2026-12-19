@@ -444,11 +444,11 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
             ``stats.channel``.
         gap_policy : {None, 'nan'}, optional
             ``None`` preserves the legacy conversion. ``'nan'`` converts masked
-            samples in a Trace or one-trace Stream to NaN. Masked integer data
-            is promoted to float64 and rejected if any valid sample is not
-            exactly representable. For dictionary conversion, use
-            ``TimeSeriesDict.from_obspy``, which accepts the same policy. This
-            option does not apply to list or spectrogram conversions.
+            samples in a Trace or one-trace Stream to NaN. Integer data with
+            masked samples is promoted to float64. Valid samples that cannot
+            be represented exactly as float64 raise ValueError. For collection
+            conversions, use ``TimeSeriesDict.from_obspy`` or the generic
+            ``from_obspy(TimeSeriesList, stream, gap_policy='nan')`` route.
 
         Returns
         -------

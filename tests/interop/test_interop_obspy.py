@@ -215,6 +215,84 @@ def _make_trace(data, *, channel, t0=0):
     return tr
 
 
+class TestStreamToList:
+    def test_stream_to_timeserieslist_gap_policy_nan_preserves_order_and_data(self):
+        from obspy import Stream
+
+        from gwexpy.interop import from_obspy
+        from gwexpy.timeseries import TimeSeriesList
+
+        first = _make_masked_integer_trace()
+        second = _make_masked_integer_trace(
+            np.ma.array(
+                np.asarray([23, 29, 31, 37], dtype=np.float32),
+                mask=[False, True, False, False],
+            )
+        )
+        second.stats.starttime += 2
+        second.stats.sampling_rate = 8
+        stream = Stream([first, second])
+        originals = [
+            (np.ma.getdata(trace.data).copy(), np.ma.getmaskarray(trace.data).copy())
+            for trace in stream
+        ]
+        default = from_obspy(TimeSeriesList, stream, unit="m")
+        result = from_obspy(TimeSeriesList, stream, unit="m", gap_policy="nan")
+
+        assert isinstance(result, TimeSeriesList)
+        assert isinstance(default, TimeSeriesList)
+        assert len(result) == 2
+        assert [item.name for item in result] == [first.id, second.id]
+        assert [item.name for item in default] == [first.id, second.id]
+        assert [item.value.dtype for item in default] == [
+            np.dtype(np.int16),
+            np.dtype(np.float32),
+        ]
+        assert [item.value.dtype for item in result] == [
+            np.dtype(np.float64),
+            np.dtype(np.float32),
+        ]
+        for items in (default, result):
+            assert all(str(item.unit) == "m" for item in items)
+            assert [item.t0.to_value("s") for item in items] == [1261969463, 1261969465]
+            assert [item.dt.to_value("s") for item in items] == [0.25, 0.125]
+        np.testing.assert_array_equal(default[0].value, [7, 11, 13, 17])
+        np.testing.assert_array_equal(default[1].value, [23, 29, 31, 37])
+        assert np.isnan(result[0].value[1])
+        assert np.isnan(result[1].value[1])
+        np.testing.assert_array_equal(result[0].value[[0, 2, 3]], [7, 13, 17])
+        np.testing.assert_array_equal(result[1].value[[0, 2, 3]], [23, 31, 37])
+        for trace, (values, mask) in zip(stream, originals):
+            np.testing.assert_array_equal(np.ma.getdata(trace.data), values)
+            np.testing.assert_array_equal(np.ma.getmaskarray(trace.data), mask)
+
+    def test_stream_to_timeserieslist_rejects_invalid_policy_when_empty(self):
+        from obspy import Stream
+
+        from gwexpy.interop import from_obspy
+        from gwexpy.timeseries import TimeSeriesList
+
+        assert not from_obspy(TimeSeriesList, Stream())
+        assert not from_obspy(TimeSeriesList, Stream(), gap_policy="nan")
+        with pytest.raises(ValueError, match="gap_policy"):
+            from_obspy(TimeSeriesList, Stream(), gap_policy="fill")
+
+    def test_stream_to_timeserieslist_gap_policy_rejects_inexact_integer(self):
+        from obspy import Stream
+
+        from gwexpy.interop import from_obspy
+        from gwexpy.timeseries import TimeSeriesList
+
+        trace = _make_masked_integer_trace(
+            np.ma.array(
+                np.asarray([2**53 + 1, 0, 7, 9], dtype=np.int64),
+                mask=[False, True, False, False],
+            )
+        )
+        with pytest.raises(ValueError, match="exactly representable"):
+            from_obspy(TimeSeriesList, Stream([trace]), gap_policy="nan")
+
+
 class TestStreamToDict:
     def test_stream_to_timeseriesdict(self):
         from gwexpy.timeseries import TimeSeriesDict
