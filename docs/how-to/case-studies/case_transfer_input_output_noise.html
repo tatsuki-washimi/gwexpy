@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Input and output noise in transfer-function estimates &#8212; GWexpy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=27e7dca1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=6ecc5494"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=ccdb6887"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/case-studies/case_transfer_input_output_noise';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_transfer_input_output_noise.html" />
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="How segment averaging changes magnitude-squared coherence" href="case_coherence_segment_averaging.html" />
+    <link rel="prev" title="Tutorial: Transfer Function Measurement" href="case_transfer_function.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  <link rel="alternate" hreflang="en" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_transfer_input_output_noise.html" />
+  <link rel="alternate" hreflang="ja" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_transfer_input_output_noise.html" />
+  <link rel="alternate" hreflang="x-default" href="https://tatsuki-washimi.github.io/gwexpy/docs/how-to/case-studies/case_transfer_input_output_noise.html" />
+
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">GWexpy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    How-to guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    Explanation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item"><div class="navbar-item language-switcher">
+    <span class="active">EN / </span>
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_transfer_input_output_noise.html" title="日本語">
+      <i class="fa-solid fa-language"></i> 日本語</a>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    How-to guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../explanation/index.html">
+    Explanation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about/index.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tatsuki-washimi/gwexpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item"><div class="navbar-item language-switcher">
+    <span class="active">EN / </span>
+    <a class="nav-link" href="https://tatsuki-washimi.github.io/gwexpy/docs/ja/how-to/case-studies/case_transfer_input_output_noise.html" title="日本語">
+      <i class="fa-solid fa-language"></i> 日本語</a>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Data and formats</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../io_formats.html">Read and write data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../virgo_data_access.html">Virgo data access</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interop.html">Convert scientific Python objects</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../interop/intro_interop.html">Interoperability: Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interop/root_to_python_migration.html">Pure-Python Migration of Legacy ROOT Reverberation Time (RT60) Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_utilities.html">GPS Time Utility Functions (<code class="docutils literal notranslate"><span class="pre">gwexpy.time</span></code>)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tools and operations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating Between GWexpy Versions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gui.html">Graphical User Interface (Standalone pyaggui Project)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Technique recipes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../containers/index.html">Containers &amp; matrices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_frequencyseries.html">FrequencySeriesMatrix: Matrix Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/matrix_spectrogram.html">SpectrogramMatrix: Matrix Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_scalar_intro.html">Field API: ScalarField Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/field_advanced_workflow.html">Field API: Advanced Analysis Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/scalarfield_slicing.html">Scalar Field Slicing Guide (Why 4D is Preserved)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../containers/intro_histogram.html">Histogram: Basics</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../spectral/index.html">Spectral &amp; time-frequency</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_spectrogram_processing.html">Spectrogram: Normalization and Cleaning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_hht.html">HHT: Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_detection.html">Peak Detection: Finding Peaks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/advanced_peak_tracking.html">Peak Tracking: Time Evolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/time_frequency_analysis_comparison.html">Time-Frequency Analysis: Interactive Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/resonance_discovery_q.html">Discover Resonances and Estimate Q Factors</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fitting/index.html">Fitting &amp; statistics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_fitting.html">Fitting: Spectral Line Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_arima.html">ARIMA: Time Series Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_decomposition.html">Decomposition Analysis: PCA, ICA, and Eigenmodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../fitting/advanced_correlation.html">Correlation Analysis: Statistical Methods</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../fitting/rayleigh_gauch_tutorial.html">Non-Gaussian Noise Analysis: Rayleigh and Gaussian-Chi</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../control/index.html">Control &amp; modeling</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_basics.html">Control Analysis: Resonance and Feedback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_modeling.html">Control Analysis: Plant Modeling from Measured Response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_control_discretization.html">Control Analysis: Discretization (ZOH vs Tustin)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/advanced_modal_analysis.html">High-Precision Modal Analysis of Suspension Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../control/control_frd_roundtrip.html">Compare Control Models with Synthetic Frequency Responses</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../coupling/index.html">Coupling &amp; correlation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_bruco.html">Bruco: Coherence Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_coupling.html">Coupling Analysis: Multi-Channel Coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../coupling/advanced_field_analysis.html">Multi-Dimensional Field Analysis: Beam Profiles and Spatial Statistics</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../segments/index.html">Segments &amp; tables</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_asd_pipeline.html">ASD Analysis: Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/segment_visualization.html">Segment Analysis: Visualization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_segment_table.html">SegmentTable: Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../segments/intro_table.html">Segment Analysis: Basic Pipeline</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../monitoring/index.html">Monitoring and Event Workflows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/long_term_trend.html">Analyze Long-Term Trends and Detect State Changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/event_catalog_timeseries.html">Align Event Catalogs with Time-Series Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../monitoring/chunked_long_data.html">Process Long Time Series in Chunks</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../calibration/index.html">Calibration and Physical Units</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../calibration/calibration_units_contract.html">Calibration Transfer Function and Physical Units Contract</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../viz/index.html">Visualization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../viz/intro_mapplotting.html">Map Plotting: Basics</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Case studies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="case_active_damping.html">Active Damping for 6-DOF Active Vibration Isolation System (Non-Collocated Configuration)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_transfer_function.html">Tutorial: Transfer Function Measurement</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Input and output noise in transfer-function estimates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_coherence_segment_averaging.html">How segment averaging changes magnitude-squared coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_sampling_clock_drift.html">Sampling-clock drift and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_csd_phase_delay.html">Cross-spectral phase delay from a periodic multitone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_sampling_window_alias.html">Sampling-window alias comparison: uniform and time-dithered schedules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_calibration_pipeline.html">Calibration Pipeline: Counts → Strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_dttxml_calibration.html">Reading and Using DTT XML Files with gwexpy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finesse_optics.html">Finesse 3 Interoperability: Simulation vs. Measurement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_seismic_obspy.html">Case Study: Seismic Analysis with ObsPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gbd_format.html">Case Study: GBD Format I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_hdf5_provenance.html">Reproducible Metadata Management with HDF5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pycbc_search.html">PyCBC Interoperability: From gwexpy Preprocessing to GW Search</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bootstrap_gls_fitting.html">Case Study: Bootstrap PSD and GLS Fitting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_ml_preprocessing.html">Case Study: ML Preprocessing Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_segment_analysis.html">Case Study: Event-Synchronized Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_physics_validation.html">Physical Validity Checking: Units, Floors, and Sanity Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_arima_burst_search.html">ARIMA-Based Burst Detection</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="case_signal_extraction.html">Signal Extraction: Weak Signal Recovery from Colored Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_surface_roughness.html">Case study: a synthetic surface roughness scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_noise_budget.html">Noise Budgeting and Multi-Channel Correlation Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_lockin_detection.html">Lock-in Detection: Recovering Weak AM/PM Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_causal_vs_forward_backward_filter.html">Causal vs. forward–backward filtering</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wiener_filter.html">Wiener Filtering: Coherent Noise Subtraction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_witness_signal_leakage.html">Witness signal leakage: injection bias from noise subtraction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_coupling_analysis.html">Coupling Analysis: Estimating Transfer Paths Between Channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_power_sag_witness.html">Power Sag and a Coupled Witness: 50 Hz ASD Ratios (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_ica_denoising.html">Case Study: Bruco and ICA Noise Reduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_bruco_advanced.html">Bruco: Bilinear Coupling and AM/FM Demodulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_violin_mode.html">Case Study: Violin Mode Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_schumann_resonance.html">Case Study: Schumann Resonance Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_glitch_analysis.html">Glitch Analysis: Q-Transform and Omega-Scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_environmental_spectral_statistics.html">Case Study: Environmental Spectral Statistics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_welch_mean_median_transient.html">Welch mean and median: one transient among nine segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_acoustic_rt60.html">RT60 from a Synthetic Impulse Response: Backward Squared-Pressure Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_infrasound_arrival_window.html">Infrasound Arrival Window: Is the Pulse Where Propagation Predicts It? (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_infrasound_array_direction.html">Infrasound array direction from relative delays (synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_pump_shaft_orders.html">Pump Shaft Orders: Aligning Spectral Lines by Shaft Speed (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_gamma_count_rate_difference.html">Gamma Count-Rate Difference: Exposure- and Bin-Width-Normalized Subtraction (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_wave_microseism_status.html">Case Study: Wave Height and Microseism Bands with Observing State</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_weather_station_irregular.html">Case Study: Comparing Two Weather Stations on Irregular Grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_notch_detuning_tradeoff.html">Notch Detuning Tradeoff: Width Versus Witness Retention (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_finite_line_mass_gravity.html">Finite Line-Mass Gravity: Signed Cancellation and the Infinite-Line Limit (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_triaxial_ground_motion.html">Triaxial Ground Motion: Per-Axis PSD Changes Under Rotation, Trace Invariance (Synthetic)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_geophone_velocity_calibration.html">Case Study: Geophone Velocity Recovery in a Finite Band</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_resampling_alias_control.html">Resampling alias control: preserve an in-band line beside an out-of-band tone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_fft_tone_scalloping.html">FFT Tone Scalloping: Amplitude Loss Between Bins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_psd_onesided_endpoints.html">One-sided PSD Endpoint Weights: Even Nyquist and Odd Highest Interior Bin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_fft_zero_padding_observation_span.html">FFT Grid Spacing and Observation Duration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case_window_leakage_weak_tone.html">Window Leakage: A Weak On-Bin Tone Beside a Strong Off-Bin Tone</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">How-to guides</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Case studies</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Input and output noise in transfer-function estimates</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
+  <span>Development documentation · 0.3.0b2</span>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/f1c1624e3c359144bb153a9dcf1353cded44bcc2">f1c1624e</a>
+  · Intro examples tested with 0.2.4
+  · <a href="../../about/documentation_version.html">Version details</a>
+  · <a href="../../about/known_limitations.html">Known limitations</a>
+</div>
+  <aside class="admonition note gwexpy-case-status">
+  <p class="admonition-title">Case study conditions</p>
+  <dl>
+    <dt>Audience</dt><dd>Commissioner / GW Experimentalist</dd>
+    <dt>Level</dt>
+    <dd>Intermediate</dd>
+    <dt>Dependencies</dt><dd>GWexpy base dependencies</dd>
+    <dt>Data</dt>
+    <dd>Synthetic data generated by the code below</dd>
+    <dt>Execution</dt>
+    <dd>
+      Passed · 3.6 s · GWexpy 0.3.0b2
+      (Measured in the build environment; cached builds retain the original runtime. Optional section skips are reported in the output.)
+    </dd>
+    <dt>Validation</dt>
+    <dd>Illustrative example. Successful execution does not establish an independent review of the physical model.</dd>
+  </dl>
+</aside>
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <p><strong>Case navigation:</strong></p>
+<ul class="simple">
+<li><p>Back to the case-study index: <a class="reference internal" href="index.html"><span class="std std-doc">Case Studies</span></a></p></li>
+<li><p>Related workflows: <a class="reference internal" href="case_transfer_function.html"><span class="std std-doc">Transfer function measurement</span></a>, <a class="reference internal" href="case_csd_phase_delay.html"><span class="std std-doc">CSD phase delay</span></a>, and <a class="reference internal" href="case_coherence_segment_averaging.html"><span class="std std-doc">Segment averaging and coherence</span></a></p></li>
+<li><p>Related reference pages: <a class="reference internal" href="../../explanation/spectral_conventions.html"><span class="std std-doc">Spectral conventions</span></a> and <a class="reference internal" href="../../explanation/physics_models.html"><span class="std std-doc">Coherence and physical models</span></a></p></li>
+<li><p>Legacy provenance: <a class="reference external" href="https://github.com/tatsuki-washimi/gwexpy/blob/2472bcc33e94a878084d9002fba8a807d4b67f40/examples/advanced-methods/tutorial_Control_01_Basics.ipynb">Control_01 basics</a> introduces open-loop input/output spectra and transfer functions; this case isolates input- versus output-side additive noise.</p></li>
+</ul>
+<section class="tex2jax_ignore mathjax_ignore" id="input-and-output-noise-in-transfer-function-estimates">
+<h1>Input and output noise in transfer-function estimates<a class="headerlink" href="#input-and-output-noise-in-transfer-function-estimates" title="Link to this heading">#</a></h1>
+<p>Compare the H1 and H2 transfer estimates when additive noise is placed on the measured input or output. The two matched contamination cases have the same magnitude-squared coherence.</p>
+<p><strong>Fixture:</strong> Four contiguous one-second voltage segments contain bin-centered 8, 16, and 24 Hz tones. The clean system gain is real and equals 2.</p>
+<p><strong>Method:</strong> Compare public GWexpy PSD and CSD estimates at the three occupied bins with exact finite-sum references for clean, input-noisy, and output-noisy measurements.</p>
+<section id="finite-sum-setup-and-expected-values">
+<h2>Finite-sum setup and expected values<a class="headerlink" href="#finite-sum-setup-and-expected-values" title="Link to this heading">#</a></h2>
+<p>GWexpy’s public PSD calls set method to ‘welch’; CSD calls pass average=’mean’, so both use arithmetic means over the four contiguous one-second segments.</p>
+<p>Each segment has <span class="math notranslate nohighlight">\(N=128\)</span> samples at <span class="math notranslate nohighlight">\(f_s=128\)</span> Hz. Use a rectangular (boxcar) window, zero overlap, density scaling, and no detrending. For segment <span class="math notranslate nohighlight">\(m\)</span>, let <span class="math notranslate nohighlight">\(X_m[k]\)</span> and <span class="math notranslate nohighlight">\(Y_m[k]\)</span> be the length-<span class="math notranslate nohighlight">\(N\)</span> DFTs. At the occupied interior bins, the one-sided estimates are <span class="math notranslate nohighlight">\(S_{xy}[k]=\frac{2}{f_sN}\,\frac{1}{4}\sum_{m=1}^{4}X_m[k]^*Y_m[k]\)</span> and <span class="math notranslate nohighlight">\(S_{xx},S_{yy}\)</span> use the corresponding squared magnitudes. Thus PSD and CSD have units <span class="math notranslate nohighlight">\(\mathrm{V}^2/\mathrm{Hz}\)</span>.</p>
+<p>The segment amplitude signs are <span class="math notranslate nohighlight">\(s=(+1,+1,-1,-1)\)</span> for the tones and <span class="math notranslate nohighlight">\(q=(+1,-1,+1,-1)\)</span> for the disturbance. Both sequences are balanced and <span class="math notranslate nohighlight">\(s\cdot q=0\)</span>, so signal/disturbance cross terms cancel exactly in the four-segment average at each occupied tone. The disturbance amplitude is 0.5 of the clean measurement on the side where it is added, giving equal noise-to-clean-bin power <span class="math notranslate nohighlight">\(r=1/4\)</span> there.</p>
+<p>For input <span class="math notranslate nohighlight">\(x\)</span> and output <span class="math notranslate nohighlight">\(y\)</span>, use <span class="math notranslate nohighlight">\(H_1=S_{xy}/S_{xx}\)</span>, <span class="math notranslate nohighlight">\(H_2=S_{yy}/S_{yx}\)</span>, and <span class="math notranslate nohighlight">\(\gamma^2=|S_{xy}|^2/(S_{xx}S_{yy})\)</span>. All channels use volts, so both transfer estimates and coherence are dimensionless. With tone peak amplitude <span class="math notranslate nohighlight">\(A=1\)</span> V, the clean input PSD per tone bin is <span class="math notranslate nohighlight">\(P_0=NA^2/(2f_s)=0.5\,\mathrm{V}^2/\mathrm{Hz}\)</span>.</p>
+<p>The clean control has <span class="math notranslate nohighlight">\(H_1=H_2=2\)</span> and <span class="math notranslate nohighlight">\(\gamma^2=1\)</span>. Input-side contamination gives <span class="math notranslate nohighlight">\(S_{xx}=(1+r)P_0\)</span>, <span class="math notranslate nohighlight">\(S_{yy}=4P_0\)</span>, and <span class="math notranslate nohighlight">\(S_{xy}=S_{yx}=2P_0\)</span>, so <span class="math notranslate nohighlight">\((H_1,H_2,\gamma^2)=(1.6,2,0.8)\)</span>. Output-side contamination gives <span class="math notranslate nohighlight">\(S_{xx}=P_0\)</span>, <span class="math notranslate nohighlight">\(S_{yy}=4(1+r)P_0\)</span>, and the same cross spectra, so <span class="math notranslate nohighlight">\((H_1,H_2,\gamma^2)=(2,2.5,0.8)\)</span>. These are exact targets for this finite, orthogonal fixture.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span> <span class="k">as</span> <span class="n">u</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="n">FS</span> <span class="o">=</span> <span class="mf">128.0</span>
+<span class="n">N</span> <span class="o">=</span> <span class="mi">128</span>
+<span class="n">N_SEGMENTS</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GAIN</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="n">TONE_AMPLITUDE</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># V peak</span>
+<span class="n">OCCUPIED_BINS</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">24</span><span class="p">])</span>
+<span class="n">FREQUENCIES_HZ</span> <span class="o">=</span> <span class="n">OCCUPIED_BINS</span> <span class="o">*</span> <span class="n">FS</span> <span class="o">/</span> <span class="n">N</span>
+<span class="n">sample_index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N</span><span class="p">)</span>
+
+<span class="c1"># Two balanced, exactly orthogonal sign sequences control the segment averages.</span>
+<span class="n">signal_signs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">disturbance_signs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">signal_signs</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="n">disturbance_signs</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">signal_signs</span><span class="p">,</span> <span class="n">disturbance_signs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+
+<span class="c1"># The three zero-phase tones land exactly on DFT bins 8, 16, and 24.</span>
+<span class="n">tone</span> <span class="o">=</span> <span class="n">TONE_AMPLITUDE</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span>
+    <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">OCCUPIED_BINS</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">sample_index</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">/</span> <span class="n">N</span>
+<span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">clean_input</span> <span class="o">=</span> <span class="n">signal_signs</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">tone</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+<span class="n">clean_output</span> <span class="o">=</span> <span class="n">GAIN</span> <span class="o">*</span> <span class="n">clean_input</span>
+<span class="n">input_disturbance</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">disturbance_signs</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">tone</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+<span class="n">output_disturbance</span> <span class="o">=</span> <span class="n">GAIN</span> <span class="o">*</span> <span class="n">input_disturbance</span>
+
+<span class="c1"># Disturbance amplitude is half the clean voltage on its measurement side.</span>
+<span class="n">measurements</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;Clean control&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">clean_input</span><span class="p">,</span> <span class="n">clean_output</span><span class="p">),</span>
+    <span class="s2">&quot;Input contamination&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">clean_input</span> <span class="o">+</span> <span class="n">input_disturbance</span><span class="p">,</span> <span class="n">clean_output</span><span class="p">),</span>
+    <span class="s2">&quot;Output contamination&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">clean_input</span><span class="p">,</span> <span class="n">clean_output</span> <span class="o">+</span> <span class="n">output_disturbance</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">as_voltage_series</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="c1"># Flattening preserves the four contiguous one-second segments.</span>
+    <span class="k">return</span> <span class="n">TimeSeries</span><span class="p">(</span>
+        <span class="n">segments</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">t0</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">FS</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">V</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span>
+    <span class="p">)</span>
+
+<span class="n">welch_options</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;fftlength&quot;</span><span class="p">:</span> <span class="n">N</span> <span class="o">/</span> <span class="n">FS</span><span class="p">,</span>
+    <span class="s2">&quot;overlap&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">&quot;window&quot;</span><span class="p">:</span> <span class="s2">&quot;boxcar&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;detrend&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">&quot;scaling&quot;</span><span class="p">:</span> <span class="s2">&quot;density&quot;</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">r</span> <span class="o">=</span> <span class="mf">0.25</span>
+<span class="n">p0</span> <span class="o">=</span> <span class="n">N</span> <span class="o">*</span> <span class="n">TONE_AMPLITUDE</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">FS</span><span class="p">)</span>
+<span class="n">analytic</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;Clean control&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Pxx</span><span class="o">=</span><span class="n">p0</span><span class="p">,</span> <span class="n">Pyy</span><span class="o">=</span><span class="n">GAIN</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pxy</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pyx</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">H1</span><span class="o">=</span><span class="n">GAIN</span><span class="p">,</span> <span class="n">H2</span><span class="o">=</span><span class="n">GAIN</span><span class="p">,</span> <span class="n">coherence</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span>
+    <span class="s2">&quot;Input contamination&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Pxx</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">)</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pyy</span><span class="o">=</span><span class="n">GAIN</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pxy</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pyx</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">H1</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">),</span> <span class="n">H2</span><span class="o">=</span><span class="n">GAIN</span><span class="p">,</span> <span class="n">coherence</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">)),</span>
+    <span class="s2">&quot;Output contamination&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Pxx</span><span class="o">=</span><span class="n">p0</span><span class="p">,</span> <span class="n">Pyy</span><span class="o">=</span><span class="n">GAIN</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">)</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pxy</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">Pyx</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="n">p0</span><span class="p">,</span> <span class="n">H1</span><span class="o">=</span><span class="n">GAIN</span><span class="p">,</span> <span class="n">H2</span><span class="o">=</span><span class="n">GAIN</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">),</span> <span class="n">coherence</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">)),</span>
+<span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">finite_sum_spectra</span><span class="p">(</span><span class="n">x_segments</span><span class="p">,</span> <span class="n">y_segments</span><span class="p">):</span>
+    <span class="c1"># Match the public one-sided density convention at interior bins.</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">x_segments</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">y_segments</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">FS</span> <span class="o">*</span> <span class="n">N</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;Pxx&quot;</span><span class="p">:</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;Pyy&quot;</span><span class="p">:</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;Pxy&quot;</span><span class="p">:</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">conjugate</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">*</span> <span class="n">Y</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;Pyx&quot;</span><span class="p">:</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">conjugate</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span> <span class="o">*</span> <span class="n">X</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+    <span class="p">}</span>
+
+<span class="n">case_results</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">x_segments</span><span class="p">,</span> <span class="n">y_segments</span><span class="p">)</span> <span class="ow">in</span> <span class="n">measurements</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">as_voltage_series</span><span class="p">(</span><span class="n">x_segments</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: input&quot;</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">as_voltage_series</span><span class="p">(</span><span class="n">y_segments</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: output&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Use public GWexpy PSD/CSD methods with identical Welch settings.</span>
+    <span class="n">p_xx</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">&quot;welch&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">welch_options</span><span class="p">)</span>
+    <span class="n">p_yy</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">&quot;welch&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">welch_options</span><span class="p">)</span>
+    <span class="n">p_xy</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">csd</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">welch_options</span><span class="p">)</span>  <span class="c1"># first-series-conjugated: X* Y</span>
+    <span class="n">p_yx</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">csd</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">welch_options</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">spectrum</span> <span class="ow">in</span> <span class="p">(</span><span class="n">p_xx</span><span class="p">,</span> <span class="n">p_yy</span><span class="p">,</span> <span class="n">p_xy</span><span class="p">,</span> <span class="n">p_yx</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="n">spectrum</span><span class="o">.</span><span class="n">unit</span><span class="o">.</span><span class="n">is_equivalent</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">V</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">Hz</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+            <span class="n">spectrum</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">],</span> <span class="n">FREQUENCIES_HZ</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Check the public spectra against independent explicit segment DFT sums.</span>
+    <span class="n">finite</span> <span class="o">=</span> <span class="n">finite_sum_spectra</span><span class="p">(</span><span class="n">x_segments</span><span class="p">,</span> <span class="n">y_segments</span><span class="p">)</span>
+    <span class="n">public</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;Pxx&quot;</span><span class="p">:</span> <span class="n">p_xx</span><span class="p">,</span> <span class="s2">&quot;Pyy&quot;</span><span class="p">:</span> <span class="n">p_yy</span><span class="p">,</span> <span class="s2">&quot;Pxy&quot;</span><span class="p">:</span> <span class="n">p_xy</span><span class="p">,</span> <span class="s2">&quot;Pyx&quot;</span><span class="p">:</span> <span class="n">p_yx</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">spectrum</span> <span class="ow">in</span> <span class="n">public</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+            <span class="n">spectrum</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">],</span>
+            <span class="n">finite</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="n">OCCUPIED_BINS</span><span class="p">],</span>
+            <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+            <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+            <span class="n">spectrum</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">],</span>
+            <span class="n">analytic</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="n">key</span><span class="p">],</span>
+            <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+            <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Form ratios only at occupied bins, where all denominators are nonzero.</span>
+    <span class="n">pxx</span> <span class="o">=</span> <span class="n">p_xx</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">]</span>
+    <span class="n">pyy</span> <span class="o">=</span> <span class="n">p_yy</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">]</span>
+    <span class="n">pxy</span> <span class="o">=</span> <span class="n">p_xy</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">]</span>
+    <span class="n">pyx</span> <span class="o">=</span> <span class="n">p_yx</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">OCCUPIED_BINS</span><span class="p">]</span>
+    <span class="n">h1</span> <span class="o">=</span> <span class="n">pxy</span> <span class="o">/</span> <span class="n">pxx</span>
+    <span class="n">h2</span> <span class="o">=</span> <span class="n">pyy</span> <span class="o">/</span> <span class="n">pyx</span>
+    <span class="n">coherence</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">pxy</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">pxx</span> <span class="o">*</span> <span class="n">pyy</span><span class="p">)</span>
+    <span class="n">h1_unit</span> <span class="o">=</span> <span class="n">p_xy</span><span class="o">.</span><span class="n">unit</span> <span class="o">/</span> <span class="n">p_xx</span><span class="o">.</span><span class="n">unit</span>
+    <span class="n">h2_unit</span> <span class="o">=</span> <span class="n">p_yy</span><span class="o">.</span><span class="n">unit</span> <span class="o">/</span> <span class="n">p_yx</span><span class="o">.</span><span class="n">unit</span>
+    <span class="k">assert</span> <span class="n">h1_unit</span><span class="o">.</span><span class="n">is_equivalent</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">dimensionless_unscaled</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">h2_unit</span><span class="o">.</span><span class="n">is_equivalent</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">dimensionless_unscaled</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">h1</span><span class="p">,</span> <span class="n">analytic</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="s2">&quot;H1&quot;</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">h2</span><span class="p">,</span> <span class="n">analytic</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="s2">&quot;H2&quot;</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">coherence</span><span class="p">,</span> <span class="n">analytic</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="s2">&quot;coherence&quot;</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+
+    <span class="n">case_results</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;frequency&quot;</span><span class="p">:</span> <span class="n">FREQUENCIES_HZ</span><span class="p">,</span>
+        <span class="s2">&quot;H1&quot;</span><span class="p">:</span> <span class="n">h1</span><span class="p">,</span>
+        <span class="s2">&quot;H2&quot;</span><span class="p">:</span> <span class="n">h2</span><span class="p">,</span>
+        <span class="s2">&quot;coherence&quot;</span><span class="p">:</span> <span class="n">coherence</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: PSD/CSD unit = </span><span class="si">{</span><span class="n">p_xx</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s2">; H1/H2/coherence = dimensionless&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">bin_position</span><span class="p">,</span> <span class="p">(</span><span class="n">bin_index</span><span class="p">,</span> <span class="n">frequency</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
+        <span class="nb">zip</span><span class="p">(</span><span class="n">OCCUPIED_BINS</span><span class="p">,</span> <span class="n">FREQUENCIES_HZ</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">frequency</span><span class="si">:</span><span class="s2">&gt;2.0f</span><span class="si">}</span><span class="s2"> Hz | &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;Pxx=</span><span class="si">{</span><span class="n">p_xx</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">bin_index</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;Pyy=</span><span class="si">{</span><span class="n">p_yy</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">bin_index</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;Pxy=</span><span class="si">{</span><span class="n">p_xy</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="n">bin_index</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;H1=</span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">h1</span><span class="p">[</span><span class="n">bin_position</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;H2=</span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">h2</span><span class="p">[</span><span class="n">bin_position</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;gamma^2=</span><span class="si">{</span><span class="n">coherence</span><span class="p">[</span><span class="n">bin_position</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
+
+<span class="c1"># Offset only the displayed markers to separate coincident estimates.</span>
+<span class="n">plot_styles</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;Clean control&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Clean&quot;</span><span class="p">,</span> <span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.72</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.24</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="s2">&quot;Input contamination&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Input noise&quot;</span><span class="p">,</span> <span class="s2">&quot;tab:orange&quot;</span><span class="p">,</span> <span class="s2">&quot;s&quot;</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.24</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.40</span><span class="p">),</span>
+    <span class="s2">&quot;Output contamination&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Output noise&quot;</span><span class="p">,</span> <span class="s2">&quot;tab:green&quot;</span><span class="p">,</span> <span class="s2">&quot;^&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.72</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">),</span> <span class="mf">0.40</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">gain_ax</span><span class="p">,</span> <span class="n">coherence_ax</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">3.8</span><span class="p">,</span> <span class="mf">5.3</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;H1&quot;</span><span class="p">,</span> <span class="n">gain_ax</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;H2&quot;</span><span class="p">,</span> <span class="n">gain_ax</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;coherence&quot;</span><span class="p">,</span> <span class="n">coherence_ax</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">analytic</span><span class="o">.</span><span class="n">values</span><span class="p">()}):</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.55&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">case_handles</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">case_results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">short_name</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">marker</span><span class="p">,</span> <span class="p">(</span><span class="n">h1_offset</span><span class="p">,</span> <span class="n">h2_offset</span><span class="p">),</span> <span class="n">coherence_offset</span> <span class="o">=</span> <span class="n">plot_styles</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>
+    <span class="n">frequency</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;frequency&quot;</span><span class="p">]</span>
+    <span class="n">gain_ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">frequency</span> <span class="o">+</span> <span class="n">h1_offset</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;H1&quot;</span><span class="p">]),</span>
+        <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">gain_ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">frequency</span> <span class="o">+</span> <span class="n">h2_offset</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;H2&quot;</span><span class="p">]),</span>
+        <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;s&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mf">4.5</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">coherence_ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">frequency</span> <span class="o">+</span> <span class="n">coherence_offset</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;coherence&quot;</span><span class="p">],</span>
+        <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mf">4.5</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">case_handles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">short_name</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handles</span><span class="o">=</span><span class="n">case_handles</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.995</span><span class="p">),</span>
+    <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">columnspacing</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">gain_ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">handles</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.2&quot;</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;H1&quot;</span><span class="p">),</span>
+        <span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.2&quot;</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;s&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;H2&quot;</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">handletextpad</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">gain_ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;|H| [V/V]&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">gain_ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">6.9</span><span class="p">,</span> <span class="mf">25.1</span><span class="p">)</span>
+<span class="n">coherence_ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [Hz]&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">coherence_ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;$\gamma^2$&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">coherence_ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.08</span><span class="p">)</span>
+<span class="n">coherence_ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">FREQUENCIES_HZ</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">gain_ax</span><span class="p">,</span> <span class="n">coherence_ax</span><span class="p">):</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="mf">0.19</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.98</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.86</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">hspace</span><span class="o">=</span><span class="mf">0.14</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Clean control: PSD/CSD unit = V2 / Hz; H1/H2/coherence = dimensionless
+   8 Hz | Pxx=0.500, Pyy=2.000, Pxy=1.000+0.000j, H1=2.000, H2=2.000, gamma^2=1.000
+  16 Hz | Pxx=0.500, Pyy=2.000, Pxy=1.000+0.000j, H1=2.000, H2=2.000, gamma^2=1.000
+  24 Hz | Pxx=0.500, Pyy=2.000, Pxy=1.000+0.000j, H1=2.000, H2=2.000, gamma^2=1.000
+Input contamination: PSD/CSD unit = V2 / Hz; H1/H2/coherence = dimensionless
+   8 Hz | Pxx=0.625, Pyy=2.000, Pxy=1.000+0.000j, H1=1.600, H2=2.000, gamma^2=0.800
+  16 Hz | Pxx=0.625, Pyy=2.000, Pxy=1.000+0.000j, H1=1.600, H2=2.000, gamma^2=0.800
+  24 Hz | Pxx=0.625, Pyy=2.000, Pxy=1.000-0.000j, H1=1.600, H2=2.000, gamma^2=0.800
+Output contamination: PSD/CSD unit = V2 / Hz; H1/H2/coherence = dimensionless
+   8 Hz | Pxx=0.500, Pyy=2.500, Pxy=1.000-0.000j, H1=2.000, H2=2.500, gamma^2=0.800
+  16 Hz | Pxx=0.500, Pyy=2.500, Pxy=1.000-0.000j, H1=2.000, H2=2.500, gamma^2=0.800
+  24 Hz | Pxx=0.500, Pyy=2.500, Pxy=1.000+0.000j, H1=2.000, H2=2.500, gamma^2=0.800
+</pre></div>
+</div>
+<img alt="../../_images/35a0d1879617c08e2dfbc4ebf8c2960ebfd8332ea2458e72c9d4d568a379f8a7.png" src="../../_images/35a0d1879617c08e2dfbc4ebf8c2960ebfd8332ea2458e72c9d4d568a379f8a7.png" />
+</div>
+</div>
+<p><strong>Figure.</strong> The upper panel compares measured <span class="math notranslate nohighlight">\(|H_1|\)</span> and <span class="math notranslate nohighlight">\(|H_2|\)</span> with the finite-sum targets at each occupied tone; the lower panel compares measured <span class="math notranslate nohighlight">\(\gamma^2\)</span> with its target. Dotted horizontal guides show analytic values. Both contaminated cases give <span class="math notranslate nohighlight">\(\gamma^2=0.8\)</span> at all three tones, while the clean control gives 1.</p>
+<p>Small horizontal marker offsets separate overlapping estimates for readability; spectra and ratios are computed at the exact 8, 16, and 24 Hz bins.</p>
+<p>These values describe this fixture, whose signal and disturbance sign sequences are orthogonal across four segments. Different spectra, correlations, windows, or segment weights produce different estimator values.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="case_transfer_function.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Tutorial: Transfer Function Measurement</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="case_coherence_segment_averaging.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">How segment averaging changes magnitude-squared coherence</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finite-sum-setup-and-expected-values">Finite-sum setup and expected values</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/how-to/case-studies/case_transfer_input_output_noise.ipynb">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, GWexpy Developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

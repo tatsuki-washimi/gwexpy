@@ -468,6 +468,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../case-studies/index.html">ケーススタディ</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_active_damping.html">6自由度アクティブ防振装置のアクティブダンピング (非コロケート配置)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_transfer_function.html">チュートリアル: 伝達関数の測定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../case-studies/case_transfer_input_output_noise.html">伝達関数推定における入力雑音と出力雑音</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_coherence_segment_averaging.html">セグメント平均化が二乗振幅コヒーレンスをどう変えるか</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_sampling_clock_drift.html">サンプリングクロックのドリフトとコヒーレンス</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../case-studies/case_csd_phase_delay.html">周期マルチトーンのクロススペクトル位相による遅延推定</a></li>
@@ -579,7 +580,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/b95bb8e92a94ee34889baaf8c7e7aa5a0b6d3ec4">b95bb8e9</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/f1c1624e3c359144bb153a9dcf1353cded44bcc2">f1c1624e</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -1149,7 +1150,9 @@
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Streaming vs Monolithic Reference: RMS rel diff = 1.511e-16, PSD max rel diff = 9.992e-16
-Stopping execution at chunk 7 as requested.
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Stopping execution at chunk 7 as requested.
 Resumed from generation 7, next block 7
 Resumed RMS difference: 0.000e+00, PSD max difference: 0.000e+00
 Negative test - Chunk size mismatch rejected: True
@@ -1157,9 +1160,7 @@ Negative test - FFT condition change rejected: True
 Negative test - Channel order mismatch rejected: True
 Negative test - Source content mismatch rejected: True
 Negative test - Intermediate data tampering rejected: True
-</pre></div>
-</div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Stopping execution at chunk 7 as requested.
+Stopping execution at chunk 7 as requested.
 Resumed from generation 7, next block 7
 </pre></div>
 </div>
