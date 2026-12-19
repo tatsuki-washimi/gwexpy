@@ -440,13 +440,15 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         unit : Unit, optional
             Physical unit.
         name_policy : str
-            How to derive name: 'id', 'station', etc.
+            ``'id'`` uses the full Trace.id; other values use
+            ``stats.channel``.
         gap_policy : {None, 'nan'}, optional
             ``None`` preserves the legacy conversion. ``'nan'`` converts masked
             samples in a Trace or one-trace Stream to NaN. Masked integer data
             is promoted to float64 and rejected if any valid sample is not
-            exactly representable. This option does not apply to dictionary,
-            list, or spectrogram conversions.
+            exactly representable. For dictionary conversion, use
+            ``TimeSeriesDict.from_obspy``, which accepts the same policy. This
+            option does not apply to list or spectrogram conversions.
 
         Returns
         -------

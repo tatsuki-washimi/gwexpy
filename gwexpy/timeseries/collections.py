@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from fractions import Fraction
 from numbers import Integral, Real
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, SupportsIndex, cast
+from typing import TYPE_CHECKING, Any, Literal, SupportsIndex, cast
 
 import h5py
 
@@ -1004,15 +1004,45 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return to_obspy(self, stats_extra=stats_extra, dtype=dtype)
 
     @classmethod
-    def from_obspy(cls, stream, *, unit=None, name_policy="id"):
+    def from_obspy(
+        cls,
+        stream,
+        *,
+        unit=None,
+        name_policy="id",
+        gap_policy: Literal["nan"] | None = None,
+    ):
         """Create a TimeSeriesDict from an obspy.Stream (or Trace).
 
-        Each Trace in the Stream becomes a TimeSeries, keyed by its name
-        (per ``name_policy``).
+        Each Trace becomes a TimeSeries, keyed by its name (per ``name_policy``).
+        A single Trace is returned as a one-entry dictionary.
+
+        Parameters
+        ----------
+        stream : obspy.Stream or obspy.Trace
+            Input stream or single trace.
+        unit : Unit, optional
+            Physical unit assigned to each TimeSeries.
+        name_policy : str, optional
+            ``'id'`` uses the full Trace.id; other values use
+            ``stats.channel``.
+        gap_policy : {None, 'nan'}, optional
+            ``None`` preserves the legacy conversion. ``'nan'`` converts masked
+            samples to NaN. When masked samples are present, NaN-capable dtypes
+            are preserved and masked integer data is promoted to float64. Valid
+            integer samples that cannot be represented exactly as float64 raise
+            ``ValueError``.
+
         """
         from gwexpy.interop import from_obspy
 
-        return from_obspy(cls, stream, unit=unit, name_policy=name_policy)
+        return from_obspy(
+            cls,
+            stream,
+            unit=unit,
+            name_policy=name_policy,
+            gap_policy=gap_policy,
+        )
 
     @classmethod
     def from_control(cls, response: Any, **kwargs) -> TimeSeriesDict:
