@@ -1,0 +1,90 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C)
+# This file is distributed under the same license as the GWexpy package.
+# GWexpy Developers, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 14:31+0900\n"
+"PO-Revision-Date: 2026-12-19 14:31+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10002
+msgid "**Case navigation:**"
+msgstr "**ケース内ナビゲーション:**"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10003
+msgid "Back to the case-study index: [Case Studies](index.md)"
+msgstr "ケーススタディ一覧へ戻る: [ケーススタディ](index.md)"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10004
+msgid "Related workflows: [Transfer function measurement](case_transfer_function.ipynb), [CSD phase delay](case_csd_phase_delay.ipynb), and [Segment averaging and coherence](case_coherence_segment_averaging.ipynb)"
+msgstr "関連ワークフロー: [伝達関数測定](case_transfer_function.ipynb)、[CSD 位相遅延](case_csd_phase_delay.ipynb)、[セグメント平均化とコヒーレンス](case_coherence_segment_averaging.ipynb)"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10005
+msgid "Related reference pages: [Spectral conventions](../../explanation/spectral_conventions.md) and [Coherence and physical models](../../explanation/physics_models.md)"
+msgstr "関連リファレンス: [スペクトル規約](../../explanation/spectral_conventions.md)、[コヒーレンスと物理モデル](../../explanation/physics_models.md)"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10006
+msgid "Legacy provenance: [Control_01 basics](https://github.com/tatsuki-washimi/gwexpy/blob/2472bcc33e94a878084d9002fba8a807d4b67f40/examples/advanced-methods/tutorial_Control_01_Basics.ipynb) introduces open-loop input/output spectra and transfer functions; this case isolates input- versus output-side additive noise."
+msgstr "旧例との関係: [Control_01 の基礎](https://github.com/tatsuki-washimi/gwexpy/blob/2472bcc33e94a878084d9002fba8a807d4b67f40/examples/advanced-methods/tutorial_Control_01_Basics.ipynb)では開ループの入出力スペクトルと伝達関数を扱います。このケースでは入力側と出力側に加える雑音の違いを切り分けます。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10008
+msgid "Input and output noise in transfer-function estimates"
+msgstr "伝達関数推定における入力雑音と出力雑音"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10010
+msgid "Compare the H1 and H2 transfer estimates when additive noise is placed on the measured input or output. The two matched contamination cases have the same magnitude-squared coherence."
+msgstr "測定入力または出力に加法雑音を加えたときの H1 と H2 の伝達推定値を比較します。雑音電力を揃えた2つのケースでは二乗振幅コヒーレンスが同じになります。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10012
+msgid "**Fixture:** Four contiguous one-second voltage segments contain bin-centered 8, 16, and 24 Hz tones. The clean system gain is real and equals 2."
+msgstr "**設定:** 連続する1秒の電圧セグメント4個に、ビン中心にある8、16、24 Hzのトーンを入れます。雑音のない系のゲインは実数2です。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:10014
+msgid "**Method:** Compare public GWexpy PSD and CSD estimates at the three occupied bins with exact finite-sum references for clean, input-noisy, and output-noisy measurements."
+msgstr "**方法:** GWexpy の公開 PSD/CSD 推定値を、信号成分のある3ビンで、雑音なし・入力雑音・出力雑音の各測定について有限和の厳密な参照値と比較します。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:30002
+msgid "Finite-sum setup and expected values"
+msgstr "有限和の設定と期待値"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:30003
+msgid "GWexpy's public PSD calls set method to 'welch'; CSD calls pass average='mean', so both use arithmetic means over the four contiguous one-second segments."
+msgstr "GWexpy の公開 PSD 呼び出しでは method を 'welch' に設定し、CSD 呼び出しでは average='mean' を渡すため、どちらも連続する1秒セグメント4個の算術平均を使います。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:30004
+msgid "Each segment has $N=128$ samples at $f_s=128$ Hz. Use a rectangular (boxcar) window, zero overlap, density scaling, and no detrending. For segment $m$, let $X_m[k]$ and $Y_m[k]$ be the length-$N$ DFTs. At the occupied interior bins, the one-sided estimates are $S_{xy}[k]=\\frac{2}{f_sN}\\,\\frac{1}{4}\\sum_{m=1}^{4}X_m[k]^*Y_m[k]$ and $S_{xx},S_{yy}$ use the corresponding squared magnitudes. Thus PSD and CSD have units $\\mathrm{V}^2/\\mathrm{Hz}$."
+msgstr "各セグメントは $f_s=128$ Hz で $N=128$ サンプルです。矩形（boxcar）窓、オーバーラップなし、密度スケーリング、デトレンドなしを使います。セグメント $m$ の長さ $N$ の DFT を $X_m[k]$ と $Y_m[k]$ とします。成分がある正の内部ビンで、一側推定値は $S_{xy}[k]=\\frac{2}{f_sN}\\,\\frac{1}{4}\\sum_{m=1}^{4}X_m[k]^*Y_m[k]$ であり、$S_{xx},S_{yy}$ には対応する絶対値の二乗を使います。PSD と CSD の単位はいずれも $\\mathrm{V}^2/\\mathrm{Hz}$ です。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:30006
+msgid "The segment amplitude signs are $s=(+1,+1,-1,-1)$ for the tones and $q=(+1,-1,+1,-1)$ for the disturbance. Both sequences are balanced and $s\\cdot q=0$, so signal/disturbance cross terms cancel exactly in the four-segment average at each occupied tone. The disturbance amplitude is 0.5 of the clean measurement on the side where it is added, giving equal noise-to-clean-bin power $r=1/4$ there."
+msgstr "トーンのセグメント振幅符号を $s=(+1,+1,-1,-1)$、雑音を $q=(+1,-1,+1,-1)$ とします。両系列は均衡し、$s\\cdot q=0$ なので、信号と雑音の交差項は各成分トーンの4セグメント平均で厳密に相殺されます。雑音を加える側では、その振幅を雑音なしの測定値の0.5倍とし、成分ビンでの雑音対信号電力比を $r=1/4$ に揃えます。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:30008
+msgid "For input $x$ and output $y$, use $H_1=S_{xy}/S_{xx}$, $H_2=S_{yy}/S_{yx}$, and $\\gamma^2=|S_{xy}|^2/(S_{xx}S_{yy})$. All channels use volts, so both transfer estimates and coherence are dimensionless. With tone peak amplitude $A=1$ V, the clean input PSD per tone bin is $P_0=NA^2/(2f_s)=0.5\\,\\mathrm{V}^2/\\mathrm{Hz}$."
+msgstr "入力を $x$、出力を $y$ とし、$H_1=S_{xy}/S_{xx}$、$H_2=S_{yy}/S_{yx}$、$\\gamma^2=|S_{xy}|^2/(S_{xx}S_{yy})$ を使います。全チャンネルの単位は V なので、両伝達推定値とコヒーレンスは無次元です。トーンのピーク振幅を $A=1$ V とすると、雑音なし入力のトーンビン当たり PSD は $P_0=NA^2/(2f_s)=0.5\\,\\mathrm{V}^2/\\mathrm{Hz}$ です。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:30010
+msgid "The clean control has $H_1=H_2=2$ and $\\gamma^2=1$. Input-side contamination gives $S_{xx}=(1+r)P_0$, $S_{yy}=4P_0$, and $S_{xy}=S_{yx}=2P_0$, so $(H_1,H_2,\\gamma^2)=(1.6,2,0.8)$. Output-side contamination gives $S_{xx}=P_0$, $S_{yy}=4(1+r)P_0$, and the same cross spectra, so $(H_1,H_2,\\gamma^2)=(2,2.5,0.8)$. These are exact targets for this finite, orthogonal fixture."
+msgstr "雑音なしの対照では $H_1=H_2=2$、$\\gamma^2=1$ です。入力側に雑音を加えると $S_{xx}=(1+r)P_0$、$S_{yy}=4P_0$、$S_{xy}=S_{yx}=2P_0$ となり、$(H_1,H_2,\\gamma^2)=(1.6,2,0.8)$ です。出力側に雑音を加えると $S_{xx}=P_0$、$S_{yy}=4(1+r)P_0$ となり、交差スペクトルは同じなので $(H_1,H_2,\\gamma^2)=(2,2.5,0.8)$ です。これらは有限長で直交するこの設定に対する厳密な目標値です。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:50002
+msgid "**Figure.** The upper panel compares measured $|H_1|$ and $|H_2|$ with the finite-sum targets at each occupied tone; the lower panel compares measured $\\gamma^2$ with its target. Dotted horizontal guides show analytic values. Both contaminated cases give $\\gamma^2=0.8$ at all three tones, while the clean control gives 1."
+msgstr "**図。** 上段は成分トーンごとに測定した $|H_1|$ と $|H_2|$ を有限和の目標値と比較し、下段は測定した $\\gamma^2$ を目標値と比較します。点線が解析値です。雑音を加えた両ケースは3つのトーンすべてで $\\gamma^2=0.8$、雑音なしの対照は1になります。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:50003
+msgid "Small horizontal marker offsets separate overlapping estimates for readability; spectra and ratios are computed at the exact 8, 16, and 24 Hz bins."
+msgstr "重なり合う推定値を見分けやすくするため、マーカーは横方向に少しずらして表示します。スペクトルと比は8、16、24 Hzの正確なビンで計算しています。"
+
+#: ../../how-to/case-studies/case_transfer_input_output_noise.ipynb:50004
+msgid "These values describe this exact, orthogonal four-segment fixture. Different spectra, correlations, windows, or segment weights produce different estimator values."
+msgstr "これらの値は、直交する4セグメントからなるこの設定についてのものです。スペクトル、相関、窓関数、またはセグメント重みが異なれば、推定値も変わります。"
