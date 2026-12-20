@@ -1,0 +1,93 @@
+import numpy as np
+import pytest
+from scipy.signal import butter, lfilter, sosfilt
+
+from gwexpy.signal.streaming_filter import StreamingFilter
+from gwexpy.timeseries import TimeSeries
+
+
+def ts(data, start=1_000_000_000.0, dt=0.1, unit="V", channel="X1:TEST"):
+    return TimeSeries(data, t0=start, dt=dt, unit=unit, channel=channel)
+
+
+@pytest.mark.parametrize("kind", ["fir", "sos"])
+def test_chunking_rejection_and_reset_match_scipy(kind):
+    data = np.arange(12.0)
+    if kind == "fir":
+        coeff = [0.2, 0.3, 0.5]
+
+        def reference(x):
+            return lfilter(coeff, [1.0], x)
+    else:
+        coeff = butter(2, 0.2, output="sos")
+
+        def reference(x):
+            return sosfilt(coeff, x)
+
+    stream = StreamingFilter(coeff, kind=kind)
+    a = stream.process(ts(data[:5]))
+    expected = reference(data[:5])
+    np.testing.assert_allclose(a.value, expected)
+    with pytest.raises(ValueError):
+        stream.process(ts([2.0], start=1_000_000_000.7))
+    with pytest.raises(ValueError):
+        stream.process(ts([np.nan], start=1_000_000_000.5))
+    with pytest.raises(ValueError, match="contiguous"):
+        stream.process(ts([0], start=1_000_000_000.4))
+    b = stream.process(ts(data[5:], start=1_000_000_000.5))
+    np.testing.assert_allclose(np.r_[a.value, b.value], reference(data))
+    assert b.t0_gps_ns == ts(data[5:], start=1_000_000_000.5).t0_gps_ns
+    assert b.dt == a.dt and b.unit == a.unit and b.channel == a.channel
+    stream.reset()
+    fresh = stream.process(ts(data[5:], start=1_000_000_000.5))
+    np.testing.assert_allclose(fresh.value, reference(data[5:]))
+    assert not np.allclose(fresh.value, b.value)
+
+
+def test_absolute_grid_retains_exact_epoch_and_integer_input_is_promoted():
+    origin_ns = 1_400_000_000_000_000_003
+    series = TimeSeries([1, 2, 4, 8], t0_ns=origin_ns, dt=0.1, unit="V", name="probe")
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    outputs = [stream.process(series[i : i + 1]) for i in range(len(series))]
+    np.testing.assert_array_equal(
+        [part.t0_gps_ns for part in outputs],
+        [origin_ns + i * 100_000_000 for i in range(len(series))],
+    )
+    np.testing.assert_array_equal(
+        np.concatenate([part.value for part in outputs]), [0.5, 1.5, 3.0, 6.0]
+    )
+    assert all(
+        part.unit == series.unit and part.name == series.name for part in outputs
+    )
+    np.testing.assert_array_equal(series.value, [1, 2, 4, 8])
+
+
+def test_float_gps_accepts_the_rounded_grid_and_rejects_adjacent_float_values():
+    origin = 1_400_000_000.0
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    for i in range(4):
+        start = origin + i / 10
+        if i:
+            for direction in (-np.inf, np.inf):
+                with pytest.raises(ValueError, match="contiguous"):
+                    stream.process(ts([10], start=np.nextafter(start, direction)))
+        actual = stream.process(ts([10], start=start))
+        assert actual.t0.to_value("s") == start
+        np.testing.assert_array_equal(actual.value, [5 if i == 0 else 10])
+
+
+def test_exact_gps_rejects_one_nanosecond_displacements_and_irregular_axis():
+    origin_ns = 1_400_000_000_000_000_003
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    stream.process(TimeSeries([2], t0_ns=origin_ns, dt=0.1))
+    next_ns = origin_ns + 100_000_000
+    for offset in (-1, 1):
+        with pytest.raises(ValueError, match="contiguous"):
+            stream.process(TimeSeries([4], t0_ns=next_ns + offset, dt=0.1))
+    irregular = TimeSeries(
+        [4, 4, 4], times=[1_400_000_000.1, 1_400_000_000.2, 1_400_000_000.4]
+    )
+    with pytest.raises(ValueError, match="time axis"):
+        stream.process(irregular)
+    output = stream.process(TimeSeries([4], t0_ns=next_ns, dt=0.1))
+    np.testing.assert_array_equal(output.value, [3])
