@@ -357,6 +357,10 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         each interval is half-open. Inputs must have a common rectangular
         support: every window must contain at least three finite observations.
         """
+        if isinstance(windows, u.Quantity):
+            raise ValueError(
+                "windows must be numeric relative seconds, not a Quantity."
+            )
         bounds = np.asarray(windows, dtype=np.float64)
         if bounds.ndim != 2 or bounds.shape[1] != 2 or not bounds.shape[0]:
             raise ValueError("windows must be a non-empty (n, 2) array.")
@@ -366,6 +370,8 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         # TimeSeries axes (including absolute GPS axes) are reduced to seconds
         # relative to their first sample before window membership is tested.
         times = _relative_seconds(self)
+        if np.iscomplexobj(self.value):
+            raise TypeError("_wosa_lombscargle requires real-valued data.")
         values = np.asarray(self.value, dtype=np.float64)
         if times.shape != values.shape:
             raise ValueError("time and value arrays must have matching shapes.")
@@ -377,7 +383,34 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
                 raise ValueError(
                     "each window needs at least three finite observations."
                 )
-            powers.append(self[keep].lombscargle(freq, normalization="standard").value)
+            tw = times[keep]
+            yw = values[keep]
+            tw = tw - tw[0]
+            null_residual = yw - np.mean(yw)
+            rss_null = float(np.dot(null_residual, null_residual))
+            if not np.isfinite(rss_null) or rss_null <= 0:
+                raise ValueError(
+                    f"window [{start}, {stop}) has zero/nonfinite null residual."
+                )
+            ls = LombScargle(tw, yw, fit_mean=True, center_data=True, nterms=1)
+            power = np.asarray(
+                ls.power(freq, normalization="standard"), dtype=np.float64
+            )
+            for index, frequency in enumerate(freq):
+                phase = 2 * np.pi * frequency * tw
+                design = np.column_stack(
+                    (np.ones(tw.size), np.sin(phase), np.cos(phase))
+                )
+                if np.linalg.matrix_rank(design) < 3:
+                    raise ValueError(
+                        f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
+                    )
+            if not np.all(np.isfinite(power)):
+                bad = float(freq[np.flatnonzero(~np.isfinite(power))[0]])
+                raise ValueError(
+                    f"window [{start}, {stop}) produced nonfinite power at {bad} Hz."
+                )
+            powers.append(power)
         power = np.mean(np.asarray(powers), axis=0)
         constructor = ConverterRegistry.get_constructor("FrequencySeries")
         grid = _as_regular_grid(freq)

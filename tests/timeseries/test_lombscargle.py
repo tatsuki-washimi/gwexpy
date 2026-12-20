@@ -29,6 +29,45 @@ def test_internal_wosa_equal_window_mean_differs_from_pooled_ratio():
         ts._wosa_lombscargle(f, [[0.0, 0.5]])
 
 
+def test_internal_wosa_independent_reference_and_fail_closed():
+    t = np.array([0.0, 0.25, 0.5, 1.0, 2.0, 2.25, 2.75, 4.0, 4.25, 4.5, 5.0, 6.0])
+    y = np.array([np.nan, 3.0, -1.0, 1.0, 4.0, 10.0, -0.5, 2.0, 1.0, 8.0, 20.0, -80.0])
+    f = np.array([0.17, 0.31, 0.66])
+    bounds = [[0.0, 2.0], [2.0, 6.0]]
+    refs, improvements, nulls = [], [], []
+    for start, stop in bounds:
+        take = (t >= start) & (t < stop) & np.isfinite(y)
+        tx, yy = t[take], y[take]
+        tx -= tx[0]
+        rss0 = np.sum((yy - yy.mean()) ** 2)
+        fit_improvements = []
+        for freq in f:
+            phase = 2 * np.pi * freq * tx
+            design = np.column_stack((np.ones(tx.size), np.sin(phase), np.cos(phase)))
+            coef, _, rank, _ = np.linalg.lstsq(design, yy, rcond=None)
+            assert rank == 3
+            fit_improvements.append(rss0 - np.sum((yy - design @ coef) ** 2))
+        nulls.append(rss0)
+        improvements.append(fit_improvements)
+        refs.append(np.asarray(fit_improvements) / rss0)
+    equal = np.mean(refs, axis=0)
+    pooled = np.sum(improvements, axis=0) / np.sum(nulls)
+    assert not np.allclose(equal, pooled)
+    for epoch in (11.0, 1_400_000_000.125):
+        ts = TimeSeries(y, times=t + epoch, unit="m")
+        np.testing.assert_allclose(
+            ts._wosa_lombscargle(f, bounds).value, equal, atol=2e-13
+        )
+    with pytest.raises(ValueError, match="numeric relative seconds"):
+        TimeSeries(y, times=t)._wosa_lombscargle(f, np.array(bounds) * u.s)
+    with pytest.raises(ValueError, match="rank-deficient"):
+        TimeSeries(np.arange(6.0), t0=0, dt=1)._wosa_lombscargle([1.0], [[0, 6]])
+    with pytest.raises(ValueError, match="null residual"):
+        TimeSeries(np.ones(6), t0=0, dt=1)._wosa_lombscargle(f, [[0, 6]])
+    with pytest.raises(TypeError, match="real-valued"):
+        TimeSeries(np.arange(6.0) + 1j, t0=0, dt=1)._wosa_lombscargle(f, [[0, 6]])
+
+
 def _irregular_series(
     *, seed: int = 0, t_base: float = 0.0, unit: str = "m", amp: float = 1.0
 ):
