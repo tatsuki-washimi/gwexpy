@@ -36,7 +36,7 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
 
     def to_pandas(
         self,
-        index: Literal["datetime", "seconds", "gps"] = "datetime",
+        index: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
         *,
         name: str | None = None,
         copy: bool = False,
@@ -46,7 +46,8 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         Parameters
         ----------
         index : str, default "datetime"
-            Index type: "datetime" (UTC aware), "seconds" (unix), or "gps".
+            Index type: legacy "datetime", explicit UTC-scale "utc_datetime",
+            "seconds" (unix), or "gps".
         name : str, optional
             Name for the pandas Series.
         copy : bool, default False
@@ -256,14 +257,18 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
     # ===============================
 
     def to_xarray(
-        self, time_coord: Literal["datetime", "seconds", "gps"] = "datetime"
+        self,
+        time_coord: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
     ) -> Any:
         """Convert to xarray.DataArray.
 
         Parameters
         ----------
         time_coord : str
-            Name of the time coordinate.
+            Time representation. ``"utc_datetime"`` converts absolute GPS
+            instants to timezone-naive UTC datetime64 coordinates with
+            microsecond precision. An observed leap second that cannot be
+            represented as a datetime raises.
 
         Returns
         -------

@@ -17,10 +17,25 @@ T = TypeVar("T", bound="TimeSeries")
 
 
 def to_xarray(
-    ts: TimeSeries, time_coord: Literal["datetime", "seconds", "gps"] = "datetime"
+    ts: TimeSeries,
+    time_coord: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
 ) -> xr.DataArray:
-    """Convert `TimeSeries` to `xarray.DataArray`."""
+    """Convert `TimeSeries` to `xarray.DataArray`.
+
+    ``time_coord="utc_datetime"`` converts absolute GPS instants to UTC
+    datetimes. xarray stores these as timezone-naive ``datetime64`` values
+    representing UTC. Conversion has microsecond precision; leap seconds that
+    Python datetime cannot represent raise. Relative series must first receive
+    an absolute epoch with ``with_epoch(...)``.
+    """
     xr = require_optional("xarray")
+    if (
+        time_coord == "utc_datetime"
+        and getattr(ts, "time_reference", None) == "relative"
+    ):
+        raise ValueError(
+            "time_coord='utc_datetime' requires an absolute epoch; provide with_epoch(...) first"
+        )
 
     data = ts.value
     attrs = {
@@ -41,6 +56,12 @@ def to_xarray(
         from astropy.time import Time
 
         t_vals = Time(times_gps, format="gps").to_datetime()
+    elif time_coord == "utc_datetime":
+        from astropy.time import Time
+
+        t_vals = Time(times_gps, format="gps").utc.to_datetime(
+            leap_second_strict="raise"
+        )
     elif time_coord == "seconds":
         from astropy.time import Time
 
@@ -48,7 +69,7 @@ def to_xarray(
     elif time_coord == "gps":
         t_vals = times_gps
     else:
-        raise ValueError("time_coord must be 'datetime'|'seconds'|'gps'")
+        raise ValueError("time_coord must be 'datetime'|'utc_datetime'|'seconds'|'gps'")
 
     da = xr.DataArray(
         data,

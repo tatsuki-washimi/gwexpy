@@ -19,7 +19,7 @@ T = TypeVar("T", bound="TimeSeries")
 
 def to_pandas_series(
     ts: TimeSeries,
-    index: Literal["datetime", "seconds", "gps"] = "datetime",
+    index: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
     name: Optional[str] = None,
     copy: bool = False,
 ) -> pd.Series:
@@ -30,7 +30,8 @@ def to_pandas_series(
     ts : TimeSeries
         Input time series to convert.
     index : str, default "datetime"
-        "datetime" (UTC aware), "seconds" (unix), or "gps".
+        "datetime" (legacy UTC-aware conversion), ``"utc_datetime"`` (explicit
+        UTC-scale conversion), "seconds" (unix), or "gps".
     name : str, optional
         Override name for the resulting series.
     copy : bool
@@ -45,6 +46,10 @@ def to_pandas_series(
     from .base import to_plain_array
 
     data = to_plain_array(ts, copy=copy)
+    if index == "utc_datetime" and getattr(ts, "time_reference", None) == "relative":
+        raise ValueError(
+            "index='utc_datetime' requires an absolute epoch; provide with_epoch(...) first"
+        )
 
     # Build index
     times_gps = to_plain_array(ts.times)
@@ -76,6 +81,15 @@ def to_pandas_series(
         # Localize to UTC
         idx = pd.DatetimeIndex(dts).tz_localize("UTC")
         idx.name = "time_utc"
+    elif index == "utc_datetime":
+        from datetime import UTC
+
+        from astropy.time import Time
+
+        dts = Time(times_gps, format="gps").utc.to_datetime(
+            timezone=UTC, leap_second_strict="raise"
+        )
+        idx = pd.DatetimeIndex(dts, name="time_utc")
     else:
         raise ValueError(f"Unknown index type: {index}")
 
