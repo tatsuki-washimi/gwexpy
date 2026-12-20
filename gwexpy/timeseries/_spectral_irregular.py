@@ -358,8 +358,10 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         support: every window must contain at least three finite observations
         and a full-rank, finite phase design at each frequency. Exact integer
         and half-integer cycles are handled as exact cardinal phases. Finite
-        cycle products above 2**40 are rejected because float64 cannot reliably
-        resolve their fractional phase.
+        cycle products above 2**40 are rejected. Near cardinal phases are
+        also rejected when the binary64 cycle-product ULP is material relative
+        to either normalized sinusoid column; low frequency alone is not a
+        rejection criterion.
         """
         if isinstance(windows, u.Quantity):
             raise ValueError(
@@ -422,6 +424,7 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
                     raise ValueError(
                         f"window [{start}, {stop}) phase resolution is unsupported at {frequency} Hz."
                     )
+                cycle_ulp = np.spacing(np.abs(cycles))
                 reduced = cycles - np.rint(cycles)
                 half_cycle = np.abs(reduced) == 0.5
                 reduced[half_cycle] = 0.5
@@ -432,6 +435,13 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
                 cos_minus_one[half_cycle] = -2.0
                 sine_norm = float(np.linalg.norm(sine))
                 cos_norm = float(np.linalg.norm(cos_minus_one))
+                phase_uncertainty = float(np.linalg.norm(2 * np.pi * cycle_ulp))
+                if (sine_norm > 0 and phase_uncertainty > 1e-8 * sine_norm) or (
+                    cos_norm > 0 and phase_uncertainty > 1e-8 * cos_norm
+                ):
+                    raise ValueError(
+                        f"window [{start}, {stop}) phase resolution is insufficient at {frequency} Hz."
+                    )
                 if (
                     not np.isfinite(sine_norm + cos_norm)
                     or sine_norm == 0

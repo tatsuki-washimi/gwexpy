@@ -145,6 +145,9 @@ def test_internal_wosa_rejects_unresolved_extreme_phase():
     series = TimeSeries(y, times=t)
     with pytest.raises(ValueError, match="phase resolution.*Hz"):
         series._wosa_lombscargle([2**51 + 0.5], [[0, 2]])
+    near_alias = TimeSeries(np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0]), t0=0, dt=1)
+    with pytest.raises(ValueError, match="phase resolution is insufficient.*Hz"):
+        near_alias._wosa_lombscargle([np.nextafter(0.5, 1.0)], [[0, 6]])
 
 
 def _irregular_series(
