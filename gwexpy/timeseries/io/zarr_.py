@@ -29,8 +29,13 @@ import json
 import os
 import warnings
 from collections import OrderedDict
+from collections.abc import Generator, Iterable
+from pathlib import Path
+from typing import Any
 
 import numpy as np
+from astropy import units as u
+from gwpy.types import Index
 
 from gwexpy.io.hdf5_series import needs_explicit_axis
 from gwexpy.io.time_selection import (
@@ -431,6 +436,341 @@ def _select_zarr_channels(store, channels) -> list[str]:
     if missing:
         raise ValueError(f"Zarr channel selection contains missing channels: {missing}")
     return selected
+
+
+def _zarr_output_dtype(dtype: Any) -> np.dtype:
+    """Return the dtype produced by the existing Zarr numeric normalizer."""
+    dtype = np.dtype(dtype)
+    if dtype.kind == "c" or (dtype.kind in "iu" and dtype.itemsize == 8):
+        return dtype
+    if dtype.kind not in "biuf":
+        raise TypeError(f"Unsupported Zarr numeric dtype: {dtype}")
+    return np.dtype(np.float64)
+
+
+def _zarr_regular_metadata(
+    key,
+    arr,
+    *,
+    unit=None,
+    sample_rate_override=None,
+    dt_override=None,
+    t0_override=None,
+) -> dict[str, Any]:
+    """Read one regular channel's metadata without requesting array values."""
+    if len(arr.shape) != 1:
+        raise ValueError(f"Zarr channel '{key}' must be one-dimensional")
+    attrs = dict(arr.attrs)
+    if "xindex" in attrs:
+        raise ValueError(
+            f"Zarr channel '{key}' has explicit xindex; chunked regular-grid "
+            "iteration does not resample explicit axes"
+        )
+    for attr_name in ("sample_rate", "dt"):
+        attr_value = attrs.get(attr_name)
+        if attr_value is not None:
+            try:
+                numeric_value = float(attr_value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"Zarr channel '{key}' has invalid {attr_name} metadata"
+                ) from exc
+            if not np.isfinite(numeric_value) or numeric_value <= 0:
+                raise ValueError(
+                    f"Zarr channel '{key}' has non-finite or non-positive "
+                    f"{attr_name} metadata"
+                )
+    if "t0" in attrs:
+        t0 = float(attrs["t0"])
+    elif t0_override is not None:
+        t0 = float(t0_override)
+    else:
+        warnings.warn(
+            f"Zarr channel '{key}' has no 't0' attribute; assuming t0=0.0 "
+            "(GPS epoch 1980). Pass t0_override=... to set the epoch "
+            "explicitly.",
+            UserWarning,
+            stacklevel=3,
+        )
+        t0 = 0.0
+    sample_rate = _coerce_sample_rate_from_attrs_or_override(
+        attrs,
+        channel_name=key,
+        sample_rate_override=sample_rate_override,
+        dt_override=dt_override,
+    )
+    length = int(arr.shape[0])
+    if not np.isfinite(t0):
+        raise ValueError(f"Zarr channel '{key}' has non-finite t0 metadata")
+    if not np.isfinite(sample_rate) or sample_rate <= 0:
+        raise ValueError(
+            f"Zarr channel '{key}' has non-finite or non-positive sample rate"
+        )
+    dt = 1.0 / sample_rate
+    if not np.isfinite(dt) or dt <= 0:
+        raise ValueError(
+            f"Zarr channel '{key}' has non-finite or non-positive sample interval"
+        )
+    if length > 1:
+        last_offset = (length - 1) / sample_rate
+        last_tick = t0 + last_offset
+        if not np.isfinite(last_offset) or not np.isfinite(last_tick):
+            raise ValueError(f"Zarr channel '{key}' has a non-finite terminal GPS tick")
+        tick_ulp = np.spacing(max(abs(t0), abs(last_tick)))
+        # Equality can still duplicate interior ticks when the grid crosses a
+        # binary exponent boundary and starts half an ULP from that boundary.
+        if dt <= tick_ulp or t0 + dt <= t0:
+            raise ValueError(
+                f"Zarr channel '{key}' sample interval cannot represent distinct "
+                "float64 GPS ticks"
+            )
+        if length > 1:
+            previous_tick = t0 + (length - 2) / sample_rate
+            if not np.isfinite(previous_tick) or last_tick <= previous_tick:
+                raise ValueError(
+                    f"Zarr channel '{key}' terminal float64 GPS tick is not "
+                    "representable"
+                )
+
+    time_ref = attrs.get("gwexpy_time_reference", TIME_REFERENCE_ABSOLUTE)
+    if time_ref not in (
+        TIME_REFERENCE_RELATIVE,
+        TIME_REFERENCE_ABSOLUTE,
+    ):
+        raise ValueError(
+            f"Zarr channel '{key}' has invalid gwexpy_time_reference={time_ref!r}"
+        )
+    unit_value = unit or attrs.get("unit") or attrs.get("units")
+    try:
+        parsed_unit = u.Unit(unit_value) if unit_value else None
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Zarr channel '{key}' has invalid unit metadata {unit_value!r}"
+        ) from exc
+    dtype = _zarr_output_dtype(arr.dtype)
+    return {
+        "key": key,
+        "length": length,
+        "dtype": dtype,
+        "t0": t0,
+        "sample_rate": sample_rate,
+        "unit": parsed_unit,
+        "time_reference": time_ref,
+    }
+
+
+def _read_zarr_chunk(arr: Any, start: int, stop: int) -> np.ndarray:
+    """Read and normalize one channel slice; kept small for test instrumentation."""
+    return _zarr_numeric_data(arr[start:stop])
+
+
+def _close_zarr_store(store: Any) -> None:
+    """Close the store opened by the chunk iterator, when supported."""
+    close = getattr(getattr(store, "store", None), "close", None)
+    if close is not None:
+        close()
+
+
+class _ZarrTimeSeriesDictIterator:
+    """Closable iterator over bounded, aligned Zarr channel chunks."""
+
+    def __init__(
+        self, store: Any, chunks: Generator[TimeSeriesDict, None, None]
+    ) -> None:
+        self._store = store
+        self._chunks = chunks
+        self._closed = False
+
+    def __iter__(self) -> _ZarrTimeSeriesDictIterator:
+        return self
+
+    def __next__(self) -> TimeSeriesDict:
+        if self._closed:
+            raise StopIteration
+        try:
+            return next(self._chunks)
+        except StopIteration:
+            self.close()
+            raise
+        except BaseException as exc:
+            try:
+                self.close()
+            except BaseException as close_exc:
+                exc.add_note(f"Zarr store close also failed: {close_exc!r}")
+            raise
+
+    def close(self) -> None:
+        """Stop iteration and close the locally opened Zarr store."""
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._chunks.close()
+        finally:
+            _close_zarr_store(self._store)
+
+    def __enter__(self) -> _ZarrTimeSeriesDictIterator:
+        return self
+
+    def __exit__(self, exc_type, exc, traceback) -> None:
+        if exc is None:
+            self.close()
+            return
+        try:
+            self.close()
+        except BaseException as close_exc:
+            exc.add_note(f"Zarr store close also failed: {close_exc!r}")
+
+
+def iter_timeseriesdict_zarr(
+    source: str | os.PathLike[str],
+    *,
+    max_payload_bytes: int,
+    channels: str | Iterable[str] | None = None,
+    unit: Any | None = None,
+    sample_rate_override: float | None = None,
+    dt_override: float | None = None,
+    t0_override: float | None = None,
+) -> _ZarrTimeSeriesDictIterator:
+    """Iterate over aligned regular channels from one local Zarr store.
+
+    The store metadata is validated before any channel values are requested.
+    Each yielded :class:`TimeSeriesDict` contains a contiguous time slice and
+    its normalized value arrays together occupy at most ``max_payload_bytes``.
+    The budget counts the arrays held by the returned time series, not total
+    process memory. Each returned channel also caches a float64 time axis with
+    one coordinate per sample; those coordinate arrays are outside the payload
+    budget. The iterator owns its store and should be used in a ``with`` block
+    or explicitly closed when iteration stops early.
+
+    Parameters
+    ----------
+    source : str or path-like
+        One local Zarr store path. Store objects and collections of stores are
+        intentionally unsupported by this bounded reader.
+    max_payload_bytes : int
+        Maximum aggregate ``value.nbytes`` in each returned chunk. Values are
+        counted after the same numeric dtype normalization as the eager reader.
+    channels : iterable of str, optional
+        Selected root arrays, in requested order. If omitted, root arrays use
+        the eager reader's sorted order.
+    unit, sample_rate_override, dt_override, t0_override : optional
+        The same regular-axis metadata recovery options as the eager reader.
+
+    Raises
+    ------
+    ValueError
+        If selected arrays do not share one length and regular time grid, or
+        if the payload budget cannot hold one sample from every channel.
+    TypeError
+        If ``source`` is not a local path or a selected dtype is unsupported.
+
+    """
+    if isinstance(source, (list, tuple)) or not isinstance(source, (str, os.PathLike)):
+        raise TypeError("Chunked Zarr iteration requires one local store path")
+    if isinstance(max_payload_bytes, bool) or not isinstance(
+        max_payload_bytes, (int, np.integer)
+    ):
+        raise TypeError("max_payload_bytes must be an integer")
+    if max_payload_bytes <= 0:
+        raise ValueError("max_payload_bytes must be positive")
+    path = Path(source)
+    if not path.is_dir():
+        raise ValueError(f"Local Zarr store directory does not exist: {path}")
+
+    zarr = _import_zarr()
+    store = zarr.open_group(str(path), mode="r")
+    try:
+        keys = _select_zarr_channels(store, channels)
+        if not keys:
+            raise ValueError("Chunked Zarr iteration requires at least one channel")
+        arrays = {key: store[key] for key in keys}
+        metadata = [
+            _zarr_regular_metadata(
+                key,
+                arrays[key],
+                unit=unit,
+                sample_rate_override=sample_rate_override,
+                dt_override=dt_override,
+                t0_override=t0_override,
+            )
+            for key in keys
+        ]
+        reference = metadata[0]
+        for item in metadata[1:]:
+            if (
+                item["length"] != reference["length"]
+                or item["t0"] != reference["t0"]
+                or item["sample_rate"] != reference["sample_rate"]
+            ):
+                raise ValueError(
+                    "Selected Zarr channels must share length, t0, and sample_rate"
+                )
+            if item["time_reference"] != reference["time_reference"]:
+                raise ValueError(
+                    "Selected Zarr channels must share the same time reference "
+                    "(absolute or relative)"
+                )
+        bytes_per_sample = sum(item["dtype"].itemsize for item in metadata)
+        if max_payload_bytes < bytes_per_sample:
+            raise ValueError(
+                "max_payload_bytes is too small for one sample from every "
+                f"selected channel ({bytes_per_sample} bytes required)"
+            )
+        chunk_samples = max(1, max_payload_bytes // bytes_per_sample)
+        n_samples = reference["length"]
+
+        def chunks():
+            for start in range(0, n_samples, chunk_samples):
+                stop = min(start + chunk_samples, n_samples)
+                result = TimeSeriesDict()
+                axis_values = (
+                    reference["t0"]
+                    + np.arange(start, stop, dtype=np.float64)
+                    / reference["sample_rate"]
+                )
+                for item in metadata:
+                    values = _read_zarr_chunk(arrays[item["key"]], start, stop)
+                    series = TimeSeries(
+                        values,
+                        t0=item["t0"] + start / item["sample_rate"],
+                        sample_rate=item["sample_rate"],
+                        name=str(item["key"]),
+                        channel=str(item["key"]),
+                    )
+                    # GWpy's lazy Index.define uses a floating stop bound and
+                    # np.arange, which can drop a singleton or shift samples
+                    # at large GPS epochs. Cache count-based coordinates from
+                    # the original store epoch without changing constructor dt.
+                    series._xindex = Index(axis_values.copy(), unit=u.s, copy=False)
+                    if item["unit"] is not None:
+                        series = apply_unit(series, item["unit"])
+                    set_time_reference(series, item["time_reference"])
+                    result[item["key"]] = series
+                payload_bytes = sum(
+                    np.asarray(ts.value).nbytes for ts in result.values()
+                )
+                if payload_bytes > max_payload_bytes:
+                    raise RuntimeError(
+                        "Normalized Zarr chunk exceeded its preflight payload budget"
+                    )
+                set_provenance(
+                    result,
+                    {
+                        "format": "zarr",
+                        "channels": list(result.keys()),
+                        "unit_source": "override" if unit else "file",
+                    },
+                )
+                yield result
+
+        return _ZarrTimeSeriesDictIterator(store, chunks())
+    except BaseException as exc:
+        try:
+            _close_zarr_store(store)
+        except BaseException as close_exc:
+            exc.add_note(f"Zarr store close also failed: {close_exc!r}")
+        raise
 
 
 def read_timeseriesdict_zarr(
