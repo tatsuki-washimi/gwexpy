@@ -153,6 +153,7 @@ def test_exact_one_ns_utc_dispatch_avoids_public_times(exporter):
             leap.to_pandas(index="utc_datetime")
         assert len(valid.to_pandas(index="utc_datetime")) == 2
     else:
+        pytest.importorskip("xarray")
         with pytest.raises(ValueError, match="leap second"):
             leap.to_xarray(time_coord="utc_datetime")
         assert valid.to_xarray(time_coord="utc_datetime").sizes["time"] == 2
