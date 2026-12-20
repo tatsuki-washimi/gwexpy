@@ -1,0 +1,35 @@
+import numpy as np
+from scipy.signal.windows import dpss
+
+from gwexpy.signal.multitaper_candidate import multitaper_psd_candidate
+
+
+def test_multitaper_density_parseval_even_and_odd_nfft():
+    fs = 128.0
+    x = np.random.default_rng(12).normal(size=128)
+    NW = 3.5
+    K = 5
+    tapers = dpss(x.size, NW, Kmax=K, sym=False)
+    expected_power = np.mean(np.sum((tapers * x) ** 2, axis=1) / np.sum(tapers**2, axis=1))
+    for nfft in (128, 129):
+        freq, psd = multitaper_psd_candidate(x, fs=fs, NW=NW, K=K, nfft=nfft)
+        assert freq.shape == psd.shape == (nfft // 2 + 1,)
+        assert np.isclose(np.sum(psd) * (freq[1] - freq[0]), expected_power, rtol=1e-12)
+
+
+def test_multitaper_rejects_single_sample():
+    with np.testing.assert_raises_regex(ValueError, "at least 2 samples"):
+        multitaper_psd_candidate(np.array([1.0]), fs=1.0, NW=0.25, K=1)
+
+
+def test_multitaper_rejects_nonfinite_density_from_finite_input():
+    with np.testing.assert_raises_regex(ValueError, "PSD is not finite"):
+        multitaper_psd_candidate(np.array([1e200, 0.0]), fs=1.0, NW=0.5, K=1)
+
+
+def test_multitaper_known_narrow_band_peak():
+    fs = 256.0
+    t = np.arange(1024) / fs
+    x = np.sin(2 * np.pi * 32 * t)
+    freq, psd = multitaper_psd_candidate(x, fs=fs, NW=3.5, K=5)
+    assert freq[np.argmax(psd)] == 32.0
