@@ -350,6 +350,53 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         )
         return cast("FrequencySeries", result)
 
+    def _wosa_lombscargle(self, frequencies: Any, windows: Any) -> FrequencySeries:
+        """Compute the internal equal-window mean of standard LS powers.
+
+        ``windows`` is an (n, 2) array of explicit relative-second bounds;
+        each interval is half-open. Inputs must have a common rectangular
+        support: every window must contain at least three finite observations.
+        """
+        bounds = np.asarray(windows, dtype=np.float64)
+        if bounds.ndim != 2 or bounds.shape[1] != 2 or not bounds.shape[0]:
+            raise ValueError("windows must be a non-empty (n, 2) array.")
+        if not np.all(np.isfinite(bounds)) or np.any(bounds[:, 1] <= bounds[:, 0]):
+            raise ValueError("window bounds must be finite and increasing.")
+        freq = _coerce_frequencies(frequencies)
+        # TimeSeries axes (including absolute GPS axes) are reduced to seconds
+        # relative to their first sample before window membership is tested.
+        times = _relative_seconds(self)
+        values = np.asarray(self.value, dtype=np.float64)
+        if times.shape != values.shape:
+            raise ValueError("time and value arrays must have matching shapes.")
+        powers = []
+        support = np.isfinite(times) & np.isfinite(values)
+        for start, stop in bounds:
+            keep = support & (times >= start) & (times < stop)
+            if int(keep.sum()) < 3:
+                raise ValueError(
+                    "each window needs at least three finite observations."
+                )
+            powers.append(self[keep].lombscargle(freq, normalization="standard").value)
+        power = np.mean(np.asarray(powers), axis=0)
+        constructor = ConverterRegistry.get_constructor("FrequencySeries")
+        grid = _as_regular_grid(freq)
+        axis = (
+            {"f0": grid[0] * u.Hz, "df": grid[1] * u.Hz}
+            if grid
+            else {"frequencies": freq * u.Hz}
+        )
+        return cast(
+            "FrequencySeries",
+            constructor(
+                power,
+                unit=u.dimensionless_unscaled,
+                name=self.name,
+                channel=self.channel,
+                **axis,
+            ),
+        )
+
     def spectral_window(
         self,
         frequencies: Any,

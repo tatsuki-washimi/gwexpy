@@ -13,6 +13,22 @@ from gwexpy.timeseries import TimeSeries
 F_TRUE = 7.3  # Hz
 
 
+def test_internal_wosa_equal_window_mean_differs_from_pooled_ratio():
+    t = np.array([0.1, 0.4, 0.8, 1.2, 1.6, 2.1, 2.4, 2.8, 3.2, 3.6, 4.1, 4.4, 4.8])
+    y = np.sin(2 * np.pi * 0.7 * t) + 0.2 * np.cos(2 * np.pi * 1.1 * t)
+    ts = TimeSeries(y, times=t, unit="m")
+    f = np.array([0.3, 0.7, 1.1])
+    windows = np.array([[0.0, 2.5], [2.0, 5.0]])
+    actual = ts._wosa_lombscargle(f, windows)
+    expected = np.mean(
+        [ts[(t >= a) & (t < b)].lombscargle(f).value for a, b in windows], axis=0
+    )
+    np.testing.assert_allclose(actual.value, expected)
+    assert actual.unit == u.dimensionless_unscaled
+    with pytest.raises(ValueError, match="three finite"):
+        ts._wosa_lombscargle(f, [[0.0, 0.5]])
+
+
 def _irregular_series(
     *, seed: int = 0, t_base: float = 0.0, unit: str = "m", amp: float = 1.0
 ):
