@@ -1021,15 +1021,15 @@ def test_manifest_has_terminal_structural_population_and_canonical_json() -> Non
         "upstream_dependency_provenance": UPSTREAM_DEPENDENCY_PROVENANCE,
     }
     assert manifest["summary"] == {
-        "cases": 1352,
+        "cases": 1354,
         "constructors": 13,
-        "counterpart_absent_per_version": 521,
+        "counterpart_absent_per_version": 522,
         "counterpart_implementation_groups": 84,
         "counterpart_present_per_version": 155,
         "differential-required": 0,
         "fixed": 224,
-        "GWexpy-only": 1042,
-        "logical_members": 676,
+        "GWexpy-only": 1044,
+        "logical_members": 677,
         "no-finding": 86,
         "public_roots": 16,
         "GWpy-fails": 0,
@@ -1057,8 +1057,8 @@ def test_manifest_matches_current_source_mro_population() -> None:
     audit.validate_manifest(manifest)
     audit.validate_source_population(manifest, current)
     assert len(current["public_roots"]) == 16
-    assert len(current["members"]) == 676
-    assert len(manifest["cases"]) == 1352
+    assert len(current["members"]) == 677
+    assert len(manifest["cases"]) == 1354
 
 
 def test_current_manifest_preserves_reviewed_compatibility_cases() -> None:
@@ -1076,7 +1076,15 @@ def test_current_manifest_preserves_reviewed_compatibility_cases() -> None:
     new_cases = reviewed_cases(current)
     assert all(new_cases.get(key) == case for key, case in old_cases.items())
     added = new_cases.keys() - old_cases.keys()
-    assert len(added) == 10
+    assert len(added) == 12
+    assert {
+        key
+        for key in added
+        if key.startswith("gwexpy.timeseries.collections.TimeSeriesList/from_obspy/")
+    } == {
+        f"gwexpy.timeseries.collections.TimeSeriesList/from_obspy/{oracle_version}/__counterpart_absent__"
+        for oracle_version in SUPPORTED_GWPY
+    }
     assert all(new_cases[key]["state"] == "GWexpy-only" for key in added)
     for oracle_version in SUPPORTED_GWPY:
         old = historical["oracle_projections"][oracle_version]
