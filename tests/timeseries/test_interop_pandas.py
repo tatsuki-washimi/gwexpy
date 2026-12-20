@@ -4,7 +4,7 @@ from astropy import units as u
 from astropy.time import Time
 from gwpy.time import LIGOTimeGPS
 
-from gwexpy.timeseries import TimeSeries, TimeSeriesDict
+from gwexpy.timeseries import TimeSeries, TimeSeriesDict, TimeSeriesList
 
 # Optional dependencies check
 try:
@@ -108,3 +108,32 @@ def test_pandas_utc_datetime_rejects_relative_axes_and_leap_seconds():
     empty = TimeSeries([], t0=1_400_000_000, dt=1).to_pandas(index="utc_datetime")
     assert isinstance(empty.index, pd.DatetimeIndex)
     assert str(empty.index.tz) == "UTC"
+
+
+@pytest.mark.skipif(pd is None, reason="pandas not installed")
+def test_utc_exports_exact_ns_ms_axes_and_gwpy_collections():
+    from gwpy.timeseries import TimeSeries as GWpyTimeSeries
+
+    exact = TimeSeries([3], t0_ns=1_167_264_018_000_000_000 - 1, dt=1)
+    with pytest.raises(ValueError, match="leap second"):
+        exact.to_pandas(index="utc_datetime")
+
+    milliseconds = TimeSeries([3, 4], times=[1000, 1250] * u.ms)
+    expected = pd.DatetimeIndex(
+        ["1980-01-06 00:00:01+00:00", "1980-01-06 00:00:01.250+00:00"],
+        name="time_utc",
+    )
+    pd.testing.assert_index_equal(
+        milliseconds.to_pandas(index="utc_datetime").index, expected
+    )
+
+    gwpy_member = GWpyTimeSeries([1, 2], t0=1_400_000_000, dt=1)
+    collection = TimeSeriesDict()
+    collection["plain"] = gwpy_member
+    frame = collection.to_pandas(index="utc_datetime")
+    assert list(frame.columns) == ["plain"]
+    assert str(frame.index.tz) == "UTC"
+    listed = TimeSeriesList([gwpy_member])
+    list_frame = listed.to_pandas(index="utc_datetime")
+    assert list_frame.shape == (2, 1)
+    assert str(list_frame.index.tz) == "UTC"

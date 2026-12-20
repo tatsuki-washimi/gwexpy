@@ -104,3 +104,20 @@ def test_xarray_utc_datetime_roundtrip_across_a_leap_second():
         collision.to_xarray(time_coord="utc_datetime")
     empty = TimeSeries([], t0=1_400_000_000, dt=1).to_xarray(time_coord="utc_datetime")
     assert empty.coords["time"].dtype == np.dtype("datetime64[us]")
+
+
+@pytest.mark.skipif(xr is None, reason="xarray not installed")
+def test_xarray_utc_units_and_legacy_nonsecond_coordinates():
+    ts = TimeSeries([3, 4], times=[1000, 1250] * u.ms)
+    expected_legacy = ts.times.value
+    assert ts.to_xarray(time_coord="gps").coords["time"].values.tolist() == list(
+        expected_legacy
+    )
+    utc = ts.to_xarray(time_coord="utc_datetime")
+    np.testing.assert_array_equal(
+        utc.coords["time"].values,
+        np.array(
+            ["1980-01-06T00:00:01", "1980-01-06T00:00:01.250"], dtype="datetime64[us]"
+        ),
+    )
+    assert utc.attrs["epoch"] == pytest.approx(1.0)

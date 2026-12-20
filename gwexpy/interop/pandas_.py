@@ -44,10 +44,12 @@ def _utc_times_for_series(ts: TimeSeries) -> np.ndarray:
                 "utc_datetime requires an exact whole-nanosecond cadence for this exact epoch"
             )
         ticks = [int(exact_start) + i * int(exact_dt or 0) for i in range(len(ts))]
-        seconds, nanos = np.divmod(np.asarray(ticks, dtype=object), 10**9)
+        parts = [divmod(tick, 10**9) for tick in ticks]
+        seconds = np.asarray([part[0] for part in parts], dtype=np.float64)
+        nanos = np.asarray([part[1] for part in parts], dtype=np.float64)
         utc = Time(
-            np.asarray(seconds, dtype=np.float64),
-            np.asarray(nanos, dtype=np.float64) / 10**9,
+            seconds,
+            nanos / 10**9,
             format="gps",
         ).utc
         if np.any(np.asarray(utc.ymdhms.second) >= 60):
