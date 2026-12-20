@@ -355,7 +355,11 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
 
         ``windows`` is an (n, 2) array of explicit relative-second bounds;
         each interval is half-open. Inputs must have a common rectangular
-        support: every window must contain at least three finite observations.
+        support: every window must contain at least three finite observations
+        and a full-rank, finite phase design at each frequency. Exact integer
+        and half-integer cycles are handled as exact cardinal phases. Finite
+        cycle products above 2**40 are rejected because float64 cannot reliably
+        resolve their fractional phase.
         """
         if isinstance(windows, u.Quantity):
             raise ValueError(
@@ -386,14 +390,22 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
             tw = times[keep]
             yw = values[keep]
             tw = tw - tw[0]
-            y_scale = float(np.max(np.abs(yw)))
+            # Subtract a representable reference before scaling so a large
+            # common offset does not dominate the standard-power calculation.
+            reference = float(yw[0])
+            with np.errstate(over="ignore", invalid="ignore"):
+                y_centered = yw - reference
+            if not np.all(np.isfinite(y_centered)):
+                reference = float(yw[np.argmin(np.abs(yw))])
+                with np.errstate(over="ignore", invalid="ignore"):
+                    y_centered = yw - reference
+            y_scale = float(np.max(np.abs(y_centered)))
             if not np.isfinite(y_scale) or y_scale == 0:
                 raise ValueError(
                     f"window [{start}, {stop}) has zero/nonfinite null residual."
                 )
-            yn = yw / y_scale
-            centered = yn - np.mean(yn)
-            rss_null = float(np.dot(centered, centered))
+            yn = y_centered / y_scale
+            rss_null = float(np.dot(yn - np.mean(yn), yn - np.mean(yn)))
             if not np.isfinite(rss_null) or rss_null <= 0:
                 raise ValueError(
                     f"window [{start}, {stop}) has zero/nonfinite null residual."
@@ -406,10 +418,18 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
                     raise ValueError(
                         f"window [{start}, {stop}) has nonfinite phase at {frequency} Hz."
                     )
+                if np.max(np.abs(cycles)) > 2**40:
+                    raise ValueError(
+                        f"window [{start}, {stop}) phase resolution is unsupported at {frequency} Hz."
+                    )
                 reduced = cycles - np.rint(cycles)
+                half_cycle = np.abs(reduced) == 0.5
+                reduced[half_cycle] = 0.5
                 phase = 2 * np.pi * reduced
                 sine = np.sin(phase)
                 cos_minus_one = -2 * np.sin(phase / 2) ** 2
+                sine[half_cycle] = 0.0
+                cos_minus_one[half_cycle] = -2.0
                 sine_norm = float(np.linalg.norm(sine))
                 cos_norm = float(np.linalg.norm(cos_minus_one))
                 if (
@@ -431,6 +451,14 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
                 residual = yn - design @ coefficients
                 rss_fit = float(np.dot(residual, residual))
                 power[index] = 1.0 - rss_fit / rss_null
+                if -1e-12 <= power[index] < 0:
+                    power[index] = 0.0
+                elif 1 < power[index] <= 1 + 1e-12:
+                    power[index] = 1.0
+                elif power[index] < 0 or power[index] > 1:
+                    raise ValueError(
+                        f"window [{start}, {stop}) produced invalid standard power {power[index]} at {frequency} Hz."
+                    )
                 if not np.isfinite(power[index]):
                     raise ValueError(
                         f"window [{start}, {stop}) produced nonfinite power at {frequency} Hz."

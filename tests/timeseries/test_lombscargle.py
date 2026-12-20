@@ -125,6 +125,28 @@ def test_internal_wosa_preserves_regular_gaps_at_gps_epoch():
     )
 
 
+def test_internal_wosa_exact_half_cycle_and_additive_offset():
+    y = np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0])
+    series = TimeSeries(y, t0=0, dt=1)
+    with pytest.raises(ValueError, match="rank-deficient.*0.5 Hz"):
+        series._wosa_lombscargle([0.5], [[0, 6]])
+    freq = np.array([1e-7, 1e-5, 0.17])
+    scale = np.spacing(1.0)
+    plain = series._wosa_lombscargle(freq, [[0, 6]]).value
+    shifted = (
+        TimeSeries(1.0 + y * scale, t0=0, dt=1)._wosa_lombscargle(freq, [[0, 6]]).value
+    )
+    np.testing.assert_allclose(shifted, plain, atol=4e-10, rtol=0)
+
+
+def test_internal_wosa_rejects_unresolved_extreme_phase():
+    y = np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0])
+    t = np.array([0.0, 0.375, 0.625, 1.125, 1.375, 1.625])
+    series = TimeSeries(y, times=t)
+    with pytest.raises(ValueError, match="phase resolution.*Hz"):
+        series._wosa_lombscargle([2**51 + 0.5], [[0, 2]])
+
+
 def _irregular_series(
     *, seed: int = 0, t_base: float = 0.0, unit: str = "m", amp: float = 1.0
 ):
