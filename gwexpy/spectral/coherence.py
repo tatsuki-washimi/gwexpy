@@ -33,7 +33,9 @@ def _validate_gram(gram: np.ndarray) -> np.ndarray:
         raise ValueError(
             "gram must be positive definite; degenerate blocks unsupported"
         )
-    normalized = matrix / scale
+    normalized = np.empty(matrix.shape, dtype=np.complex128)
+    normalized.real = matrix.real / scale
+    normalized.imag = matrix.imag / scale
     tol = 64 * np.finfo(float).eps * max(1, matrix.shape[0])
     if (
         max(
@@ -43,7 +45,7 @@ def _validate_gram(gram: np.ndarray) -> np.ndarray:
         > tol
     ):
         raise ValueError("gram must be Hermitian")
-    matrix = (normalized + normalized.conj().T) * 0.5
+    matrix = np.asarray((normalized + normalized.conj().T) * 0.5, dtype=np.complex128)
     # Reject blocks whose smallest eigenvalue is indistinguishable from
     # roundoff after scale normalization; this is a numerical rank rule.
     try:
@@ -62,10 +64,12 @@ def _validate_gram(gram: np.ndarray) -> np.ndarray:
 def partial_coherence(
     gram: np.ndarray, x: int, y: int, controls: tuple[int, ...]
 ) -> float:
-    """Squared partial coherence of x and y conditional on controls.
+    """Squared partial coherence conditional on ``controls``.
 
     ``gram[i,j]`` is mean(conj(channel_i) * channel_j) over common segments.
-    The finite, positive definite Gram block is expected to have common units.
+    The caller must form it with common segments and windows, and equivalent
+    channel units. The full Gram must be numerically positive definite: its
+    normalized smallest eigenvalue must exceed the roundoff rank cutoff.
     """
     matrix = _validate_gram(gram)
     ids = (x, y, *controls)
@@ -89,13 +93,18 @@ def partial_coherence(
 def multiple_coherence(
     gram: np.ndarray, target: int, predictors: tuple[int, ...]
 ) -> float:
-    """Squared multiple coherence of target explained by predictors."""
+    """Squared coherence of target explained by predictors.
+
+    The conjugate-first Gram is ``mean(conj(channel_i) * channel_j)`` from
+    common segments and windows with equivalent channel units. The full Gram
+    must pass the normalized numerical positive-definiteness cutoff, which
+    rejects rank deficiency and eigenvalues indistinguishable from roundoff.
+    """
     matrix = _validate_gram(gram)
     ids = (target, *predictors)
     _indices(len(matrix), ids)
     if not predictors or target in predictors or len(set(ids)) != len(ids):
         raise ValueError("target and nonempty predictors must be distinct channels")
-    ids = list(ids)
     block = matrix[np.ix_(ids, ids)]
     diagonal = np.sqrt(np.diag(block).real)
     block = block / diagonal[:, None] / diagonal[None, :]

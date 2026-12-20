@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 
@@ -33,6 +35,16 @@ def test_scale_invariant_witness(factor):
     assert partial_coherence(gram, 0, 1, (2,)) == pytest.approx(9 / 17)
     assert partial_coherence(gram, 0, 1, ()) == pytest.approx(11106 / 12994)
     assert multiple_coherence(gram, 1, (0, 2)) == pytest.approx(81 / 89)
+
+
+@pytest.mark.parametrize("factor", [2.0**-1060, 2.0**-1074])
+def test_subnormal_scale_is_warning_free(factor):
+    gram = _witness_gram() * factor
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        assert partial_coherence(gram, 0, 1, (2,)) == pytest.approx(9 / 17)
+        assert partial_coherence(gram, 0, 1, ()) == pytest.approx(11106 / 12994)
+        assert multiple_coherence(gram, 1, (0, 2)) == pytest.approx(81 / 89)
 
 
 @pytest.mark.parametrize("entry", [0.3, 2.0])
