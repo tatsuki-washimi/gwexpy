@@ -88,10 +88,17 @@ def to_pandas_series(
     from .base import to_plain_array
 
     data = to_plain_array(ts, copy=copy)
-    if index == "utc_datetime" and getattr(ts, "time_reference", None) == "relative":
-        raise ValueError(
-            "index='utc_datetime' requires an absolute epoch; provide with_epoch(...) first"
-        )
+    if index == "utc_datetime":
+        if getattr(ts, "time_reference", None) == "relative":
+            raise ValueError(
+                "index='utc_datetime' requires an absolute epoch; provide with_epoch(...) first"
+            )
+        if len(data):
+            dts = _utc_times_for_series(ts)
+            idx = pd.DatetimeIndex(dts, name="time_utc").tz_localize("UTC")
+        else:
+            idx = pd.DatetimeIndex([], tz="UTC", name="time_utc")
+        return pd.Series(data, index=idx, name=name or ts.name)
 
     # Build index
     times_gps = to_plain_array(ts.times)
@@ -123,12 +130,6 @@ def to_pandas_series(
         # Localize to UTC
         idx = pd.DatetimeIndex(dts).tz_localize("UTC")
         idx.name = "time_utc"
-    elif index == "utc_datetime":
-        if len(times_gps):
-            dts = _utc_times_for_series(ts)
-            idx = pd.DatetimeIndex(dts, name="time_utc").tz_localize("UTC")
-        else:
-            idx = pd.DatetimeIndex([], tz="UTC", name="time_utc")
     else:
         raise ValueError(f"Unknown index type: {index}")
 

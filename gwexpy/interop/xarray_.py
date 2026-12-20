@@ -55,12 +55,7 @@ def to_xarray(
     if ts.channel:
         attrs["channel"] = str(ts.channel)
 
-    times_gps = ts.times.value
-    if time_coord == "datetime":
-        from astropy.time import Time
-
-        t_vals = Time(times_gps, format="gps").to_datetime()
-    elif time_coord == "utc_datetime":
+    if time_coord == "utc_datetime":
         if len(data):
             from .pandas_ import _utc_times_for_series
 
@@ -68,11 +63,18 @@ def to_xarray(
             t_vals = np.asarray(utc_times, dtype="datetime64[us]")
         else:
             t_vals = np.asarray([], dtype="datetime64[us]")
+    elif time_coord == "datetime":
+        times_gps = ts.times.value
+        from astropy.time import Time
+
+        t_vals = Time(times_gps, format="gps").to_datetime()
     elif time_coord == "seconds":
+        times_gps = ts.times.value
         from astropy.time import Time
 
         t_vals = Time(times_gps, format="gps").unix
     elif time_coord == "gps":
+        times_gps = ts.times.value
         t_vals = times_gps
     else:
         raise ValueError("time_coord must be 'datetime'|'utc_datetime'|'seconds'|'gps'")

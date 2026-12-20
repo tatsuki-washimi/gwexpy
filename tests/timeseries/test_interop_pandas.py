@@ -137,3 +137,22 @@ def test_utc_exports_exact_ns_ms_axes_and_gwpy_collections():
     list_frame = listed.to_pandas(index="utc_datetime")
     assert list_frame.shape == (2, 1)
     assert str(list_frame.index.tz) == "UTC"
+
+
+@pytest.mark.parametrize("exporter", ["pandas", "xarray"])
+def test_exact_one_ns_utc_dispatch_avoids_public_times(exporter):
+    class NoTimesTimeSeries(TimeSeries):
+        @property
+        def times(self):
+            raise AssertionError("UTC exact export must not read rounded times")
+
+    leap = NoTimesTimeSeries([1, 2], t0_ns=1167264017999999999, dt=1e-9)
+    valid = NoTimesTimeSeries([1, 2], t0_ns=1167264018000000000, dt=1e-9)
+    if exporter == "pandas":
+        with pytest.raises(ValueError, match="leap second"):
+            leap.to_pandas(index="utc_datetime")
+        assert len(valid.to_pandas(index="utc_datetime")) == 2
+    else:
+        with pytest.raises(ValueError, match="leap second"):
+            leap.to_xarray(time_coord="utc_datetime")
+        assert valid.to_xarray(time_coord="utc_datetime").sizes["time"] == 2
