@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
+from astropy import units
 from scipy.signal import csd, welch
 
 from gwexpy.signal.streaming_welch import StreamingWelch
+from gwexpy.timeseries import TimeSeries
 
 
 def test_chunked_matches_scipy():
@@ -95,3 +97,28 @@ def test_odd_even_endpoints_and_phase_match_scipy():
                 detrend=False,
             )[1],
         )
+
+
+def test_arbitrary_chunk_partitions_and_rejected_metadata_inputs():
+    rng = np.random.default_rng(33)
+    data = rng.normal(size=(101, 2))
+    whole = StreamingWelch(100, 17, 6, detrend=False)
+    whole.update(data, 0)
+    split = StreamingWelch(100, 17, 6, detrend=False)
+    for lo, hi in ((0, 1), (1, 19), (19, 20), (20, 58), (58, 77), (77, 101)):
+        split.update(data[lo:hi].copy(), lo)
+    assert whole.count == split.count == 15
+    np.testing.assert_array_equal(whole.mean(), split.mean())
+    for invalid in (
+        np.ma.array(data[:2], mask=False),
+        data[:2] * units.m,
+        TimeSeries(data[:2, 0], dt=1.0),
+    ):
+        with pytest.raises(ValueError, match="plain synchronized arrays"):
+            split.update(invalid, 101)
+
+
+@pytest.mark.parametrize("invalid", [0, 0.0, True, "linear"])
+def test_detrend_rejects_non_literal_false_values(invalid):
+    with pytest.raises(ValueError, match="detrend"):
+        StreamingWelch(10, 4, 2, detrend=invalid)

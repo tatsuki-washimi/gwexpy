@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import operator
+from typing import Literal
 
 import numpy as np
 from scipy.signal import get_window
@@ -11,9 +12,18 @@ from scipy.signal import get_window
 class StreamingWelch:
     """Accumulate two-channel Welch density estimates on a regular grid.
 
-    Inputs are real, finite, dimensionless arrays in identical units. Only
-    complete windows contribute; an unfinished tail is retained as carry.
-    CSD follows SciPy's convention ``conj(X) * Y``.
+    Inputs must be plain, unmasked, real finite ``(n, 2)`` arrays on one
+    synchronized integer sample grid, with both channels in identical units.
+    Quantity and TimeSeries inputs are rejected rather than stripped of their
+    units or time metadata. Calls must arrive contiguously and in order; gaps
+    and replays are rejected, with no gap restart operation in this initial
+    interface. Samples are consumed chronologically, emitting each complete
+    window as soon as available, so any chunk partition of the same input
+    dtype and coordinate-ordered samples produces the same windows and mean.
+    Unfinished samples are retained
+    in a bounded carry. ``detrend`` is exactly ``False`` or ``"constant"``;
+    constant removal is per window. Density uses the periodic window power
+    normalization and one-sided real FFT; CSD is ``conj(X) * Y`` as in SciPy.
     """
 
     def __init__(
@@ -22,7 +32,7 @@ class StreamingWelch:
         segment: int,
         hop: int,
         window: str = "hann",
-        detrend: bool = False,
+        detrend: Literal[False, "constant"] = False,
     ):
         try:
             segment, hop = operator.index(segment), operator.index(hop)
@@ -36,7 +46,7 @@ class StreamingWelch:
         ):
             raise ValueError("invalid sample rate, segment, or hop")
         self._segment, self._hop = segment, hop
-        if detrend not in (False, "constant"):
+        if detrend is not False and detrend != "constant":
             raise ValueError("detrend must be False or 'constant'")
         self._detrend = detrend
         self._window = get_window(window, segment, fftbins=True)
