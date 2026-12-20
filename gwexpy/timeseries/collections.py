@@ -2801,19 +2801,24 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         """Convert a ``TimeSeriesList`` to a pandas ``DataFrame``.
 
         Each element becomes a column.
-        ASSUMES common time axis.
+        UTC datetime export aligns columns by their UTC labels; missing labels
+        are filled by pandas. Other selectors retain the legacy conversion.
         """
         import pandas as pd
 
         index = kwargs.get("index", "datetime")
         if index == "utc_datetime":
+            from gwexpy.interop.pandas_ import to_pandas_series
+
             if not self:
                 return pd.DataFrame(
                     index=pd.DatetimeIndex([], tz="UTC", name="time_utc")
                 )
             return pd.concat(
                 [
-                    ts.to_pandas(index="utc_datetime", name=ts.name or f"series_{i}")
+                    to_pandas_series(
+                        ts, index="utc_datetime", name=ts.name or f"series_{i}"
+                    )
                     for i, ts in enumerate(self)
                 ],
                 axis=1,

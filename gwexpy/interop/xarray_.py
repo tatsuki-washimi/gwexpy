@@ -38,9 +38,11 @@ def to_xarray(
         )
 
     data = ts.value
+    from astropy import units as u
+
     attrs = {
         "unit": str(ts.unit),
-        "epoch": float(ts.t0.value if hasattr(ts.t0, "value") else ts.t0),
+        "epoch": float(ts.t0.to_value(u.s) if hasattr(ts.t0, "to_value") else ts.t0),
         "time_coord": time_coord,
     }
     # Only write ``name``/``channel`` when actually set: ``str(None)`` would
@@ -51,18 +53,16 @@ def to_xarray(
     if ts.channel:
         attrs["channel"] = str(ts.channel)
 
-    times_gps = ts.times.value
+    times_gps = ts.times.to_value(u.s)
     if time_coord == "datetime":
         from astropy.time import Time
 
         t_vals = Time(times_gps, format="gps").to_datetime()
     elif time_coord == "utc_datetime":
         if len(times_gps):
-            from .pandas_ import _utc_datetimes_from_gps
+            from .pandas_ import _utc_times_for_series
 
-            t_vals = np.asarray(
-                _utc_datetimes_from_gps(times_gps), dtype="datetime64[us]"
-            )
+            t_vals = np.asarray(_utc_times_for_series(ts), dtype="datetime64[us]")
         else:
             t_vals = np.asarray([], dtype="datetime64[us]")
     elif time_coord == "seconds":
