@@ -17,6 +17,20 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="TimeSeries")
 
 
+def _utc_datetimes_from_gps(times_gps: np.ndarray):
+    """Return naive UTC datetimes, rejecting leap and leap-edge samples."""
+    from astropy.time import Time
+
+    utc = Time(times_gps, format="gps").utc
+    # Astropy uses ERFA d2dtf at nanosecond precision here; isot's default
+    # millisecond rendering can itself round across the leap boundary.
+    if np.any(np.asarray(utc.ymdhms.second) >= 60):
+        raise ValueError("UTC datetime export cannot represent leap second samples")
+    # Astropy strict conversion rejects ordinary instants that round into the
+    # unrepresentable leap second. Elsewhere normal microsecond rounding is OK.
+    return utc.to_datetime(leap_second_strict="raise")
+
+
 def to_pandas_series(
     ts: TimeSeries,
     index: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
@@ -82,14 +96,11 @@ def to_pandas_series(
         idx = pd.DatetimeIndex(dts).tz_localize("UTC")
         idx.name = "time_utc"
     elif index == "utc_datetime":
-        from datetime import UTC
-
-        from astropy.time import Time
-
-        dts = Time(times_gps, format="gps").utc.to_datetime(
-            timezone=UTC, leap_second_strict="raise"
-        )
-        idx = pd.DatetimeIndex(dts, name="time_utc")
+        if len(times_gps):
+            dts = _utc_datetimes_from_gps(times_gps)
+            idx = pd.DatetimeIndex(dts, name="time_utc").tz_localize("UTC")
+        else:
+            idx = pd.DatetimeIndex([], tz="UTC", name="time_utc")
     else:
         raise ValueError(f"Unknown index type: {index}")
 
@@ -212,7 +223,7 @@ def from_pandas_series(
 
 def to_pandas_dataframe(
     tsd: TimeSeriesDict,
-    index: Literal["datetime", "seconds", "gps"] = "datetime",
+    index: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
     copy: bool = False,
 ) -> pd.DataFrame:
     """Convert a `TimeSeriesDict` to a pandas `DataFrame`.

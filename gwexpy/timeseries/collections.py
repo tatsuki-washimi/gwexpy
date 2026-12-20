@@ -2805,6 +2805,20 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         """
         import pandas as pd
 
+        index = kwargs.get("index", "datetime")
+        if index == "utc_datetime":
+            if not self:
+                return pd.DataFrame(
+                    index=pd.DatetimeIndex([], tz="UTC", name="time_utc")
+                )
+            return pd.concat(
+                [
+                    ts.to_pandas(index="utc_datetime", name=ts.name or f"series_{i}")
+                    for i, ts in enumerate(self)
+                ],
+                axis=1,
+            )
+
         data = {}
         for i, ts in enumerate(self):
             name = ts.name or f"series_{i}"

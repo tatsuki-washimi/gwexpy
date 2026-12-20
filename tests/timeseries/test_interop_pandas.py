@@ -95,3 +95,16 @@ def test_pandas_utc_datetime_rejects_relative_axes_and_leap_seconds():
     leap = TimeSeries([0], t0=1167264017.5, dt=1)
     with pytest.raises(ValueError, match="leap second"):
         leap.to_pandas(index="utc_datetime")
+
+    for gps in (1167264016.9999998, 1167264017.5, 1167264017.9999998):
+        with pytest.raises(ValueError, match="leap second|rounding"):
+            TimeSeries([0], t0=gps, dt=1).to_pandas(index="utc_datetime")
+
+    # Adjacent 2-point samples collapse to one datetime label; reject them.
+    collision = TimeSeries([0, 1], t0=1167264017.9999998, dt=2**-22)
+    with pytest.raises(ValueError, match="leap second|rounding"):
+        collision.to_pandas(index="utc_datetime")
+
+    empty = TimeSeries([], t0=1_400_000_000, dt=1).to_pandas(index="utc_datetime")
+    assert isinstance(empty.index, pd.DatetimeIndex)
+    assert str(empty.index.tz) == "UTC"

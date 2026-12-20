@@ -24,9 +24,9 @@ def to_xarray(
 
     ``time_coord="utc_datetime"`` converts absolute GPS instants to UTC
     datetimes. xarray stores these as timezone-naive ``datetime64`` values
-    representing UTC. Conversion has microsecond precision; leap seconds that
-    Python datetime cannot represent raise. Relative series must first receive
-    an absolute epoch with ``with_epoch(...)``.
+    representing UTC. Conversion has microsecond precision; leap-second
+    samples and instants whose conversion would change the sample time raise.
+    Relative series must first receive an absolute epoch with ``with_epoch(...)``.
     """
     xr = require_optional("xarray")
     if (
@@ -57,11 +57,14 @@ def to_xarray(
 
         t_vals = Time(times_gps, format="gps").to_datetime()
     elif time_coord == "utc_datetime":
-        from astropy.time import Time
+        if len(times_gps):
+            from .pandas_ import _utc_datetimes_from_gps
 
-        t_vals = Time(times_gps, format="gps").utc.to_datetime(
-            leap_second_strict="raise"
-        )
+            t_vals = np.asarray(
+                _utc_datetimes_from_gps(times_gps), dtype="datetime64[us]"
+            )
+        else:
+            t_vals = np.asarray([], dtype="datetime64[us]")
     elif time_coord == "seconds":
         from astropy.time import Time
 
