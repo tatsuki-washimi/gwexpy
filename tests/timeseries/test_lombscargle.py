@@ -13,7 +13,7 @@ from gwexpy.timeseries import TimeSeries
 F_TRUE = 7.3  # Hz
 
 
-def test_internal_wosa_equal_window_mean_differs_from_pooled_ratio():
+def test_internal_wosa_averages_per_window_standard_power():
     t = np.array([0.1, 0.4, 0.8, 1.2, 1.6, 2.1, 2.4, 2.8, 3.2, 3.6, 4.1, 4.4, 4.8])
     y = np.sin(2 * np.pi * 0.7 * t) + 0.2 * np.cos(2 * np.pi * 1.1 * t)
     ts = TimeSeries(y, times=t, unit="m")
@@ -66,6 +66,63 @@ def test_internal_wosa_independent_reference_and_fail_closed():
         TimeSeries(np.ones(6), t0=0, dt=1)._wosa_lombscargle(f, [[0, 6]])
     with pytest.raises(TypeError, match="real-valued"):
         TimeSeries(np.arange(6.0) + 1j, t0=0, dt=1)._wosa_lombscargle(f, [[0, 6]])
+
+
+def test_internal_wosa_stable_low_frequency_and_scale_invariance():
+    t = np.arange(6.0)
+    y = np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0])
+    freq = np.array([1e-7, 1e-5, 0.17])
+    rss0 = np.dot(y - y.mean(), y - y.mean())
+    reference = []
+    for frequency in freq:
+        phase = 2 * np.pi * frequency * t
+        sine = np.sin(phase)
+        cos_minus_one = -2 * np.sin(phase / 2) ** 2
+        design = np.column_stack(
+            (
+                np.ones(6),
+                sine / np.linalg.norm(sine),
+                cos_minus_one / np.linalg.norm(cos_minus_one),
+            )
+        )
+        coef, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
+        assert rank == 3
+        residual = y - design @ coef
+        reference.append(1 - np.dot(residual, residual) / rss0)
+    for scale in (1.0, 1e-170, 1e170):
+        actual = (
+            TimeSeries(y * scale, t0=0, dt=1)._wosa_lombscargle(freq, [[0, 6]]).value
+        )
+        np.testing.assert_allclose(actual, reference, rtol=2e-12, atol=2e-13)
+    with pytest.raises(ValueError, match="nonfinite phase.*Hz"):
+        TimeSeries(y, t0=0, dt=1)._wosa_lombscargle([1e308], [[0, 6]])
+
+
+def test_internal_wosa_preserves_regular_gaps_at_gps_epoch():
+    dt = 1e-7
+    y = np.array([2.0, np.nan, 3.0, -1.0, np.nan, 4.0, -0.5, 2.0])
+    t = np.arange(y.size) * dt
+    freq = np.array([0.033, 0.11, 0.205]) / dt
+    keep = np.isfinite(y)
+    selected_t, selected_y = t[keep], y[keep]
+    selected_t = selected_t - selected_t[0]
+    reference = []
+    rss0 = np.sum((selected_y - selected_y.mean()) ** 2)
+    for frequency in freq:
+        phase = 2 * np.pi * frequency * selected_t
+        design = np.column_stack(
+            (np.ones(keep.sum()), np.sin(phase), np.cos(phase) - 1)
+        )
+        coef, _, rank, _ = np.linalg.lstsq(design, selected_y, rcond=None)
+        assert rank == 3
+        reference.append(1 - np.sum((selected_y - design @ coef) ** 2) / rss0)
+    series = TimeSeries(y, t0=1_400_000_000.125, dt=dt)
+    np.testing.assert_allclose(
+        series._wosa_lombscargle(freq, [[0, 8 * dt]]).value,
+        reference,
+        atol=2e-13,
+        rtol=0,
+    )
 
 
 def _irregular_series(

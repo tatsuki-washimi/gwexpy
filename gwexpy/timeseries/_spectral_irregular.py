@@ -386,30 +386,55 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
             tw = times[keep]
             yw = values[keep]
             tw = tw - tw[0]
-            null_residual = yw - np.mean(yw)
-            rss_null = float(np.dot(null_residual, null_residual))
+            y_scale = float(np.max(np.abs(yw)))
+            if not np.isfinite(y_scale) or y_scale == 0:
+                raise ValueError(
+                    f"window [{start}, {stop}) has zero/nonfinite null residual."
+                )
+            yn = yw / y_scale
+            centered = yn - np.mean(yn)
+            rss_null = float(np.dot(centered, centered))
             if not np.isfinite(rss_null) or rss_null <= 0:
                 raise ValueError(
                     f"window [{start}, {stop}) has zero/nonfinite null residual."
                 )
-            ls = LombScargle(tw, yw, fit_mean=True, center_data=True, nterms=1)
-            power = np.asarray(
-                ls.power(freq, normalization="standard"), dtype=np.float64
-            )
+            power = np.empty(freq.size, dtype=np.float64)
             for index, frequency in enumerate(freq):
-                phase = 2 * np.pi * frequency * tw
-                design = np.column_stack(
-                    (np.ones(tw.size), np.sin(phase), np.cos(phase))
-                )
-                if np.linalg.matrix_rank(design) < 3:
+                with np.errstate(over="ignore", invalid="ignore"):
+                    cycles = frequency * tw
+                if not np.all(np.isfinite(cycles)):
+                    raise ValueError(
+                        f"window [{start}, {stop}) has nonfinite phase at {frequency} Hz."
+                    )
+                reduced = cycles - np.rint(cycles)
+                phase = 2 * np.pi * reduced
+                sine = np.sin(phase)
+                cos_minus_one = -2 * np.sin(phase / 2) ** 2
+                sine_norm = float(np.linalg.norm(sine))
+                cos_norm = float(np.linalg.norm(cos_minus_one))
+                if (
+                    not np.isfinite(sine_norm + cos_norm)
+                    or sine_norm == 0
+                    or cos_norm == 0
+                ):
                     raise ValueError(
                         f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
                     )
-            if not np.all(np.isfinite(power)):
-                bad = float(freq[np.flatnonzero(~np.isfinite(power))[0]])
-                raise ValueError(
-                    f"window [{start}, {stop}) produced nonfinite power at {bad} Hz."
+                design = np.column_stack(
+                    (np.ones(tw.size), sine / sine_norm, cos_minus_one / cos_norm)
                 )
+                coefficients, _, rank, _ = np.linalg.lstsq(design, yn, rcond=None)
+                if rank < 3:
+                    raise ValueError(
+                        f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
+                    )
+                residual = yn - design @ coefficients
+                rss_fit = float(np.dot(residual, residual))
+                power[index] = 1.0 - rss_fit / rss_null
+                if not np.isfinite(power[index]):
+                    raise ValueError(
+                        f"window [{start}, {stop}) produced nonfinite power at {frequency} Hz."
+                    )
             powers.append(power)
         power = np.mean(np.asarray(powers), axis=0)
         constructor = ConverterRegistry.get_constructor("FrequencySeries")
