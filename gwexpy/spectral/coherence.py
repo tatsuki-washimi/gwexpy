@@ -5,6 +5,22 @@ from __future__ import annotations
 import numpy as np
 
 
+def _indices(size: int, values: tuple[int, ...]) -> None:
+    if any(
+        not isinstance(i, (int, np.integer)) or isinstance(i, (bool, np.bool_))
+        for i in values
+    ):
+        raise ValueError("channel indices must be integers")
+    if any(i < 0 or i >= size for i in values):
+        raise ValueError("channel index out of range")
+
+
+def _bounded(result: float, label: str) -> float:
+    if not np.isfinite(result) or result < -1e-12 or result > 1 + 1e-12:
+        raise ValueError(f"{label} is outside [0, 1]")
+    return min(1.0, max(0.0, result))
+
+
 def _validate_gram(gram: np.ndarray) -> np.ndarray:
     """Validate a finite Hermitian positive definite CSD Gram matrix."""
     matrix = np.asarray(gram, dtype=np.complex128)
@@ -12,40 +28,80 @@ def _validate_gram(gram: np.ndarray) -> np.ndarray:
         raise ValueError("gram must be a square matrix with at least two channels")
     if not np.all(np.isfinite(matrix)):
         raise ValueError("gram must contain only finite values")
-    if not np.allclose(matrix, matrix.conj().T, rtol=1e-12, atol=1e-14):
+    scale = float(max(np.max(np.abs(matrix.real)), np.max(np.abs(matrix.imag))))
+    if scale == 0:
+        raise ValueError(
+            "gram must be positive definite; degenerate blocks unsupported"
+        )
+    normalized = matrix / scale
+    tol = 64 * np.finfo(float).eps * max(1, matrix.shape[0])
+    if (
+        max(
+            np.max(np.abs((normalized - normalized.conj().T).real)),
+            np.max(np.abs((normalized - normalized.conj().T).imag)),
+        )
+        > tol
+    ):
         raise ValueError("gram must be Hermitian")
+    matrix = (normalized + normalized.conj().T) * 0.5
+    # Reject blocks whose smallest eigenvalue is indistinguishable from
+    # roundoff after scale normalization; this is a numerical rank rule.
     try:
-        np.linalg.cholesky(matrix)
+        eigenvalues = np.linalg.eigvalsh(matrix)
     except np.linalg.LinAlgError as exc:
-        raise ValueError("gram must be positive definite; degenerate blocks unsupported") from exc
+        raise ValueError(
+            "gram must be positive definite; degenerate blocks unsupported"
+        ) from exc
+    if eigenvalues[0] <= tol * max(1.0, abs(eigenvalues[-1])):
+        raise ValueError(
+            "gram must be numerically positive definite; degenerate blocks unsupported"
+        )
     return matrix
 
 
-def partial_coherence(gram: np.ndarray, x: int, y: int, controls: tuple[int, ...]) -> float:
+def partial_coherence(
+    gram: np.ndarray, x: int, y: int, controls: tuple[int, ...]
+) -> float:
     """Squared partial coherence of x and y conditional on controls.
 
     ``gram[i,j]`` is mean(conj(channel_i) * channel_j) over common segments.
     The finite, positive definite Gram block is expected to have common units.
     """
     matrix = _validate_gram(gram)
-    if x == y or len(set((x, y, *controls))) != 2 + len(controls):
+    ids = (x, y, *controls)
+    _indices(len(matrix), ids)
+    if x == y or len(set(ids)) != len(ids):
         raise ValueError("x, y, and controls must be distinct channels")
-    if min((x, y, *controls), default=0) < 0 or max((x, y, *controls), default=0) >= len(matrix):
-        raise ValueError("channel index out of range")
     keep = [x, y, *controls]
     block = matrix[np.ix_(keep, keep)]
-    precision = np.linalg.inv(block)
-    return float(abs(precision[0, 1]) ** 2 / (precision[0, 0].real * precision[1, 1].real))
+    diagonal = np.sqrt(np.diag(block).real)
+    block = block / diagonal[:, None] / diagonal[None, :]
+    try:
+        precision = np.linalg.solve(block, np.eye(len(block)))
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("gram block is numerically singular") from exc
+    result = (precision[0, 1].real ** 2 + precision[0, 1].imag ** 2) / (
+        precision[0, 0].real * precision[1, 1].real
+    )
+    return _bounded(float(result), "partial coherence")
 
 
-def multiple_coherence(gram: np.ndarray, target: int, predictors: tuple[int, ...]) -> float:
+def multiple_coherence(
+    gram: np.ndarray, target: int, predictors: tuple[int, ...]
+) -> float:
     """Squared multiple coherence of target explained by predictors."""
     matrix = _validate_gram(gram)
-    if not predictors or target in predictors or len(set((target, *predictors))) != 1 + len(predictors):
+    ids = (target, *predictors)
+    _indices(len(matrix), ids)
+    if not predictors or target in predictors or len(set(ids)) != len(ids):
         raise ValueError("target and nonempty predictors must be distinct channels")
-    if min((target, *predictors)) < 0 or max((target, *predictors)) >= len(matrix):
-        raise ValueError("channel index out of range")
-    ids = [target, *predictors]
+    ids = list(ids)
     block = matrix[np.ix_(ids, ids)]
-    beta = np.linalg.solve(block[1:, 1:], block[1:, 0])
-    return float(np.real(np.vdot(block[1:, 0], beta) / block[0, 0].real))
+    diagonal = np.sqrt(np.diag(block).real)
+    block = block / diagonal[:, None] / diagonal[None, :]
+    try:
+        beta = np.linalg.solve(block[1:, 1:], block[1:, 0])
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("gram block is numerically singular") from exc
+    result = float(np.real(np.vdot(block[1:, 0], beta)))
+    return _bounded(result, "multiple coherence")
