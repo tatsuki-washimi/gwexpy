@@ -9,6 +9,7 @@ from scipy.signal import lfilter, sosfilt
 
 from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
 from gwexpy.timeseries import TimeSeries
+from gwexpy.timeseries._epoch import _integral_dt_gps_ns
 
 
 class StreamingFilter:
@@ -61,21 +62,20 @@ class StreamingFilter:
             raise ValueError("chunk must contain finite observed samples")
         try:
             start_ns = chunk.t0_gps_ns
-            step_ns = float(chunk.dt.to_value("ns"))
+            dt = chunk.dt
             axis = np.asarray(chunk.times.to_value("s"), dtype=np.float64)
         except (AttributeError, TypeError, ValueError, OverflowError) as exc:
             raise ValueError("chunk time axis cannot be verified") from exc
-        if (
-            not np.isfinite(step_ns)
-            or step_ns < 1
-            or not np.isclose(
-                step_ns, round(step_ns), rtol=0, atol=2 * np.spacing(step_ns)
-            )
-        ):
+        try:
+            step = _integral_dt_gps_ns(dt)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                "chunk cadence must be a positive integer number of nanoseconds"
+            ) from exc
+        if step <= 0:
             raise ValueError(
                 "chunk cadence must be a positive integer number of nanoseconds"
             )
-        step = round(step_ns)
         origin = start_ns / 1_000_000_000
         expected = origin + np.arange(len(chunk)) * (step / 1e9)
         tolerance = np.spacing(np.maximum(np.abs(expected), 1.0))

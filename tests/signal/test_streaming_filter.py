@@ -91,3 +91,40 @@ def test_exact_gps_rejects_one_nanosecond_displacements_and_irregular_axis():
         stream.process(irregular)
     output = stream.process(TimeSeries([4], t0_ns=next_ns, dt=0.1))
     np.testing.assert_array_equal(output.value, [3])
+
+
+def test_exact_and_float_gps_chunks_are_mutually_contiguous():
+    origin_ns = 1_400_000_000_000_000_003
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    first = TimeSeries([2], t0_ns=origin_ns, dt=0.1)
+    stream.process(first)
+    next_ns = origin_ns + 100_000_000
+    float_chunk = TimeSeries([4], t0=next_ns / 1_000_000_000, dt=0.1)
+    middle = stream.process(float_chunk)
+    np.testing.assert_array_equal(middle.value, [3])
+    np.testing.assert_array_equal(middle.times.value, float_chunk.times.value)
+    last = stream.process(TimeSeries([6], t0_ns=next_ns + 100_000_000, dt=0.1))
+    np.testing.assert_array_equal(last.value, [5])
+    assert last.t0_gps_ns == next_ns + 100_000_000
+
+
+def test_float_gps_rejects_unrepresentable_adjacent_ticks_without_advancing():
+    origin_ns = 1_400_000_000_000_000_003
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    stream.process(TimeSeries([2], t0_ns=origin_ns, dt=2e-7))
+    next_ns = origin_ns + 200
+    rounded = TimeSeries([4], t0=next_ns / 1_000_000_000, dt=2e-7)
+    with pytest.raises(ValueError, match="contiguous"):
+        stream.process(rounded)
+    exact = stream.process(TimeSeries([4], t0_ns=next_ns, dt=2e-7))
+    np.testing.assert_array_equal(exact.value, [3])
+    assert exact.t0_gps_ns == next_ns
+
+
+def test_one_nanosecond_cadence_survives_unit_conversion():
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    first = stream.process(TimeSeries([2], t0_ns=0, dt=1e-9))
+    second = stream.process(TimeSeries([4], t0_ns=1, dt=1e-9))
+    np.testing.assert_array_equal(first.value, [1])
+    np.testing.assert_array_equal(second.value, [3])
+    assert second.t0_gps_ns == 1
