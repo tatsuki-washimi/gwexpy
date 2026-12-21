@@ -41,10 +41,12 @@ def _ar_psd_candidate(
         raise ValueError("sample rate must be finite and positive")
     if not np.all(np.isfinite(f)):
         raise ValueError("frequencies must be a finite real 1-D array")
+    if np.any(f < 0):
+        raise ValueError("frequencies must lie between zero and Nyquist")
     # Compare in original units: fs / 2 can round onto an adjacent
     # subnormal float, misclassifying both the band and Nyquist endpoint.
     above_nyquist = (f > 0) & (f > sample_rate - f)
-    if np.any(f < 0) or np.any(above_nyquist):
+    if np.any(above_nyquist):
         raise ValueError("frequencies must lie between zero and Nyquist")
     # Trailing zero predictor coefficients do not change the model order or
     # transfer function; remove them before selecting stability validation.

@@ -110,3 +110,10 @@ def test_subnormal_rate_frequency_above_nyquist_is_rejected():
     smallest = np.nextafter(0.0, 1.0)
     with pytest.raises(ValueError, match="Nyquist"):
         _ar_psd_candidate([0.25, 0.125], 3 * smallest, 3 * smallest, [2 * smallest])
+
+
+def test_negative_max_frequency_rejected_without_overflow_warning():
+    maximum = np.finfo(np.float64).max
+    with np.errstate(all="raise"):
+        with pytest.raises(ValueError, match="zero and Nyquist"):
+            _ar_psd_candidate([], 1.0, maximum, [-maximum])
