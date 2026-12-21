@@ -43,6 +43,12 @@ def _ar_psd_candidate(
         raise ValueError("frequencies must be a finite real 1-D array")
     if np.any(f < 0) or np.any(f > sample_rate / 2):
         raise ValueError("frequencies must lie between zero and Nyquist")
+    # Trailing zero predictor coefficients do not change the model order or
+    # transfer function; remove them before selecting stability validation.
+    effective_size = phi.size
+    while effective_size and phi[effective_size - 1] == 0:
+        effective_size -= 1
+    phi = phi[:effective_size]
     if phi.size:
         # Scale the polynomial before finding roots. Root locations are
         # invariant under coefficient scaling, while the unscaled companion
@@ -57,8 +63,7 @@ def _ar_psd_candidate(
             scale = np.max(np.abs(polynomial))
             inverse_roots = np.roots(polynomial / scale)
             stationary = bool(
-                np.all(np.isfinite(inverse_roots))
-                and np.all(np.abs(inverse_roots) < 1)
+                np.all(np.isfinite(inverse_roots)) and np.all(np.abs(inverse_roots) < 1)
             )
         if not stationary:
             raise ValueError("AR candidate must be stationary")
@@ -71,9 +76,10 @@ def _ar_psd_candidate(
         # Form the transfer magnitude in log space to avoid both squaring a
         # tiny denominator and prematurely underflowing variance / fs.
         transfer_magnitude = np.abs(1 - response)
-        if phi.size == 2 and np.any(f == 0):
+        if phi.size == 2 and np.any((f == 0) | (f == sample_rate / 2)):
             p1, p2 = (Fraction.from_float(float(value)) for value in phi)
             transfer_magnitude[f == 0] = float(1 - p1 - p2)
+            transfer_magnitude[f == sample_rate / 2] = float(1 + p1 - p2)
         log_density = (
             np.log(innovation_variance)
             - np.log(sample_rate)

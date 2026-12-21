@@ -70,3 +70,16 @@ def test_near_boundary_stationary_ar2_uses_exact_jury_margin_at_dc():
     phi = [1.25, -np.nextafter(0.25, np.inf)]
     actual = _ar_psd_candidate(phi, 1e-32, 1.0, [0.0])
     assert actual[0] == pytest.approx(3.2451855365842674, rel=1e-14)
+
+
+def test_reflected_near_boundary_ar2_uses_exact_nyquist_margin():
+    phi = [-1.25, -np.nextafter(0.25, np.inf)]
+    actual = _ar_psd_candidate(phi, 1e-32, 1.0, [0.5])
+    assert actual[0] == pytest.approx(3.2451855365842674, rel=1e-14)
+
+
+def test_trailing_zero_ar2_coefficient_preserves_stationary_model():
+    phi = [1.25, -np.nextafter(0.25, np.inf)]
+    actual = _ar_psd_candidate([*phi, 0.0], 1e-32, 1.0, [0.0, 0.5])
+    expected = _ar_psd_candidate(phi, 1e-32, 1.0, [0.0, 0.5])
+    np.testing.assert_array_equal(actual, expected)
