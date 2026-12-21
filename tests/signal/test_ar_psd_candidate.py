@@ -64,3 +64,9 @@ def test_tiny_ar_coefficient_stationarity_does_not_overflow_root_solver():
 def test_small_dc_density_avoids_intermediate_underflow():
     actual = _ar_psd_candidate([0.5], 1e-310, 1.0, [0.0])
     assert actual[0] == pytest.approx(4e-310, rel=1e-14)
+
+
+def test_near_boundary_stationary_ar2_uses_exact_jury_margin_at_dc():
+    phi = [1.25, -np.nextafter(0.25, np.inf)]
+    actual = _ar_psd_candidate(phi, 1e-32, 1.0, [0.0])
+    assert actual[0] == pytest.approx(3.2451855365842674, rel=1e-14)

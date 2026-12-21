@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import numpy as np
 
 
@@ -45,10 +47,20 @@ def _ar_psd_candidate(
         # Scale the polynomial before finding roots. Root locations are
         # invariant under coefficient scaling, while the unscaled companion
         # matrix can overflow for valid finite coefficients near float limits.
-        polynomial = np.r_[1.0, -phi]
-        scale = np.max(np.abs(polynomial))
-        inverse_roots = np.roots(polynomial / scale)
-        if not np.all(np.isfinite(inverse_roots)) or np.any(np.abs(inverse_roots) >= 1):
+        if phi.size == 2:
+            # Jury's strict second-order conditions, evaluated exactly for
+            # the supplied binary64 values to preserve tiny positive margins.
+            p1, p2 = (Fraction.from_float(float(value)) for value in phi)
+            stationary = abs(p2) < 1 and 1 - p1 - p2 > 0 and 1 + p1 - p2 > 0
+        else:
+            polynomial = np.r_[1.0, -phi]
+            scale = np.max(np.abs(polynomial))
+            inverse_roots = np.roots(polynomial / scale)
+            stationary = bool(
+                np.all(np.isfinite(inverse_roots))
+                and np.all(np.abs(inverse_roots) < 1)
+            )
+        if not stationary:
             raise ValueError("AR candidate must be stationary")
     if phi.size:
         lags = np.arange(1, phi.size + 1, dtype=float)
@@ -58,10 +70,14 @@ def _ar_psd_candidate(
     with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
         # Form the transfer magnitude in log space to avoid both squaring a
         # tiny denominator and prematurely underflowing variance / fs.
+        transfer_magnitude = np.abs(1 - response)
+        if phi.size == 2 and np.any(f == 0):
+            p1, p2 = (Fraction.from_float(float(value)) for value in phi)
+            transfer_magnitude[f == 0] = float(1 - p1 - p2)
         log_density = (
             np.log(innovation_variance)
             - np.log(sample_rate)
-            - 2 * np.log(np.abs(1 - response))
+            - 2 * np.log(transfer_magnitude)
         )
         log_density[(f > 0) & (f < sample_rate / 2)] += np.log(2.0)
         density = np.exp(log_density)
