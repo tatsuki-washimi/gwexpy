@@ -169,6 +169,40 @@ def test_float_reader_boundary_accepts_observed_tick_and_rejects_neighbors():
     np.testing.assert_array_equal(result.value, [86.5])
 
 
+def test_float_led_rejects_next_start_not_after_observed_axis_tail():
+    origin = np.nextafter(1_400_000_000.0, np.inf)
+    sample_rate = 4_000_000.0
+
+    def reader_chunk(start, stop):
+        series = TimeSeries(
+            np.arange(start, stop, dtype=np.float64),
+            t0=origin + start / sample_rate,
+            sample_rate=sample_rate,
+            name="A",
+            channel="A",
+        )
+        series._xindex = Index(
+            (origin + np.arange(start, stop, dtype=np.float64) / sample_rate).copy(),
+            unit=u.s,
+            copy=False,
+        )
+        return series
+
+    first = reader_chunk(0, 2)
+    canonical_tail = first.times.value[-1]
+    first.times.value[-1] = np.nextafter(canonical_tail, np.inf)
+    following = reader_chunk(2, 3)
+    assert following.times.value[0] == first.times.value[-1]
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    stream.process(first)
+    state = stream._next
+    zi = stream._zi.copy()
+    with pytest.raises(ValueError, match="contiguous"):
+        stream.process(following)
+    assert stream._next == state
+    np.testing.assert_array_equal(stream._zi, zi)
+
+
 def test_float_led_collapsed_singleton_tick_rejects_without_advancing():
     origin = 1_400_000_000.0
     sample_rate = 5_000_000.0

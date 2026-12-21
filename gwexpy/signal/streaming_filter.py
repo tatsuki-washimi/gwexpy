@@ -11,7 +11,9 @@ from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
 from gwexpy.timeseries import TimeSeries
 from gwexpy.timeseries._epoch import _integral_dt_gps_ns
 
-_FilterState: TypeAlias = tuple[int, int, bool, float | None, tuple[int, Any, Any]]
+_FilterState: TypeAlias = tuple[
+    int, int, bool, float | None, float | None, tuple[int, Any, Any]
+]
 
 
 class StreamingFilter:
@@ -92,8 +94,16 @@ class StreamingFilter:
         is_exact = hasattr(chunk, "_gwex_t0_gps_ns")
         origin_ns, count, origin_exact = start_ns, 0, is_exact
         float_origin = None if is_exact else float(chunk.t0.to_value("s"))
+        observed_tail = None if is_exact else float(axis[-1])
         if self._next is not None:
-            origin_ns, count, origin_exact, float_origin, previous_metadata = self._next
+            (
+                origin_ns,
+                count,
+                origin_exact,
+                float_origin,
+                observed_tail,
+                previous_metadata,
+            ) = self._next
             if metadata != previous_metadata:
                 raise ValueError("chunk sampling, unit, or channel metadata changed")
             expected_ns = origin_ns + count * step
@@ -111,7 +121,9 @@ class StreamingFilter:
                 expected_gps = float_origin + count / sample_rate
                 previous_gps = float_origin + (count - 1) / sample_rate
                 consecutive = (
-                    axis[0] > previous_gps
+                    observed_tail is not None
+                    and axis[0] > observed_tail
+                    and axis[0] > previous_gps
                     and chunk.t0.to_value("s") == expected_gps
                     and axis[0] == expected_gps
                 )
@@ -131,6 +143,7 @@ class StreamingFilter:
             count + len(chunk),
             origin_exact,
             float_origin,
+            float(axis[-1]) if not origin_exact else None,
             metadata,
         )
         return output
