@@ -350,149 +350,6 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         )
         return cast("FrequencySeries", result)
 
-    def _wosa_lombscargle(self, frequencies: Any, windows: Any) -> FrequencySeries:
-        """Compute the internal equal-window mean of standard LS powers.
-
-        ``windows`` is an (n, 2) array of explicit relative-second bounds;
-        each interval is half-open. Inputs must have a common rectangular
-        support: every window must contain at least three finite observations
-        and a full-rank, finite phase design at each frequency. Exact integer
-        and half-integer cycles are handled as exact cardinal phases. Finite
-        cycle products above 2**40 are rejected. Near cardinal phases are
-        also rejected when the binary64 cycle-product ULP is material relative
-        to either normalized sinusoid column; low frequency alone is not a
-        rejection criterion.
-        """
-        if isinstance(windows, u.Quantity):
-            raise ValueError(
-                "windows must be numeric relative seconds, not a Quantity."
-            )
-        bounds = np.asarray(windows, dtype=np.float64)
-        if bounds.ndim != 2 or bounds.shape[1] != 2 or not bounds.shape[0]:
-            raise ValueError("windows must be a non-empty (n, 2) array.")
-        if not np.all(np.isfinite(bounds)) or np.any(bounds[:, 1] <= bounds[:, 0]):
-            raise ValueError("window bounds must be finite and increasing.")
-        freq = _coerce_frequencies(frequencies)
-        # TimeSeries axes (including absolute GPS axes) are reduced to seconds
-        # relative to their first sample before window membership is tested.
-        times = _relative_seconds(self)
-        if np.iscomplexobj(self.value):
-            raise TypeError("_wosa_lombscargle requires real-valued data.")
-        values = np.asarray(self.value, dtype=np.float64)
-        if times.shape != values.shape:
-            raise ValueError("time and value arrays must have matching shapes.")
-        powers = []
-        support = np.isfinite(times) & np.isfinite(values)
-        for start, stop in bounds:
-            keep = support & (times >= start) & (times < stop)
-            if int(keep.sum()) < 3:
-                raise ValueError(
-                    "each window needs at least three finite observations."
-                )
-            tw = times[keep]
-            yw = values[keep]
-            tw = tw - tw[0]
-            # Subtract a representable reference before scaling so a large
-            # common offset does not dominate the standard-power calculation.
-            reference = float(yw[0])
-            with np.errstate(over="ignore", invalid="ignore"):
-                y_centered = yw - reference
-            if not np.all(np.isfinite(y_centered)):
-                reference = float(yw[np.argmin(np.abs(yw))])
-                with np.errstate(over="ignore", invalid="ignore"):
-                    y_centered = yw - reference
-            y_scale = float(np.max(np.abs(y_centered)))
-            if not np.isfinite(y_scale) or y_scale == 0:
-                raise ValueError(
-                    f"window [{start}, {stop}) has zero/nonfinite null residual."
-                )
-            yn = y_centered / y_scale
-            rss_null = float(np.dot(yn - np.mean(yn), yn - np.mean(yn)))
-            if not np.isfinite(rss_null) or rss_null <= 0:
-                raise ValueError(
-                    f"window [{start}, {stop}) has zero/nonfinite null residual."
-                )
-            power = np.empty(freq.size, dtype=np.float64)
-            for index, frequency in enumerate(freq):
-                with np.errstate(over="ignore", invalid="ignore"):
-                    cycles = frequency * tw
-                if not np.all(np.isfinite(cycles)):
-                    raise ValueError(
-                        f"window [{start}, {stop}) has nonfinite phase at {frequency} Hz."
-                    )
-                if np.max(np.abs(cycles)) > 2**40:
-                    raise ValueError(
-                        f"window [{start}, {stop}) phase resolution is unsupported at {frequency} Hz."
-                    )
-                cycle_ulp = np.spacing(np.abs(cycles))
-                reduced = cycles - np.rint(cycles)
-                half_cycle = np.abs(reduced) == 0.5
-                reduced[half_cycle] = 0.5
-                phase = 2 * np.pi * reduced
-                sine = np.sin(phase)
-                cos_minus_one = -2 * np.sin(phase / 2) ** 2
-                sine[half_cycle] = 0.0
-                cos_minus_one[half_cycle] = -2.0
-                sine_norm = float(np.linalg.norm(sine))
-                cos_norm = float(np.linalg.norm(cos_minus_one))
-                phase_uncertainty = float(np.linalg.norm(2 * np.pi * cycle_ulp))
-                if (sine_norm > 0 and phase_uncertainty > 1e-8 * sine_norm) or (
-                    cos_norm > 0 and phase_uncertainty > 1e-8 * cos_norm
-                ):
-                    raise ValueError(
-                        f"window [{start}, {stop}) phase resolution is insufficient at {frequency} Hz."
-                    )
-                if (
-                    not np.isfinite(sine_norm + cos_norm)
-                    or sine_norm == 0
-                    or cos_norm == 0
-                ):
-                    raise ValueError(
-                        f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
-                    )
-                design = np.column_stack(
-                    (np.ones(tw.size), sine / sine_norm, cos_minus_one / cos_norm)
-                )
-                coefficients, _, rank, _ = np.linalg.lstsq(design, yn, rcond=None)
-                if rank < 3:
-                    raise ValueError(
-                        f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
-                    )
-                residual = yn - design @ coefficients
-                rss_fit = float(np.dot(residual, residual))
-                power[index] = 1.0 - rss_fit / rss_null
-                if -1e-12 <= power[index] < 0:
-                    power[index] = 0.0
-                elif 1 < power[index] <= 1 + 1e-12:
-                    power[index] = 1.0
-                elif power[index] < 0 or power[index] > 1:
-                    raise ValueError(
-                        f"window [{start}, {stop}) produced invalid standard power {power[index]} at {frequency} Hz."
-                    )
-                if not np.isfinite(power[index]):
-                    raise ValueError(
-                        f"window [{start}, {stop}) produced nonfinite power at {frequency} Hz."
-                    )
-            powers.append(power)
-        power = np.mean(np.asarray(powers), axis=0)
-        constructor = ConverterRegistry.get_constructor("FrequencySeries")
-        grid = _as_regular_grid(freq)
-        axis = (
-            {"f0": grid[0] * u.Hz, "df": grid[1] * u.Hz}
-            if grid
-            else {"frequencies": freq * u.Hz}
-        )
-        return cast(
-            "FrequencySeries",
-            constructor(
-                power,
-                unit=u.dimensionless_unscaled,
-                name=self.name,
-                channel=self.channel,
-                **axis,
-            ),
-        )
-
     def spectral_window(
         self,
         frequencies: Any,
@@ -696,6 +553,149 @@ class TimeSeriesSpectralIrregularMixin(TimeSeriesAttrs):
         )
         return cast("FrequencySeries", result)
 
+
+    def _wosa_lombscargle(self, frequencies: Any, windows: Any) -> FrequencySeries:
+        """Compute the internal equal-window mean of standard LS powers.
+
+        ``windows`` is an (n, 2) array of explicit relative-second bounds;
+        each interval is half-open. Inputs must have a common rectangular
+        support: every window must contain at least three finite observations
+        and a full-rank, finite phase design at each frequency. Exact integer
+        and half-integer cycles are handled as exact cardinal phases. Finite
+        cycle products above 2**40 are rejected. Near cardinal phases are
+        also rejected when the binary64 cycle-product ULP is material relative
+        to either normalized sinusoid column; low frequency alone is not a
+        rejection criterion.
+        """
+        if isinstance(windows, u.Quantity):
+            raise ValueError(
+                "windows must be numeric relative seconds, not a Quantity."
+            )
+        bounds = np.asarray(windows, dtype=np.float64)
+        if bounds.ndim != 2 or bounds.shape[1] != 2 or not bounds.shape[0]:
+            raise ValueError("windows must be a non-empty (n, 2) array.")
+        if not np.all(np.isfinite(bounds)) or np.any(bounds[:, 1] <= bounds[:, 0]):
+            raise ValueError("window bounds must be finite and increasing.")
+        freq = _coerce_frequencies(frequencies)
+        # TimeSeries axes (including absolute GPS axes) are reduced to seconds
+        # relative to their first sample before window membership is tested.
+        times = _relative_seconds(self)
+        if np.iscomplexobj(self.value):
+            raise TypeError("_wosa_lombscargle requires real-valued data.")
+        values = np.asarray(self.value, dtype=np.float64)
+        if times.shape != values.shape:
+            raise ValueError("time and value arrays must have matching shapes.")
+        powers = []
+        support = np.isfinite(times) & np.isfinite(values)
+        for start, stop in bounds:
+            keep = support & (times >= start) & (times < stop)
+            if int(keep.sum()) < 3:
+                raise ValueError(
+                    "each window needs at least three finite observations."
+                )
+            tw = times[keep]
+            yw = values[keep]
+            tw = tw - tw[0]
+            # Subtract a representable reference before scaling so a large
+            # common offset does not dominate the standard-power calculation.
+            reference = float(yw[0])
+            with np.errstate(over="ignore", invalid="ignore"):
+                y_centered = yw - reference
+            if not np.all(np.isfinite(y_centered)):
+                reference = float(yw[np.argmin(np.abs(yw))])
+                with np.errstate(over="ignore", invalid="ignore"):
+                    y_centered = yw - reference
+            y_scale = float(np.max(np.abs(y_centered)))
+            if not np.isfinite(y_scale) or y_scale == 0:
+                raise ValueError(
+                    f"window [{start}, {stop}) has zero/nonfinite null residual."
+                )
+            yn = y_centered / y_scale
+            rss_null = float(np.dot(yn - np.mean(yn), yn - np.mean(yn)))
+            if not np.isfinite(rss_null) or rss_null <= 0:
+                raise ValueError(
+                    f"window [{start}, {stop}) has zero/nonfinite null residual."
+                )
+            power = np.empty(freq.size, dtype=np.float64)
+            for index, frequency in enumerate(freq):
+                with np.errstate(over="ignore", invalid="ignore"):
+                    cycles = frequency * tw
+                if not np.all(np.isfinite(cycles)):
+                    raise ValueError(
+                        f"window [{start}, {stop}) has nonfinite phase at {frequency} Hz."
+                    )
+                if np.max(np.abs(cycles)) > 2**40:
+                    raise ValueError(
+                        f"window [{start}, {stop}) phase resolution is unsupported at {frequency} Hz."
+                    )
+                cycle_ulp = np.spacing(np.abs(cycles))
+                reduced = cycles - np.rint(cycles)
+                half_cycle = np.abs(reduced) == 0.5
+                reduced[half_cycle] = 0.5
+                phase = 2 * np.pi * reduced
+                sine = np.sin(phase)
+                cos_minus_one = -2 * np.sin(phase / 2) ** 2
+                sine[half_cycle] = 0.0
+                cos_minus_one[half_cycle] = -2.0
+                sine_norm = float(np.linalg.norm(sine))
+                cos_norm = float(np.linalg.norm(cos_minus_one))
+                phase_uncertainty = float(np.linalg.norm(2 * np.pi * cycle_ulp))
+                if (sine_norm > 0 and phase_uncertainty > 1e-8 * sine_norm) or (
+                    cos_norm > 0 and phase_uncertainty > 1e-8 * cos_norm
+                ):
+                    raise ValueError(
+                        f"window [{start}, {stop}) phase resolution is insufficient at {frequency} Hz."
+                    )
+                if (
+                    not np.isfinite(sine_norm + cos_norm)
+                    or sine_norm == 0
+                    or cos_norm == 0
+                ):
+                    raise ValueError(
+                        f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
+                    )
+                design = np.column_stack(
+                    (np.ones(tw.size), sine / sine_norm, cos_minus_one / cos_norm)
+                )
+                coefficients, _, rank, _ = np.linalg.lstsq(design, yn, rcond=None)
+                if rank < 3:
+                    raise ValueError(
+                        f"window [{start}, {stop}) has rank-deficient design at {frequency} Hz."
+                    )
+                residual = yn - design @ coefficients
+                rss_fit = float(np.dot(residual, residual))
+                power[index] = 1.0 - rss_fit / rss_null
+                if -1e-12 <= power[index] < 0:
+                    power[index] = 0.0
+                elif 1 < power[index] <= 1 + 1e-12:
+                    power[index] = 1.0
+                elif power[index] < 0 or power[index] > 1:
+                    raise ValueError(
+                        f"window [{start}, {stop}) produced invalid standard power {power[index]} at {frequency} Hz."
+                    )
+                if not np.isfinite(power[index]):
+                    raise ValueError(
+                        f"window [{start}, {stop}) produced nonfinite power at {frequency} Hz."
+                    )
+            powers.append(power)
+        power = np.mean(np.asarray(powers), axis=0)
+        constructor = ConverterRegistry.get_constructor("FrequencySeries")
+        grid = _as_regular_grid(freq)
+        axis = (
+            {"f0": grid[0] * u.Hz, "df": grid[1] * u.Hz}
+            if grid
+            else {"frequencies": freq * u.Hz}
+        )
+        return cast(
+            "FrequencySeries",
+            constructor(
+                power,
+                unit=u.dimensionless_unscaled,
+                name=self.name,
+                channel=self.channel,
+                **axis,
+            ),
+        )
 
 _WINDOW_BLOCK_ELEMENTS = 2_000_000
 
