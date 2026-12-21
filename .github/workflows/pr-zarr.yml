@@ -1,0 +1,50 @@
+name: PR Zarr I/O
+
+on:
+  pull_request:
+    branches: [main, maint/0.2]
+    paths:
+      - "gwexpy/**/zarr*.py"
+      - "gwexpy/**/zarr*/**"
+      - "tests/**/zarr*"
+      - "tests/**/zarr*/**"
+      - "tests/fixtures/**"
+      - "scripts/ci/run_gate.py"
+      - ".github/actions/setup-gwexpy/**"
+      - ".github/workflows/pr-zarr.yml"
+      - "pyproject.toml"
+      - "environment.yml"
+      - "environment-*.yml"
+      - "requirements*.txt"
+      - "conda-lock*.yml"
+      - "uv.lock"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  io-zarr-gate:
+    name: Zarr I/O gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -leo pipefail {0}
+    env:
+      PYTHONFAULTHANDLER: "1"
+      GWEXPY_ALLOW_ZARR: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up gwexpy environment
+        uses: ./.github/actions/setup-gwexpy
+        with:
+          extras: "zarr"
+
+      - name: Run Zarr I/O tests
+        run: python scripts/ci/run_gate.py io-zarr
