@@ -18,14 +18,25 @@ def test_ar1_one_sided_density_and_integrated_variance():
 def test_stationary_ar2_matches_off_dc_analytic_density():
     phi1, phi2, variance, fs, freq = 0.4, -0.2, 1.7, 40.0, 7.0
     actual = _ar_psd_candidate([phi1, phi2], variance, fs, [freq])[0]
-    response = 1 - phi1 * np.exp(-2j * np.pi * freq / fs) - phi2 * np.exp(
-        -4j * np.pi * freq / fs
+    response = (
+        1
+        - phi1 * np.exp(-2j * np.pi * freq / fs)
+        - phi2 * np.exp(-4j * np.pi * freq / fs)
     )
     expected = 2 * variance / fs / abs(response) ** 2
     assert actual == pytest.approx(expected)
 
 
-@pytest.mark.parametrize("args", [([1.0], 1, 10, [1]), ([np.uint8(1)], 1, 10, [1]), ([0.2], 0, 10, [1]), ([0.2], 1, -10, [1]), ([0.2], 1, 10, [6])])
+@pytest.mark.parametrize(
+    "args",
+    [
+        ([1.0], 1, 10, [1]),
+        ([np.uint8(1)], 1, 10, [1]),
+        ([0.2], 0, 10, [1]),
+        ([0.2], 1, -10, [1]),
+        ([0.2], 1, 10, [6]),
+    ],
+)
 def test_rejects_invalid_or_unstable_candidate(args):
     with pytest.raises(ValueError):
         _ar_psd_candidate(*args)
@@ -43,3 +54,13 @@ def test_complex_inputs_rejected_before_conversion(coefficients, frequencies):
 def test_interior_density_overflow_rejected_after_doubling():
     with pytest.raises(ValueError, match="PSD is not finite"):
         _ar_psd_candidate([], 1e308, 1.0, [0.25])
+
+
+def test_tiny_ar_coefficient_stationarity_does_not_overflow_root_solver():
+    actual = _ar_psd_candidate([1e-310], 1.0, 10.0, [0.0, 1.0, 5.0])
+    np.testing.assert_allclose(actual, [0.1, 0.2, 0.1], rtol=1e-14)
+
+
+def test_small_dc_density_avoids_intermediate_underflow():
+    actual = _ar_psd_candidate([0.5], 1e-310, 1.0, [0.0])
+    assert actual[0] == pytest.approx(4e-310, rel=1e-14)
