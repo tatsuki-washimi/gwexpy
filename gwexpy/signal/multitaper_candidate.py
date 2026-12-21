@@ -63,11 +63,19 @@ def multitaper_psd_candidate(
     transforms = np.fft.rfft(tapers * x[np.newaxis, :], n=nfft, axis=-1)
     with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
         # Normalize before squaring to retain representable small densities.
-        psd = np.mean((np.abs(transforms) / np.sqrt(scale[:, np.newaxis])) ** 2, axis=0)
+        normalized = np.abs(transforms) / np.sqrt(scale[:, np.newaxis])
         if nfft % 2 == 0:
-            psd[1:-1] *= 2
+            normalized[:, 1:-1] *= np.sqrt(2.0)
         else:
-            psd[1:] *= 2
+            normalized[:, 1:] *= np.sqrt(2.0)
+        # Scale each bin before summing so finite per-taper powers cannot
+        # overflow merely because their sum is larger than float64.
+        peak = np.max(normalized, axis=0)
+        psd = np.zeros(peak.shape, dtype=float)
+        nonzero = peak > 0
+        psd[nonzero] = peak[nonzero] ** 2 * np.mean(
+            (normalized[:, nonzero] / peak[nonzero]) ** 2, axis=0
+        )
     if not np.all(np.isfinite(psd)):
         raise ValueError("multitaper PSD is not finite")
     frequencies = (np.arange(nfft // 2 + 1, dtype=float) / nfft) * fs

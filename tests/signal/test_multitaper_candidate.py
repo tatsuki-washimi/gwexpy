@@ -45,3 +45,23 @@ def test_multitaper_preserves_representable_small_psd():
     assert np.array_equal(freq, np.array([0.0, 5e-101]))
     assert np.all(psd > 0.0)
     assert np.allclose(psd, np.full(2, 4.15467063e-241), rtol=2e-8, atol=0.0)
+
+
+def test_multitaper_preserves_subnormal_one_sided_density():
+    _, unit = multitaper_psd_candidate([1.0, 0.0], fs=1.0, NW=0.5, K=1, nfft=3)
+    _, tiny = multitaper_psd_candidate([2e-162, 0.0], fs=1.0, NW=0.5, K=1, nfft=3)
+    expected = unit[1] * (2e-162**2)
+    assert expected == 5e-324
+    assert tiny[1] == expected
+
+
+def test_multitaper_averages_large_finite_taper_powers_without_overflow():
+    tapers = dpss(16, 2.0, Kmax=2, sym=False)
+    rows = tapers / np.linalg.norm(tapers, axis=1)[:, None]
+    data = np.linalg.lstsq(rows, [1.0, 1.0], rcond=None)[0] * 1e154
+    _, psd = multitaper_psd_candidate(data, fs=1.0, NW=2.0, K=2)
+    powers = np.abs(np.fft.rfft(rows * (data / 1e154))) ** 2
+    powers[:, 1:-1] *= 2
+    expected = powers.mean(axis=0) * 1e308
+    assert np.isfinite(expected).all()
+    np.testing.assert_allclose(psd, expected, rtol=1e-13)
