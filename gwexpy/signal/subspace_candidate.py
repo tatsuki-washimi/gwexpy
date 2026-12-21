@@ -72,7 +72,7 @@ def music(
     # Outside the principal band, a large exact-float product may lose its
     # fractional cycles before remainder. Reduce the exact binary64 operands
     # modulo one using rational arithmetic; keep the ordinary path unchanged.
-    outside = np.abs(f * sample_spacing) > 0.5
+    outside = np.abs(products) > 0.5
     if np.any(outside):
         spacing_ratio = Fraction.from_float(float(sample_spacing))
         for index in np.flatnonzero(outside):

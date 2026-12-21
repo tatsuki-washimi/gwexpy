@@ -75,6 +75,16 @@ def test_music_preserves_fractional_cycles_in_large_frequency_alias():
     assert np.isclose(negative, expected, rtol=1e-14)
 
 
+def test_music_reduces_overflowing_signed_frequency_without_fp_warning():
+    samples = np.ones(16, dtype=complex)
+    max_frequency = np.finfo(float).max
+    # Multiplication by two overflows, while the exact binary64 values have
+    # frequency modulo 1 equal to zero for either sign.
+    with np.errstate(all="raise"):
+        scores = music(samples, 1, 2.0, np.array([-max_frequency, max_frequency]))
+    assert np.isinf(scores).all()
+
+
 def test_esprit_reports_spacing_units_and_positive_nyquist_endpoint():
     spacing = 0.25
     samples = (-1.0) ** np.arange(16)
