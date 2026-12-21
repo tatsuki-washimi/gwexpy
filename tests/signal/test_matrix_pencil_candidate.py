@@ -26,6 +26,12 @@ def test_rank_deficient_rejected():
         _matrix_pencil_candidate(np.ones(40), dt=0.1, rank=2, pencil_width=12)
 
 
+def test_zero_input_is_warning_free_rank_deficiency():
+    with np.errstate(all="raise"):
+        with pytest.raises(ValueError, match="rank deficient"):
+            _matrix_pencil_candidate(np.zeros(8), dt=0.1, rank=1, pencil_width=2)
+
+
 def test_zero_pole_rejected_before_log():
     with pytest.raises(ValueError, match="finite and nonzero"):
         _matrix_pencil_candidate(

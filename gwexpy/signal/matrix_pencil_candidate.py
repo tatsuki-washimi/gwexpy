@@ -34,6 +34,8 @@ def _matrix_pencil_candidate(
     # after SVD cannot recover singular-vector accuracy already lost for
     # subnormal but otherwise well-resolved sample ratios.
     scale = np.max(np.abs(y))
+    if scale == 0:
+        raise ValueError("Hankel matrix is rank deficient for requested rank")
     y_scaled = y.real / scale + 1j * (y.imag / scale)
     rows = y.size - pencil_width
     h0 = np.empty((rows, pencil_width), dtype=np.complex128)
