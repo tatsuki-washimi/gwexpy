@@ -46,16 +46,18 @@ class StreamingWelch:
         ):
             raise ValueError("invalid sample rate, segment, or hop")
         self._segment, self._hop = segment, hop
-        if detrend is not False and detrend != "constant":
+        if detrend is not False and not (
+            isinstance(detrend, str) and detrend == "constant"
+        ):
             raise ValueError("detrend must be False or 'constant'")
-        self._detrend = detrend
+        self._detrend: Literal[False, "constant"] = detrend
         self._window = get_window(window, segment, fftbins=True)
         self._scale = float(sample_rate) * float(np.sum(self._window**2))
         if not np.isfinite(self._scale) or self._scale <= 0:
             raise ValueError("invalid density normalization")
         self._carry = np.empty((0, 2), dtype=float)
-        self._next = None
-        self._sum = None
+        self._next: int | None = None
+        self._sum: np.ndarray | None = None
         self._count = 0
 
     @property
@@ -81,11 +83,11 @@ class StreamingWelch:
             raise ValueError("gap or replay in sample grid")
         buf = np.concatenate((self._carry, a), axis=0)
         pos = 0
-        pending = self._sum
+        pending: np.ndarray | None = self._sum
         pending_count = self._count
         while pos + self._segment <= len(buf):
             frame = buf[pos : pos + self._segment]
-            if self._detrend == "constant":
+            if self._detrend is True or self._detrend == "constant":
                 frame = frame - frame.mean(axis=0)
             x = np.fft.rfft(frame * self._window[:, None], axis=0)
             if not np.all(np.isfinite(x)):
@@ -122,4 +124,5 @@ class StreamingWelch:
         """Return averaged (Pxx, Pxy, Pyy); error before a complete window."""
         if not self.count:
             raise ValueError("no complete segments")
+        assert self._sum is not None
         return self._sum / self.count
