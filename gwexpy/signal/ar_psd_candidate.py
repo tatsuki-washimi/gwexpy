@@ -79,7 +79,8 @@ def _ar_psd_candidate(
         if phi.size == 2 and np.any((f == 0) | (f == sample_rate / 2)):
             p1, p2 = (Fraction.from_float(float(value)) for value in phi)
             transfer_magnitude[f == 0] = float(1 - p1 - p2)
-            transfer_magnitude[f == sample_rate / 2] = float(1 + p1 - p2)
+            nyquist_mask = (f == sample_rate / 2) & (f > 0)
+            transfer_magnitude[nyquist_mask] = float(1 + p1 - p2)
         log_density = (
             np.log(innovation_variance)
             - np.log(sample_rate)

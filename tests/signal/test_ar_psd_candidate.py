@@ -83,3 +83,9 @@ def test_trailing_zero_ar2_coefficient_preserves_stationary_model():
     actual = _ar_psd_candidate([*phi, 0.0], 1e-32, 1.0, [0.0, 0.5])
     expected = _ar_psd_candidate(phi, 1e-32, 1.0, [0.0, 0.5])
     np.testing.assert_array_equal(actual, expected)
+
+
+def test_smallest_positive_sample_rate_keeps_dc_endpoint():
+    smallest = np.nextafter(0.0, 1.0)
+    actual = _ar_psd_candidate([0.25, 0.125], smallest, smallest, [0.0])
+    assert actual[0] == pytest.approx(2.56, rel=1e-14)
