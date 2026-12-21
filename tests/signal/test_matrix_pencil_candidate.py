@@ -28,7 +28,9 @@ def test_rank_deficient_rejected():
 
 def test_zero_pole_rejected_before_log():
     with pytest.raises(ValueError, match="finite and nonzero"):
-        _matrix_pencil_candidate(np.array([1.0, 0.0, 0.0]), dt=1.0, rank=1, pencil_width=1)
+        _matrix_pencil_candidate(
+            np.array([1.0, 0.0, 0.0]), dt=1.0, rank=1, pencil_width=1
+        )
 
 
 def test_vandermonde_overflow_rejected_before_amplitude_fit():
@@ -36,3 +38,14 @@ def test_vandermonde_overflow_rejected_before_amplitude_fit():
     samples = np.array([1e-140, 1e-140, 1e-140, 1.0])
     with pytest.raises(ValueError, match="non-finite amplitude matrix"):
         _matrix_pencil_candidate(samples, dt=1.0, rank=1, pencil_width=1)
+
+
+def test_low_amplitude_exponential_is_scale_invariant():
+    scale = 1e-310
+    samples = scale * np.array([1.0, 0.5, 0.25, 0.125])
+    exponents, amplitudes, rebuilt = _matrix_pencil_candidate(
+        samples, dt=1.0, rank=1, pencil_width=1
+    )
+    assert np.allclose(exponents, [np.log(0.5)])
+    assert np.allclose(amplitudes, [scale])
+    assert np.allclose(rebuilt, samples, rtol=1e-12, atol=0.0)

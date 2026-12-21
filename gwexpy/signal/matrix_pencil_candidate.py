@@ -1,4 +1,5 @@
 """Private fixed-rank matrix-pencil prototype for uniformly sampled data."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -38,8 +39,18 @@ def _matrix_pencil_candidate(
     u, singular, vh = np.linalg.svd(h0, full_matrices=False)
     if singular.size < rank or singular[rank - 1] <= np.finfo(float).eps * singular[0]:
         raise ValueError("Hankel matrix is rank deficient for requested rank")
-    ur, sr, vr = u[:, :rank], singular[:rank], vh[:rank].conj().T
-    reduced = (ur.conj().T @ h1 @ vr) / sr[None, :]
+    ur, vr = u[:, :rank], vh[:rank].conj().T
+    # Normalize the shifted Hankel matrix before projection. For very small
+    # but representable records, dividing by tiny singular values after the
+    # matrix products can overflow even though the reduced pencil is O(1).
+    scale = np.max(np.abs(y))
+    y_scaled = y.real / scale + 1j * (y.imag / scale)
+    h1_scaled = np.empty_like(h1)
+    for j in range(pencil_width):
+        h1_scaled[:, j] = y_scaled[j + 1 : j + rows + 1]
+    normalized_h1 = h1_scaled
+    normalized_singular = singular / scale
+    reduced = (ur.conj().T @ normalized_h1 @ vr) / normalized_singular[:rank][None, :]
     poles = np.linalg.eigvals(reduced)
     if not np.all(np.isfinite(poles)) or np.any(poles == 0):
         raise ValueError("pencil poles must be finite and nonzero")
