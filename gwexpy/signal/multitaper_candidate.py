@@ -73,9 +73,11 @@ def multitaper_psd_candidate(
         peak = np.max(normalized, axis=0)
         psd = np.zeros(peak.shape, dtype=float)
         nonzero = peak > 0
-        psd[nonzero] = peak[nonzero] ** 2 * np.mean(
-            (normalized[:, nonzero] / peak[nonzero]) ** 2, axis=0
-        )
+        relative = normalized[:, nonzero] / peak[nonzero]
+        weighted_rms = np.sqrt(np.mean(relative**2, axis=0))
+        # Apply the bounded taper average before squaring the magnitude. The
+        # final mean can be finite even when peak**2 is not representable.
+        psd[nonzero] = (peak[nonzero] * weighted_rms) ** 2
     if not np.all(np.isfinite(psd)):
         raise ValueError("multitaper PSD is not finite")
     frequencies = (np.arange(nfft // 2 + 1, dtype=float) / nfft) * fs
