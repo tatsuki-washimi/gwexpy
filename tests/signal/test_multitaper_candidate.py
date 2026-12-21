@@ -10,7 +10,9 @@ def test_multitaper_density_parseval_even_and_odd_nfft():
     NW = 3.5
     K = 5
     tapers = dpss(x.size, NW, Kmax=K, sym=False)
-    expected_power = np.mean(np.sum((tapers * x) ** 2, axis=1) / np.sum(tapers**2, axis=1))
+    expected_power = np.mean(
+        np.sum((tapers * x) ** 2, axis=1) / np.sum(tapers**2, axis=1)
+    )
     for nfft in (128, 129):
         freq, psd = multitaper_psd_candidate(x, fs=fs, NW=NW, K=K, nfft=nfft)
         assert freq.shape == psd.shape == (nfft // 2 + 1,)
@@ -33,3 +35,13 @@ def test_multitaper_known_narrow_band_peak():
     x = np.sin(2 * np.pi * 32 * t)
     freq, psd = multitaper_psd_candidate(x, fs=fs, NW=3.5, K=5)
     assert freq[np.argmax(psd)] == 32.0
+
+
+def test_multitaper_preserves_representable_small_psd():
+    # The unscaled FFT power underflows even though the density is representable.
+    freq, psd = multitaper_psd_candidate(
+        np.array([1e-170, 0.0]), fs=1e-100, NW=0.5, K=1
+    )
+    assert np.array_equal(freq, np.array([0.0, 5e-101]))
+    assert np.all(psd > 0.0)
+    assert np.allclose(psd, np.full(2, 4.15467063e-241), rtol=2e-8, atol=0.0)

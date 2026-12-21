@@ -57,12 +57,13 @@ def multitaper_psd_candidate(
         raise ValueError("nfft must be at least len(data)")
 
     tapers = dpss(x.size, NW, Kmax=K, sym=False)
+    scale = fs * np.sum(tapers * tapers, axis=-1)
+    if not np.all(np.isfinite(scale)) or np.any(scale <= 0):
+        raise ValueError("taper normalization must be finite and positive")
     transforms = np.fft.rfft(tapers * x[np.newaxis, :], n=nfft, axis=-1)
     with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-        scale = fs * np.sum(tapers * tapers, axis=-1)
-        if not np.all(np.isfinite(scale)) or np.any(scale <= 0):
-            raise ValueError("taper normalization must be finite and positive")
-        psd = np.mean(np.abs(transforms) ** 2 / scale[:, np.newaxis], axis=0)
+        # Normalize before squaring to retain representable small densities.
+        psd = np.mean((np.abs(transforms) / np.sqrt(scale[:, np.newaxis])) ** 2, axis=0)
         if nfft % 2 == 0:
             psd[1:-1] *= 2
         else:
