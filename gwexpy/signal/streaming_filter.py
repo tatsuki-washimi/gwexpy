@@ -109,8 +109,11 @@ class StreamingFilter:
                 assert float_origin is not None
                 sample_rate = 1_000_000_000 / step
                 expected_gps = float_origin + count / sample_rate
+                previous_gps = float_origin + (count - 1) / sample_rate
                 consecutive = (
-                    chunk.t0.to_value("s") == expected_gps and axis[0] == expected_gps
+                    axis[0] > previous_gps
+                    and chunk.t0.to_value("s") == expected_gps
+                    and axis[0] == expected_gps
                 )
             if not consecutive:
                 raise ValueError("chunk is not contiguous with prior input")
