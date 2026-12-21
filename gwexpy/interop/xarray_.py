@@ -17,10 +17,25 @@ T = TypeVar("T", bound="TimeSeries")
 
 
 def to_xarray(
-    ts: TimeSeries, time_coord: Literal["datetime", "seconds", "gps"] = "datetime"
+    ts: TimeSeries,
+    time_coord: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
 ) -> xr.DataArray:
-    """Convert `TimeSeries` to `xarray.DataArray`."""
+    """Convert `TimeSeries` to `xarray.DataArray`.
+
+    ``time_coord="utc_datetime"`` converts absolute GPS instants to UTC
+    datetimes. xarray stores these as timezone-naive ``datetime64`` values
+    representing UTC. Conversion rounds to microsecond precision. Samples
+    inside a leap second and ordinary instants that round into one raise.
+    Relative series must first receive an absolute epoch with ``with_epoch(...)``.
+    """
     xr = require_optional("xarray")
+    if (
+        time_coord == "utc_datetime"
+        and getattr(ts, "time_reference", None) == "relative"
+    ):
+        raise ValueError(
+            "time_coord='utc_datetime' requires an absolute epoch; provide with_epoch(...) first"
+        )
 
     data = ts.value
     attrs = {
@@ -28,6 +43,10 @@ def to_xarray(
         "epoch": float(ts.t0.value if hasattr(ts.t0, "value") else ts.t0),
         "time_coord": time_coord,
     }
+    if time_coord == "utc_datetime":
+        from astropy import units as u
+
+        attrs["epoch"] = float(ts.t0.to_value(u.s))
     # Only write ``name``/``channel`` when actually set: ``str(None)`` would
     # persist the literal string "None", which round-trips back into a bogus
     # Channel("None")/name="None" on read (the T5 metadata-loss trap).
@@ -36,19 +55,29 @@ def to_xarray(
     if ts.channel:
         attrs["channel"] = str(ts.channel)
 
-    times_gps = ts.times.value
-    if time_coord == "datetime":
+    if time_coord == "utc_datetime":
+        if len(data):
+            from .pandas_ import _utc_times_for_series
+
+            utc_times = _utc_times_for_series(ts)
+            t_vals = np.asarray(utc_times, dtype="datetime64[us]")
+        else:
+            t_vals = np.asarray([], dtype="datetime64[us]")
+    elif time_coord == "datetime":
+        times_gps = ts.times.value
         from astropy.time import Time
 
         t_vals = Time(times_gps, format="gps").to_datetime()
     elif time_coord == "seconds":
+        times_gps = ts.times.value
         from astropy.time import Time
 
         t_vals = Time(times_gps, format="gps").unix
     elif time_coord == "gps":
+        times_gps = ts.times.value
         t_vals = times_gps
     else:
-        raise ValueError("time_coord must be 'datetime'|'seconds'|'gps'")
+        raise ValueError("time_coord must be 'datetime'|'utc_datetime'|'seconds'|'gps'")
 
     da = xr.DataArray(
         data,

@@ -17,9 +17,51 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="TimeSeries")
 
 
+def _utc_datetimes_from_gps(times_gps: np.ndarray):
+    """Return naive UTC datetimes, rejecting leap and leap-edge samples."""
+    from astropy.time import Time
+
+    utc = Time(times_gps, format="gps").utc
+    # Astropy uses ERFA d2dtf at nanosecond precision here; isot's default
+    # millisecond rendering can itself round across the leap boundary.
+    if np.any(np.asarray(utc.ymdhms.second) >= 60):
+        raise ValueError("UTC datetime export cannot represent leap second samples")
+    # Astropy strict conversion rejects ordinary instants that round into the
+    # unrepresentable leap second. Elsewhere normal microsecond rounding is OK.
+    return utc.to_datetime(leap_second_strict="raise")
+
+
+def _utc_times_for_series(ts: TimeSeries) -> np.ndarray:
+    """Return UTC datetimes from physical coordinates, honoring exact GPS state."""
+    from astropy import units as u
+    from astropy.time import Time
+
+    exact_start = getattr(ts, "_gwex_t0_gps_ns", None)
+    if exact_start is not None:
+        exact_dt = getattr(ts, "_gwex_dt_gps_ns", None)
+        if len(ts) > 1 and exact_dt is None:
+            raise ValueError(
+                "utc_datetime requires an exact whole-nanosecond cadence for this exact epoch"
+            )
+        ticks = [int(exact_start) + i * int(exact_dt or 0) for i in range(len(ts))]
+        parts = [divmod(tick, 10**9) for tick in ticks]
+        seconds = np.asarray([part[0] for part in parts], dtype=np.float64)
+        nanos = np.asarray([part[1] for part in parts], dtype=np.float64)
+        utc = Time(
+            seconds,
+            nanos / 10**9,
+            format="gps",
+        ).utc
+        if np.any(np.asarray(utc.ymdhms.second) >= 60):
+            raise ValueError("UTC datetime export cannot represent leap second samples")
+        return utc.to_datetime(leap_second_strict="raise")
+    physical = ts.times.to_value(u.s)
+    return _utc_datetimes_from_gps(np.asarray(physical))
+
+
 def to_pandas_series(
     ts: TimeSeries,
-    index: Literal["datetime", "seconds", "gps"] = "datetime",
+    index: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
     name: Optional[str] = None,
     copy: bool = False,
 ) -> pd.Series:
@@ -30,7 +72,8 @@ def to_pandas_series(
     ts : TimeSeries
         Input time series to convert.
     index : str, default "datetime"
-        "datetime" (UTC aware), "seconds" (unix), or "gps".
+        "datetime" (legacy UTC-aware conversion), ``"utc_datetime"`` (explicit
+        UTC-scale conversion), "seconds" (unix), or "gps".
     name : str, optional
         Override name for the resulting series.
     copy : bool
@@ -45,6 +88,17 @@ def to_pandas_series(
     from .base import to_plain_array
 
     data = to_plain_array(ts, copy=copy)
+    if index == "utc_datetime":
+        if getattr(ts, "time_reference", None) == "relative":
+            raise ValueError(
+                "index='utc_datetime' requires an absolute epoch; provide with_epoch(...) first"
+            )
+        if len(data):
+            dts = _utc_times_for_series(ts)
+            idx = pd.DatetimeIndex(dts, name="time_utc").tz_localize("UTC")
+        else:
+            idx = pd.DatetimeIndex([], tz="UTC", name="time_utc")
+        return pd.Series(data, index=idx, name=name or ts.name)
 
     # Build index
     times_gps = to_plain_array(ts.times)
@@ -198,7 +252,7 @@ def from_pandas_series(
 
 def to_pandas_dataframe(
     tsd: TimeSeriesDict,
-    index: Literal["datetime", "seconds", "gps"] = "datetime",
+    index: Literal["datetime", "utc_datetime", "seconds", "gps"] = "datetime",
     copy: bool = False,
 ) -> pd.DataFrame:
     """Convert a `TimeSeriesDict` to a pandas `DataFrame`.
