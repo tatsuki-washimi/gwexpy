@@ -16,6 +16,10 @@ def _mean_psd_hermitian_gram(
     """Return coefficients fitted from common-window complex observations.
 
     Inputs have shapes (windows, samples, channels) and (windows, samples).
+    The returned complex coefficient vector has shape ``(channels,)`` and
+    maps witness values to target values as ``prediction = witnesses @ h``.
+    Thus each coefficient carries target-unit / witness-unit scaling; inputs
+    are not converted or normalized by physical units.
     This is pooled zero-lag regression: the objective is the mean across
     windows of each window's sample SSE, ``sum_w(sum_s |Xh-y|²)/n_windows``.
     Internally each window is scaled by ``1/sqrt(n_windows)``; ridge λ is the
@@ -28,7 +32,9 @@ def _mean_psd_hermitian_gram(
     x = np.asarray(witnesses, dtype=np.complex128)
     y = np.asarray(target, dtype=np.complex128)
     if x.ndim != 3 or y.ndim != 2 or x.shape[:2] != y.shape:
-        raise ValueError("expected witnesses (windows, samples, channels) and matching target")
+        raise ValueError(
+            "expected witnesses (windows, samples, channels) and matching target"
+        )
     if x.shape[0] == 0 or x.shape[1] == 0 or x.shape[2] == 0:
         raise ValueError("windows, samples, and channels must be non-empty")
     if not np.isfinite(x).all() or not np.isfinite(y).all():
@@ -53,7 +59,9 @@ def _mean_psd_hermitian_gram(
     else:
         cutoff = rcond * singular[0]
         if singular.size < x.shape[2] or np.any(singular <= cutoff):
-            raise np.linalg.LinAlgError("observation matrix is rank deficient under rcond")
+            raise np.linalg.LinAlgError(
+                "observation matrix is rank deficient under rcond"
+            )
         filt = 1.0 / singular
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         result = vh.conj().T @ (filt * (u.conj().T @ b))

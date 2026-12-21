@@ -13,7 +13,9 @@ def test_complex_gram_predicts_independent_holdout_and_rejects_rank_deficiency()
     holdout = rng.normal(size=(2, 100, 2)) + 1j * rng.normal(size=(2, 100, 2))
     prediction = np.einsum("wsc,c->ws", holdout, coeff)
     assert np.allclose(coeff, expected, atol=1e-12, rtol=0)
-    assert np.allclose(prediction, np.einsum("wsc,c->ws", holdout, expected), atol=1e-12, rtol=0)
+    assert np.allclose(
+        prediction, np.einsum("wsc,c->ws", holdout, expected), atol=1e-12, rtol=0
+    )
 
     rank_one = np.repeat(x[..., :1], 2, axis=2)
     with pytest.raises(np.linalg.LinAlgError):
