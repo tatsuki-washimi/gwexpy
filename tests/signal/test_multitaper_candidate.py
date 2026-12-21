@@ -65,3 +65,22 @@ def test_multitaper_averages_large_finite_taper_powers_without_overflow():
     expected = powers.mean(axis=0) * 1e308
     assert np.isfinite(expected).all()
     np.testing.assert_allclose(psd, expected, rtol=1e-13)
+
+
+def test_multitaper_keeps_finite_mean_when_individual_taper_power_exceeds_max():
+    tapers = dpss(16, 2.0, Kmax=2, sym=False)
+    rows = tapers / np.linalg.norm(tapers, axis=1)[:, None]
+    unit_signal = np.linalg.lstsq(rows, [1.0, 0.0], rcond=None)[0]
+    unit_power = np.abs(np.fft.rfft(rows * unit_signal)) ** 2
+    unit_power[:, 1:-1] *= 2
+
+    factor = 1.05 / unit_power.max()
+    data = unit_signal * np.sqrt(np.finfo(float).max) * np.sqrt(factor)
+    expected = (unit_power.mean(axis=0) * factor) * np.finfo(float).max
+    assert np.isfinite(data).all()
+    assert unit_power.max() * factor > 1.0
+    assert np.isfinite(expected).all()
+    assert np.isclose(expected.max(), 1.4561417737138898e308, rtol=1e-12)
+
+    _, actual = multitaper_psd_candidate(data, fs=1.0, NW=2.0, K=2)
+    np.testing.assert_allclose(actual, expected, rtol=1e-13)
