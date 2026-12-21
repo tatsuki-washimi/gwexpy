@@ -5,6 +5,7 @@ coherent finite fixtures. They do not estimate rank or promise general
 frequency resolution.
 """
 
+from fractions import Fraction
 from numbers import Integral
 
 import numpy as np
@@ -66,7 +67,18 @@ def music(
     h = _snapshot_matrix(samples, n_sources)
     signal = _signal_subspace(h, n_sources)
     with np.errstate(over="ignore", invalid="ignore"):
-        cycles = np.remainder(sample_spacing * f, 1.0)
+        products = sample_spacing * f
+        cycles = np.remainder(products, 1.0)
+    # Outside the principal band, a large exact-float product may lose its
+    # fractional cycles before remainder. Reduce the exact binary64 operands
+    # modulo one using rational arithmetic; keep the ordinary path unchanged.
+    outside = np.abs(f * sample_spacing) > 0.5
+    if np.any(outside):
+        spacing_ratio = Fraction.from_float(float(sample_spacing))
+        for index in np.flatnonzero(outside):
+            cycles[index] = float(
+                (spacing_ratio * Fraction.from_float(float(f[index]))) % 1
+            )
     if not np.all(np.isfinite(cycles)):
         raise ValueError("steering phase is not finite")
     phase = (2 * np.pi * np.arange(h.shape[0])[:, None]) * cycles[None, :]

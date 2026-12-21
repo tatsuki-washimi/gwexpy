@@ -52,6 +52,29 @@ def test_music_preserves_exact_aliases_on_large_explicit_grid():
     assert np.isinf(scores).all()
 
 
+def test_music_preserves_fractional_cycles_in_large_frequency_alias():
+    spacing = 0.75
+    ordinary_frequency = 1.0
+    aliased_frequency = float(2**52 + 1)
+    samples = np.ones(16, dtype=complex)
+    n_samples = 8
+    exact_cycles = 3 / 4
+    steering = np.exp(2j * np.pi * np.arange(n_samples) * exact_cycles)
+    residual_squared = n_samples - abs(np.sum(steering)) ** 2 / n_samples
+    expected = 1 / residual_squared
+
+    ordinary, aliased = music(
+        samples,
+        1,
+        spacing,
+        np.array([ordinary_frequency, aliased_frequency]),
+    )
+    assert np.isclose(ordinary, expected, rtol=1e-14)
+    assert np.isclose(aliased, expected, rtol=1e-14)
+    negative = music(samples, 1, spacing, np.array([-aliased_frequency]))[0]
+    assert np.isclose(negative, expected, rtol=1e-14)
+
+
 def test_esprit_reports_spacing_units_and_positive_nyquist_endpoint():
     spacing = 0.25
     samples = (-1.0) ** np.arange(16)
