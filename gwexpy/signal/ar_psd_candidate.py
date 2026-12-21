@@ -41,7 +41,10 @@ def _ar_psd_candidate(
         raise ValueError("sample rate must be finite and positive")
     if not np.all(np.isfinite(f)):
         raise ValueError("frequencies must be a finite real 1-D array")
-    if np.any(f < 0) or np.any(f > sample_rate / 2):
+    # Compare in original units: fs / 2 can round onto an adjacent
+    # subnormal float, misclassifying both the band and Nyquist endpoint.
+    above_nyquist = (f > 0) & (f > sample_rate - f)
+    if np.any(f < 0) or np.any(above_nyquist):
         raise ValueError("frequencies must lie between zero and Nyquist")
     # Trailing zero predictor coefficients do not change the model order or
     # transfer function; remove them before selecting stability validation.
@@ -69,24 +72,26 @@ def _ar_psd_candidate(
             raise ValueError("AR candidate must be stationary")
     if phi.size:
         lags = np.arange(1, phi.size + 1, dtype=float)
-        response = np.exp(-2j * np.pi * (f[:, None] / sample_rate) * lags) @ phi
+        normalized_frequency = f / sample_rate
+        response = np.exp(-2j * np.pi * normalized_frequency[:, None] * lags) @ phi
     else:
         response = np.zeros(f.shape, dtype=complex)
     with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
         # Form the transfer magnitude in log space to avoid both squaring a
         # tiny denominator and prematurely underflowing variance / fs.
         transfer_magnitude = np.abs(1 - response)
-        if phi.size == 2 and np.any((f == 0) | (f == sample_rate / 2)):
+        nyquist_mask = (f > 0) & (f == sample_rate - f)
+        if phi.size == 2 and np.any((f == 0) | nyquist_mask):
             p1, p2 = (Fraction.from_float(float(value)) for value in phi)
             transfer_magnitude[f == 0] = float(1 - p1 - p2)
-            nyquist_mask = (f == sample_rate / 2) & (f > 0)
             transfer_magnitude[nyquist_mask] = float(1 + p1 - p2)
         log_density = (
             np.log(innovation_variance)
             - np.log(sample_rate)
             - 2 * np.log(transfer_magnitude)
         )
-        log_density[(f > 0) & (f < sample_rate / 2)] += np.log(2.0)
+        interior_mask = (f > 0) & (f < sample_rate - f)
+        log_density[interior_mask] += np.log(2.0)
         density = np.exp(log_density)
     if not np.all(np.isfinite(density)):
         raise ValueError("AR candidate PSD is not finite on the requested grid")
