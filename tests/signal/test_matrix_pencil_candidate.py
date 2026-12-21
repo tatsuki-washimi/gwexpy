@@ -47,5 +47,17 @@ def test_low_amplitude_exponential_is_scale_invariant():
         samples, dt=1.0, rank=1, pencil_width=1
     )
     assert np.allclose(exponents, [np.log(0.5)])
-    assert np.allclose(amplitudes, [scale])
+    np.testing.assert_allclose(amplitudes.real / scale, [1.0], atol=0.0, rtol=1e-12)
     assert np.allclose(rebuilt, samples, rtol=1e-12, atol=0.0)
+
+
+def test_minimum_subnormal_decay_preserves_encoded_ratio():
+    scale = 8 * np.nextafter(0.0, 1.0)
+    samples = scale * np.array([1.0, 0.5, 0.25, 0.125])
+    np.testing.assert_array_equal(samples / np.nextafter(0.0, 1.0), [8, 4, 2, 1])
+    exponents, amplitudes, rebuilt = _matrix_pencil_candidate(
+        samples, dt=1.0, rank=1, pencil_width=1
+    )
+    np.testing.assert_allclose(exponents, [np.log(0.5)], atol=1e-12, rtol=1e-12)
+    np.testing.assert_allclose(amplitudes.real / scale, [1.0], atol=0.0, rtol=1e-12)
+    np.testing.assert_array_equal(rebuilt, samples)

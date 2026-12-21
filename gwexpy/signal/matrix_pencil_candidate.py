@@ -30,27 +30,22 @@ def _matrix_pencil_candidate(
     if not isinstance(pencil_width, int) or not rank <= pencil_width < y.size - rank:
         raise ValueError("pencil_width must satisfy rank <= width < n - rank")
 
+    # Normalize before either Hankel block is built and before the SVD. Scaling
+    # after SVD cannot recover singular-vector accuracy already lost for
+    # subnormal but otherwise well-resolved sample ratios.
+    scale = np.max(np.abs(y))
+    y_scaled = y.real / scale + 1j * (y.imag / scale)
     rows = y.size - pencil_width
     h0 = np.empty((rows, pencil_width), dtype=np.complex128)
     h1 = np.empty_like(h0)
     for j in range(pencil_width):
-        h0[:, j] = y[j : j + rows]
-        h1[:, j] = y[j + 1 : j + rows + 1]
+        h0[:, j] = y_scaled[j : j + rows]
+        h1[:, j] = y_scaled[j + 1 : j + rows + 1]
     u, singular, vh = np.linalg.svd(h0, full_matrices=False)
     if singular.size < rank or singular[rank - 1] <= np.finfo(float).eps * singular[0]:
         raise ValueError("Hankel matrix is rank deficient for requested rank")
     ur, vr = u[:, :rank], vh[:rank].conj().T
-    # Normalize the shifted Hankel matrix before projection. For very small
-    # but representable records, dividing by tiny singular values after the
-    # matrix products can overflow even though the reduced pencil is O(1).
-    scale = np.max(np.abs(y))
-    y_scaled = y.real / scale + 1j * (y.imag / scale)
-    h1_scaled = np.empty_like(h1)
-    for j in range(pencil_width):
-        h1_scaled[:, j] = y_scaled[j + 1 : j + rows + 1]
-    normalized_h1 = h1_scaled
-    normalized_singular = singular / scale
-    reduced = (ur.conj().T @ normalized_h1 @ vr) / normalized_singular[:rank][None, :]
+    reduced = (ur.conj().T @ h1 @ vr) / singular[:rank][None, :]
     poles = np.linalg.eigvals(reduced)
     if not np.all(np.isfinite(poles)) or np.any(poles == 0):
         raise ValueError("pencil poles must be finite and nonzero")
