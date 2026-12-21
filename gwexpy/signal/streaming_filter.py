@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, TypeAlias
 
 import numpy as np
+import numpy.typing as npt
 from scipy.signal import lfilter, sosfilt
 
 from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
@@ -14,6 +15,7 @@ from gwexpy.timeseries._epoch import _integral_dt_gps_ns
 _FilterState: TypeAlias = tuple[
     int, int, bool, float | None, float | None, tuple[int, Any, Any]
 ]
+_FilterArray: TypeAlias = npt.NDArray[Any]
 
 
 class StreamingFilter:
@@ -33,7 +35,7 @@ class StreamingFilter:
         if kind == "sos":
             if coeff.ndim != 2 or coeff.shape[1] != 6:
                 raise ValueError("SOS coefficients must have shape (n, 6)")
-            self._zi = np.zeros((len(coeff), 2), dtype=float)
+            self._zi: _FilterArray = np.zeros((len(coeff), 2), dtype=float)
         else:
             if coeff.ndim != 1 or not len(coeff):
                 raise ValueError("FIR coefficients must be a nonempty vector")
