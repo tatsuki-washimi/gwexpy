@@ -1,5 +1,7 @@
 import numpy as np
 import pytest
+from astropy import units as u
+from gwpy.types import Index
 from scipy.signal import butter, lfilter, sosfilt
 
 from gwexpy.signal.streaming_filter import StreamingFilter
@@ -128,3 +130,40 @@ def test_one_nanosecond_cadence_survives_unit_conversion():
     np.testing.assert_array_equal(first.value, [1])
     np.testing.assert_array_equal(second.value, [3])
     assert second.t0_gps_ns == 1
+
+
+def test_float_reader_boundary_accepts_observed_tick_and_rejects_neighbors():
+    origin = np.nextafter(1_400_000_000.0, np.inf)
+
+    def reader_chunk(start, stop):
+        sample_rate = 4_000_000.0
+        series = TimeSeries(
+            np.arange(start, stop, dtype=np.float64),
+            t0=origin + start / sample_rate,
+            sample_rate=sample_rate,
+            name="A",
+            channel="A",
+        )
+        series._xindex = Index(
+            (origin + np.arange(start, stop, dtype=np.float64) / sample_rate).copy(),
+            unit=u.s,
+            copy=False,
+        )
+        return series
+
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    first = reader_chunk(0, 87)
+    stream.process(first)
+    expected = reader_chunk(87, 88).times.value[0]
+    state = stream._next
+    zi = stream._zi.copy()
+    for displaced in (np.nextafter(expected, -np.inf), np.nextafter(expected, np.inf)):
+        neighbor = reader_chunk(87, 88)
+        neighbor._xindex = Index(np.array([displaced]), unit=u.s, copy=False)
+        with pytest.raises(ValueError, match="contiguous"):
+            stream.process(neighbor)
+        assert stream._next == state
+        np.testing.assert_array_equal(stream._zi, zi)
+    result = stream.process(reader_chunk(87, 88))
+    assert result.t0.to_value("s") == expected
+    np.testing.assert_array_equal(result.value, [86.5])

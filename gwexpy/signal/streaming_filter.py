@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TypeAlias
 
 import numpy as np
 from scipy.signal import lfilter, sosfilt
@@ -10,6 +10,8 @@ from scipy.signal import lfilter, sosfilt
 from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
 from gwexpy.timeseries import TimeSeries
 from gwexpy.timeseries._epoch import _integral_dt_gps_ns
+
+_FilterState: TypeAlias = tuple[int, int, bool, float | None, tuple[int, Any, Any]]
 
 
 class StreamingFilter:
@@ -47,7 +49,7 @@ class StreamingFilter:
             if self._kind == "sos"
             else np.zeros(max(0, len(self._coefficients) - 1))
         )
-        self._next = None
+        self._next: _FilterState | None = None
 
     def process(self, chunk: TimeSeries) -> TimeSeries:
         """Filter one contiguous chunk, preserving its physical coordinates."""
@@ -87,19 +89,28 @@ class StreamingFilter:
         ):
             raise ValueError("chunk has an irregular or inconsistent time axis")
         metadata = (step, chunk.unit, chunk.channel)
-        origin_ns, count, origin_exact = start_ns, 0, hasattr(chunk, "_gwex_t0_gps_ns")
+        is_exact = hasattr(chunk, "_gwex_t0_gps_ns")
+        origin_ns, count, origin_exact = start_ns, 0, is_exact
+        float_origin = None if is_exact else float(chunk.t0.to_value("s"))
         if self._next is not None:
-            origin_ns, count, origin_exact, previous_metadata = self._next
+            origin_ns, count, origin_exact, float_origin, previous_metadata = self._next
             if metadata != previous_metadata:
                 raise ValueError("chunk sampling, unit, or channel metadata changed")
             expected_ns = origin_ns + count * step
             if origin_exact and hasattr(chunk, "_gwex_t0_gps_ns"):
                 consecutive = start_ns == expected_ns
-            else:
-                expected_gps = expected_ns / 1_000_000_000
+            elif origin_exact:
+                expected_gps = chunk.t0.to_value("s")
                 consecutive = (
                     np.spacing(abs(expected_gps)) < step / 1e9
-                    and chunk.t0.to_value("s") == expected_gps
+                    and expected_gps == expected_ns / 1_000_000_000
+                )
+            else:
+                assert float_origin is not None
+                sample_rate = 1_000_000_000 / step
+                expected_gps = float_origin + count / sample_rate
+                consecutive = (
+                    chunk.t0.to_value("s") == expected_gps and axis[0] == expected_gps
                 )
             if not consecutive:
                 raise ValueError("chunk is not contiguous with prior input")
@@ -112,5 +123,11 @@ class StreamingFilter:
         output = chunk.astype(result.dtype, copy=True)
         output.value[...] = result
         self._zi = zi
-        self._next = (origin_ns, count + len(chunk), origin_exact, metadata)
+        self._next = (
+            origin_ns,
+            count + len(chunk),
+            origin_exact,
+            float_origin,
+            metadata,
+        )
         return output
