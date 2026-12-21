@@ -39,9 +39,21 @@ def test_rejects_rank_deficiency_and_invalid_order_or_grid():
         music(samples, 1, 0.1, np.array([1 + 0j]))
 
 
-def test_undefined_poles_and_steering_phase_are_rejected():
+def test_undefined_poles_are_rejected_and_large_grid_stays_finite():
     with pytest.raises(ValueError, match="finite and nonzero"):
         esprit(np.array([1.0, 0.0, 0.0, 0.0]), 1, 1.0)
     samples = np.exp(2j * np.pi * 0.2 * np.arange(32))
-    with pytest.raises(ValueError, match="steering phase"):
-        music(samples, 1, 1.0, np.array([1e308]))
+    assert np.isfinite(music(samples, 1, 1.0, np.array([1e308]))).all()
+
+
+def test_music_preserves_exact_aliases_on_large_explicit_grid():
+    samples = np.ones(16, dtype=complex)
+    scores = music(samples, 1, 1.0, np.array([0.0, 2**52]))
+    assert np.isinf(scores).all()
+
+
+def test_esprit_reports_spacing_units_and_positive_nyquist_endpoint():
+    spacing = 0.25
+    samples = (-1.0) ** np.arange(16)
+    estimate = esprit(samples, 1, spacing)
+    assert estimate[0] == pytest.approx(0.5 / spacing)

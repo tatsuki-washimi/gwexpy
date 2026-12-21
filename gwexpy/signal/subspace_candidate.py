@@ -15,12 +15,16 @@ def _snapshot_matrix(samples: np.ndarray, n_sources: int) -> np.ndarray:
     x = np.asarray(samples, dtype=complex)
     if x.ndim != 1 or x.size < 3 or not np.all(np.isfinite(x)):
         raise ValueError("samples must be a finite one-dimensional stream")
-    if isinstance(n_sources, (bool, np.bool_)) or not isinstance(n_sources, Integral) or n_sources < 1:
+    if (
+        isinstance(n_sources, (bool, np.bool_))
+        or not isinstance(n_sources, Integral)
+        or n_sources < 1
+    ):
         raise ValueError("n_sources must be a positive integer")
     rows = x.size // 2
     if n_sources >= rows or rows >= x.size:
         raise ValueError("model order must be smaller than snapshot rows")
-    return np.column_stack([x[i:i + rows] for i in range(x.size - rows + 1)])
+    return np.column_stack([x[i : i + rows] for i in range(x.size - rows + 1)])
 
 
 def _signal_subspace(h: np.ndarray, n_sources: int) -> np.ndarray:
@@ -35,14 +39,21 @@ def _signal_subspace(h: np.ndarray, n_sources: int) -> np.ndarray:
     return u[:, :n_sources]
 
 
-def music(samples: np.ndarray, n_sources: int, sample_spacing: float,
-          frequencies: np.ndarray) -> np.ndarray:
+def music(
+    samples: np.ndarray,
+    n_sources: int,
+    sample_spacing: float,
+    frequencies: np.ndarray,
+) -> np.ndarray:
     """Return MUSIC pseudospectrum on an explicit signed frequency grid.
 
     Complex samples are interpreted as analytic stream values, with steering
-    convention ``exp(+2j*pi*f*t)``; frequencies are cycles per sample-spacing.
-    The grid is bounded only by the caller (typically Nyquist). Exact
-    signal-subspace poles are returned as positive infinity within roundoff.
+    convention ``exp(+2j*pi*f*t)``; frequencies are cycles per unit of
+    ``sample_spacing`` (for example, Hz when spacing is in seconds). Grid
+    frequencies are reduced modulo the sampling frequency before phase
+    construction, preserving discrete-time aliases without large phases.
+    Exact signal-subspace poles are returned as positive infinity within
+    roundoff.
     """
     if not np.isfinite(sample_spacing) or sample_spacing <= 0:
         raise ValueError("sample_spacing must be finite and positive")
@@ -55,9 +66,10 @@ def music(samples: np.ndarray, n_sources: int, sample_spacing: float,
     h = _snapshot_matrix(samples, n_sources)
     signal = _signal_subspace(h, n_sources)
     with np.errstate(over="ignore", invalid="ignore"):
-        phase = (2 * np.pi * (sample_spacing * f)) * np.arange(h.shape[0])[:, None]
-    if not np.all(np.isfinite(phase)):
+        cycles = np.remainder(sample_spacing * f, 1.0)
+    if not np.all(np.isfinite(cycles)):
         raise ValueError("steering phase is not finite")
+    phase = (2 * np.pi * np.arange(h.shape[0])[:, None]) * cycles[None, :]
     steering = np.exp(1j * phase)
     residual = steering - signal @ (signal.conj().T @ steering)
     denom = np.sum(np.abs(residual) ** 2, axis=0)
@@ -68,11 +80,13 @@ def music(samples: np.ndarray, n_sources: int, sample_spacing: float,
 
 
 def esprit(samples: np.ndarray, n_sources: int, sample_spacing: float) -> np.ndarray:
-    """Return fixed-order ESPRIT frequencies in cycles per sample-spacing.
+    """Return fixed-order ESPRIT frequencies in cycles per spacing unit.
 
     Complex samples are interpreted as analytic values using the positive
-    exponential convention. Returned frequencies are wrapped to the signed
-    principal interval; no automatic rank or resolution is inferred.
+    exponential convention. For spacing in seconds, results are in Hz.
+    ``numpy.angle`` supplies the signed principal phase, so the exact negative
+    Nyquist pole is represented as positive ``0.5 / sample_spacing``. No
+    automatic rank or resolution is inferred.
     """
     if not np.isfinite(sample_spacing) or sample_spacing <= 0:
         raise ValueError("sample_spacing must be finite and positive")
