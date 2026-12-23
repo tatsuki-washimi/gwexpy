@@ -1907,7 +1907,7 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return self
 
     def append(self, other, *, copy=True, **kwargs) -> TimeSeriesDict:
-        """Append in place and return ``self``; ``copy`` only affects new keys."""
+        """Append in place and return ``self``; ``copy`` only affects new keys, ``inplace=False`` drops data for existing keys."""
         if isinstance(other, BaseTimeSeries):
             for ts in self.values():
                 ts.append(other, **kwargs)
@@ -1925,9 +1925,9 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return result
 
     def prepend(self, other, **kwargs) -> TimeSeriesDict:
-        """Prepend ``other`` to this mapping key by key.
+        """Prepend ``other`` key by key in place; ``copy()`` first to keep ``self``.
 
-        Returns self.
+        Returns ``self`` even if ``inplace=False``, which drops data for existing keys.
         """
         for key, series in other.items():
             if key in self:

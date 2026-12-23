@@ -77,16 +77,36 @@ angle(self, unwrap: bool = False, deg: bool = False, **kwargs: Any) -> Any
 
 `phase(unwrap=unwrap, deg=deg)` のエイリアス。
 
-### `append`
+### `append` / `prepend`
 
 ```python
 append(self, other, copy=True, **kwargs) -> 'TimeSeriesDict'
+prepend(self, other, **kwargs) -> 'TimeSeriesDict'
 ```
 
-TimeSeries のマッピングまたは単一の TimeSeries を **in-place** で追加し、
+`append` は TimeSeries のマッピングまたは単一の TimeSeries を **in-place** で追加し、
 `self` を返します。マッピングでは既存キーの系列を延長し、新しいキーを追加します。
 `copy=True` は新規キーに格納する系列をコピーする指定であり、辞書自体の
 コピーを返す指定ではありません。
+
+`prepend` は TimeSeries のマッピングをキーごとに **in-place** で先頭側に追加し、
+`self` を返します。`other` にだけあるキーは、コピーではなく `other` の系列そのものが
+格納されるため、後でその系列に in-place の `append` をすると `other` 側も変わります。
+
+どちらも `inplace=False` を指定しても新しいコレクションは返しません（GWpy と同じ）。
+`self` が返り、既存キーに追加するはずのデータは捨てられ、`other` にだけあるキーは
+`self` に追加されます。元を変えたくない場合は、先に `copy()` してください。
+
+```python
+joined = data.copy()
+joined.append(new)  # data は変わらない
+
+joined = later.copy()
+joined.prepend(earlier)  # later は変わらない
+```
+
+`copy()` は読み込み時の来歴（GWDama HDF5 の root・dataset 属性など）を引き継がないため、
+その後の書き出しでは警告なしにそれらの属性が失われます。
 
 ### `asd` / `psd`
 
