@@ -43,7 +43,10 @@ The numerical algorithms implemented in `gwexpy` have undergone a rigorous valid
 Algorithms labeled as "Validated" meet the following standards and achieve specific precision (tolerance) benchmarks:
 
 - **Tolerance**: We generally use $10^{-12}$ (relative error) as the passing criterion. This indicates no significant logic differences beyond standard double-precision rounding errors.
-- **Invariance**: Scale behavior is checked per algorithm; it is not a package-wide guarantee. With the input multiplied by one common factor (1000, 1e-3, or 1e-21), results stayed consistent for the k-space FFT, the transient FFT, GLS (direct solver and `fit_series(cov=...)`), MCMC (within sampling noise), and whitening. The VIF factor does not depend on the data. ARIMA is the exception: forecast values and intervals depend on the amplitude of the input ({ref}`known limitation <timeseries-arima-amplitude-en>`).
+- **Invariance**: Scale behavior is checked per algorithm; it is not a package-wide guarantee. With the input multiplied by one common factor (1000, 1e-3, or 1e-21), results stayed consistent for the k-space FFT, the transient FFT, the direct GLS solver, and whitening (PCA/ZCA, `whiten_channels()`, `TimeSeries.whiten()`). The VIF factor does not depend on the data. The following have conditions or exceptions:
+  - `fit_series(cov=...)`: a straight-line model was consistent with or without `p0`. Gaussian and exponential models were consistent when `p0` was given on the same scale as the data, so pass `p0` that way for nonlinear models. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. Their reported `errors` were also wrong at factors of 1e-15 and smaller, even with `p0`: for data such as strain, divide the data and `cov` by the data scale (and its square) before fitting.
+  - MCMC (`run_mcmc()`): for the straight-line, Gaussian, and exponential models with `p0` on the data scale, medians and widths agreed within sampling noise at factors of 1e-3 and 1e-21.
+  - ARIMA: forecast values and intervals depend on the amplitude of the input ({ref}`known limitation <timeseries-arima-amplitude-en>`).
 
 (validated-en-objective-evidence)=
 ## Objective Evidence
@@ -232,7 +235,7 @@ For complex-valued residuals, the MCMC likelihood path assumes a Hermitian quadr
 
 (validated-en-adaptive-whitening)=
 ### 6. Adaptive Whitening
-**Target**: `whiten()`, `WhiteningModel`, `.whiten(eps="auto")`
+**Target**: `TimeSeriesMatrix.whiten_channels(eps="auto")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`
 
 Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow.
 

@@ -43,7 +43,10 @@ myst:
 「検証済み」と表記されるアルゴリズムは、以下の基準に基づき、指定の精度（Tolerance）を達成しています。
 
 - **一致率 (Tolerance)**: $10^{-12}$ (相対誤差) を原則的なパス基準としています。これは倍精度浮動小数点演算において、丸め誤差以外の有意なロジック差異がないことを示します。
-- **物理的不変性 (Invariance)**: スケール変換への振る舞いはアルゴリズムごとに確かめており、パッケージ全体の保証ではありません。入力全体に同じ倍率（1000、1e-3、1e-21）を掛けた確認では、k-space の FFT、過渡 FFT、GLS（直接解法と `fit_series(cov=...)`）、MCMC（サンプリングのばらつきの範囲）、白色化の結果が整合しました。VIF の係数はデータに依存しません。ARIMA は例外で、予測値と区間が入力の大きさに依存します（{ref}`既知の制限 <timeseries-arima-amplitude-ja>`）。
+- **物理的不変性 (Invariance)**: スケール変換への振る舞いはアルゴリズムごとに確かめており、パッケージ全体の保証ではありません。入力全体に同じ倍率（1000、1e-3、1e-21）を掛けた確認では、k-space の FFT、過渡 FFT、GLS の直接解法、白色化（PCA/ZCA、`whiten_channels()`、`TimeSeries.whiten()`）の結果が整合しました。VIF の係数はデータに依存しません。次のものには条件または例外があります。
+  - `fit_series(cov=...)`: 直線モデルは `p0` の有無によらず整合しました。ガウス形と指数のモデルは、`p0` をデータと同じ大きさで与えた場合に整合しました。非線形モデルではそのように `p0` を渡してください。与えないと、`minuit.valid` が `True` で警告もないまま、当てはめが誤ることがあります。これらのモデルの `errors` は、`p0` を与えても倍率 1e-15 以下で誤りました。strain のようなデータは、当てはめる前にデータと `cov` をそれぞれデータの大きさとその 2 乗で割ってください。
+  - MCMC（`run_mcmc()`）: 直線、ガウス形、指数のモデルに、データと同じ大きさの `p0` を与えた確認では、倍率 1e-3 と 1e-21 で中央値と幅がサンプリングのばらつきの範囲で一致しました。
+  - ARIMA: 予測値と区間が入力の大きさに依存します（{ref}`既知の制限 <timeseries-arima-amplitude-ja>`）。
 
 (validated-ja-objective-evidence)=
 ## 客観的証拠 (Objective Evidence)
@@ -232,7 +235,7 @@ MCMC の対数尤度計算では、複素残差に対してもエルミート形
 
 (validated-ja-adaptive-whitening)=
 ### 6. 適応ホワイトニング
-**対象**: `whiten()`, `WhiteningModel`, `.whiten(eps="auto")`
+**対象**: `TimeSeriesMatrix.whiten_channels(eps="auto")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`
 
 適応ホワイトニングでは、自動的に決まる安定化パラメータを用いて、非常に小さい PSD ビンや局所的な数値アンダーフローがあっても正規化が破綻しにくいようにしています。
 

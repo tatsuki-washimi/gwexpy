@@ -10,13 +10,13 @@ myst:
 
 :::{note}
 **Who should read this page?**
-Standard analysis in `gwexpy` works out-of-the-box with high stability. Refer to this detailed guide only if:
+Refer to this detailed guide if:
 - You see "holes" or "unusual colors" in your plots caused by `NaN` or `Inf`.
 - You are working with extremely small signals (below $10^{-23}$) or huge signals (above 1) simultaneously.
 - You want to deeply understand the numerical behavior of algorithms and tune parameters like `eps` or `tol`.
 :::
 
-`gwexpy` includes stabilization for operations such as whitening, safe log conversion, and ICA so that very small or very large amplitudes can be processed. This does not hold for every method: ARIMA fitting depends on the data amplitude and can return wrong results without a warning ({ref}`known limitation <timeseries-arima-amplitude-en>`).
+`gwexpy` provides stabilization for selected operations such as whitening, `safe_log_scale()`, and ICA. It is not a property of every method: ARIMA fitting depends on the data amplitude and can return wrong results without a warning ({ref}`known limitation <timeseries-arima-amplitude-en>`), and nonlinear `fit_series()` models need data-scaled input ({ref}`scale conditions <validated-algorithms-validation-criteria>`).
 
 **Search hints:** `numerical stability`, `NaN`, `Inf`, `whiten`, `eps`, `safe log`, `tol`
 
@@ -54,9 +54,9 @@ A comparison between standard methods (simple `log10` or fixed `eps`) and `gwexp
 
 | Item | Standard path | GWexpy path |
 | :--- | :--- | :--- |
-| **Zero Values** | `log10(0)` produces `-inf`, causing blank holes in plots | **Safe Log** automatically sets an optimal floor based on the max value |
-| **Micro-signals** | Rounded to zero by fixed `eps=1e-12`, causing signal loss | **Adaptive Whitening** (`eps="auto"`) maintains signal sensitivity |
-| **Failures** | `NaN` propagates, making the entire dataset uncomputable | Pre/Post-computation validation protects data integrity |
+| **Zero Values** | `log10(0)` produces `-inf`, which a caller must handle | `safe_log_scale()` applies a data-dependent floor before converting to dB |
+| **Small denominators** | A fixed `eps` can be unsuitable for the data scale | The channel-whitening entry points accept `eps="auto"` |
+| **Non-finite input** | A numerical operation can be undefined | Individual APIs validate or reject input according to their documented contract |
 
 ---
 
@@ -65,9 +65,9 @@ A comparison between standard methods (simple `log10` or fixed `eps`) and `gwexp
 
 | Method | Target API | Issues Resolved | Configuration Hint |
 | :--- | :--- | :--- | :--- |
-| **Adaptive Whitening** | `.whiten()` | Zero-division / Signal loss | `eps="auto"` is recommended |
-| **Safe Log** | `.plot()`, `.spectrogram()` | `-inf` holes in plots | Adjustable via `dynamic_range` |
-| **Internal Standardization** | `ica_fit()` | Non-convergence | Works regardless of input amplitude |
+| **Adaptive Whitening** | `TimeSeriesMatrix.whiten_channels()`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()` | Small denominators | Use `eps="auto"` |
+| **Safe Log** | `gwexpy.numerics.safe_log_scale()` | `-inf` from zero values during dB conversion | Set `dynamic_range_db` |
+| **Internal Standardization** | `ica_fit()` | Non-convergence | Consistent with inputs multiplied by 1000, 1e-3, and 1e-21 |
 | **Relative Tolerance** | `ica_fit()` | Early termination | `tol="auto"` is applied to internally standardized data |
 
 ### Epsilon contract
@@ -101,14 +101,14 @@ whitened = data / (asd + 1e-12)
 ```
 
 #### ✅ Good Example: GWexpy's `eps="auto"`
-`gwexpy` dynamically scales `eps` relative to the data range and uses a `SAFE_FLOOR` (1e-50) for singularities.
+`gwexpy` dynamically scales `eps` relative to the data range and uses a `SAFE_FLOOR` (1e-50) for singularities. The adaptive `eps` is available on the channel-whitening entry points: `TimeSeriesMatrix.whiten_channels()`, the functional `whiten_matrix()`, and `gwexpy.signal.preprocessing.whiten()`. `TimeSeries.whiten()` does not accept `eps`.
 
 ```python
-from gwexpy.timeseries import TimeSeries
+from gwexpy.timeseries import TimeSeriesMatrix
 import numpy as np
 
-data = TimeSeries(np.random.randn(1000) * 1e-21, sample_rate=1024)
-whitened = data.whiten(eps="auto")  # Automatically applies appropriate scaling
+tsm = TimeSeriesMatrix(np.random.randn(3, 1, 1000) * 1e-21, sample_rate=1024)
+whitened, model = tsm.whiten_channels(eps="auto")  # adaptive eps (returns matrix + model)
 ```
 
 ### 2. Safe Logarithmic Scaling (Safe Log)
@@ -121,25 +121,32 @@ Prevents `-inf` values when visualizing spectrograms or PSDs containing zeros or
 
 #### ❌ Bad Example: Numerical errors via manual conversion
 ```python
-asd_db = 10 * np.log10(asd)  # Zeros become -inf, breaking the plot
+asd_db = 10 * np.log10(asd.value)  # Zeros become -inf, breaking the plot
 ```
 
-#### ✅ Good Example: Automatic dynamic floor
-`gwexpy` calculates a safe floor based on the maximum value in the data.
+#### ✅ Good Example: Explicit safe-log conversion
+`safe_log_scale()` calculates a floor from the finite data maximum and the requested dynamic range, then returns decibels. `plot()` does not apply it for you.
 
 ```python
-asd = data.asd()
-plot = asd.plot()  # Safe Log is applied internally for a clean visualization
+import numpy as np
+from gwexpy.numerics import safe_log_scale
+from gwexpy.timeseries import TimeSeries
+
+data = TimeSeries(np.random.randn(4096) * 1e-21, sample_rate=1024)
+asd = data.asd(fftlength=1)
+asd_db = safe_log_scale(asd.value, dynamic_range_db=120.0)
 ```
+
+The floor is never lower than `SAFE_FLOOR` (1e-50). When the data maximum is very small, the range can therefore be narrower than requested: with the default 200 dB, data whose maximum is 1e-46 keeps only 40 dB.
 
 ---
 
 (numerical-stability-en-recommendations)=
 ## Recommendations for Users
 
-- **Avoid Manual Offsets**: Do not add arbitrary small values like `data + 1e-20` before plotting. `gwexpy` handles this internally.
-- **Trust the Defaults**: Default parameters for `whiten()` and `ica_fit()` are tuned for numerical safety.
-- **Check Warnings**: `gwexpy` issues informative warnings with suggested fixes for truly unstable operations.
+- **Avoid Manual Offsets**: Do not add arbitrary small values like `data + 1e-20`. For dB conversion, use `safe_log_scale()`.
+- **Start from the Defaults**: With their default parameters, `TimeSeries.whiten()` and `ica_fit()` gave consistent results for inputs multiplied by 1000, 1e-3, and 1e-21.
+- **Check Results**: Not every unstable operation raises a warning from `gwexpy`. Check that the output is finite and plausible.
 
 ## Next to Read
 

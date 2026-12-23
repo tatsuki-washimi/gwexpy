@@ -109,9 +109,10 @@ To choose an averaging method, use `spectrogram(stride=..., method='welch')`
 
 `fit_arima()`, `arima()`, `ar()`, `ma()`, and `arma()` are not scale invariant. When the standard deviation of the noise that drives the series (roughly, the residual standard deviation) is far from 1, coefficients, forecasts, confidence intervals, standard errors, likelihood, and AIC can be wrong. No warning is raised.
 
-- Agreement with the unit-scale result has been checked for residual standard deviations from about 0.1 to 100. MA and ARMA fits can already differ at 0.01, and at strain amplitudes (1e-21) intervals and `sigma2` are wrong by many orders of magnitude.
+- Agreement with the unit-scale result has been checked for residual standard deviations from about 0.1 to 100. MA and ARMA forecasts already differ slightly at 0.01, and at strain amplitudes (1e-21) intervals and `sigma2` are wrong by many orders of magnitude.
+- A large offset can do the same when the noise is of order 1: with `d=1`, an offset of 1e9 added to unit noise gave a wrong AR coefficient.
 - `model.res.mle_retvals["converged"]` does not separate wrong fits from correct ones.
-- Another `method` does not avoid it: `method="burg"` still gets the coefficients but returns wrong forecasts, intervals, and residuals when the noise is 1e-6 or smaller.
+- `method="burg"` does not avoid it. In an AR(1) check the coefficient stayed correct, but its standard error was already wrong at a noise level of 1e-4, the forecast interval at 9e-7, and the forecasts and residuals at 1e-7.
 - `auto=True` can select a different order.
 
 Normalize the data before fitting, then restore the amplitude and unit of the results:
@@ -157,9 +158,20 @@ for expected, got in zip(reference, result):
     np.testing.assert_allclose(got.value / 1e-21, expected.value, rtol=1e-4)
 ```
 
-For `d > 0`, pass `trend="n"` (the default constant term is rejected there).
+For `d > 0`, pass `trend="n"`, or `trend="t"` for a drift when `d=1` (the default constant term is rejected there).
 
-AR and MA coefficients are the same before and after normalization. `sigma2` is in units of `scale**2`, a constant term is relative to `offset`, and likelihood and AIC refer to the normalized data.
+The other results of the model fitted to the normalized data convert as follows (checked without seasonal terms):
+
+| Result | Value in the original units |
+| --- | --- |
+| Forecast, interval, `predict()` | `value * scale + offset` |
+| Residuals | `value * scale` (do not add `offset`) |
+| AR and MA coefficients | unchanged |
+| `sigma2` | `sigma2 * scale**2` |
+| Constant term (`d=0`) | `offset + scale * const` |
+| Linear trend (`trend="ct"`, `d=0`) or drift (`trend="t"`, `d=1`) | `scale * slope` (no `offset`) |
+
+Likelihood and AIC refer to the normalized data.
 
 ## Where to go next
 
