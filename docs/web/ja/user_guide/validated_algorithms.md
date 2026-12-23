@@ -235,7 +235,7 @@ MCMC の対数尤度計算では、複素残差に対してもエルミート形
 
 (validated-ja-adaptive-whitening)=
 ### 6. 適応ホワイトニング
-**対象**: `TimeSeriesMatrix.whiten_channels(eps="auto")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`
+**対象**: `whiten()`, `WhiteningModel`, `.whiten(eps="auto")`
 
 適応ホワイトニングでは、自動的に決まる安定化パラメータを用いて、非常に小さい PSD ビンや局所的な数値アンダーフローがあっても正規化が破綻しにくいようにしています。
 

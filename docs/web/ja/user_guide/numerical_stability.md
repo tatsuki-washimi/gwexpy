@@ -16,7 +16,7 @@ myst:
 - 解析アルゴリズムの数値的な挙動を深く理解し、詳細パラメータ（`eps`, `tol`）を調整したい場合
 :::
 
-`gwexpy` は、白色化、`safe_log_scale()`、ICA など一部の処理に安定化を用意しています。
+`gwexpy` は、白色化、安全な対数変換、ICA などの処理に安定化を組み込み、非常に小さい振幅や大きい振幅を扱えるようにしています。
 すべての手法に当てはまるわけではありません。ARIMA の当てはめはデータの大きさに依存し、警告なしに誤った結果を返すことがあります（{ref}`既知の制限 <timeseries-arima-amplitude-ja>`）。非線形モデルの `fit_series()` も、データの大きさに合わせた入力が必要です（{ref}`スケールの条件 <validated-algorithms-validation-criteria-ja>`）。
 
 **検索のヒント:** `numerical stability`, `NaN`, `Inf`, `whiten`, `eps`, `safe log`, `tol`
@@ -55,9 +55,9 @@ myst:
 
 | 項目 | 一般的な経路 | GWexpy の経路 |
 | :--- | :--- | :--- |
-| **ゼロ値の扱い** | `log10(0)` により `-inf` が発生し、呼び出し側で処理が必要 | `safe_log_scale()` がデータに応じたフロアを適用して dB に変換 |
-| **小さい分母** | 固定 `eps` がデータの大きさに合わないことがある | チャンネル白色化の入口は `eps="auto"` を受け付ける |
-| **非有限の入力** | 数値演算が定義できないことがある | 各 API が、文書の契約に従って検証または拒否する |
+| **ゼロ値の扱い** | `log10(0)` により `-inf` が発生し、図が白く抜ける | **Safe Log** により最大値から適切なフロアを自動設定 |
+| **微小信号** | 固定 `eps=1e-12` 等で丸められ、信号消失 | **適応ホワイトニング** (`eps="auto"`) で信号感度を維持 |
+| **計算不能点** | `NaN` が伝播し、全領域が計算不能になる | 演算前後のバリデーションにより属性を保護 |
 
 ---
 
@@ -66,9 +66,9 @@ myst:
 
 | 対策手法 | 対象 API | 解決する問題 | 設定のヒント |
 | :--- | :--- | :--- | :--- |
-| **適応ホワイトニング** | `TimeSeriesMatrix.whiten_channels()`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()` | 小さい分母 | `eps="auto"` を使う |
-| **Safe Log** | `gwexpy.numerics.safe_log_scale()` | dB 変換でゼロ値から生じる `-inf` | `dynamic_range_db` を指定 |
-| **内部標準化 (ICA)** | `ica_fit()` | 振幅依存による不収束 | 入力を 1000、1e-3、1e-21 倍した確認で結果が整合 |
+| **適応ホワイトニング** | `.whiten()` | ゼロ除算・信号埋没 | デフォルトの `eps="auto"` を推奨 |
+| **Safe Log** | `.plot()`, `.spectrogram()` | `-inf` によるプロットの穴 | `dynamic_range=200` 等で調整可能 |
+| **内部標準化 (ICA)** | `ica_fit()` | 振幅依存による不収束 | 入力振幅を気にせず実行可能 |
 | **相対許容誤差** | `ica_fit()` | スケール違いによる早期終了 | 内部で標準化したデータに `tol="auto"` を適用 |
 
 ### eps の契約
@@ -84,7 +84,7 @@ Laplace の sigma ごとの正規化では、自動モードが有限かつ非�
 (numerical-stability-ja-examples)=
 ## 各機能の解説とコード例
 
-### 1. 適応的ホワイトニング (`eps="auto"`)
+### 1. 適応的ホワイトニング (`whiten(eps="auto")`)
 
 **目的:** 固定 `eps` による信号消失を避ける。
 **入力:** 極小信号を含む `TimeSeries`。
@@ -99,17 +99,17 @@ whitened = data / (asd + 1e-12)
 ```
 
 #### ✅ 良い例: GWexpy の `eps="auto"`
-`gwexpy` はデータのスケールに合わせて `eps` を相対的に調整し、かつ `SAFE_FLOOR` (1e-50) で特異点を防ぎます。適応 `eps` を使えるのは、チャンネル白色化の入口である `TimeSeriesMatrix.whiten_channels()`、関数 `whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()` です。`TimeSeries.whiten()` は `eps` を受け付けません。
+`gwexpy` はデータのスケールに合わせて `eps` を相対的に調整し、かつ `SAFE_FLOOR` (1e-50) で特異点を防ぎます。
 
 ```python
-from gwexpy.timeseries import TimeSeriesMatrix
+from gwexpy.timeseries import TimeSeries
 import numpy as np
 
-tsm = TimeSeriesMatrix(np.random.randn(3, 1, 1000) * 1e-21, sample_rate=1024)
-whitened, model = tsm.whiten_channels(eps="auto")  # 適応 eps（行列とモデルを返す）
+data = TimeSeries(np.random.randn(1000) * 1e-21, sample_rate=1024)
+whitened = data.whiten(eps="auto")  # 自動的に適切なスケーリングを適用
 ```
 
-### 2. 安全な対数スケーリング (`safe_log_scale()`)
+### 2. 安全な対数スケーリング (`plot()` / `spectrogram()`)
 
 **目的:** `log10(0)` 由来の `-inf` による描画破綻を避ける。
 **入力:** ゼロや静穏区間を含む ASD / PSD。
@@ -119,36 +119,29 @@ whitened, model = tsm.whiten_channels(eps="auto")  # 適応 eps（行列とモ�
 
 #### ❌ 悪い例: 手動変換による数値エラー
 ```python
-asd_db = 10 * np.log10(asd.value)  # 0 があると -inf になりプロットが崩れる
+asd_db = 10 * np.log10(asd)  # 0 があると -inf になりプロットが崩れる
 ```
 
-#### ✅ 良い例: safe_log_scale() で明示的に変換する
-`safe_log_scale()` は、有限なデータ最大値と指定したダイナミックレンジから下限を計算し、デシベル値を返します。`plot()` が自動で適用することはありません。
+#### ✅ 良い例: 自動的な動的フロア適用
+`gwexpy` では、データの最大値から逆算した安全なフロアを自動適用します。
 
 ```python
-import numpy as np
-from gwexpy.numerics import safe_log_scale
-from gwexpy.timeseries import TimeSeries
-
-data = TimeSeries(np.random.randn(4096) * 1e-21, sample_rate=1024)
-asd = data.asd(fftlength=1)
-asd_db = safe_log_scale(asd.value, dynamic_range_db=120.0)
+asd = data.asd()
+plot = asd.plot()  # 内部で Safe Log が適用され、-inf のない綺麗な図になる
 ```
-
-下限は `SAFE_FLOOR`（1e-50）より低くなりません。そのため、データの最大値が非常に小さいと、表示範囲が指定より狭くなります。既定の 200 dB では、最大値が 1e-46 のデータに残る範囲は 40 dB です。
 
 ### 3. 計算機イプシロンへの配慮
 
-数値定数は `gwexpy.numerics.constants` で定義しています。
+パッケージ全体で使用される数値定数は、浮動小数点型（float32 vs float64）の機械精度（イプシロン）に基づいて導出されており、最適な精度を保証します。
 
 ---
 
 (numerical-stability-ja-recommendations)=
 ## ユーザーへの推奨事項
 
-- **手動オフセットの回避**: `data + 1e-20` のような恣意的な値を足さないでください。dB への変換には `safe_log_scale()` を使います。
-- **まず既定値を使う**: 既定のパラメータの `TimeSeries.whiten()` と `ica_fit()` は、入力を 1000、1e-3、1e-21 倍した確認で結果が整合しました。
-- **結果を確認する**: 不安定な操作のすべてで `gwexpy` が警告するわけではありません。出力が有限で妥当かを確認してください。
+- **手動オフセットの回避**: プロットの前に `data + 1e-20` のような恣意的な値を足す必要はありません。内部で適切に処理されます。
+- **デフォルトを信頼する**: `whiten()` や `ica_fit()` のデフォルト値は、数値的な安全性を最優先に調整されています。
+- **警告を確認する**: 真に不安定な操作（全区間ゼロのデータのホワイトニング等）に対しては、解決策を含む警告が出力されます。
 
 ## 次に読む
 

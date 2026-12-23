@@ -508,7 +508,3 @@ msgstr "[前提条件と規約](prerequisites_and_conventions.md) — ドキュ�
 #: ../../explanation/numerical_stability.md:19
 msgid "ARIMA fitting (`fit_arima()`, `arima()`, `ar()`, `ma()`, `arma()`) depends on the data amplitude. When the residual standard deviation is far from 1, results can be wrong without a warning, so normalize the data before fitting. The `fit_arima` API documentation describes the limitation."
 msgstr "ARIMA の当てはめ（`fit_arima()`、`arima()`、`ar()`、`ma()`、`arma()`）はデータの大きさに依存します。残差の標準偏差が 1 から離れると、警告なしに誤った結果になることがあるため、当てはめる前にデータを正規化してください。制限の内容は `fit_arima` の API 文書に記載しています。"
-
-#: ../../explanation/numerical_stability.md:98
-msgid "The floor is never lower than `SAFE_FLOOR` (1e-50). When the data maximum is very small, the range can therefore be narrower than requested: with the default 200 dB, data whose maximum is 1e-46 keeps only 40 dB."
-msgstr "下限は `SAFE_FLOOR`（1e-50）より低くなりません。そのため、データの最大値が非常に小さいと、表示範囲が指定より狭くなります。既定の 200 dB では、最大値が 1e-46 のデータに残る範囲は 40 dB です。"

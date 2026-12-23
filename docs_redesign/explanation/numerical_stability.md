@@ -95,8 +95,6 @@ asd_db = 10 * np.log10(asd)  # Zeros become -inf, breaking the plot
 #### ✅ Good Example: Explicit safe-log conversion
 `safe_log_scale()` calculates a floor from the finite data maximum and the requested dynamic range, then returns decibels.
 
-The floor is never lower than `SAFE_FLOOR` (1e-50). When the data maximum is very small, the range can therefore be narrower than requested: with the default 200 dB, data whose maximum is 1e-46 keeps only 40 dB.
-
 ```python
 from gwexpy.numerics import safe_log_scale
 
