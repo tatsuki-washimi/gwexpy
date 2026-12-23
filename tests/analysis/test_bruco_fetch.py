@@ -7,10 +7,12 @@ nothing here contacts a data server.
 from __future__ import annotations
 
 import doctest
+import functools
 import importlib.util
 import logging
+import multiprocessing
 import sys
-from concurrent.futures import Future
+from concurrent.futures import Future, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 
 import numpy as np
@@ -418,3 +420,58 @@ def test_parallel_chunk_warning_has_the_same_bounds(monkeypatch, caplog):
     assert message.count("X1:AUX-") <= 11
     assert "50 more" in message
     assert len(message) < 3000
+
+
+@pytest.mark.parametrize(
+    ("parallel", "start_method"),
+    [(1, None), (2, "fork"), (2, "spawn")],
+    ids=["serial", "fork", "spawn"],
+)
+def test_every_failed_channel_is_in_the_parent_debug_log(
+    monkeypatch, caplog, parallel, start_method
+):
+    if start_method is not None:
+        if start_method not in multiprocessing.get_all_start_methods():
+            pytest.skip(f"{start_method} is not available")
+        context = multiprocessing.get_context(start_method)
+        monkeypatch.setattr(
+            bruco_module,
+            "ProcessPoolExecutor",
+            functools.partial(ProcessPoolExecutor, mp_context=context),
+        )
+    names = [f"X1:SHORT-{i:03d}" for i in range(12)]
+    aux = {"X1:GOOD": 8 * 64} | dict.fromkeys(names, 32)
+
+    with caplog.at_level(logging.DEBUG, logger=LOGGER_NAME):
+        _compute_provided(aux, parallel)
+
+    [warning] = _warnings(caplog)
+    assert "and 2 more" in warning
+    listed = sorted(
+        r.getMessage()
+        for r in caplog.records
+        if r.levelno == logging.DEBUG and "Left out of the result" in r.getMessage()
+    )
+    assert len(listed) == len(names)
+    for name, message in zip(names, listed):
+        assert name in message
+        assert "data length shorter than fftlength" in message
+
+
+@pytest.mark.parametrize("extra_notes", [1, 50])
+def test_fetch_log_keeps_the_source_note_after_long_notes(install, caplog, extra_notes):
+    error = OSError("no frames")
+    for _ in range(extra_notes):
+        error.add_note("n" * 400)
+    error.add_note("Error getting data from nds2 [1/1]")
+    group = GetExceptionGroup("failed to get data from any source", [error])
+    install(FakeSources(errors={"X1:AUX-B": group}, batch_error=_group("batch")))
+
+    with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
+        _compute()
+
+    message = next(
+        r.getMessage() for r in caplog.records if "X1:AUX-B:" in r.getMessage()
+    )
+    assert "Error getting data from nds2 [1/1]" in message
+    assert len(message) < 1500

@@ -79,6 +79,7 @@ _FETCH_ERRORS: tuple[type[Exception], ...] = (
 # Bounds for failure reasons written to the log.
 _LOG_TEXT_MAX = 200
 _LOG_REASONS_MAX = 10
+_LOG_NOTES_EDGE = 2  # notes kept at each end of a long list
 
 BrucoMetadataValue: TypeAlias = Union[str, int, float, bool]
 BrucoMetadata: TypeAlias = Mapping[str, BrucoMetadataValue]
@@ -102,7 +103,13 @@ def _fetch_reasons(error: BaseException, notes: tuple[str, ...] = ()) -> Iterabl
         return
     reason = _shorten(f"{type(error).__name__}: {error}")
     if notes:
-        reason += f" ({_shorten('; '.join(notes))})"
+        # Shorten note by note, and drop from the middle: GWpy appends the data
+        # source after any note the exception already has.
+        shown = [_shorten(note) for note in notes]
+        if len(shown) > 2 * _LOG_NOTES_EDGE:
+            omitted = len(shown) - 2 * _LOG_NOTES_EDGE
+            shown[_LOG_NOTES_EDGE:-_LOG_NOTES_EDGE] = [f"and {omitted} more"]
+        reason += f" ({'; '.join(shown)})"
     yield reason
 
 
@@ -137,11 +144,15 @@ def _limited(items: Sequence[str], separator: str) -> str:
 
 
 def _warn_failed_channels(failures: Sequence[tuple[str, str]]) -> None:
-    """Log one warning for all channels of a batch that gave no result."""
+    """Log one warning for all channels of a batch that gave no result.
+
+    The warning lists a limited number of them; each one is logged at DEBUG.
+    """
     if not failures:
         return
     by_reason: dict[str, list[str]] = {}
     for name, reason in failures:
+        logger.debug("Left out of the result: %s (%s)", name, _shorten(reason))
         by_reason.setdefault(_shorten(reason), []).append(name)
     reasons = [
         f"{reason} ({names[0]}"
@@ -570,7 +581,8 @@ class BrucoResult:
         asd : bool, default=True
             If True, return ASD projection. If False, return PSD.
         coherence_threshold : float, default=0.0
-            Coherence values below this are treated as zero.
+            If positive, the projection is NaN where the coherence is below this
+            value (below its square when ``asd=True``).
 
         Returns
         -------
@@ -1283,8 +1295,11 @@ class Bruco:
         Raises
         ------
         ValueError
-            If `start`/`duration` are missing and cannot be inferred, or if
-            `fftlength` exceeds `duration`.
+            If `start`/`duration` are missing and cannot be inferred, if
+            `fftlength` exceeds `duration`, or if `aux_data` does not cover the
+            analysis span (a mapping is checked by its first series; a series
+            from another iterable raises only if it is also shorter than
+            `fftlength`).
         gwpy.io.registry.GetExceptionGroup
             If the target has to be fetched and every data source fails.
             An ``OSError``, ``RuntimeError`` or ``ValueError`` raised while
