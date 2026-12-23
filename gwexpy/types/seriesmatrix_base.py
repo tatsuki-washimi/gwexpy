@@ -666,7 +666,32 @@ class SeriesMatrix(  # type: ignore[misc]
         order: Any = "C",
         copy: Any = None,
     ) -> Any:
-        """Reshape without sharing B0 public state with the source."""
+        """Reshape the row and column dimensions.
+
+        Parameters
+        ----------
+        *shape : int or tuple of int
+            ``(rows, cols)``, or ``(rows, cols, n_samples)`` with the current
+            number of samples.
+        order : {'C', 'F'}, optional
+            Order in which the cells are placed.  Default is ``'C'``.  Do not
+            use ``'A'``: when the samples are laid out in Fortran order, cell
+            names and units no longer match their values.
+        copy : bool or None, optional
+            If True, copy the samples.  If None (default) or False, the result
+            shares sample memory with the source when NumPy can return a view;
+            a reshape that has to reorder the data is copied.
+
+        Returns
+        -------
+        SeriesMatrix
+            A matrix of the same class.  The sample axis, cell metadata and
+            ``attrs`` are independent of the source.  Row and column keys and
+            metadata are kept only when ``(rows, cols)`` is unchanged;
+            otherwise keys ``row0``, ... and ``col0``, ... are generated.
+            ``name`` and ``epoch`` are kept.
+
+        """
         requested = (
             tuple(shape[0])
             if len(shape) == 1 and isinstance(shape[0], (tuple, list))

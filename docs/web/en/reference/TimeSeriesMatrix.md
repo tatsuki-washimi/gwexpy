@@ -225,23 +225,25 @@ Element-wise delegate to `TimeSeries.csd` with another TimeSeries.
 ### `degree`
 
 ```python
-degree(self, unwrap: 'bool' = False, **kwargs: 'Any') -> 'Any'
+degree(self, unwrap: 'bool' = False) -> 'Any'
 ```
 
 
-Calculate the instantaneous phase of the matrix in degrees.
+Calculate the phase angle of the stored values in degrees (`np.angle`).
+
+No analytic signal is computed, so real data gives 0 or 180. For the
+instantaneous phase of a real signal, use `matrix.hilbert().degree()`.
 
 Parameters
 ----------
 unwrap : bool, optional
-    If True, unwrap the phase.
-**kwargs
-    Passed to analytic_signal.
+    If True, unwrap the phase along the sample axis. Default is False.
 
 Returns
 -------
 TimeSeriesMatrix
-    The phase of the matrix elements, in degrees.
+    The phase of the matrix elements, in degrees. Keys, names and the time
+    axis are kept.
 
 
 ### `det`
@@ -493,6 +495,14 @@ TimeSeriesMatrix or tuple of TimeSeriesMatrix
     If output='amp_phase' (default) or 'iq', returns (matrix1, matrix2).
     If output='complex', returns a single complex TimeSeriesMatrix.
 
+Each cell is processed by `TimeSeries.lock_in` and stays at its row and column
+position, with the name, channel and unit of that scalar result. Row and column
+keys are regenerated (`row0`, `row1`, …, `col0`, `col1`, …), row and column
+metadata are reset, and the matrix `name` and `attrs` are empty.
+
+The `epoch` of the source is not carried over: the outputs have `epoch` 0, while
+`t0` and the time axis match those of `TimeSeries.lock_in` on each cell.
+
 
 ### `lowpass`
 
@@ -505,64 +515,58 @@ Element-wise delegate to `TimeSeries.lowpass`.
 ### `max`
 
 ```python
-max(self, axis=None, out=None, keepdims=False, initial=None, where=True, ignore_nan=True)
+max(self, axis='time', out=None, keepdims=False, initial=None, where=True, ignore_nan=False)
 ```
 
-a.max(axis=None, out=None, keepdims=False, initial=<no value>, where=True)
+Maximum of the sample values.
 
-Return the maximum along a given axis.
+`axis` is `"time"` (default, the sample axis), `"channel"` (axis 0: reduces over
+the rows only, giving shape `(cols, n_samples)`), an integer, a tuple of
+integers, or `None` (all elements). `keepdims=True` keeps the reduced axes with
+length 1. NaNs propagate
+unless `ignore_nan=True`.
 
-Refer to `numpy.amax` for full documentation.
-
-See Also
---------
-numpy.amax : equivalent function
-
-*(Inherited from `ndarray`)*
+Returns a NumPy array (a NumPy scalar for `axis=None` without `keepdims`) with
+the input dtype. It carries no unit, keys or time axis.
 
 ### `mean`
 
 ```python
-mean(self, axis=None, dtype=None, out=None, keepdims=False, *, where=True, ignore_nan=True)
+mean(self, axis='time', dtype=None, out=None, keepdims=False, where=True, ignore_nan=False)
 ```
 
-a.mean(axis=None, dtype=None, out=None, keepdims=False, *, where=True)
-
-Returns the average of the array elements along given axis.
-
-Refer to `numpy.mean` for full documentation.
-
-See Also
---------
-numpy.mean : equivalent function
-
-*(Inherited from `ndarray`)*
+Mean of the sample values. `axis` takes the same values as for `max`. NaNs
+propagate unless `ignore_nan=True`. Returns a NumPy array or scalar with no
+unit, keys or time axis.
 
 ### `median`
 
 ```python
-median(self, axis=None, out=None, overwrite_input=False, keepdims=False, ignore_nan=True)
+median(self, axis=None, **kwargs)
 ```
 
-_No documentation available._
+Median of the sample values. Unlike `max`, `axis` defaults to `None` and axis
+names such as `"time"` or `"channel"` raise `TypeError`: use an integer, a tuple
+of integers, or `None` (all elements). `keepdims` and `ignore_nan` are passed as
+keyword arguments; NaNs propagate unless `ignore_nan=True`. Returns a NumPy
+array or scalar with no unit, keys or time axis.
 
 ### `min`
 
 ```python
-min(self, axis=None, out=None, keepdims=False, initial=None, where=True, ignore_nan=True)
+min(self, axis='time', out=None, keepdims=False, initial=None, where=True, ignore_nan=False)
 ```
 
-a.min(axis=None, out=None, keepdims=False, initial=<no value>, where=True)
+Minimum of the sample values.
 
-Return the minimum along a given axis.
+`axis` is `"time"` (default, the sample axis), `"channel"` (axis 0: reduces over
+the rows only, giving shape `(cols, n_samples)`), an integer, a tuple of
+integers, or `None` (all elements). `keepdims=True` keeps the reduced axes with
+length 1. NaNs propagate
+unless `ignore_nan=True`.
 
-Refer to `numpy.amin` for full documentation.
-
-See Also
---------
-numpy.amin : equivalent function
-
-*(Inherited from `ndarray`)*
+Returns a NumPy array (a NumPy scalar for `axis=None` without `keepdims`) with
+the input dtype. It carries no unit, keys or time axis.
 
 ### `names`
 
@@ -634,7 +638,8 @@ deg : `bool`, optional
     If `True`, return the phase in degrees.
     Default is `False` (radians).
 **kwargs
-    Additional arguments passed to the underlying calculation.
+    Passed to `radian()` or `degree()`. `TimeSeriesMatrix` accepts only
+    `unwrap` there, so any other keyword raises `TypeError`.
 
 Returns
 -------
@@ -691,23 +696,25 @@ Returns SpectrogramMatrix.
 ### `radian`
 
 ```python
-radian(self, unwrap: 'bool' = False, **kwargs: 'Any') -> 'Any'
+radian(self, unwrap: 'bool' = False) -> 'Any'
 ```
 
 
-Calculate the instantaneous phase of the matrix in radians.
+Calculate the phase angle of the stored values in radians (`np.angle`).
+
+No analytic signal is computed, so real data gives 0 or π. For the
+instantaneous phase of a real signal, use `matrix.hilbert().radian()`.
 
 Parameters
 ----------
 unwrap : bool, optional
-    If True, unwrap the phase.
-**kwargs
-    Passed to analytic_signal.
+    If True, unwrap the phase along the sample axis. Default is False.
 
 Returns
 -------
 TimeSeriesMatrix
-    The phase of the matrix elements, in radians.
+    The phase of the matrix elements, in radians. Keys, names and the time
+    axis are kept.
 
 
 ### `read`
@@ -720,8 +727,11 @@ Read a SeriesMatrix from file.
 
 Parameters
 ----------
-source : str or path-like
-    Path to file to read.
+source : str, path-like, or binary file-like object
+    Path to the file. HDF5 can also be read from an open binary file-like
+    object (a file opened with `"rb"`, or `io.BytesIO`) with `format="hdf5"`.
+    The reader does not close it; closing it is up to the caller. The stream
+    position is not restored.
 format : str, optional
     File format. If None, inferred from extension.
 **kwargs
@@ -779,23 +789,56 @@ Real part of the matrix.
 resample(self, *args, **kwargs)
 ```
 
-Element-wise delegate to `TimeSeries.resample`.
+Element-wise delegate to `TimeSeries.resample`, for both a sample rate and a
+time-bin width (such as `"1s"` or a time `Quantity`).
+
+Each cell keeps its unit, name and channel, and the matrix keeps its epoch. Row
+and column keys are regenerated (`row0`, `row1`, …, `col0`, `col1`, …), row and
+column metadata are reset, and the matrix `name` and `attrs` are empty.
 
 ### `reshape`
 
 ```python
-reshape(self, shape, order='C')
+reshape(self, *shape, order='C', copy=None)
 ```
 
-Reshape the matrix dimensions.
+Reshape the row and column dimensions. The sample axis is unchanged.
+
+`shape` is `(rows, cols)`, or `(rows, cols, n_samples)` with the current number
+of samples. Cells are placed in `order` (`"C"`, row-major, by default, or
+`"F"`). Do not use `order="A"`: when the samples are laid out in Fortran order,
+cell names and units no longer match their values.
+
+With `copy=True` the samples are copied. With `copy=None` (default) or
+`copy=False` the result shares sample memory with the source when NumPy can
+return a view, so writing to one changes the other. A reshape that has to
+reorder the data (for example `order="F"` on C-ordered samples) is copied even
+with `copy=False`. The sample axis, cell metadata and `attrs` of the result are
+independent of the source.
+
+Row and column keys and metadata are kept only when `(rows, cols)` is unchanged.
+Otherwise keys `row0`, `row1`, … and `col0`, `col1`, … are generated. `name`
+and `epoch` are kept.
 
 ### `rms`
 
 ```python
-rms(self, axis=None, keepdims=False, ignore_nan=True)
+rms(self, axis='time', keepdims=False, ignore_nan=False)
 ```
 
-_No documentation available._
+Root mean square of the sample values, `sqrt(mean(x**2))`. For complex data no
+magnitude is taken and the result is complex; use `matrix.abs().rms()` for the
+RMS of the magnitude.
+
+`axis` is `"time"` (default, the sample axis), `"channel"` (axis 0: reduces over
+the rows only, giving shape `(cols, n_samples)`), an integer, a tuple of
+integers, or `None` (all elements). `keepdims=True` keeps the reduced axes with
+length 1. NaNs propagate
+unless `ignore_nan=True`.
+
+Returns a NumPy array (a NumPy scalar for `axis=None` without `keepdims`):
+`float64` for integer input, `float32` for `float32` input. It carries no unit,
+keys or time axis.
 
 ### `rolling_max`
 
@@ -947,20 +990,12 @@ See gwexpy.timeseries.preprocess.standardize_matrix.
 ### `std`
 
 ```python
-std(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=True)
+std(self, axis='time', dtype=None, out=None, ddof=0, keepdims=False, where=True, ignore_nan=False)
 ```
 
-a.std(axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True)
-
-Returns the standard deviation of the array elements along given axis.
-
-Refer to `numpy.std` for full documentation.
-
-See Also
---------
-numpy.std : equivalent function
-
-*(Inherited from `ndarray`)*
+Standard deviation of the sample values. `axis` takes the same values as for
+`max`. NaNs propagate unless `ignore_nan=True`. Returns a NumPy array or scalar
+with no unit, keys or time axis.
 
 ### `step`
 
@@ -1174,20 +1209,13 @@ Get the matrix values at a specific x-axis location.
 ### `var`
 
 ```python
-var(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=True)
+var(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=False)
 ```
 
-a.var(axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True)
-
-Returns the variance of the array elements, along given axis.
-
-Refer to `numpy.var` for full documentation.
-
-See Also
---------
-numpy.var : equivalent function
-
-*(Inherited from `ndarray`)*
+Variance of the sample values. Unlike `max`, `axis` defaults to `None` and axis
+names such as `"time"` or `"channel"` raise `TypeError`: use an integer, a tuple
+of integers, or `None` (all elements). NaNs propagate unless `ignore_nan=True`.
+Returns a NumPy array or scalar with no unit, keys or time axis.
 
 ### `whiten`
 
