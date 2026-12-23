@@ -1,11 +1,13 @@
 """Field HDF5 writes into an already open ``h5py.File`` / ``h5py.Group``.
 
-A write that cannot succeed because a required name is taken must leave the
-target exactly as it was.
+A group holds one Field or one ``FieldDict``. A write that is rejected because
+the group already holds one, or because a required name is taken, must leave
+the target exactly as it was.
 """
 
 from __future__ import annotations
 
+import io
 from collections.abc import Callable
 from typing import Any
 
@@ -17,6 +19,7 @@ from astropy import units as u
 from gwexpy.fields import FieldDict, ScalarField, TensorField, VectorField
 
 _SHAPE = (4, 2, 2, 2)
+_KINDS = ["scalar", "vector", "tensor", "dict"]
 
 
 def _scalar(value: float, unit: u.UnitBase, name: str) -> ScalarField:
@@ -77,17 +80,8 @@ def _target(handle: h5py.File, target_kind: str) -> h5py.Group:
 
 @pytest.mark.parametrize("target_kind", ["file", "group"])
 @pytest.mark.parametrize("write_kwargs", [{}, {"overwrite": False}])
-@pytest.mark.parametrize(
-    ("first_kind", "second_kind"),
-    [
-        ("scalar", "scalar"),
-        ("vector", "vector"),
-        ("tensor", "tensor"),
-        ("dict", "dict"),
-        ("vector", "tensor"),
-        ("tensor", "vector"),
-    ],
-)
+@pytest.mark.parametrize("second_kind", _KINDS)
+@pytest.mark.parametrize("first_kind", _KINDS)
 def test_rejected_second_write_leaves_open_target_unchanged(
     tmp_path, first_kind, second_kind, write_kwargs, target_kind
 ):
@@ -206,32 +200,68 @@ def test_unused_provenance_arrays_name_does_not_block_a_write(tmp_path):
         np.testing.assert_array_equal(handle["provenance_arrays"][()], [7])
 
 
-@pytest.mark.parametrize(
-    ("first_kind", "second_kind", "created"),
-    [
-        ("scalar", "vector", "components"),
-        ("scalar", "tensor", "components"),
-        ("scalar", "dict", "fields"),
-        ("vector", "scalar", "data"),
-        ("vector", "dict", "fields"),
-        ("tensor", "scalar", "data"),
-        ("tensor", "dict", "fields"),
-        ("dict", "scalar", "data"),
-        ("dict", "vector", "components"),
-        ("dict", "tensor", "components"),
-    ],
-)
-def test_kinds_using_different_names_are_still_accepted(
-    tmp_path, first_kind, second_kind, created
-):
-    """Pin only that these writes are not rejected.
+@pytest.mark.parametrize("second_kind", _KINDS)
+@pytest.mark.parametrize("first_kind", _KINDS)
+def test_second_write_to_a_file_like_object_is_rejected(first_kind, second_kind):
+    buffer = io.BytesIO()
+    _field(first_kind, 1.0, u.Pa, "pressure").write(buffer, format="hdf5")
+    with h5py.File(buffer, "r") as handle:
+        before = _snapshot(handle)
 
-    The two layouts share one set of group attributes, so this says nothing
-    about whether the earlier field still reads back correctly.
-    """
-    with h5py.File(tmp_path / "mixed.h5", "w") as handle:
+    with pytest.raises(ValueError, match="already contains .*FieldDict"):
+        _field(second_kind, 2.0, u.K, "temperature").write(buffer, format="hdf5")
+
+    with h5py.File(buffer, "r") as handle:
+        assert _snapshot(handle) == before
+
+
+@pytest.mark.parametrize("second_kind", _KINDS)
+@pytest.mark.parametrize("first_kind", ["scalar", "dict"])
+def test_unversioned_field_layout_is_not_mixed(tmp_path, first_kind, second_kind):
+    """Fields stored before the schema attributes existed are protected too."""
+    with h5py.File(tmp_path / "legacy.h5", "w") as handle:
         _field(first_kind, 1.0, u.Pa, "pressure").write(handle, format="hdf5")
+        for name in list(handle.attrs):
+            del handle.attrs[name]
+        before = _snapshot(handle)
 
-        _field(second_kind, 2.0, u.K, "temperature").write(handle, format="hdf5")
+        with pytest.raises(ValueError, match="already contains .*FieldDict"):
+            _field(second_kind, 2.0, u.K, "temperature").write(handle, format="hdf5")
 
-        assert created in handle
+        assert _snapshot(handle) == before
+
+
+@pytest.mark.parametrize("kind", _KINDS)
+def test_child_group_of_a_field_group_is_a_separate_target(tmp_path, kind):
+    with h5py.File(tmp_path / "nested.h5", "w") as handle:
+        _field("scalar", 1.0, u.Pa, "pressure").write(handle, format="hdf5")
+        child = handle.create_group("station")
+
+        _field(kind, 2.0, u.K, "pressure").write(child, format="hdf5")
+
+        assert _read_component("scalar", handle).unit == u.Pa
+        assert _read_component(kind, child).unit == u.K
+
+
+def test_retry_after_unsupported_provenance_still_succeeds(tmp_path):
+    """A write that stored no data yet does not make the group occupied."""
+    field = _scalar(1.0, u.Pa, "pressure")
+    field._gwex_handle = object()
+    with h5py.File(tmp_path / "retry.h5", "w") as handle:
+        with pytest.raises(TypeError):
+            field.write(handle, format="hdf5")
+
+        field.write(handle, format="hdf5", skip_unsupported_provenance=True)
+
+        assert ScalarField.read(handle, format="hdf5").unit == u.Pa
+
+
+@pytest.mark.parametrize("name", ["data", "fields"])
+@pytest.mark.parametrize("kind", ["vector", "tensor"])
+def test_unrelated_broken_link_does_not_block_a_write(tmp_path, kind, name):
+    with h5py.File(tmp_path / "broken.h5", "w") as handle:
+        handle[name] = h5py.SoftLink("/nowhere")
+
+        _field(kind, 1.0, u.Pa, "pressure").write(handle, format="hdf5")
+
+        assert "components" in handle
