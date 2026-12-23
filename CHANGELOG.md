@@ -9,8 +9,13 @@
   dataset behind.
 - `FrequencySeries.to_hdf5_dataset` now writes series longer than 8182 bins
   instead of raising `OSError: object header message is too large` (these
-  datasets need HDF5 1.8 or later). A write that fails no longer leaves a
-  partial dataset behind, and with `overwrite=True` the existing entry is kept.
+  datasets need HDF5 1.8 or later).
+- A failed `FrequencySeries.to_hdf5_dataset` now removes the partial dataset.
+  With `overwrite=True`, the existing entry is kept when the error is found
+  before writing, such as an invalid compression option or an unsupported
+  attribute value. If the write itself fails, for example on an I/O error, the
+  existing entry is lost, as before; if the disk is full, HDF5 may also leave
+  a file that cannot be opened.
 
 ## [0.3.0b2] - 2026-12-13
 

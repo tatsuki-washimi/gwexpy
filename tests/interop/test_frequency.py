@@ -719,9 +719,9 @@ def test_hdf5_writes_through_external_link_parent(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "path", ["a", "group/a", "/group/a", "group/a/", b"group/a", "alias", "ext/a"]
+    "path", ["a", "group/a", "/group/a", b"group/a", "alias", "ext/a"]
 )
-def test_hdf5_failed_overwrite_restores_entry(tmp_path, path):
+def test_hdf5_rejected_overwrite_keeps_entry(tmp_path, path):
     h5py = pytest.importorskip("h5py")
     target = tmp_path / "target.h5"
     with h5py.File(target, "w") as h5f:
@@ -732,19 +732,17 @@ def test_hdf5_failed_overwrite_restores_entry(tmp_path, path):
         name=object(),
         frequencies=np.array([1.0]) * u.Hz,
     )
-    fp = tmp_path / "restore.h5"
+    fp = tmp_path / "keep.h5"
     with h5py.File(fp, "w") as h5f:
         h5f.create_dataset("real", data=[0.0])
         h5f["alias"] = h5py.SoftLink("/real")
         h5f["ext"] = h5py.ExternalLink(target.name, "/g")
         if path != "alias":
-            stored = "group/a" if path == "group/a/" else path
             _long_fs(100_000, regular=False).to_hdf5_dataset(
-                h5f, stored, compression="gzip"
+                h5f, path, compression="gzip"
             )
 
-        # A trailing slash makes the write fail before the bad name is reached.
-        with pytest.raises(ValueError if path == "group/a/" else TypeError):
+        with pytest.raises(TypeError):
             to_hdf5_frequencyseries(bad, h5f, path, overwrite=True)
 
         if path == "alias":
@@ -786,3 +784,145 @@ def test_hdf5_overwrite_long_axis(tmp_path, libver):
         assert list(h5f) == ["a"]
         result = FrequencySeries.from_hdf5_dataset(h5f, "a")
     np.testing.assert_array_equal(result.frequencies.value, new.frequencies.value)
+
+
+def _corrupt_vlen(h5py, parent, name):
+    # Reading this dataset fails: the stored chunk is not a gzip stream.
+    dset = parent.create_dataset(
+        name,
+        shape=(10,),
+        chunks=(10,),
+        dtype=h5py.string_dtype(),
+        compression="gzip",
+    )
+    dset.id.write_direct_chunk((0,), b"not-zlib-data" * 3, filter_mask=0)
+
+
+def _unknown_filter_vlen(h5py, parent, name):
+    dset = parent.create_dataset(
+        name,
+        shape=(10,),
+        chunks=(10,),
+        dtype=h5py.string_dtype(),
+        compression=32015,
+        allow_unknown_filter=True,
+    )
+    dset.id.write_direct_chunk((0,), b"x" * 40, filter_mask=0)
+
+
+@pytest.mark.parametrize("in_group", [False, True], ids=["dataset", "group"])
+@pytest.mark.parametrize("make", [_corrupt_vlen, _unknown_filter_vlen])
+def test_hdf5_overwrite_does_not_read_the_old_entry(tmp_path, make, in_group):
+    h5py = pytest.importorskip("h5py")
+    fp = tmp_path / "unreadable.h5"
+    with h5py.File(fp, "w") as h5f:
+        if in_group:
+            make(h5py, h5f.create_group("a"), "v")
+        else:
+            make(h5py, h5f, "a")
+    with h5py.File(fp, "r+") as h5f:
+        FrequencySeries([1.0, 2.0], df=1).to_hdf5_dataset(h5f, "a", overwrite=True)
+
+    with h5py.File(fp, "r") as h5f:
+        np.testing.assert_array_equal(h5f["a"][()], [1.0, 2.0])
+
+
+def test_hdf5_rejected_overwrite_keeps_the_same_object(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    bad = SimpleNamespace(
+        value=np.array([2.0]),
+        unit=u.m,
+        name=object(),
+        frequencies=np.array([1.0]) * u.Hz,
+    )
+    with h5py.File(tmp_path / "same.h5", "w") as h5f:
+        h5f["a"] = [1.0]
+        h5f["hard"] = h5f["a"]
+        refs = h5f.create_dataset("refs", (1,), dtype=h5py.ref_dtype)
+        refs[0] = h5f["a"].ref
+
+        with pytest.raises(TypeError):
+            to_hdf5_frequencyseries(bad, h5f, "a", overwrite=True)
+
+        assert h5f["a"] == h5f["hard"]
+        assert h5f[refs[0]] == h5f["a"]
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"compression": "zzz"},
+        {"compression": "gzip", "compression_opts": 99},
+        {"compression": 32015},
+        {"compression_opts": 3},
+    ],
+)
+@pytest.mark.parametrize("n", [5, 20_000])
+def test_hdf5_overwrite_with_bad_compression_keeps_entry(tmp_path, n, options):
+    h5py = pytest.importorskip("h5py")
+    with h5py.File(tmp_path / "compression.h5", "w") as h5f:
+        h5f["a"] = [1.0]
+
+        with pytest.raises((TypeError, ValueError)):
+            _long_fs(n, regular=False).to_hdf5_dataset(
+                h5f, "a", overwrite=True, **options
+            )
+
+        np.testing.assert_array_equal(h5f["a"][()], [1.0])
+
+
+@pytest.mark.parametrize(
+    ("libver", "n"),
+    [(None, 5), (None, 4096), (None, 8182), ("latest", 5), ("latest", 20_000)],
+)
+def test_hdf5_overwrite_bytes_match_delete_then_create(tmp_path, libver, n):
+    h5py = pytest.importorskip("h5py")
+    kwargs = {} if libver is None else {"libver": libver}
+    fs = _long_fs(n, regular=False)
+    paths = [tmp_path / "actual.h5", tmp_path / "expected.h5"]
+    for fp in paths:
+        with h5py.File(fp, "w", **kwargs) as h5f:
+            h5f["a"] = np.arange(100.0)
+
+    with h5py.File(paths[0], "r+", **kwargs) as h5f:
+        fs.to_hdf5_dataset(h5f, "a", overwrite=True)
+    with h5py.File(paths[1], "r+", **kwargs) as h5f:
+        del h5f["a"]
+        dset = h5f.create_dataset("a", data=fs.value)
+        dset.attrs["unit"] = "m"
+        dset.attrs["name"] = "n"
+        dset.attrs["channel"] = "K1:TEST"
+        dset.attrs["epoch"] = 1234567890.5
+        dset.attrs["f0"] = fs.frequencies.value[0]
+        dset.attrs["frequencies"] = fs.frequencies.value.tolist()
+        dset.attrs["frequency_unit"] = "Hz"
+
+    assert paths[0].read_bytes() == paths[1].read_bytes()
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+@pytest.mark.parametrize("n", [5, 100_000])
+def test_hdf5_write_error_removes_partial_dataset(tmp_path, monkeypatch, n, overwrite):
+    h5py = pytest.importorskip("h5py")
+    fp = tmp_path / "io_error.h5"
+    create_dataset = h5py.Group.create_dataset
+    writes = []
+
+    def failing_create_dataset(group, name, *args, **kwargs):
+        dset = create_dataset(group, name, *args, **kwargs)
+        if group.file.filename != str(fp):
+            return dset
+        writes.append(name)
+        raise OSError("simulated write failure")
+
+    with h5py.File(fp, "w") as h5f:
+        if overwrite:
+            h5f["a"] = [1.0]
+        h5f["keep"] = [2.0]
+        monkeypatch.setattr(h5py.Group, "create_dataset", failing_create_dataset)
+
+        with pytest.raises(OSError, match="^simulated write failure$"):
+            _long_fs(n, regular=False).to_hdf5_dataset(h5f, "a", overwrite=overwrite)
+
+        assert writes == ["a"]
+        assert list(h5f) == ["keep"]
