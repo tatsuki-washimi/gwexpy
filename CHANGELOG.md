@@ -17,7 +17,7 @@
   worker process dies, a warning now names the channels left out of the result.
 - `Bruco.compute` now also warns, once per batch, when the coherence of single
   channels cannot be calculated (for example, data shorter than `fftlength`).
-- One such warning names at most 10 channels. The DEBUG log of the
+- The channel list in one such warning stops at 10 names. The DEBUG log of the
   `gwexpy.analysis.bruco` logger lists every channel left out, with its reason.
 
 ## [0.3.0b2] - 2026-12-13
