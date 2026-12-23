@@ -18,8 +18,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-msgid "``StateVector.to_dqflags()`` returns a ``DataQualityDict`` keyed by bit name, not a list. Each ``DataQualityFlag`` in it holds runs of true samples as half-open GPS segments ``[start, end)`` in ``active``, and the full span of the vector in ``known``. Bits named ``None`` are skipped."
-msgstr "``StateVector.to_dqflags()`` はリストではなく、ビット名をキーとする ``DataQualityDict`` を返します。各 ``DataQualityFlag`` の ``active`` は、真の標本が続く区間を半開区間の GPS セグメント ``[start, end)`` で持ち、``known`` は StateVector の全期間です。名前が ``None`` のビットは含まれません。"
+msgid "``StateVector.to_dqflags()`` returns a ``DataQualityDict`` keyed by bit name, not a list. Each ``DataQualityFlag`` in it holds runs of true samples as half-open GPS segments ``[start, end)`` in ``active``, and the full span of the vector in ``known``. With the default ``bits``, bits named ``None`` are skipped."
+msgstr "``StateVector.to_dqflags()`` はリストではなく、ビット名をキーとする ``DataQualityDict`` を返します。各 ``DataQualityFlag`` の ``active`` は、真の標本が続く区間を半開区間の GPS セグメント ``[start, end)`` で持ち、``known`` は StateVector の全期間です。``bits`` が既定の場合、名前が ``None`` のビットは含まれません。"
 
 msgid "Related notebooks"
 msgstr "関連ノートブック"

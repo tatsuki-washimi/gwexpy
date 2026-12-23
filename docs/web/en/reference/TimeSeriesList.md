@@ -521,7 +521,34 @@ entries.
 
 The entries are aligned as by `to_matrix()` first: only the common time range is
 used, sampled at the coarsest sample interval, without interpolation, so a
-missing sample gives NaN. Integer and float input is computed as float64.
+grid time with no matching sample gives NaN. Integer and float input is
+computed as float64.
+
+**Known limitation:** samples that exist can also become NaN. Grid times are
+matched to sample times in floating point (within 1 ns), so this can happen even
+for identical time axes when the sample interval is not exact in binary (10,
+100 or 1000 Hz, for example) and `t0` is a GPS time; the statistics are then
+NaN. Compute each entry on its own instead:
+
+```python
+means = [ts.value.mean() for ts in tsl]
+```
+
+If you need the common time range and the entries share one sample interval and
+grid, select it by sample index (`crop` can be off by one sample at GPS times):
+
+```python
+start = max(ts.t0.value for ts in tsl)
+end = min(ts.span[1] for ts in tsl)
+means = []
+for ts in tsl:
+    i = round((start - ts.t0.value) / ts.dt.value)
+    n = round((end - start) / ts.dt.value)
+    means.append(ts.value[i : i + n].mean())
+```
+
+Do not use `ignore_nan=True` to work around this: it silently drops those
+samples and returns wrong values.
 
 ### `min`
 
@@ -776,6 +803,9 @@ Returns a new TimeSeriesList.
 ```python
 to_matrix(self, *, align='intersection', **kwargs)
 ```
+
+Samples that exist can become NaN here when grid times do not match in
+floating point; see the known limitation under [`mean`](#mean).
 
 Convert list to TimeSeriesMatrix with alignment.
 

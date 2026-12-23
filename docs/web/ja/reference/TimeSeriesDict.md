@@ -104,7 +104,7 @@ psd(self, *args, **kwargs)
 ### `crop`
 
 ```python
-crop(self, start=None, end=None, copy=False) -> 'TimeSeriesDict'
+crop(self, start=None, end=None, *, copy=False) -> 'TimeSeriesDict'
 ```
 
 辞書内の各 TimeSeries をクロップします。gwexpy.time.to_gps がサポートするあらゆる時刻形式を受け付けます。
@@ -176,6 +176,30 @@ python-control、MNE、pandas、polars から TimeSeriesDict を作成します�
 だけで、最も粗いサンプル間隔で補間せずに取り出すため、該当するサンプルがない点は
 NaN になります。整数と浮動小数点の入力は float64 で計算します。
 
+**既知の制限:** 実際にあるサンプルも NaN になることがあります。格子の時刻とサンプルの
+時刻は浮動小数点のまま照合する（許容差 1 ns）ため、サンプル間隔が2進数で正確に表せず
+（10、100、1000 Hz など）`t0` が GPS 時刻の場合は、時間軸が同一でも起こり、統計値は
+NaN になります。代わりに要素ごとに計算してください。
+
+```python
+means = {key: ts.value.mean() for key, ts in tsd.items()}
+```
+
+全要素に共通する時刻範囲が必要で、要素のサンプル間隔と格子がそろっている場合は、
+サンプルの添字で切り出してください（GPS 時刻では `crop` が 1 サンプルずれることがあります）。
+
+```python
+start = max(ts.t0.value for ts in tsd.values())
+end = min(ts.span[1] for ts in tsd.values())
+means = {}
+for key, ts in tsd.items():
+    i = round((start - ts.t0.value) / ts.dt.value)
+    n = round((end - start) / ts.dt.value)
+    means[key] = ts.value[i : i + n].mean()
+```
+
+`ignore_nan=True` は回避策になりません。NaN になったサンプルを黙って捨て、誤った値を返します。
+
 ### `phase`
 
 ```python
@@ -207,7 +231,8 @@ FFT グリッドではなく任意周波数点で STLT を評価できます。
 
 ### `to_matrix`
 
-TimeSeriesMatrix に変換します。
+TimeSeriesMatrix に変換します。時刻の浮動小数点の照合で、実際にあるサンプルも NaN になる
+ことがあります（上の `mean` の既知の制限を参照）。
 
 ### `to_pandas` / `to_polars` / `to_mne`
 

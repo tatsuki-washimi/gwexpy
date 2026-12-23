@@ -204,10 +204,34 @@ pickle 可搬性メモ: gwexpy の `TimeSeriesList` は unpickle 時に **GWpy �
 ### `mean` / `std` / `rms` / `min` / `max`
 
 各要素の統計値を計算し、形状 `(n, 1)` の ndarray を返します。行はリストの順です。
-結果は単位を持ちません。`std` の既定は `ddof=0` です。計算の前に `to_matrix()` と同じ
+結果は単位を持たないため、単位は各要素から取得してください。`std` の既定は `ddof=0` です。計算の前に `to_matrix()` と同じ
 時刻合わせを行います。使うのは全要素に共通する時刻範囲だけで、最も粗いサンプル間隔で
 補間せずに取り出すため、該当するサンプルがない点は NaN になります。整数と浮動小数点の
 入力は float64 で計算します。
+
+**既知の制限:** 実際にあるサンプルも NaN になることがあります。格子の時刻とサンプルの
+時刻は浮動小数点のまま照合する（許容差 1 ns）ため、サンプル間隔が2進数で正確に表せず
+（10、100、1000 Hz など）`t0` が GPS 時刻の場合は、時間軸が同一でも起こり、統計値は
+NaN になります。代わりに要素ごとに計算してください。
+
+```python
+means = [ts.value.mean() for ts in tsl]
+```
+
+全要素に共通する時刻範囲が必要で、要素のサンプル間隔と格子がそろっている場合は、
+サンプルの添字で切り出してください（GPS 時刻では `crop` が 1 サンプルずれることがあります）。
+
+```python
+start = max(ts.t0.value for ts in tsl)
+end = min(ts.span[1] for ts in tsl)
+means = []
+for ts in tsl:
+    i = round((start - ts.t0.value) / ts.dt.value)
+    n = round((end - start) / ts.dt.value)
+    means.append(ts.value[i : i + n].mean())
+```
+
+`ignore_nan=True` は回避策になりません。NaN になったサンプルを黙って捨て、誤った値を返します。
 
 ### `q_transform`
 

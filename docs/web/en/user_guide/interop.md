@@ -267,7 +267,8 @@ below do not derive that spacing from the first interval of a non-uniform axis:
   `Histogram.to_th1d()` and `Histogram.from_root()` require PyROOT (uproot is
   not sufficient). Uncertainties travel as per-bin errors and are restored as
   `sumw2` from `GetBinError`, so variances may differ by floating-point
-  rounding and off-diagonal covariance is not kept.
+  rounding and off-diagonal covariance is not kept. A `Histogram` without
+  uncertainties also comes back with `sumw2`, taken from ROOT's default errors.
 
 (interop-en-priorities)=
 ## What to Prioritize First
