@@ -209,6 +209,10 @@ mask = ts.times > threshold
 offset = ts.times - threshold
 ```
 
+### Astropy `Time`
+
+A scalar `Time` returns a `LIGOTimeGPS` rounded to microseconds, as in GWpy. A `Time` array returns a `float64` array (spacing about 0.24 µs at present-day GPS values). Neither keeps nanoseconds. If you need them, pass `datetime64[ns]` values (UTC).
+
 ### Working with pandas (Vectorized)
 
 - Purpose: convert multiple timestamps in one call
