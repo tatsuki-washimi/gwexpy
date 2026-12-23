@@ -42,7 +42,7 @@ conda update -c conda-forge --all
 **解決策:**
 リポジトリに含まれる自動ビルドスクリプトを実行してください。
 ```bash
-python scripts/install_minepy.py
+python scripts/dev_tools/install_minepy.py
 ```
 
 最小構成から段階的に機能を足していて発生した場合は、[インストールガイド](installation.md#3-オプション依存関係-extras-の詳細) の extras も見直してください。
