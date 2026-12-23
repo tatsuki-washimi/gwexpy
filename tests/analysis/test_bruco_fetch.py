@@ -6,9 +6,12 @@ nothing here contacts a data server.
 
 from __future__ import annotations
 
+import doctest
 import importlib.util
 import logging
 import sys
+from concurrent.futures import Future
+from concurrent.futures.process import BrokenProcessPool
 
 import numpy as np
 import pytest
@@ -177,3 +180,127 @@ def test_worker_count_is_forwarded_as_parallel(
     assert fake.batch_calls == [
         (["X1:AUX-A", "X1:AUX-B"], {"allow_tape": True, "parallel": forwarded})
     ]
+
+
+def _with_note(error: Exception, note: str) -> Exception:
+    error.add_note(note)
+    return error
+
+
+def test_fetch_log_names_the_source_and_nested_reasons(install, caplog):
+    inner = ExceptionGroup(
+        "inner",
+        [_with_note(ConnectionError("host down"), "Error from host-a")],
+    )
+    group = GetExceptionGroup(
+        "failed to get data from any source",
+        [
+            _with_note(OSError("no frames"), "Error getting data from nds2 [1/2]"),
+            _with_note(inner, "Error getting data from gwosc [2/2]"),
+        ],
+    )
+    install(FakeSources(errors={"X1:AUX-B": group}, batch_error=_group("batch")))
+
+    with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
+        _compute()
+
+    assert "OSError: no frames (Error getting data from nds2 [1/2])" in caplog.text
+    assert (
+        "ConnectionError: host down (Error getting data from gwosc [2/2]; "
+        "Error from host-a)" in caplog.text
+    )
+
+
+def test_fetch_log_is_bounded(install, caplog):
+    sources = [
+        _with_note(OSError("x" * 5000), f"Error getting data from s{i}")
+        for i in range(30)
+    ]
+    group = GetExceptionGroup("failed to get data from any source", sources)
+    install(FakeSources(errors={"X1:AUX-B": group}, batch_error=_group("batch")))
+
+    with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
+        _compute()
+
+    message = next(
+        r.getMessage() for r in caplog.records if "X1:AUX-B:" in r.getMessage()
+    )
+    assert len(message) < 3000
+    assert "Error getting data from s0" in message
+    assert "20 more" in message
+
+
+class _FailingExecutor:
+    """A process pool whose chunks holding ``X1:AUX-B`` fail."""
+
+    error: Exception
+
+    def __init__(self, **kwargs):
+        pass
+
+    def submit(self, func, target, chunk, *args):
+        future: Future = Future()
+        if any(aux.name == "X1:AUX-B" for aux in chunk):
+            future.set_exception(self.error)
+        else:
+            future.set_result(func(target, chunk, *args))
+        return future
+
+    def shutdown(self, wait=True):
+        pass
+
+
+@pytest.mark.parametrize(
+    "error",
+    [ValueError("bad chunk"), BrokenProcessPool("worker exited")],
+    ids=["ValueError", "BrokenProcessPool"],
+)
+def test_failed_parallel_chunk_is_logged_with_its_channels(
+    install, monkeypatch, caplog, error
+):
+    install(FakeSources())
+    monkeypatch.setattr(_FailingExecutor, "error", error, raising=False)
+    monkeypatch.setattr(bruco_module, "ProcessPoolExecutor", _FailingExecutor)
+
+    with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
+        result = _compute(parallel=2)
+
+    assert _channels(result) == {"X1:AUX-A"}
+    [record] = [r for r in caplog.records if r.levelno == logging.WARNING]
+    message = record.getMessage()
+    assert "X1:AUX-B" in message
+    assert "X1:AUX-A" not in message
+    assert f"{type(error).__name__}: {error}" in message
+
+
+def test_class_example_analyzes_pre_fetched_data_without_fetching(install):
+    fake = install(FakeSources())
+    rng = np.random.default_rng(1)
+    signal = rng.normal(size=16 * 64)
+
+    def series(name, data):
+        return TimeSeries(data, t0=0, sample_rate=64, name=name)
+
+    globs = {
+        "target_ts": series("H1:CAL-DELTAL_EXTERNAL_DQ", signal),
+        "aux_dict": TimeSeriesDict(
+            {
+                name: series(name, data)
+                for name, data in (
+                    ("H1:ASC-X_TR_A_NSUM_OUT_DQ", signal),
+                    ("H1:PEM-CS_ACC_BSC1_ITMY_X_DQ", rng.normal(size=signal.size)),
+                )
+            }
+        ),
+    }
+    example = doctest.DocTestParser().get_doctest(
+        Bruco.__doc__, globs, "Bruco", None, 0
+    )
+    runner = doctest.DocTestRunner()
+    report: list[str] = []
+
+    runner.run(example, out=report.append)
+
+    assert runner.failures == 0, "".join(report)
+    assert fake.series_calls == []
+    assert fake.batch_calls == []

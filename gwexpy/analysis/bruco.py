@@ -76,18 +76,45 @@ _FETCH_ERRORS: tuple[type[Exception], ...] = (
     RuntimeError,
     ValueError,
 )
+# Bounds for failure reasons written to the log.
+_LOG_TEXT_MAX = 200
+_LOG_REASONS_MAX = 10
 
 BrucoMetadataValue: TypeAlias = Union[str, int, float, bool]
 BrucoMetadata: TypeAlias = Mapping[str, BrucoMetadataValue]
+
+
+def _shorten(text: str) -> str:
+    if len(text) <= _LOG_TEXT_MAX:
+        return text
+    return text[: _LOG_TEXT_MAX - 3] + "..."
+
+
+def _fetch_reasons(error: BaseException, notes: tuple[str, ...] = ()) -> Iterable[str]:
+    """Yield one reason per exception in a (possibly nested) group.
+
+    GWpy records the name of the data source in ``__notes__``.
+    """
+    notes = (*notes, *getattr(error, "__notes__", ()))
+    if isinstance(error, BaseExceptionGroup):
+        for sub_error in error.exceptions:
+            yield from _fetch_reasons(sub_error, notes)
+        return
+    reason = _shorten(f"{type(error).__name__}: {error}")
+    if notes:
+        reason += f" ({_shorten('; '.join(notes))})"
+    yield reason
 
 
 def _describe_fetch_error(error: Exception) -> str:
     """Return a log message that keeps the per-source reasons of a failure."""
     if not isinstance(error, _GET_ERRORS):
         return str(error)
-    sources = getattr(error, "exceptions", ())
-    reasons = "; ".join(f"{type(exc).__name__}: {exc}" for exc in sources)
-    return f"{error} [{reasons}]"
+    reasons = list(_fetch_reasons(error))
+    omitted = len(reasons) - _LOG_REASONS_MAX
+    if omitted > 0:
+        reasons = [*reasons[:_LOG_REASONS_MAX], f"and {omitted} more"]
+    return f"{error} [{'; '.join(reasons)}]"
 
 
 def _metadata_dict(metadata: BrucoMetadata | None) -> dict[str, BrucoMetadataValue]:
@@ -1114,6 +1141,10 @@ class Bruco:
     Run the coherence scan with pre-fetched data when acquisition is handled
     elsewhere:
 
+    Channels in ``aux_channels`` are fetched with ``get()`` even when
+    ``aux_data`` is given, so leave it empty to analyze only ``aux_data``:
+
+    >>> bruco = Bruco("H1:CAL-DELTAL_EXTERNAL_DQ", aux_channels=[])
     >>> result = bruco.compute(
     ...     fftlength=4.0,
     ...     overlap=2.0,
@@ -1121,7 +1152,7 @@ class Bruco:
     ...     target_data=target_ts,
     ...     aux_data=aux_dict,
     ... )
-    >>> result.top_channels(3)[0]["channel"]
+    >>> result.topk(3)[0]
     'H1:ASC-X_TR_A_NSUM_OUT_DQ'
 
     """
@@ -1200,7 +1231,8 @@ class Bruco:
             can be inferred.
         aux_data : TimeSeriesDict or Iterable[TimeSeries], optional
             Pre-loaded auxiliary channels data. Can be a dictionary or a
-            generator yielding TimeSeries.
+            generator yielding TimeSeries. The scanner's ``aux_channels`` are
+            still fetched and analyzed in addition to these.
         preprocess_batch : callable, optional
             Optional callback to preprocess each batch of TimeSeriesDict.
 
@@ -1214,6 +1246,10 @@ class Bruco:
         ValueError
             If `start`/`duration` are missing and cannot be inferred, or if
             `fftlength` exceeds `duration`.
+        gwpy.io.registry.GetExceptionGroup
+            If the target has to be fetched and every data source fails.
+            An ``OSError``, ``RuntimeError`` or ``ValueError`` raised while
+            fetching the target or computing its spectrum also propagates.
 
         """
         with _ComputePoolState(parallel) as pool_state:
@@ -1602,7 +1638,7 @@ class Bruco:
         chunk_size = max(1, int(np.ceil(len(aux_list) / parallel)))
         results: list[tuple[str, np.ndarray] | None] = []
         executor = pool_state.get_executor()
-        futures = [
+        futures = {
             executor.submit(
                 self._calculate_batch_coherence_fast,
                 target_ts,
@@ -1610,16 +1646,23 @@ class Bruco:
                 fftlength,
                 overlap,
                 target_frequencies,
-            )
+            ): chunk
             for chunk in self._chunk_aux_list(aux_list, chunk_size)
-        ]
+        }
         for future in as_completed(futures):
             try:
                 results.extend(future.result())
             except (RuntimeError, ValueError, TypeError) as exc:
                 if isinstance(exc, BrokenProcessPool):
                     pool_state.reset_broken_executor()
-                logger.debug(f"Batch coherence failed: {exc}")
+                names = ", ".join(
+                    str(getattr(aux, "name", None)) for aux in futures[future]
+                )
+                logger.warning(
+                    "Coherence calculation failed; these channels are left out "
+                    f"of the result: {names}. "
+                    f"Reason: {_shorten(f'{type(exc).__name__}: {exc}')}"
+                )
 
         return results
 
