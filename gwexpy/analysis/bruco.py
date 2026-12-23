@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from astropy import units as u
+from gwpy.io.registry import GetExceptionGroup
 from gwpy.timeseries import TimeSeries, TimeSeriesDict
 
 
@@ -62,9 +63,19 @@ _BRUCO_BLOCK_SIZE_DEFAULT = 256
 _BRUCO_BLOCK_BYTES_DEFAULT = 64 * 1024 * 1024
 _BRUCO_BLOCK_SIZE_MIN = 16
 _BRUCO_BLOCK_SIZE_MAX = 1024
+# GWpy's ``get()`` raises GetExceptionGroup when every data source fails.
+_FETCH_ERRORS = (GetExceptionGroup, OSError, RuntimeError, ValueError)
 
 BrucoMetadataValue: TypeAlias = Union[str, int, float, bool]
 BrucoMetadata: TypeAlias = Mapping[str, BrucoMetadataValue]
+
+
+def _describe_fetch_error(error: Exception) -> str:
+    """Return a log message that keeps the per-source reasons of a failure."""
+    if not isinstance(error, GetExceptionGroup):
+        return str(error)
+    reasons = "; ".join(f"{type(exc).__name__}: {exc}" for exc in error.exceptions)
+    return f"{error} [{reasons}]"
 
 
 def _metadata_dict(metadata: BrucoMetadata | None) -> dict[str, BrucoMetadataValue]:
@@ -1267,9 +1278,10 @@ class Bruco:
                             f"Calculated df {df} does not match spectrum df {actual_df}"
                         )
 
-            except (OSError, RuntimeError, ValueError) as e:
+            except _FETCH_ERRORS as e:
                 logger.error(
-                    f"Failed to fetch or process target channel {self.target}: {e}"
+                    f"Failed to fetch or process target channel {self.target}: "
+                    f"{_describe_fetch_error(e)}"
                 )
                 raise
 
@@ -1449,9 +1461,10 @@ class Bruco:
                         batch_dict = TimeSeriesDict.get(
                             batch_channels, start, end, allow_tape=True, nproc=parallel
                         )
-                    except (OSError, RuntimeError, ValueError) as e:
+                    except _FETCH_ERRORS as e:
                         logger.warning(
-                            f"Batch fetch failed: {e}. Falling back to individual fetch."
+                            f"Batch fetch failed: {_describe_fetch_error(e)}. "
+                            "Falling back to individual fetch."
                         )
                         batch_dict = TimeSeriesDict()
                         for ch in batch_channels:
@@ -1460,9 +1473,10 @@ class Bruco:
                                 batch_dict[ch] = TimeSeries.get(
                                     ch, start, end, allow_tape=True
                                 )
-                            except (OSError, RuntimeError, ValueError) as ch_err:
+                            except _FETCH_ERRORS as ch_err:
                                 logger.warning(
-                                    f"Failed to fetch individual channel {ch}: {ch_err}"
+                                    f"Failed to fetch individual channel {ch}: "
+                                    f"{_describe_fetch_error(ch_err)}"
                                 )
 
                         if not batch_dict:

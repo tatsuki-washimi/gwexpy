@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- `Bruco.compute` no longer stops when GWpy cannot fetch an auxiliary channel
+  from any data source. It falls back to fetching the channels one by one, logs
+  a warning with the reason for each one that fails, and analyzes the rest. If
+  the target channel cannot be fetched, the error is still raised and the log
+  now names the target.
+
 ## [0.3.0b2] - 2026-12-13
 
 > Beta preview for evaluation. The stable v0.3.0 scope is still open.
