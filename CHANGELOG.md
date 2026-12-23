@@ -18,6 +18,11 @@
   a file that cannot be opened.
 - `SpectrogramMatrix` built with a unit string (e.g. `unit="V"`) no longer
   raises `TypeError` in `min`, `max`, `mean`, `std`, `var` and `median`.
+- `.T`, slicing and `TimeSeriesMatrix.crop` now work on an unpickled series
+  matrix instead of raising `AttributeError`. `meta.row_keys` and
+  `meta.col_keys` are restored from the matrix's row and column labels, also for
+  pickles written by earlier releases. The pickle format is unchanged, so keys
+  set on `meta` that differ from those labels are not preserved.
 
 ## [0.3.0b2] - 2026-12-13
 
