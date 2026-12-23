@@ -697,40 +697,6 @@ class MetaDataMatrix(np.ndarray):
             list(col_keys) if col_keys is not None else [f"col{j}" for j in range(M)]
         )
 
-    def _default_keys(self) -> dict[str, list[str]]:
-        """Return the keys a 2-D matrix gets when none are given."""
-        if self.ndim != 2:
-            return {}
-        nrow, ncol = self.shape
-        return {
-            "row_keys": [f"row{i}" for i in range(nrow)],
-            "col_keys": [f"col{j}" for j in range(ncol)],
-        }
-
-    def __reduce__(self):
-        """Add the row and column keys to the ``ndarray`` pickle state."""
-        reconstruct, args, state = cast(tuple[Any, Any, Any], super().__reduce__())
-        keys = {
-            name: self.__dict__[name]
-            for name in ("row_keys", "col_keys")
-            if name in self.__dict__
-        }
-        # Default keys are left out, which keeps such a pickle readable by
-        # releases that do not expect them.
-        if keys != self._default_keys():
-            state = (*state, keys)
-        return reconstruct, args, state
-
-    def __setstate__(self, state):
-        """Restore the array and its row and column keys."""
-        keys = None
-        if isinstance(state[-1], dict):
-            keys, state = state[-1], state[:-1]
-        super().__setstate__(state)
-        # No keys in the state: they were the defaults, or the pickle was
-        # written before keys were stored.
-        self.__dict__.update(self._default_keys() if keys is None else keys)
-
     def fill(self, value):
         """Fill the matrix with a single MetaData value.
 

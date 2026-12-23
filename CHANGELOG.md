@@ -4,10 +4,11 @@
 
 ### Fixed
 
-- `MetaDataMatrix` now keeps its row and column keys when pickled, so `.T`,
-  slicing and `reshape` work on an unpickled series matrix instead of raising
-  `AttributeError`. Older pickles load with the default keys. A pickle holding
-  non-default keys cannot be read by earlier releases.
+- `.T`, slicing and `TimeSeriesMatrix.crop` now work on an unpickled series
+  matrix instead of raising `AttributeError`. `meta.row_keys` and
+  `meta.col_keys` are restored from the matrix's row and column labels, also for
+  pickles written by earlier releases. The pickle format is unchanged, so keys
+  set on `meta` that differ from those labels are not preserved.
 
 ## [0.3.0b2] - 2026-12-13
 
