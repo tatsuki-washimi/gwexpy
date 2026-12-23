@@ -274,13 +274,8 @@ msgstr "1. 適応的ホワイトニング"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:57
 #: 54d2593ec334439f99a65720be1392ff
-msgid ""
-"**Goal:** Avoid signal loss caused by a fixed `eps`. **Input:** A `TimeSeries` "
-"containing very small amplitudes. **Output:** A whitened series with automatic "
-"scaling."
-msgstr ""
-"**目的:** 固定 `eps` による信号消失を避ける。 **入力:** 極小信号を含む `TimeSeries`。 **出力:** "
-"自動スケーリングされたホワイトニング結果。"
+msgid "**Goal:** Avoid signal loss caused by a fixed `eps`. **Input:** A `TimeSeriesMatrix` containing very small amplitudes. **Output:** A whitened matrix with automatic scaling."
+msgstr "**目的:** 固定 `eps` による信号消失を避ける。 **入力:** 極小信号を含む `TimeSeriesMatrix`。 **出力:** 自動スケーリングされたホワイトニング済み行列。"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:61
 #: a8229fa21d15458a95b01945a5c11e30
@@ -301,15 +296,60 @@ msgstr "✅ 良い例: GWexpy の `eps=\"auto\"`"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:70
 #: e63f439a874141d59492aac6ccec59a8
-msgid ""
-"`gwexpy` dynamically scales `eps` relative to the data range and uses a `SAFE_FLOOR` "
-"(1e-50) for singularities. The adaptive `eps` is available on the channel-whitening "
-"entry points: `TimeSeriesMatrix.whiten_channels()`, the functional `whiten_matrix()`,"
-" and `gwexpy.signal.preprocessing.whiten()`."
-msgstr ""
-"`gwexpy` は `eps` をデータのレンジに応じて動的にスケーリングし、特異点には `SAFE_FLOOR`（1e-50）を使用します。適応的な `eps` "
-"は、チャンネル白色化のエントリポイントである `TimeSeriesMatrix.whiten_channels()`、関数版の "
-"`whiten_matrix()`、および `gwexpy.signal.preprocessing.whiten()` で利用できます。"
+msgid "`gwexpy` dynamically scales `eps` relative to the input variance and uses a `SAFE_FLOOR` (1e-50) for singularities. The adaptive `eps` is available on the channel-whitening entry points: `TimeSeriesMatrix.whiten_channels()`, the functional `whiten_matrix()`, and `gwexpy.signal.preprocessing.whiten()`."
+msgstr "`gwexpy` は `eps` を入力の分散に合わせて動的にスケーリングし、特異点には `SAFE_FLOOR`（1e-50）を使用します。適応的な `eps` は、チャンネル白色化のエントリポイントである `TimeSeriesMatrix.whiten_channels()`、関数版の `whiten_matrix()`、および `gwexpy.signal.preprocessing.whiten()` で利用できます。"
+
+#: ../../explanation/numerical_stability.md
+msgid "`TimeSeries.whiten()` has no `eps`"
+msgstr "`TimeSeries.whiten()` に `eps` はありません"
+
+#: ../../explanation/numerical_stability.md
+msgid "`TimeSeries.whiten()` is the ASD-based filter inherited from GWpy. It is a different method from the channel-whitening APIs above and has no `eps` parameter. Extra keyword arguments are only passed to the ASD estimation."
+msgstr "`TimeSeries.whiten()` は GWpy から継承した ASD ベースのフィルタです。上記のチャンネル間ホワイトニング API とは別のメソッドで、`eps` 引数はありません。追加のキーワード引数は ASD の推定にだけ渡されます。"
+
+#: ../../explanation/numerical_stability.md
+msgid "Call"
+msgstr "呼び出し方"
+
+#: ../../explanation/numerical_stability.md
+msgid "ASD used"
+msgstr "使われる ASD"
+
+#: ../../explanation/numerical_stability.md
+msgid "Effect of `eps=\"auto\"`"
+msgstr "`eps=\"auto\"` を渡した場合"
+
+#: ../../explanation/numerical_stability.md
+msgid "Without `asd`"
+msgstr "`asd` を渡さない"
+
+#: ../../explanation/numerical_stability.md
+msgid "Estimated from the data using `fftlength`, `overlap`, `method`, and `window`"
+msgstr "`fftlength`、`overlap`、`method`、`window` に従ってデータから推定"
+
+#: ../../explanation/numerical_stability.md
+msgid "Raises `TypeError`"
+msgstr "`TypeError`"
+
+#: ../../explanation/numerical_stability.md
+msgid "With `asd=...`"
+msgstr "`asd=...` を渡す"
+
+#: ../../explanation/numerical_stability.md
+msgid "The supplied ASD; `fftlength`, `overlap`, and `method` have no effect"
+msgstr "渡した ASD。`fftlength`、`overlap`、`method` は効果なし"
+
+#: ../../explanation/numerical_stability.md
+msgid "No effect (silently ignored)"
+msgstr "効果なし（警告なく無視）"
+
+#: ../../explanation/numerical_stability.md
+msgid "Neither call guards against a zero ASD. A zero bin in a supplied ASD, or all-zero input when the ASD is estimated, gives non-finite output with a `RuntimeWarning` (bins below `highpass` may leave the output finite). Check the result with `np.isfinite()`."
+msgstr "どちらの場合も、ASD のゼロ値に対する保護はありません。渡した ASD にゼロのビンがある場合や、全区間ゼロのデータから ASD を推定する場合は、`RuntimeWarning` とともに非有限値が出力されます（`highpass` より下のビンがゼロの場合は、出力が有限になることがあります）。結果は `np.isfinite()` で確認してください。"
+
+#: ../../explanation/numerical_stability.md
+msgid "`eps=\"auto\"` is a single value for all channels, set from the variance of the whole matrix. When channel amplitudes differ by orders of magnitude, the small channels are not whitened. Standardize each channel first:"
+msgstr "`eps=\"auto\"` は行列全体の分散から決まる 1 つの値で、全チャンネルに共通です。振幅が桁違いのチャンネルを混ぜると、小さいほうのチャンネルは白色化されません。先にチャンネルごとに標準化してください。"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:80
 #: e14f9b36ed2d4446b0af10e7407bea57
@@ -318,13 +358,8 @@ msgstr "2. 安全な対数スケーリング (Safe Log)"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:82
 #: 6e2bbd4f6c3a42ad98b8dc2b3fa378cb
-msgid ""
-"**Goal:** Prevent `-inf` values and broken plots when zeros are present. **Input:** "
-"ASD/PSD-like data with zeros or very quiet regions. **Output:** A stable "
-"visualization with a dynamic floor."
-msgstr ""
-"**目的:** ゼロが存在する場合の `-inf` 値と描画破綻を防ぐ。 **入力:** ゼロや静穏区間を含む ASD/PSD 系データ。 **出力:** "
-"動的フロア付きの安定した可視化。"
+msgid "**Goal:** Prevent `-inf` values and broken plots when zeros are present. **Input:** ASD/PSD-like data with zeros or very quiet regions. **Output:** An array of decibel values with a dynamic floor. `plot()` does not apply this conversion automatically."
+msgstr "**目的:** ゼロが存在する場合の `-inf` 値と描画破綻を防ぐ。 **入力:** ゼロや静穏区間を含む ASD/PSD 系データ。 **出力:** 動的フロアを適用したデシベル値の配列。`plot()` はこの変換を自動では適用しません。"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:86
 #: 79479b5bd4094402855b15131843fccc
@@ -343,12 +378,14 @@ msgstr "❌ 悪い例: 手動変換による数値エラー"
 msgid "✅ Good Example: Explicit safe-log conversion"
 msgstr "✅ 良い例：明示的な安全対数変換"
 
+#: ../../explanation/numerical_stability.md
+msgid "Values are floored at `max(SAFE_FLOOR, maximum * 10**(-dynamic_range_db / 10))`, where `SAFE_FLOOR` is 1e-50. Divide data near that value, such as a strain PSD, by a reference first."
+msgstr "値の下限は `max(SAFE_FLOOR, 最大値 * 10**(-dynamic_range_db / 10))` で、`SAFE_FLOOR` は 1e-50 です。strain の PSD のように値がこれに近いデータは、先に基準値で割ってください。"
+
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:94
 #: 2845f793adbd4e0a98f6c6e624096f89
-msgid ""
-"`safe_log_scale()` calculates a floor from the finite data maximum and the requested "
-"dynamic range, then returns decibels."
-msgstr "`safe_log_scale()` は、有限なデータ最大値と指定したダイナミックレンジから下限を計算し、デシベル値を返します。"
+msgid "`safe_log_scale()` returns `10 * log10`, so pass a power quantity such as a PSD. An ASD has to be squared first."
+msgstr "`safe_log_scale()` は `10 * log10` を返すため、PSD などのパワー量を渡します。ASD は先に 2 乗してください。"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:105
 #: 7fe7d916fab846c8877a0efbc3953c06

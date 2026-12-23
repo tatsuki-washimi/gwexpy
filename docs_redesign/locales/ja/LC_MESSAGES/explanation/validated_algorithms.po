@@ -426,10 +426,9 @@ msgstr "[フィッティング API](../reference/api/fitting) / [gwexpy.fitting]
 msgid "**Adaptive whitening**"
 msgstr "**適応ホワイトニング**"
 
-#: ../../explanation/validated_algorithms.md:16
-#: 784a42a64d3e48f180a3ab204212480d
-msgid "`whiten()` / `WhiteningModel`"
-msgstr "`whiten()` / `WhiteningModel`"
+#: ../../explanation/validated_algorithms.md
+msgid "`TimeSeriesMatrix.whiten_channels()`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`"
+msgstr "`TimeSeriesMatrix.whiten_channels()`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()`、`WhiteningModel`"
 
 #: ../../explanation/validated_algorithms.md:16
 #: ../../explanation/validated_algorithms.md:235
@@ -798,18 +797,18 @@ msgstr "**対象**: `TimeSeriesMatrix.whiten_channels(eps=\"auto\")`、`whiten_m
 
 #: ../../explanation/validated_algorithms.md:223
 #: 6dc9f2efde31468fa6e6c48ae93cfb0d
-msgid "Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow."
-msgstr "適応ホワイトニングでは、自動的に決まる安定化パラメータを用いて、非常に小さい PSD ビンや局所的な数値アンダーフローがあっても正規化が破綻しにくいようにしています。"
+msgid "Adaptive whitening chooses `eps` relative to the input variance so that PCA/ZCA channel whitening remains well behaved when the covariance has very small eigenvalues. `TimeSeries.whiten()` is a separate ASD-based method without `eps`."
+msgstr "適応ホワイトニングでは、入力の分散に合わせて `eps` を決め、共分散の固有値が非常に小さい場合でも PCA/ZCA のチャンネル間ホワイトニングが破綻しにくいようにしています。`TimeSeries.whiten()` は `eps` を持たない ASD ベースの別のメソッドです。"
 
 #: ../../explanation/validated_algorithms.md:226
 #: d0627263b4ba4e3e806cc49eaace968d
-msgid "The data are treated as locally quasi-stationary over the FFT segments used for whitening."
-msgstr "ホワイトニングに用いる FFT セグメントの範囲では、データが局所的に準定常とみなせること。"
+msgid "One covariance is estimated from the whole input, so the data are treated as stationary over that span."
+msgstr "共分散は入力全体から 1 つ推定するため、その区間でデータが定常とみなせること。"
 
 #: ../../explanation/validated_algorithms.md:227
 #: 8d95ef5845954c8bb49e4ee9b53da6f8
-msgid "The adaptive `eps` path is intended to stabilize small denominators, not to compensate for a badly chosen whitening window or clearly non-stationary bursts."
-msgstr "適応 `eps` は小さい分母を安定化するためのものであり、明らかに非定常なバーストや不適切な窓長設定まで補償するものではありません。"
+msgid "The adaptive `eps` is intended to stabilize small eigenvalues, not to compensate for clearly non-stationary bursts."
+msgstr "適応 `eps` は小さい固有値を安定化するためのものであり、明らかに非定常なバーストまで補償するものではありません。"
 
 #: ../../explanation/validated_algorithms.md:229
 #: 4baaf41aba714afd9508428359eeea3e

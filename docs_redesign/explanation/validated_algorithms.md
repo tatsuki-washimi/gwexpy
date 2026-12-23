@@ -66,7 +66,7 @@ Use the source keys below in the per-algorithm sections so the bibliography and 
 | **VIF correction** | `calculate_correlation_factor()` | [Spectral API](../reference/api/spectral) / [Spectral Estimation](../reference/api/spectral) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting) |
 | **Forecast timing** | `ArimaResult.forecast()` | [Time Series API](../reference/api/timeseries) / [TimeSeries](../reference/api/timeseries) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Advanced ARIMA](../how-to/fitting/advanced_arima) |
 | **MCMC / GLS likelihood** | `fit_series()` / `GeneralizedLeastSquares` | [Fitting API](../reference/api/fitting) / [gwexpy.fitting](../reference/api/fitting) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting) |
-| **Adaptive whitening** | `whiten()` / `WhiteningModel` | [Preprocessing API](../reference/api/preprocessing) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing) |
+| **Adaptive whitening** | `TimeSeriesMatrix.whiten_channels()`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel` | [Preprocessing API](../reference/api/preprocessing) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing) |
 
 ---
 
@@ -220,11 +220,11 @@ For complex-valued residuals, the MCMC likelihood path assumes a Hermitian quadr
 ### 6. Adaptive Whitening
 **Target**: `TimeSeriesMatrix.whiten_channels(eps="auto")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`
 
-Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow.
+Adaptive whitening chooses `eps` relative to the input variance so that PCA/ZCA channel whitening remains well behaved when the covariance has very small eigenvalues. `TimeSeries.whiten()` is a separate ASD-based method without `eps`.
 
 **Assumptions**:
-- The data are treated as locally quasi-stationary over the FFT segments used for whitening.
-- The adaptive `eps` path is intended to stabilize small denominators, not to compensate for a badly chosen whitening window or clearly non-stationary bursts.
+- One covariance is estimated from the whole input, so the data are treated as stationary over that span.
+- The adaptive `eps` is intended to stabilize small eigenvalues, not to compensate for clearly non-stationary bursts.
 
 **Source reference**: {ref}`S4 <validated-en-source-references>`
 
