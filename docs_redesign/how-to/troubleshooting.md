@@ -9,6 +9,7 @@ Use this page as a reverse lookup by symptom:
 - Install worked for the minimal example, but you now need NDS2 / FrameLIB / other binary dependencies: go back to the {ref}`Installation Guide <conda-environment-recommended-gw-analysis>`.
 - The first example from [Quickstart](../tutorials/quickstart.md) does not import or plot cleanly: check the matching issue below, then retry the quick example.
 - The environment feels mixed or broken after repeated `pip` and Conda changes: rebuild the dedicated Conda environment from the {ref}`Installation Guide <conda-environment-recommended-gw-analysis>`.
+- Plots with a GPS time axis are very slow in Jupyter or IPython: check issue 6 below.
 
 ## Installation Issues
 
@@ -68,6 +69,19 @@ conda install -c conda-forge pygmt
 ```
 
 If you started from the smallest example in [Quickstart](../tutorials/quickstart.md), note that `pygmt` is optional and is not part of the minimal install.
+
+### 6. Plots with a GPS time axis are very slow in Jupyter or IPython
+Such plots can be several to tens of times slower than with the redirection turned off (see below). The factor depends on the figure and on the disk that holds `/tmp`; the difference is much smaller when `/tmp` is in memory (tmpfs).
+The cause is that LALSuite redirects its standard output and error under IPython, so every LAL call syncs temporary files in `/tmp`.
+
+**Solution:**
+If LALSuite (`lal`) is installed, turn the redirection off at the top of your notebook or session:
+```python
+import lal
+lal.swig_redirect_standard_output_error(False)
+```
+
+With redirection off, the place where LAL error messages appear may change (Python exceptions are unaffected).
 
 ---
 
