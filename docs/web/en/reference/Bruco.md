@@ -287,7 +287,7 @@ block_size_resolved=414
 
 ### `BruCoResult`
 
-**`plot_coherence(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_coherence(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - Plots the coherence spectrum.
 - **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the channels with the highest maximum coherence.
 - `channels`: Specify particular channel names to plot.
@@ -296,7 +296,7 @@ block_size_resolved=414
 - `asd=False`: Display squared coherence ($C_{xy}^2$).
 - `coherence_threshold`: Displays a threshold line at the specified value (automatically converted to match the `asd` setting).
 
-**`plot_projection(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_projection(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - Plots the target ASD and noise projections.
 - **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the channels with the highest maximum coherence.
 - `channels`: Specify particular channel names to plot.

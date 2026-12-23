@@ -76,9 +76,11 @@ noise = gaussian(duration=1.0, sample_rate=1024, std=0.1)
 
 | 関数 | 説明 |
 |------|------|
-| `lorentzian_line(center, width, amplitude=1.0, frequencies=...)` | ローレンツ線形状 |
-| `gaussian_line(center, sigma, amplitude=1.0, frequencies=...)` | ガウス線形状 |
-| `voigt_line(center, sigma, gamma, amplitude=1.0, frequencies=...)` | フォークトプロファイル (ガウスとローレンツの畳み込み) |
+| `lorentzian_line(f0, amplitude, Q=None, gamma=None, frequencies=...)` | ローレンツ線形状 (ASD)。`Q` か `gamma` を指定します。`gamma` は半電力の半幅で、`f0 ± gamma` で `amplitude/√2` |
+| `gaussian_line(f0, amplitude, sigma, frequencies=...)` | ガウス線形状 |
+| `voigt_line(f0, amplitude, sigma, gamma, frequencies=...)` | フォークトプロファイル (ガウスとローレンツの畳み込み) |
+
+2 つの `gamma` は定義が違います。`voigt_line` の `gamma` は ASD のローレンツ成分の半値半幅で、`sigma` を 0 に近づけると `f0 ± gamma` で ASD は `amplitude/2` になります。`lorentzian_line` では同じ点で `amplitude/√2` です。
 
 ## gwexpy.noise.wave
 

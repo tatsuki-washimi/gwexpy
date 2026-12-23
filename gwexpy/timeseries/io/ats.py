@@ -230,8 +230,11 @@ def read_timeseries_ats(
     source : str, Path, binary file, or list of str/Path
         Path to the ATS file, a file on disk opened with ``open(path, "rb")``,
         or a list of paths (segments of the same channel are concatenated
-        along time). In-memory and decompressing streams (``BytesIO``,
-        ``gzip.open``) are not supported.
+        along time). In-memory streams (``BytesIO``) are not supported.
+        Compressed files are not decompressed: decompress them first. A
+        ``.gz``, ``.bz2`` or ``.xz`` path, or a ``gzip``, ``bz2`` or ``lzma``
+        file object, gives wrong samples with only a size-mismatch warning,
+        or an error.
     unit : str or Unit, optional
         Physical unit override (default: V).
     epoch : float or datetime, optional

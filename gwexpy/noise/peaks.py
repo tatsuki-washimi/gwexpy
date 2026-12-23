@@ -60,6 +60,7 @@ def lorentzian_line(
     gamma : float, optional
         Half-width at half power: the ASD is ``amplitude / sqrt(2)`` at
         ``f0 +/- gamma``, so this is the HWHM of the PSD, not of the ASD.
+        This definition differs from ``gamma`` in :func:`voigt_line`.
     frequencies : array-like, optional
         Target frequency array.
     **kwargs
@@ -141,6 +142,25 @@ def voigt_line(
     """Generate a Voigt peak (ASD) using Faddeeva function.
 
     Normalized to have peak value = 'amplitude'.
+
+    Parameters
+    ----------
+    f0 : float
+        Center frequency.
+    amplitude : float or Quantity
+        Peak ASD value.
+    sigma : float
+        Standard deviation of the Gaussian component.
+    gamma : float
+        Half-width at half maximum of the Lorentzian component of the ASD:
+        as ``sigma`` goes to 0, the ASD is ``amplitude / 2`` at
+        ``f0 +/- gamma``.  This definition differs from ``gamma`` in
+        :func:`lorentzian_line` (half-width at half power).
+    frequencies : array-like, optional
+        Target frequency array.
+    **kwargs
+        Additional metadata passed to :class:`FrequencySeries`.
+
     """
     f_vals = _get_freqs(frequencies, kwargs)
 

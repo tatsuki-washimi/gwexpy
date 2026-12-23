@@ -77,9 +77,11 @@ Functions for generating Amplitude Spectral Density. All functions return `Frequ
 
 | Function | Description |
 |----------|-------------|
-| `lorentzian_line(center, width, amplitude=1.0, frequencies=...)` | Lorentzian line shape |
-| `gaussian_line(center, sigma, amplitude=1.0, frequencies=...)` | Gaussian line shape |
-| `voigt_line(center, sigma, gamma, amplitude=1.0, frequencies=...)` | Voigt profile (convolution of Gaussian and Lorentzian) |
+| `lorentzian_line(f0, amplitude, Q=None, gamma=None, frequencies=...)` | Lorentzian line shape (ASD). Give `Q` or `gamma`. `gamma` is the half-width at half power: `amplitude/√2` at `f0 ± gamma` |
+| `gaussian_line(f0, amplitude, sigma, frequencies=...)` | Gaussian line shape |
+| `voigt_line(f0, amplitude, sigma, gamma, frequencies=...)` | Voigt profile (convolution of Gaussian and Lorentzian) |
+
+The two `gamma` definitions differ. In `voigt_line`, `gamma` is the half-width at half maximum of the Lorentzian component of the ASD: as `sigma` goes to 0, the ASD is `amplitude/2` at `f0 ± gamma`. In `lorentzian_line`, the ASD there is `amplitude/√2`.
 
 ## gwexpy.noise.wave
 

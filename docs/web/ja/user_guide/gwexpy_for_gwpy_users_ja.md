@@ -109,7 +109,7 @@ csm.plot().show()
 GWpy ベースのコードでは、NumPy 配列へ取り出してから SciPy / Statsmodels を直接呼ぶ流れが自然です。  
 GWexpy では、その一部がデータオブジェクトのメソッドとしてまとまっています。
 
-### GWpy style
+### GWpy + SciPy style
 
 ```python
 import numpy as np
@@ -126,7 +126,7 @@ peaks, props = find_peaks(np.asarray(spec.value), height=0.2)
 from gwexpy.frequencyseries import FrequencySeries
 
 spec = FrequencySeries(...)
-peaks, props = spec.find_peaks(threshold=0.2)
+peaks, props = spec.find_peaks(height=0.2)
 ```
 
 同じ方向の差分として、`gwexpy` では次のような API も追加されています。

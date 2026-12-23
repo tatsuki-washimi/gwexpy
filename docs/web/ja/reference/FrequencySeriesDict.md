@@ -99,6 +99,24 @@ angle(self, *args, **kwargs) -> "'FrequencySeriesDict'"
 
 phase() のエイリアス。新しい FrequencySeriesDict を返します。
 
+### `append`
+
+```python
+append(self, *args, **kwargs) -> "'FrequencySeriesDict'"
+```
+
+1 つの `FrequencySeries` をすべての要素に**その場で**追加し、`self` を返します。`prepend` と同じく、`other` はマッピングではなく単一の系列で、キーは増えません。
+
+`inplace=False` を指定しても新しいコレクションは作られません。`self` は変更されずに返り、追加した結果は捨てられます。元を変えずに残すには、`prepend` の節のように先に `copy()` を呼んでください。
+
+### `copy`
+
+```python
+copy(self) -> "'FrequencySeriesBaseDict[_FS]'"
+```
+
+すべての系列をデータごとコピーした、同じクラスの新しいマッピングを返します。コピーを編集しても元は変わりません。
+
 ### `crop`
 
 ```python
@@ -166,6 +184,21 @@ plot(self, label: 'str' = 'key', method: 'str' = 'plot', figsize: 'Optional[Any]
 ```
 
 データをプロットします。
+
+### `prepend`
+
+```python
+prepend(self, *args, **kwargs) -> "'FrequencySeriesDict'"
+```
+
+1 つの `FrequencySeries` をすべての要素の先頭に**その場で**追加し、`self` を返します。引数は各系列の `prepend` に渡されるため、`other` はマッピングではなく単一の系列で、キーは増えません。
+
+`inplace=False` を指定しても新しいコレクションは作られません。`self` は変更されずに返り、追加した結果は捨てられます。元を変えずに残すには、先に `copy()` を呼んでください。
+
+```python
+joined = data.copy()
+joined.prepend(lower)  # data は変わりません
+```
 
 パラメータ
 ----------

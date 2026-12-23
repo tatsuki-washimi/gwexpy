@@ -287,7 +287,7 @@ block_size_resolved=414
 
 ### `BruCoResult`
 
-**`plot_coherence(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_coherence(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - コヒーレンススペクトルをプロットします。
 - **デフォルト動作**: `channels` も `ranks` も指定しない場合、コヒーレンスの最大値が高い上位チャンネルを自動選択して描画します。
 - `channels`: 特定のチャンネル名を指定して描画します。
@@ -296,7 +296,7 @@ block_size_resolved=414
 - `asd=False`: 二乗コヒーレンス ($C_{xy}^2$) を表示。
 - `coherence_threshold`: 指定した値に閾値ラインを表示します（`asd` 設定に合わせて自動変換されます）。
 
-**`plot_projection(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_projection(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - ターゲットASDとノイズプロジェクションをプロットします。
 - **デフォルト動作**: `channels` も `ranks` も指定しない場合、コヒーレンスの最大値が高い上位チャンネルを自動選択して描画します。
 - `channels`: 特定のチャンネル名を指定して描画します。

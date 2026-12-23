@@ -258,6 +258,8 @@ ats = TimeSeries.read("data.atss", format="ats.mth5")
 - **不正なWIN payloadはfail-closedで拒否します。**
   packet長、channel長、decode後のsample数を上限内で検証するため、truncatedまたはoverlongなpayloadによる過大readを避けます。
   累積deltaはint32境界でwrapせず、BCD年が `99` から `00` へ変わる場合だけcenturyを進めます。
+- **ATS (`format="ats"`) は圧縮ファイルを展開しません。**
+  `.gz`・`.bz2`・`.xz` の path や、`gzip`・`bz2`・`lzma` のファイルオブジェクトを渡すと、サイズ不一致の警告だけで誤ったサンプルを返すか、エラーになります。先に `.ats` ファイルへ展開してください。
 - **ATS.MTH5** は対応済みの限定 direct path です。
   `mth5.read_file(..., file_type="metronix")` を使い、1次元で空でない channel
   data、start/rate/component/unit metadata を要求します。raw value は rescale
