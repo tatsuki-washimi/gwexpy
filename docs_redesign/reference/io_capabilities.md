@@ -152,7 +152,7 @@ If you are unsure, start with **HDF5**. Use **GWF** when you need external stand
 |---|:---:|---|---|---|
 | **GWF** (`.gwf`) | ○ / ○ | `TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()` | Standard LIGO/KAGRA frame exchange | Standard format, via gwpy |
 | **HDF5** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`; other classes use `format="hdf5"` | Long-term storage with metadata | Native time-series HDF5 auto-identifies; prefer explicit format for other families |
-| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | `TimeSeriesDict` only. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
+| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | The supported route is `TimeSeriesDict`. `TimeSeries.read` and `TimeSeriesMatrix.read` also load these files, outside the supported contract. `channels=` takes a list, for example `channels=["K1:B"]`; without it `TimeSeries.read` returns the first channel by name. `TimeSeriesMatrix.read` loses units and, without warning, puts channels with different sample rates, start times or lengths on one grid at the lowest rate: faster channels are decimated (no anti-aliasing), the span is cut to the common overlap, and grid points with no matching sample become NaN. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT outputs | `products` is required; legacy alias: `dttxml` |
 | **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay plots (TIME / FFT / FFTTIME) | Requires `uproot` (`root` extra); never auto-identified |
 | **NDS2** | ○ / × | `TimeSeries.fetch()` | Detector data server access | Network path |
@@ -339,7 +339,7 @@ It tracks implementation status for contributors: formats that work but are not 
 
 | Format | Status | Notes |
 |---|---|---|
-| `hdf.ndscope` | Implemented, not yet prominent | `TimeSeriesDict`-only HDF5 schema. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
+| `hdf.ndscope` | Implemented, not yet prominent | HDF5 schema; the supported class is `TimeSeriesDict`. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | `ATS.MTH5` | Implemented with partial scope | Current public direct path backed by MTH5 |
 | `MTH5 standalone` | In progress | Dedicated `format="mth5"` is not exposed yet; not published as public direct I/O |
 

@@ -288,14 +288,14 @@ class SeriesMatrix(  # type: ignore[misc]
     ----------------
     ``time_reference`` is ``"absolute"`` when ``epoch`` is a known GPS time
     and ``"relative"`` when no absolute time is known.  Omitting ``epoch``
-    (or passing ``None`` or ``NaN``) makes the matrix relative; the public
-    ``epoch`` value is unchanged (``0.0`` when omitted, ``None`` when ``None``
-    was given), so ``epoch == 0.0`` alone does **not** mean GPS 0.  A finite
-    ``epoch``, including an explicit ``0.0``, is an absolute GPS time.
-    ``+Inf`` and ``-Inf`` raise `ValueError`.  Assigning ``NaN`` or ``±Inf``
-    to ``epoch`` later also raises `ValueError`; a finite assignment leaves
-    ``time_reference`` unchanged.  The state is carried by slicing, copies,
-    arithmetic, pickle and the conversion to and from element series.
+    makes the matrix absolute, or keeps the state of a matrix passed as data;
+    ``None`` or ``NaN`` makes it relative.  A finite ``epoch`` (including
+    ``0.0``) is absolute; ``+Inf`` and ``-Inf`` raise `ValueError`.  A
+    relative matrix may report ``epoch == 0.0``, so that value alone does
+    **not** mean GPS 0.  Assigning ``NaN`` or ``±Inf`` later raises
+    `ValueError`; a finite assignment keeps ``time_reference``.  Slicing,
+    copies, arithmetic, pickle, ``to_matrix()`` and selecting an element series
+    or spectrogram carry the state; a matrix built from series does not.
     ``epoch`` is the origin at construction time: slicing the sample axis
     moves the coordinate origin but not ``epoch``.
     """
@@ -458,7 +458,7 @@ class SeriesMatrix(  # type: ignore[misc]
             name = (
                 getattr(source_matrix, "name", "") if source_matrix is not None else ""
             )
-        # #725 (U-1): omitted/None/NaN epoch -> relative; finite (including
+        # #725, PR #928: omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  The public value is kept as
         # before (0.0 when omitted, None when None); NaN is never stored.
         epoch_value, time_reference = resolve_matrix_epoch(

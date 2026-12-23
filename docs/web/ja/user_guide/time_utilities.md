@@ -217,6 +217,11 @@ to_gps(t)
 # → 1126259462.391
 ```
 
+スカラー `Time` は GWpy と同じく、マイクロ秒に丸めた `LIGOTimeGPS` を返します。
+`Time` の配列は `float64` 配列を返します（現在の GPS 値では刻みが約 0.24 µs）。
+どちらもナノ秒は保たれません。ナノ秒が必要な場合は `datetime64[ns]`（UTC）で
+渡してください。
+
 ### pandas Series / DatetimeIndex（ベクトル対応）
 
 - 目的: 複数時刻をまとめて変換する
@@ -378,6 +383,10 @@ GWexpy のコンテナ（`TimeSeries`、`FrequencySeries`、`Spectrogram`、各 
 | 明示的な `None`、`NaN` | `"relative"` | 絶対 GPS 時刻が未定であることを明示。GWpy 互換のため公開 `t0` は有限値（例: `0 s`）を保ちます。 |
 | 有限値（`0.0` を含む） | `"absolute"` | 既知の GPS 時刻（`0.0` は GPS エポック `1980-01-06 00:00:00 UTC`）。 |
 | `+Inf` / `-Inf` | `ValueError` | 無限大の時刻原点は拒否されます。 |
+
+`ScalarField` は「省略」の行が当てはまりません。`epoch` を省略すると、`axis0` に GPS 時刻を渡していても `"relative"` です。
+
+状態を持つオブジェクトを、原点を指定せずに同じクラスへそのまま渡すと状態を引き継ぎます（`ScalarField` を除く）。系列から Matrix を直接作ると引き継がないので、`TimeSeriesDict` や `TimeSeriesList` の `to_matrix()` を使ってください。
 
 `relative` なオブジェクトでも GWpy 互換のため `t0` が `0.0 s` を返す場合があるため、相対原点 `0` と GPS エポック `0` を区別するときは `t0 == 0` ではなく `.time_reference` を参照してください。
 

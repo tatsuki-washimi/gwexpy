@@ -3,7 +3,7 @@
 Contract under test (a Spectrogram's ``t0``/``epoch``/``x0`` are one time
 origin; ``times`` is its time axis, ``frequencies`` its frequency axis):
 
-* ``t0``/``epoch``/``x0`` omitted, ``None`` or ``NaN`` -> ``"relative"``
+* ``t0``/``epoch``/``x0`` omitted -> ``"absolute"``; ``None``/``NaN`` -> ``"relative"``
 * finite value (including an explicit ``0.0``) or an explicit ``times`` axis
   -> ``"absolute"``
 * ``+Inf`` / ``-Inf`` -> ``ValueError``

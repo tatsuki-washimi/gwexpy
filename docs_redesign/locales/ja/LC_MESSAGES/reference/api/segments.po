@@ -32,3 +32,9 @@ msgstr ":doc:`SegmentTable の基本 <../../how-to/segments/intro_segment_table>
 
 msgid ":doc:`Event-synchronized analysis <../../how-to/case-studies/case_segment_analysis>`"
 msgstr ":doc:`イベントに同期した解析 <../../how-to/case-studies/case_segment_analysis>`"
+
+msgid "Reading selected flags from LIGO_LW XML"
+msgstr "LIGO_LW XML から一部のフラグを読む"
+
+msgid "To read only some flags, pass their names as the second positional argument: ``DataQualityDict.read(path, [\"H1:A:1\"], format=\"ligolw\")``. The ``names=`` keyword does not filter the result; every flag in the file is returned."
+msgstr "一部のフラグだけを読むには、名前を第2位置引数で渡します: ``DataQualityDict.read(path, [\"H1:A:1\"], format=\"ligolw\")``。キーワード ``names=`` は結果を絞り込まず、ファイル内のすべてのフラグが返ります。"
