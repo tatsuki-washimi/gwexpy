@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed
+
+- Writing a `ScalarField`, `VectorField`, `TensorField`, or `FieldDict` into an
+  open `h5py.File`, `h5py.Group`, or file-like object that already uses a name
+  the write needs now raises `ValueError` without changing its contents.
+  Previously the write rewrote attributes before failing, so an earlier field
+  could read back with the new unit and name, or its `FieldDict` keys could no
+  longer be read. Write to a different group, or collect the fields in one
+  `FieldDict`. Writes that succeeded before are unchanged.
+
 ## [0.3.0b2] - 2026-12-13
 
 > Beta preview for evaluation. The stable v0.3.0 scope is still open.
