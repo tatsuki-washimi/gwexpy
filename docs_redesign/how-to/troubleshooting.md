@@ -122,6 +122,8 @@ from gwexpy.timeseries import TimeSeries
 
 # take n samples starting at sample k (the first sample in the file is 0)
 full = TimeSeries.read("data.gwf", "K1:A")
+if not 0 <= k <= k + n <= len(full):
+    raise ValueError("the requested samples are not inside the file")
 part = full[k : k + n]
 ```
 
@@ -148,7 +150,7 @@ if len(part) != n:
 With HDF5 files, the same error can appear at sample rates such as 100 or 1000 Hz. The code above also works for them; change the file name.
 
 ### 8. `TimeSeriesMatrix.read` ignores `start` / `end` for HDF5 files
-For an HDF5 file, `TimeSeriesMatrix.read(..., start=..., end=...)` returns the whole matrix without an error or a warning, because the HDF5 matrix reader does not use these arguments.
+For an HDF5 file written by `TimeSeriesMatrix.write`, `TimeSeriesMatrix.read(..., start=..., end=...)` returns the whole matrix without an error or a warning, because the HDF5 matrix reader does not use these arguments.
 
 **Solution:**
 Read the whole matrix and take the values by sample index:

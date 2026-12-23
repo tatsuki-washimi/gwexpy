@@ -122,6 +122,8 @@ from gwexpy.timeseries import TimeSeries
 
 # k 番目の標本から n 個を取り出す（ファイル先頭の標本が 0 番）
 full = TimeSeries.read("data.gwf", "K1:A")
+if not 0 <= k <= k + n <= len(full):
+    raise ValueError("要求した標本がファイル内にありません")
 part = full[k : k + n]
 ```
 
@@ -148,7 +150,7 @@ if len(part) != n:
 HDF5 ファイルでも、100 Hz や 1000 Hz などのサンプルレートでは同じ例外が出ることがあります。上のコードはファイル名を変えれば HDF5 にも使えます。
 
 ### 8. `TimeSeriesMatrix.read` が HDF5 ファイルの `start` / `end` を無視する
-HDF5 ファイルでは、`TimeSeriesMatrix.read(..., start=..., end=...)` は例外も警告も出さずに行列全体を返します。HDF5 の行列読み込みは、これらの引数を使わないためです。
+`TimeSeriesMatrix.write` で書き出した HDF5 ファイルでは、`TimeSeriesMatrix.read(..., start=..., end=...)` は例外も警告も出さずに行列全体を返します。HDF5 の行列読み込みは、これらの引数を使わないためです。
 
 **解決策:**
 行列全体を読んでから、値を添字で取り出してください。
