@@ -1891,6 +1891,12 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         """Crop each TimeSeries in place and return ``self``.
 
         Accepts any time format supported by gwexpy.time.to_gps (str, datetime, pandas, obspy, etc).
+
+        Each entry is replaced by its cropped series; previously held series
+        objects are not modified. ``copy`` applies to sample buffers only:
+        with ``copy=False`` the new series share data with the originals.
+        Dictionary-level read provenance is kept, but per-entry read
+        provenance is not carried over to the cropped series.
         """
         for key, ts in self.items():
             self[key] = ts.crop(start=start, end=end, copy=copy)
@@ -2017,23 +2023,42 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a missing sample gives NaN.
+        Integer and float input is computed as float64.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
-        """Compute standard deviation. Vectorized via TimeSeriesMatrix."""
+        """Compute the standard deviation of each entry (``ddof=0`` by default).
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().std(**kwargs)
 
     def rms(self, **kwargs):
-        """Compute root-mean-square. Vectorized via TimeSeriesMatrix."""
+        """Compute the root-mean-square of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().rms(**kwargs)
 
     def min(self, **kwargs):
-        """Compute minimum. Vectorized via TimeSeriesMatrix."""
+        """Compute the minimum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().min(**kwargs)
 
     def max(self, **kwargs):
-        """Compute maximum. Vectorized via TimeSeriesMatrix."""
+        """Compute the maximum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().max(**kwargs)
 
     def correlation(self, other=None, **kwargs):
@@ -2766,23 +2791,42 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a missing sample gives NaN.
+        Integer and float input is computed as float64.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
-        """Compute standard deviation. Vectorized via TimeSeriesMatrix."""
+        """Compute the standard deviation of each entry (``ddof=0`` by default).
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().std(**kwargs)
 
     def rms(self, **kwargs):
-        """Compute root-mean-square. Vectorized via TimeSeriesMatrix."""
+        """Compute the root-mean-square of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().rms(**kwargs)
 
     def min(self, **kwargs):
-        """Compute minimum. Vectorized via TimeSeriesMatrix."""
+        """Compute the minimum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().min(**kwargs)
 
     def max(self, **kwargs):
-        """Compute maximum. Vectorized via TimeSeriesMatrix."""
+        """Compute the maximum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().max(**kwargs)
 
     def correlation(self, other=None, **kwargs):

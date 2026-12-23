@@ -264,6 +264,10 @@ below do not derive that spacing from the first interval of a non-uniform axis:
   edges can do that, `to_th1d()` and `to_th2d()` raise `ValueError`. Use
   `to_tgraph()`, which stores the points themselves, for such one-dimensional
   data. Variable-width `TH1` input maps to explicit bin-centre coordinates.
+  `Histogram.to_th1d()` and `Histogram.from_root()` require PyROOT (uproot is
+  not sufficient). Uncertainties travel as per-bin errors and are restored as
+  `sumw2` from `GetBinError`, so variances may differ by floating-point
+  rounding and off-diagonal covariance is not kept.
 
 (interop-en-priorities)=
 ## What to Prioritize First

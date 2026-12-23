@@ -201,6 +201,14 @@ tsl.write("out.h5", format="hdf5", layout="group")  # 旧形式（group-per-entr
 pickle 可搬性メモ: gwexpy の `TimeSeriesList` は unpickle 時に **GWpy の `TimeSeriesList`** を返します
 （読み込み側に gwexpy は不要です）。
 
+### `mean` / `std` / `rms` / `min` / `max`
+
+各要素の統計値を計算し、形状 `(n, 1)` の ndarray を返します。行はリストの順です。
+結果は単位を持ちません。`std` の既定は `ddof=0` です。計算の前に `to_matrix()` と同じ
+時刻合わせを行います。使うのは全要素に共通する時刻範囲だけで、最も粗いサンプル間隔で
+補間せずに取り出すため、該当するサンプルがない点は NaN になります。整数と浮動小数点の
+入力は float64 で計算します。
+
 ### `q_transform`
 
 各 TimeSeries の Q 変換を計算します。SpectrogramList を返します。

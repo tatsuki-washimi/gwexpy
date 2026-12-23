@@ -261,9 +261,12 @@ crop(self, start=None, end=None, copy=False) -> 'TimeSeriesDict'
 ```
 
 
-Crop each TimeSeries in the dict.
+Crop each TimeSeries in this dict **in place** and return `self`.
 Accepts any time format supported by gwexpy.time.to_gps (str, datetime, pandas, obspy, etc).
-Returns a new TimeSeriesDict.
+Each entry is replaced by its cropped series; series objects you held before are
+not modified. `copy` applies to sample buffers only: with `copy=False` the new
+series share data with the originals. Dictionary-level read provenance is kept,
+but per-entry read provenance is not carried over to the cropped series.
 
 
 ### `csd`
@@ -734,7 +737,8 @@ Returns a new TimeSeriesDict.
 max(self, *args, **kwargs)
 ```
 
-Compute maximum for each TimeSeries. Returns pandas.Series of scalars.
+Compute the maximum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mean`
 
@@ -742,7 +746,13 @@ Compute maximum for each TimeSeries. Returns pandas.Series of scalars.
 mean(self, *args, **kwargs)
 ```
 
-Compute mean for each TimeSeries. Returns pandas.Series of scalars.
+Compute the mean of each entry. Returns an ndarray of shape `(n, 1)` with one
+row per key in insertion order. The result has no units; take them from the
+entries.
+
+The entries are aligned as by `to_matrix()` first: only the common time range is
+used, sampled at the coarsest sample interval, without interpolation, so a
+missing sample gives NaN. Integer and float input is computed as float64.
 
 ### `min`
 
@@ -750,7 +760,8 @@ Compute mean for each TimeSeries. Returns pandas.Series of scalars.
 min(self, *args, **kwargs)
 ```
 
-Compute minimum for each TimeSeries. Returns pandas.Series of scalars.
+Compute the minimum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mix_down`
 
@@ -959,7 +970,8 @@ Otherwise performs signal processing resampling (gwpy's native behavior).
 rms(self, *args, **kwargs)
 ```
 
-Compute RMS for each TimeSeries. Returns pandas.Series of scalars.
+Compute the RMS of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `rolling_max`
 
@@ -1055,7 +1067,8 @@ Run state_segments on each item (returns Series of SegmentLists).
 std(self, *args, **kwargs)
 ```
 
-Compute standard deviation for each TimeSeries. Returns pandas.Series of scalars.
+Compute the standard deviation of each entry (`ddof=0` by default). The return
+layout and time alignment are the same as for [`mean`](#mean).
 
 ### `step`
 

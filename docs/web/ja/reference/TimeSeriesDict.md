@@ -108,6 +108,11 @@ crop(self, start=None, end=None, copy=False) -> 'TimeSeriesDict'
 ```
 
 辞書内の各 TimeSeries をクロップします。gwexpy.time.to_gps がサポートするあらゆる時刻形式を受け付けます。
+この辞書自体を **in-place** で更新して `self` を返します。各要素はクロップ後の系列に
+置き換わり、以前から保持していた系列オブジェクトは変更されません。`copy` はサンプル
+バッファだけに関する指定で、`copy=False` では新しい系列が元の系列とデータを共有します。
+辞書単位の読み込み来歴は残りますが、要素ごとの読み込み来歴はクロップ後の系列に
+引き継がれません。
 
 ### `csd` / `csd_matrix`
 
@@ -160,6 +165,16 @@ python-control、MNE、pandas、polars から TimeSeriesDict を作成します�
 ### `instantaneous_frequency` / `instantaneous_phase`
 
 各アイテムの瞬時周波数/位相を計算します。
+
+### `mean` / `std` / `rms` / `min` / `max`
+
+各要素の統計値を計算し、形状 `(n, 1)` の ndarray を返します。行はキーの挿入順です。
+結果は単位を持たないため、単位は各要素から取得してください。`std` の既定は
+`ddof=0` です。
+
+計算の前に `to_matrix()` と同じ時刻合わせを行います。使うのは全要素に共通する時刻範囲
+だけで、最も粗いサンプル間隔で補間せずに取り出すため、該当するサンプルがない点は
+NaN になります。整数と浮動小数点の入力は float64 で計算します。
 
 ### `phase`
 

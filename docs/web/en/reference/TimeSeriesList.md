@@ -506,7 +506,8 @@ Returns a new TimeSeriesList.
 max(self, *args, **kwargs)
 ```
 
-Compute maximum for each TimeSeries. Returns list of scalars.
+Compute the maximum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mean`
 
@@ -514,7 +515,13 @@ Compute maximum for each TimeSeries. Returns list of scalars.
 mean(self, *args, **kwargs)
 ```
 
-Compute mean for each TimeSeries. Returns list of scalars.
+Compute the mean of each entry. Returns an ndarray of shape `(n, 1)` with one
+row per entry in list order. The result has no units; take them from the
+entries.
+
+The entries are aligned as by `to_matrix()` first: only the common time range is
+used, sampled at the coarsest sample interval, without interpolation, so a
+missing sample gives NaN. Integer and float input is computed as float64.
 
 ### `min`
 
@@ -522,7 +529,8 @@ Compute mean for each TimeSeries. Returns list of scalars.
 min(self, *args, **kwargs)
 ```
 
-Compute minimum for each TimeSeries. Returns list of scalars.
+Compute the minimum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mix_down`
 
@@ -640,7 +648,8 @@ Returns a new TimeSeriesList.
 rms(self, *args, **kwargs)
 ```
 
-Compute RMS for each TimeSeries. Returns list of scalars.
+Compute the RMS of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `rolling_max`
 
@@ -734,7 +743,8 @@ Run state_segments on each element (returns list of SegmentLists).
 std(self, *args, **kwargs)
 ```
 
-Compute standard deviation for each TimeSeries. Returns list of scalars.
+Compute the standard deviation of each entry (`ddof=0` by default). The return
+layout and time alignment are the same as for [`mean`](#mean).
 
 ### `stlt`
 
