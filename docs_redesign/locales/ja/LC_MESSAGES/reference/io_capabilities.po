@@ -797,8 +797,8 @@ msgstr "ndscope 互換"
 
 #: ../../reference/io_capabilities.md:138
 #: d4d7a0a89d834a0fbe011054fdaa6afc
-msgid "The supported route is `TimeSeriesDict`. `TimeSeries.read` (one channel: the one named by `channels=`, otherwise the first) and `TimeSeriesMatrix.read` (units are lost) also load these files, outside the supported contract. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "公式対応は `TimeSeriesDict` です。`TimeSeries.read`（1チャネル。`channels=` で指定し、省略時は先頭）と `TimeSeriesMatrix.read`（単位は失われる）でも読めますが、公式対応の範囲外です。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "The supported route is `TimeSeriesDict`. `TimeSeries.read` and `TimeSeriesMatrix.read` also load these files, outside the supported contract. `channels=` takes a list, for example `channels=[\"K1:B\"]`; without it `TimeSeries.read` returns the first channel by name. `TimeSeriesMatrix.read` loses units and, without warning, puts channels with different sample rates, start times or lengths on one grid at the lowest rate: faster channels are decimated (no anti-aliasing), the span is cut to the common overlap, and grid points with no matching sample become NaN. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "公式対応は `TimeSeriesDict` です。`TimeSeries.read` と `TimeSeriesMatrix.read` でも読めますが、公式対応の範囲外です。`channels=` には `channels=[\"K1:B\"]` のようにリストを渡します。省略すると `TimeSeries.read` は名前順で先頭のチャネルを返します。`TimeSeriesMatrix.read` は単位を失い、サンプルレート・開始時刻・長さが違うチャネルを、警告なしに最も低いレートの1つの格子へそろえます。速いチャネルは間引かれ（アンチエイリアスなし）、範囲は共通部分に切り詰められ、対応する標本がない格子点は NaN になります。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:138
 #: ec7d50a0591e4f93921e7dfa5cd54dbc

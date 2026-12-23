@@ -499,7 +499,7 @@ class TimeSeriesResamplingMixin(TimeSeriesAttrs):
         tolerance : float
             Tolerance for matching times.
         max_gap : float or Quantity
-            Longest distance to the source sample; a float is in time-axis units.
+            Max distance to source sample (float: axis units); ignored if method=None.
         copy : bool
             Whether to copy data.
 

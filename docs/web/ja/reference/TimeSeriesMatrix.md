@@ -122,7 +122,11 @@ coh = mat.coherence(mat)
 | `to_hdf5()` / `to_zarr()` | HDF5/Zarr 形式で保存 |
 
 `hdf.ndscope` は行列の公式 direct I/O の対象外です。`TimeSeriesMatrix.read` でも
-読めますが、単位は失われます。単位を保つには `TimeSeriesDict.read` で読んでください。
+読めますが、単位は失われます。また、サンプルレート・開始時刻・長さが違うチャネルを、
+警告なしに最も低いレートの1つの格子へそろえます。速いチャネルは間引かれ
+（アンチエイリアスなし）、範囲は共通部分に切り詰められ、対応する標本がない格子点は
+NaN になります。`channels=` には `channels=["K1:B"]` のようにリストを渡します。
+単位と標本を保つには `TimeSeriesDict.read` で読んでください。
 
 ## データ操作
 
