@@ -672,6 +672,18 @@ msgstr "reader は必要な `root` extra の案内付きで `ImportError` を送
 msgid "<a id=\"io-formats-en-a\"></a>"
 msgstr "<a id=\"io-formats-en-a\"></a>"
 
+#: ../../reference/io_capabilities.md:140
+msgid "Saving Fields to HDF5"
+msgstr "Field を HDF5 に保存するときの注意"
+
+#: ../../reference/io_capabilities.md:142
+msgid "**Warning:** `.write(path, format=\"hdf5\")` on `ScalarField`, `VectorField`, `TensorField`, and `FieldDict` **replaces an existing file without asking**, and everything in it is lost. `append=True`, `mode=\"a\"`, `path=`, `compression=`, and other unrecognized keywords are silently ignored. Do not write to a file that holds other data. `overwrite=False` raises `FileExistsError` for an existing file instead."
+msgstr "**警告:** `ScalarField`、`VectorField`、`TensorField`、`FieldDict` の `.write(path, format=\"hdf5\")` は、**既存のファイルを確認なしに上書きし**、中身はすべて失われます。`append=True`、`mode=\"a\"`、`path=`、`compression=` などの認識されないキーワードは、黙って無視されます。別のデータがあるファイルには書き込まないでください。`overwrite=False` を指定すると、ファイルがある場合は `FileExistsError` になります。"
+
+#: ../../reference/io_capabilities.md:144
+msgid "To store several Fields in one file, put them in a `FieldDict` and write it once. `FieldDict.read()` requires the names of the Fields to load."
+msgstr "1 つのファイルに複数の Field を保存するには、`FieldDict` にまとめて一度で書き込みます。`FieldDict.read()` には、読み込む Field の名前を指定する必要があります。"
+
 #: ../../reference/io_capabilities.md:144
 #: e9210b5ab0a2450382432bc0401f0ea3
 msgid "A. GW Standards"

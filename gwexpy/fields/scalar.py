@@ -305,6 +305,18 @@ class ScalarField(FieldBase):
         **kwargs
             Format-specific writer options.
 
+        Notes
+        -----
+        With ``format="hdf5"`` (or ``"h5"``, ``"hdf.field"``), writing to a path
+        **replaces an existing file without asking**, and everything in it is
+        lost. ``append=True``, ``mode="a"``, ``path=``, ``compression=``, and
+        other unrecognized keywords are silently ignored. Do not write to a file
+        that holds other data. ``overwrite=False`` raises ``FileExistsError``
+        for an existing file instead.
+
+        To store several fields in one file, put them in a
+        :class:`~gwexpy.fields.FieldDict` and write it once.
+
         """
         from .io.core import write_scalarfield
 
