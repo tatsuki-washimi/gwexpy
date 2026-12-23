@@ -902,8 +902,8 @@ msgstr "[チュートリアル一覧](../tutorials/index.md) - 各手法の実�
 #~ msgstr "[ARIMA 応用](../tutorials/index.md)"
 
 #: ../../explanation/validated_algorithms.md:31
-msgid "**Nonlinear fits**: With `fit_series(cov=...)`, give a nonlinear model `p0` on the same scale as the data. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. For very small data such as strain, divide the data and `cov` by the data scale (and its square) before fitting: in checks with Gaussian and exponential models, the reported `errors` were wrong at factors of 1e-15 and smaller even with `p0`."
-msgstr "**非線形の当てはめ**：`fit_series(cov=...)` では、非線形モデルにデータと同じ大きさの `p0` を与えてください。与えないと、`minuit.valid` が `True` で警告もないまま、当てはめが誤ることがあります。strain のような非常に小さいデータは、当てはめる前にデータと `cov` をそれぞれデータの大きさとその 2 乗で割ってください。ガウス形と指数のモデルの確認では、`p0` を与えても、倍率 1e-15 以下で `errors` が誤りました。"
+msgid "**Nonlinear fits**: With `fit_series(cov=...)`, give a nonlinear model `p0` on the same scale as the data. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. For very small data such as strain, divide the data and `cov` by the data scale (and its square) before fitting. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, the reported `errors` with `p0` agreed with the unscaled fit within 0.3% down to 1e-11 and within 3% at 1e-12, but some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data."
+msgstr "**非線形の当てはめ**：`fit_series(cov=...)` では、非線形モデルにデータと同じ大きさの `p0` を与えてください。与えないと、`minuit.valid` が `True` で警告もないまま、当てはめが誤ることがあります。strain のような非常に小さいデータは、当てはめる前にデータと `cov` をそれぞれデータの大きさとその 2 乗で割ってください。ガウス形と指数のモデルで、大きさ 1 程度のデータに倍率を掛けた確認では、`p0` を与えた場合の `errors` は、倍率 1e-11 までは倍率を掛けない当てはめと 0.3% 以内、1e-12 では 3% 以内で一致しましたが、1e-13 で 70%、1e-14 で 10 倍を超えてずれる例がありました。ずれ始める倍率はモデルとデータで変わります。"
 
 #: ../../explanation/validated_algorithms.md:181
 msgid "Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data, so normalize the data before fitting."

@@ -28,7 +28,7 @@ The algorithms listed on this page are assessed against the evidence recorded in
 
 - **Tolerance**: Numerical tolerance is algorithm- and test-specific. The relevant test or audit entry states the comparison and acceptance condition where one is available.
 - **Invariance**: Scale-invariance checks apply only to algorithms whose evidence explicitly records such a check; they are not a package-wide guarantee.
-- **Nonlinear fits**: With `fit_series(cov=...)`, give a nonlinear model `p0` on the same scale as the data. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. For very small data such as strain, divide the data and `cov` by the data scale (and its square) before fitting: in checks with Gaussian and exponential models, the reported `errors` were wrong at factors of 1e-15 and smaller even with `p0`.
+- **Nonlinear fits**: With `fit_series(cov=...)`, give a nonlinear model `p0` on the same scale as the data. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. For very small data such as strain, divide the data and `cov` by the data scale (and its square) before fitting. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, the reported `errors` with `p0` agreed with the unscaled fit within 0.3% down to 1e-11 and within 3% at 1e-12, but some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data.
 
 (validated-en-objective-evidence)=
 ## Objective Evidence
