@@ -9,6 +9,7 @@ GWexpy の利用時に遭遇しやすい問題とその解決策をまとめま�
 - 最小構成は入ったが、あとから NDS2 / FrameLIB / そのほかバイナリ依存が必要になった: [インストールガイド](installation.md#コンダ環境-recommended--gw-analysis) の Conda 前提手順に戻る
 - [クイックスタート](quickstart.md) の最初の例が import や描画で失敗する: 下の該当項目を確認してから、もう一度最小例を実行する
 - `pip` と Conda を何度か混在させて環境が壊れた気がする: [インストールガイド](installation.md#コンダ環境-recommended--gw-analysis) の専用 Conda 環境を作り直す
+- Jupyter や IPython で GPS 時刻軸の図が非常に遅い: 下の項目 6 を確認する
 
 ## インストール関連
 
@@ -68,6 +69,19 @@ conda install -c conda-forge pygmt
 ```
 
 [クイックスタート](quickstart.md) の最小インストールには `pygmt` は含まれません。地図描画だけ追加で必要になった場合は、Conda 管理の環境で導入してください。
+
+### 6. Jupyter や IPython で GPS 時刻軸の図が非常に遅い
+`/tmp` が SSD 上にある場合、こうした図の描画が約 10〜50 倍遅くなることがあります。`/tmp` がメモリ上 (tmpfs) にある場合、差は小さくなります。
+原因は、IPython では LALSuite が標準出力と標準エラーを付け替えるため、LAL の呼び出しのたびに `/tmp` の一時ファイルが同期されることです。
+
+**解決策:**
+LALSuite (`lal`) がインストールされている場合は、Notebook やセッションの最初で付け替えを無効にしてください。
+```python
+import lal
+lal.swig_redirect_standard_output_error(False)
+```
+
+無効にすると、LAL のエラーメッセージの表示先が変わることがあります（Python の例外には影響しません）。
 
 ---
 
