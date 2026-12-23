@@ -125,7 +125,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where: Any = True,
         **kwargs: Any,
     ) -> Any:
-        """Compute mean along the specified axis."""
+        """Compute mean along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar, without unit,
+        keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanmean if ignore_nan else np.mean
@@ -149,7 +155,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where=True,
         **kwargs,
     ):
-        """Compute standard deviation along the specified axis."""
+        """Compute standard deviation along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar, without unit,
+        keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanstd if ignore_nan else np.std
@@ -176,14 +188,17 @@ class TimeSeriesMatrixAnalysisMixin:
         By default, NaNs propagate within each reduced slice. Set
         ``ignore_nan=True`` to omit NaNs. The reduction returns numerical RMS
         values as a NumPy array or scalar, without unit, keys or time axis.
+        For complex data no magnitude is taken: the result is
+        ``sqrt(mean(x**2))`` and complex.  Use ``matrix.abs().rms()`` for the
+        RMS of the magnitude.
 
         Parameters
         ----------
-        axis : str, int or None
-            'time' (default), 'channel' (axis 0, the rows), an integer, or
-            None for all elements.
+        axis : str, int, tuple of int or None
+            'time' (default), 'channel' (axis 0, the rows), an integer, a
+            tuple of integers, or None for all elements.
         keepdims : bool, optional
-            If True, keep the reduced axis with length 1.
+            If True, keep the reduced axes with length 1.
         ignore_nan : bool, optional
             If True, omit NaNs.  Default is False.
         **kwargs
@@ -216,9 +231,9 @@ class TimeSeriesMatrixAnalysisMixin:
         """Compute minimum along the specified axis.
 
         ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
-        or None for all elements.  NaNs propagate unless ``ignore_nan=True``.
-        Returns a NumPy array or scalar with the input dtype, without unit,
-        keys or time axis.
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar with the input
+        dtype, without unit, keys or time axis.
         """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
@@ -245,9 +260,9 @@ class TimeSeriesMatrixAnalysisMixin:
         """Compute maximum along the specified axis.
 
         ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
-        or None for all elements.  NaNs propagate unless ``ignore_nan=True``.
-        Returns a NumPy array or scalar with the input dtype, without unit,
-        keys or time axis.
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar with the input
+        dtype, without unit, keys or time axis.
         """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)

@@ -266,9 +266,9 @@ max(self, axis=None, out=None, keepdims=False, initial=<no value>, where=<no val
 
 Maximum of the sample values.
 
-`axis` is an integer or `None` (default, all elements). Axis names such as
-`"time"` or `"channel"` are not accepted. `keepdims=True` keeps the reduced axis
-with length 1. NaNs propagate unless `ignore_nan=True`.
+`axis` is an integer, a tuple of integers, or `None` (default, all elements).
+Axis names such as `"time"` or `"channel"` are not accepted. `keepdims=True`
+keeps the reduced axes with length 1. NaNs propagate unless `ignore_nan=True`.
 
 Returns a NumPy array or scalar with the input dtype and no unit, keys or sample
 axis.
@@ -286,10 +286,13 @@ unit, keys or sample axis.
 ### `median`
 
 ```python
-median(self, axis=None, out=None, overwrite_input=False, keepdims=False, ignore_nan=False)
+median(self, axis=None, **kwargs)
 ```
 
-_No documentation available._
+Median of the sample values. `axis` takes the same values as for `max`.
+`keepdims` and `ignore_nan` are passed as keyword arguments; NaNs propagate
+unless `ignore_nan=True`. Returns a NumPy array or scalar with no unit, keys or
+sample axis.
 
 ### `min`
 
@@ -351,7 +354,7 @@ source : str, path-like, or binary file-like object
     Path to the file. HDF5 can also be read from an open binary file-like
     object (a file opened with `"rb"`, or `io.BytesIO`) with `format="hdf5"`.
     The reader does not close it; closing it is up to the caller. The stream
-    position is not restored, so call `seek(0)` before reading it again.
+    position is not restored.
 format : str, optional
     File format. If None, inferred from extension.
 **kwargs
@@ -407,7 +410,9 @@ reshape(self, *shape, order='C', copy=None)
 Reshape the row and column dimensions. The sample axis is unchanged.
 
 `shape` is `(rows, cols)`, or `(rows, cols, n_samples)` with the current number
-of samples. Cells are placed in `order` (`"C"`, row-major, by default).
+of samples. Cells are placed in `order` (`"C"`, row-major, by default, or
+`"F"`). Do not use `order="A"`: when the samples are laid out in Fortran order,
+cell names and units no longer match their values.
 
 With `copy=True` the samples are copied. With `copy=None` (default) or
 `copy=False` the result shares sample memory with the source when NumPy can
@@ -426,11 +431,14 @@ and `epoch` are kept.
 rms(self, axis=None, keepdims=False, ignore_nan=True)
 ```
 
-Root mean square of the sample values (`sqrt(mean(x**2))` for real data).
+Root mean square of the sample values, `sqrt(mean(x**2))`. For complex data no
+magnitude is taken and the result is complex; use `matrix.abs().rms()` for the
+RMS of the magnitude.
 
-`axis` is an integer or `None` (default, all elements). Axis names such as
-`"time"` or `"channel"` are not accepted. `keepdims=True` keeps the reduced axis
-with length 1. NaNs are ignored unless `ignore_nan=False`.
+`axis` is an integer, a tuple of integers, or `None` (default, all elements).
+Axis names such as `"time"` or `"channel"` are not accepted. `keepdims=True`
+keeps the reduced axes with length 1. NaNs are ignored unless
+`ignore_nan=False`.
 
 Returns a NumPy array or scalar with no unit, keys or sample axis.
 
@@ -662,17 +670,9 @@ Get the matrix values at a specific x-axis location.
 var(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=False)
 ```
 
-a.var(axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True)
-
-Returns the variance of the array elements, along given axis.
-
-Refer to `numpy.var` for full documentation.
-
-See Also
---------
-numpy.var : equivalent function
-
-*(Inherited from `ndarray`)*
+Variance of the sample values. `axis` takes the same values as for `max`; axis
+names raise `TypeError`. NaNs propagate unless `ignore_nan=True`. Returns a
+NumPy array or scalar with no unit, keys or sample axis.
 
 ### `write`
 

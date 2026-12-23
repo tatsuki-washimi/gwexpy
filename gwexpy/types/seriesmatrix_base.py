@@ -673,8 +673,10 @@ class SeriesMatrix(  # type: ignore[misc]
         *shape : int or tuple of int
             ``(rows, cols)``, or ``(rows, cols, n_samples)`` with the current
             number of samples.
-        order : {'C', 'F', 'A'}, optional
-            Order in which the cells are placed.  Default is ``'C'``.
+        order : {'C', 'F'}, optional
+            Order in which the cells are placed.  Default is ``'C'``.  Do not
+            use ``'A'``: when the samples are laid out in Fortran order, cell
+            names and units no longer match their values.
         copy : bool or None, optional
             If True, copy the samples.  If None (default) or False, the result
             shares sample memory with the source when NumPy can return a view;

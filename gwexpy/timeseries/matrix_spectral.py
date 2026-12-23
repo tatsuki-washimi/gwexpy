@@ -242,7 +242,9 @@ class TimeSeriesMatrixSpectralMixin:
         and column position, with the name, channel and unit of that scalar
         result.  Row and column keys are regenerated (``row0``, ...,
         ``col0``, ...), row and column metadata are reset, and the matrix
-        ``name`` and ``attrs`` are empty.
+        ``name`` and ``attrs`` are empty.  The source ``epoch`` is not carried
+        over: the outputs have ``epoch`` 0, while ``t0`` and the time axis are
+        kept.
 
         """
         output = kwargs.get("output", "amp_phase")
