@@ -77,6 +77,31 @@ tsm = TimeSeriesMatrix(np.random.randn(3, 1, 1000) * 1e-21, sample_rate=1024)
 whitened, model = tsm.whiten_channels(eps="auto")  # adaptive eps (returns matrix + model)
 ```
 
+#### `TimeSeries.whiten()` has no `eps`
+
+`TimeSeries.whiten()` is the ASD-based filter inherited from GWpy. It is a different method from the channel-whitening APIs above and has no `eps` parameter. Extra keyword arguments are only passed to the ASD estimation.
+
+| Call | ASD used | Effect of `eps="auto"` |
+| :--- | :--- | :--- |
+| Without `asd` | Estimated from the data using `fftlength`, `overlap`, `method`, and `window` | Raises `TypeError` |
+| With `asd=...` | The supplied ASD; `fftlength`, `overlap`, and `method` have no effect | No effect (silently ignored) |
+
+Neither call guards against a zero ASD. A zero bin in a supplied ASD, or all-zero input when the ASD is estimated, gives non-finite output with a `RuntimeWarning`. Check the result with `np.isfinite()`.
+
+```python
+from gwexpy.timeseries import TimeSeries
+import numpy as np
+
+data = TimeSeries(np.random.randn(4096) * 1e-21, sample_rate=256)
+
+# ASD estimated from the data
+whitened = data.whiten(fftlength=1.0, overlap=0.5, fduration=0.5)
+
+# ASD supplied by the caller
+asd = data.asd(fftlength=1.0, overlap=0.5, method="median")
+whitened_with_asd = data.whiten(asd=asd, fduration=0.5)
+```
+
 ### 2. Safe Logarithmic Scaling (Safe Log)
 
 **Goal:** Prevent `-inf` values and broken plots when zeros are present.

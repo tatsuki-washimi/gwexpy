@@ -311,6 +311,54 @@ msgstr ""
 "は、チャンネル白色化のエントリポイントである `TimeSeriesMatrix.whiten_channels()`、関数版の "
 "`whiten_matrix()`、および `gwexpy.signal.preprocessing.whiten()` で利用できます。"
 
+#: ../../explanation/numerical_stability.md
+msgid "`TimeSeries.whiten()` has no `eps`"
+msgstr "`TimeSeries.whiten()` に `eps` はありません"
+
+#: ../../explanation/numerical_stability.md
+msgid "`TimeSeries.whiten()` is the ASD-based filter inherited from GWpy. It is a different method from the channel-whitening APIs above and has no `eps` parameter. Extra keyword arguments are only passed to the ASD estimation."
+msgstr "`TimeSeries.whiten()` は GWpy から継承した ASD ベースのフィルタです。上記のチャンネル間ホワイトニング API とは別のメソッドで、`eps` 引数はありません。追加のキーワード引数は ASD の推定にだけ渡されます。"
+
+#: ../../explanation/numerical_stability.md
+msgid "Call"
+msgstr "呼び出し方"
+
+#: ../../explanation/numerical_stability.md
+msgid "ASD used"
+msgstr "使われる ASD"
+
+#: ../../explanation/numerical_stability.md
+msgid "Effect of `eps=\"auto\"`"
+msgstr "`eps=\"auto\"` を渡した場合"
+
+#: ../../explanation/numerical_stability.md
+msgid "Without `asd`"
+msgstr "`asd` を渡さない"
+
+#: ../../explanation/numerical_stability.md
+msgid "Estimated from the data using `fftlength`, `overlap`, `method`, and `window`"
+msgstr "`fftlength`、`overlap`、`method`、`window` に従ってデータから推定"
+
+#: ../../explanation/numerical_stability.md
+msgid "Raises `TypeError`"
+msgstr "`TypeError`"
+
+#: ../../explanation/numerical_stability.md
+msgid "With `asd=...`"
+msgstr "`asd=...` を渡す"
+
+#: ../../explanation/numerical_stability.md
+msgid "The supplied ASD; `fftlength`, `overlap`, and `method` have no effect"
+msgstr "渡した ASD。`fftlength`、`overlap`、`method` は効果なし"
+
+#: ../../explanation/numerical_stability.md
+msgid "No effect (silently ignored)"
+msgstr "効果なし（警告なく無視）"
+
+#: ../../explanation/numerical_stability.md
+msgid "Neither call guards against a zero ASD. A zero bin in a supplied ASD, or all-zero input when the ASD is estimated, gives non-finite output with a `RuntimeWarning`. Check the result with `np.isfinite()`."
+msgstr "どちらの場合も、ASD のゼロ値に対する保護はありません。渡した ASD にゼロのビンがある場合や、全区間ゼロのデータから ASD を推定する場合は、`RuntimeWarning` とともに非有限値が出力されます。結果は `np.isfinite()` で確認してください。"
+
 #: ../gwexpy-pr487-docs-update/docs_redesign/explanation/numerical_stability.md:80
 #: e14f9b36ed2d4446b0af10e7407bea57
 msgid "2. Safe Logarithmic Scaling (Safe Log)"

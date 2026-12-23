@@ -231,13 +231,13 @@ For complex-valued residuals, the MCMC likelihood path assumes a Hermitian quadr
 
 (validated-en-adaptive-whitening)=
 ### 6. Adaptive Whitening
-**Target**: `whiten()`, `WhiteningModel`, `.whiten(eps="auto")`
+**Target**: `TimeSeriesMatrix.whiten_channels(eps="auto")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`
 
-Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow.
+Adaptive whitening chooses `eps` relative to the input variance so that PCA/ZCA channel whitening remains well behaved when the covariance has very small eigenvalues. `TimeSeries.whiten()` is a separate ASD-based method without `eps`.
 
 **Assumptions**:
-- The data are treated as locally quasi-stationary over the FFT segments used for whitening.
-- The adaptive `eps` path is intended to stabilize small denominators, not to compensate for a badly chosen whitening window or clearly non-stationary bursts.
+- One covariance is estimated from the whole input, so the data are treated as stationary over that span.
+- The adaptive `eps` is intended to stabilize small eigenvalues, not to compensate for clearly non-stationary bursts.
 
 **Source reference**: {ref}`S4 <validated-en-source-references>`
 
