@@ -10,6 +10,8 @@ Use this page as a reverse lookup by symptom:
 - The first example from [Quickstart](../tutorials/quickstart.md) does not import or plot cleanly: check the matching issue below, then retry the quick example.
 - The environment feels mixed or broken after repeated `pip` and Conda changes: rebuild the dedicated Conda environment from the {ref}`Installation Guide <conda-environment-recommended-gw-analysis>`.
 - Plots with a GPS time axis are very slow in Jupyter or IPython: check issue 6 below.
+- Reading a GWF file with `start` / `end` raises "does not cover requested interval" although the data is there: check issue 7 below.
+- `TimeSeriesMatrix.read` with `start` / `end` returns the whole HDF5 file: check issue 8 below.
 
 ## Installation Issues
 
@@ -82,6 +84,98 @@ lal.swig_redirect_standard_output_error(False)
 ```
 
 With redirection off, the place where LAL error messages appear may change (Python exceptions are unaffected).
+
+## Data Reading Issues
+
+### 7. Reading a GWF interval raises "does not cover requested interval"
+`TimeSeries.read(..., start=..., end=...)` can raise this error for a GWF file even though the file holds the data:
+
+```text
+# end is not on a sample time (256 Hz)
+ValueError: TimeSeries with span [1400000015.3984375 ... 1400000017.3984375) does not cover requested interval [1400000015.4 ... 1400000017.4)
+# both ends are on a sample time (256 Hz)
+ValueError: TimeSeries with span [1400000000.0039062 ... 1400000001.0039062) does not cover requested interval [1400000000.0039062 ... 1400000001.0039062)
+```
+
+GWexpy raises it when the samples read fall short of the requested interval, even by a fraction of a sample. This happens when `end` is not on a sample time (for example, an event time ± 1 s), and can also happen for ends on a sample time because of rounding in GPS times.
+
+**Solution:**
+Read a wider interval that starts and ends on integer GPS seconds, then cut it. The file must start on an integer GPS second, and the widened interval must lie inside the file. Do not use `gap="ignore"` to silence the error, because it also hides data that is really missing.
+
+To cut around a time:
+```python
+import math
+
+from gwexpy.timeseries import TimeSeries
+
+# t: event time (GPS seconds)
+x = TimeSeries.read(
+    "data.gwf", "K1:A", start=math.floor(t - 1), end=math.ceil(t + 1)
+).crop(t - 1, t + 1)
+```
+
+The ends follow `crop`, so both can be one sample early: the first sample can be just before `t - 1`, and the last sample before `t + 1` can be left out.
+
+To take samples by their number, read the whole file and slice it if it fits in memory:
+```python
+from gwexpy.timeseries import TimeSeries
+
+# take n samples starting at sample k (the first sample in the file is 0)
+full = TimeSeries.read("data.gwf", "K1:A")
+part = full[k : k + n]
+```
+
+For a large file, read whole seconds and then slice:
+```python
+import math
+
+from gwexpy.timeseries import TimeSeries
+
+# t0: GPS time of the first sample in the file (integer), rate: sample rate in Hz
+# k, n: take n samples starting at sample k (the first sample in the file is 0)
+x = TimeSeries.read(
+    "data.gwf",
+    "K1:A",
+    start=t0 + math.floor(k / rate),
+    end=t0 + math.ceil((k + n) / rate),
+)
+i = k - round((x.t0.value - t0) * rate)
+part = x[i : i + n]
+if len(part) != n:
+    raise ValueError("the requested samples are not inside the file")
+```
+
+With HDF5 files, the same error can appear at sample rates such as 100 or 1000 Hz. The code above also works for them; change the file name.
+
+### 8. `TimeSeriesMatrix.read` ignores `start` / `end` for HDF5 files
+For an HDF5 file, `TimeSeriesMatrix.read(..., start=..., end=...)` returns the whole matrix without an error or a warning, because the HDF5 matrix reader does not use these arguments.
+
+**Solution:**
+Read the whole matrix and take the values by sample index:
+```python
+from gwexpy.timeseries import TimeSeries, TimeSeriesMatrix
+
+# start, end: GPS times of the interval you want, rate: sample rate in Hz
+full = TimeSeriesMatrix.read("matrix.h5")
+i0 = round((start - full.t0.value) * rate)
+i1 = round((end - full.t0.value) * rate)
+if not 0 <= i0 <= i1 <= full.shape[-1]:
+    raise ValueError("the requested interval is not inside the file")
+values = full.value[:, :, i0:i1]  # (rows, columns, samples)
+
+# one element as a TimeSeries with its time axis
+meta = full.meta[0, 0]
+part = TimeSeries(
+    values[0, 0],
+    t0=full.t0.value + i0 / rate,
+    sample_rate=rate,
+    unit=meta.unit,
+    name=meta.name,
+    channel=meta.channel,
+)
+```
+
+`i0` and `i1` are the samples nearest to `start` and `end`, and sample `i1` is not included. Give `rate` yourself: at GPS times, `full.sample_rate` and the time axis of a matrix slice can be inexact at rates such as 1000 Hz.
 
 ---
 
