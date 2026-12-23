@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Changed
+
+- **Behavior change:** writing a `ScalarField`, `VectorField`, `TensorField`, or
+  `FieldDict` into an open `h5py.File`, `h5py.Group`, or file-like object that
+  already holds a field of a different kind now raises `ValueError` and changes
+  nothing. Previously the write succeeded, but the earlier field could then read
+  back as the new one or not at all. Write each field to its own group, or
+  collect the fields in one `FieldDict` and write it to an empty group. Files
+  that already mix kinds are read as before. Writing to a path is unchanged.
+
 ### Fixed
 
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
@@ -38,6 +48,12 @@
   channels cannot be calculated (for example, data shorter than `fftlength`).
 - The channel list in one such warning stops at 10 names. The DEBUG log of the
   `gwexpy.analysis.bruco` logger lists every channel left out, with its reason.
+- Writing a `ScalarField`, `VectorField`, `TensorField`, or `FieldDict` into an
+  open `h5py.File`, `h5py.Group`, or file-like object that already uses a name
+  the write needs now raises `ValueError` without changing its contents.
+  Previously the write rewrote attributes before failing, so an earlier field
+  could read back with the new unit and name, or its `FieldDict` keys could no
+  longer be read.
 
 ## [0.3.0b2] - 2026-12-13
 
