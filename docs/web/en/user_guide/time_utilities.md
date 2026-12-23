@@ -356,6 +356,8 @@ GWexpy containers (`TimeSeries`, `FrequencySeries`, `Spectrogram`, their `Matrix
 | Finite value (including `0.0`) | `"absolute"` | Origin is a known GPS time (`0.0` means GPS epoch `1980-01-06 00:00:00 UTC`). |
 | `+Inf` or `-Inf` | Raises `ValueError` | Infinite origins are rejected. |
 
+`ScalarField` does not follow the "Omitted" row: without `epoch` it is `"relative"`, even if `axis0` holds GPS times.
+
 Because a relative object still reports a finite `t0` (such as `0.0 s`) for GWpy compatibility, check `.time_reference` rather than `t0 == 0` to distinguish relative origin `0` from GPS epoch `0`.
 
 ### Anchoring Relative Data with `with_epoch()`

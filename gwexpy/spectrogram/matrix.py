@@ -294,7 +294,7 @@ class SpectrogramMatrix(  # type: ignore[misc]
             if len(meta_units) == 1:
                 obj.unit = next(iter(meta_units))
 
-        # #725 (U-1): omitted -> absolute; None/NaN epoch -> relative; finite (incl.
+        # #725, PR #928: omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  ``epoch`` is independent of
         # ``times`` here, so ``times`` alone does not make the matrix absolute.
         # A matrix passed as ``data`` keeps its epoch and state when ``epoch``

@@ -74,12 +74,12 @@ class TimeSeriesMatrix(  # type: ignore[misc]
         The sample rate of the data (1/dt).
 
     epoch : `float`, `~astropy.units.Quantity`, optional
-        The epoch of the data.  Omitting ``t0``, ``epoch`` and ``times`` (or
-        passing ``None`` or ``NaN``) makes the matrix
-        ``time_reference == "relative"``: the time axis starts at ``0 s`` and
-        no absolute GPS time is known; ``epoch == 0.0`` then does **not** mean
-        GPS 0.  A finite value (including an explicit ``0.0``) or an explicit
-        ``times`` axis is an absolute GPS time.  ``+Inf`` and ``-Inf`` raise
+        The epoch of the data.  Omitting ``t0`` and ``epoch`` (also when only
+        ``times`` is given) makes ``time_reference`` ``"absolute"``, or keeps
+        the state of a matrix passed as data.  ``None`` or ``NaN`` makes it
+        ``"relative"``: no absolute GPS time is known, and ``epoch == 0.0``
+        then does **not** mean GPS 0.  A finite value (including an explicit
+        ``0.0``) is an absolute GPS time.  ``+Inf`` and ``-Inf`` raise
         `ValueError`.
 
     **kwargs

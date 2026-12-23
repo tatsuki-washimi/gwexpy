@@ -384,6 +384,8 @@ GWexpy のコンテナ（`TimeSeries`、`FrequencySeries`、`Spectrogram`、各 
 | 有限値（`0.0` を含む） | `"absolute"` | 既知の GPS 時刻（`0.0` は GPS エポック `1980-01-06 00:00:00 UTC`）。 |
 | `+Inf` / `-Inf` | `ValueError` | 無限大の時刻原点は拒否されます。 |
 
+`ScalarField` は「省略」の行が当てはまりません。`epoch` を省略すると、`axis0` に GPS 時刻を渡していても `"relative"` です。
+
 `relative` なオブジェクトでも GWpy 互換のため `t0` が `0.0 s` を返す場合があるため、相対原点 `0` と GPS エポック `0` を区別するときは `t0 == 0` ではなく `.time_reference` を参照してください。
 
 ### `with_epoch()` による明示的な時刻アンカー

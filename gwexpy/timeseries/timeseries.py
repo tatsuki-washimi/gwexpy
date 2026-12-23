@@ -424,7 +424,7 @@ class TimeSeries(
                     f"t0_ns cannot be combined with another epoch authority ({names})"
                 )
 
-        # #725 (U-1): omitted t0/epoch -> absolute; None/NaN -> relative;
+        # #725, PR #928: omitted t0/epoch -> absolute; None/NaN -> relative;
         # finite (including 0.0) -> absolute; +/-Inf -> ValueError.  NaN is
         # removed here so it never reaches the axis.
         time_reference = _prepare_time_reference(

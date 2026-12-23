@@ -2,7 +2,7 @@
 
 Contract under test:
 
-* ``t0``/``epoch`` omitted, ``None`` or ``NaN``  -> ``time_reference == "relative"``
+* ``t0``/``epoch`` omitted -> ``"absolute"``; ``None``/``NaN`` -> ``"relative"``
 * finite value, including an explicit ``0.0``      -> ``"absolute"``
 * ``+Inf`` / ``-Inf``                              -> ``ValueError``
 * setters accept finite values (state unchanged) and reject ``NaN``/``±Inf``

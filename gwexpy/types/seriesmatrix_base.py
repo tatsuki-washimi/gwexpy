@@ -288,9 +288,9 @@ class SeriesMatrix(  # type: ignore[misc]
     ----------------
     ``time_reference`` is ``"absolute"`` when ``epoch`` is a known GPS time
     and ``"relative"`` when no absolute time is known.  Omitting ``epoch``
-    (or passing ``None`` or ``NaN``) makes the matrix relative; the public
-    ``epoch`` value is unchanged (``0.0`` when omitted, ``None`` when ``None``
-    was given), so ``epoch == 0.0`` alone does **not** mean GPS 0.  A finite
+    makes the matrix absolute, or keeps the state of a matrix passed as data;
+    ``None`` or ``NaN`` makes it relative.  The public ``epoch`` is ``0.0``
+    when omitted and ``None`` when ``None`` was given.  A finite
     ``epoch``, including an explicit ``0.0``, is an absolute GPS time.
     ``+Inf`` and ``-Inf`` raise `ValueError`.  Assigning ``NaN`` or ``±Inf``
     to ``epoch`` later also raises `ValueError`; a finite assignment leaves
@@ -458,7 +458,7 @@ class SeriesMatrix(  # type: ignore[misc]
             name = (
                 getattr(source_matrix, "name", "") if source_matrix is not None else ""
             )
-        # #725 (U-1): omitted -> absolute; None/NaN epoch -> relative; finite (incl.
+        # #725, PR #928: omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  The public value is kept as
         # before (0.0 when omitted, None when None); NaN is never stored.
         epoch_value, time_reference = resolve_matrix_epoch(
