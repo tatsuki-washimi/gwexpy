@@ -96,7 +96,7 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 
 - `.read()` / `.write()` は gwpy の I/O レジストリを利用します。
 - `.xml` は用途が曖昧なので、**DiagGUI XML では `format="xml.diaggui"` を明示**してください。
-- `NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` を使います。
+- `NDS2` と `GWOSC` はネットワーク経由の取得経路なので、データの取得には `.read()` ではなく `fetch()` / `fetch_open_data()` を使います。手元の GWOSC HDF5 strain ファイルは `TimeSeries.read(path, format="hdf5.gwosc")`（GWpy の reader）で読めます。format の指定は必須です。
 
 (io-formats-ja-supported-classes)=
 ## 対応クラスの早見表

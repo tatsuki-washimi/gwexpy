@@ -104,10 +104,15 @@ psd(self, *args, **kwargs)
 ### `crop`
 
 ```python
-crop(self, start=None, end=None, copy=False) -> 'TimeSeriesDict'
+crop(self, start=None, end=None, *, copy=False) -> 'TimeSeriesDict'
 ```
 
 辞書内の各 TimeSeries をクロップします。gwexpy.time.to_gps がサポートするあらゆる時刻形式を受け付けます。
+この辞書自体を **in-place** で更新して `self` を返します。各要素はクロップ後の系列に
+置き換わり、以前から保持していた系列オブジェクトは変更されません。`copy` はサンプル
+バッファだけに関する指定で、`copy=False` では新しい系列が元の系列とデータを共有します。
+辞書単位の読み込み来歴は残りますが、要素ごとの読み込み来歴はクロップ後の系列に
+引き継がれません。
 
 ### `csd` / `csd_matrix`
 
@@ -161,6 +166,55 @@ python-control、MNE、pandas、polars から TimeSeriesDict を作成します�
 
 各アイテムの瞬時周波数/位相を計算します。
 
+### `mean` / `std` / `rms` / `min` / `max`
+
+各要素の統計値を計算し、形状 `(n, 1)` の ndarray を返します。行はキーの挿入順です。
+結果は単位を持たないため、単位は各要素から取得してください。`std` の既定は
+`ddof=0` です。
+
+計算の前に `to_matrix()` と同じ時刻合わせを行います。使うのは全要素に共通する時刻範囲
+だけで、最も粗いサンプル間隔で補間せずに取り出すため、該当するサンプルがない点は
+NaN になります。整数と浮動小数点の入力は float64 で計算します。
+
+**既知の制限:** 時間軸が同一で欠損がなくても、統計値が NaN になることがあります。
+サンプル間隔が2進数で正確に表せない場合（10、100、1000 Hz など）、格子の末尾にデータの
+外の点が 1 つ増えることがあり（`t0=0` でも起きます）、GPS 時刻では実在するサンプルも
+照合に失敗します。格子の時刻とサンプルの時刻を浮動小数点のまま照合する（許容差 1 ns）
+ためです。
+
+NaN がなくても、結果が正しいとは限りません。GPS 時刻のように時刻が大きく、サンプル間隔が
+このような値の場合、長い系列では別のサンプルの値が警告なしに入ります。
+`to_matrix(method=...)`（`"pad"`、`"ffill"`、`"bfill"`）では短い系列でも起こることがあります
+（`"nearest"` は高いサンプルレートや長い系列で起こります）。`to_matrix(fill_value=...)` は照合できなかった点をその値で埋めるため、統計が
+大きく誤ることがあります。2のべき乗のレート（1、256、16384 Hz など）で格子がそろう場合は
+起きません。代わりに要素ごとに計算してください。
+
+```python
+means = {key: ts.value.mean() for key, ts in tsd.items()}
+```
+
+全要素に共通する時刻範囲が必要で、要素のサンプル間隔と格子がそろっている場合は、
+サンプルの添字で切り出してください。`crop` は、時刻が2進数で正確に表せないと
+`t0=0` でも 1 サンプルずれることがあります（GWpy の `TimeSeries.crop` と同じ挙動です）。
+
+```python
+start = max(ts.t0.value for ts in tsd.values())
+end = min(ts.span[1] for ts in tsd.values())
+dt = next(iter(tsd.values())).dt.value
+n = round((end - start) / dt)
+if n <= 0:
+    raise ValueError("no common time range")
+means = {}
+for key, ts in tsd.items():
+    i = round((start - ts.t0.value) / dt)
+    means[key] = ts.value[i : i + n].mean()
+```
+
+float32 の小さい振幅のデータで `std` や `rms` を計算するときは、これらの例で
+`ts.value.astype(float)` を使ってください。
+
+`ignore_nan=True` は回避策になりません。NaN になったサンプルを黙って捨てるため、誤った値を返すことがあります。
+
 ### `phase`
 
 ```python
@@ -192,7 +246,8 @@ FFT グリッドではなく任意周波数点で STLT を評価できます。
 
 ### `to_matrix`
 
-TimeSeriesMatrix に変換します。
+TimeSeriesMatrix に変換します。時刻の浮動小数点の照合で、実際にあるサンプルが NaN になったり、別のサンプルの値が入ったり
+することがあります（上の `mean` の既知の制限を参照）。
 
 ### `to_pandas` / `to_polars` / `to_mne`
 
