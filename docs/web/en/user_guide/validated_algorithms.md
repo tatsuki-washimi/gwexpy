@@ -44,9 +44,46 @@ Algorithms labeled as "Validated" meet the following standards and achieve speci
 
 - **Tolerance**: We generally use $10^{-12}$ (relative error) as the passing criterion. This indicates no significant logic differences beyond standard double-precision rounding errors.
 - **Invariance**: Scale behavior is checked per algorithm; it is not a package-wide guarantee. With the input multiplied by one common factor (1000, 1e-3, or 1e-21), results stayed consistent for the k-space FFT, the transient FFT, the direct GLS solver, and whitening (PCA/ZCA, `whiten_channels()`, `TimeSeries.whiten()`). The VIF factor does not depend on the data. The following have conditions or exceptions:
-  - `fit_series(cov=...)`: a straight-line model was consistent with or without `p0`. Gaussian and exponential models were consistent when `p0` was given on the same scale as the data, so pass `p0` that way for nonlinear models. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. Their reported `errors` need more care, even with `p0`: in checks with data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11 differed by about 3% at 1e-12, but some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data, so for data such as strain, divide the data and `cov` by the data scale (and its square) before fitting.
+  - `fit_series()`: see {ref}`the conditions below <validated-en-fit-series>`.
   - MCMC (`run_mcmc()`): for the straight-line, Gaussian, and exponential models with `p0` on the data scale, medians and widths agreed within sampling noise at factors of 1e-3 and 1e-21.
   - ARIMA: forecast values and intervals depend on the amplitude of the input ({ref}`known limitation <timeseries-arima-amplitude-en>`).
+
+(validated-en-fit-series)=
+### Conditions for `fit_series()`
+
+In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. A straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21.
+
+- **Nonlinear model without `p0`**: the fit can be wrong. Give `p0` on the same scale as the data. Gaussian and exponential models with such `p0` gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21.
+- **Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. They differed by about 3% at 1e-12, and some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data. Before fitting, divide the data and `sigma` by the data scale (`cov` by its square).
+- **PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide in the same way.
+- **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass `sigma=`.
+- **GPS time on the x axis with a nonlinear model**: values and errors can be wrong even at amplitude 1 (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`, then add `t0` to the center.
+
+```python
+import numpy as np
+from gwexpy.fitting import fit_series
+from gwexpy.timeseries import TimeSeries
+
+
+def gauss(t, A, mu, sigma):
+    return A * np.exp(-0.5 * ((t - mu) / sigma) ** 2)
+
+
+rng = np.random.default_rng(0)
+elapsed = np.arange(100) * 0.1
+values = gauss(elapsed, 1.0, 5.0, 1.0) + 0.05 * rng.standard_normal(100)
+data = TimeSeries(values, t0=1_400_000_000, dt=0.1)
+
+# Fit against the time from the start of the data, then add t0 back to the center
+shifted = TimeSeries(data.value, t0=0, dt=data.dt)
+result = fit_series(shifted, gauss, sigma=0.05, p0={"A": 0.8, "mu": 4.8, "sigma": 1.2})
+
+center = data.t0.value + result.params["mu"]  # GPS time
+center_error = result.errors["mu"]  # unchanged by the shift
+
+assert abs(center - 1_400_000_005.0) < 5 * center_error
+assert 0.001 < center_error < 0.1
+```
 
 (validated-en-objective-evidence)=
 ## Objective Evidence

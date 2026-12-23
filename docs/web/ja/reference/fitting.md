@@ -42,6 +42,8 @@
 
 ## fit_series
 
+非常に小さいデータ、`p0` や `sigma` の省略、横軸が GPS 時刻の場合は、警告なしに当てはめが誤ることがあります。{ref}`fit_series() の条件 <validated-ja-fit-series>`を参照してください。
+
 ```python
 fit_series(
     series,

@@ -44,9 +44,46 @@ myst:
 
 - **一致率 (Tolerance)**: $10^{-12}$ (相対誤差) を原則的なパス基準としています。これは倍精度浮動小数点演算において、丸め誤差以外の有意なロジック差異がないことを示します。
 - **物理的不変性 (Invariance)**: スケール変換への振る舞いはアルゴリズムごとに確かめており、パッケージ全体の保証ではありません。入力全体に同じ倍率（1000、1e-3、1e-21）を掛けた確認では、k-space の FFT、過渡 FFT、GLS の直接解法、白色化（PCA/ZCA、`whiten_channels()`、`TimeSeries.whiten()`）の結果が整合しました。VIF の係数はデータに依存しません。次のものには条件または例外があります。
-  - `fit_series(cov=...)`: 直線モデルは `p0` の有無によらず整合しました。ガウス形と指数のモデルは、`p0` をデータと同じ大きさで与えた場合に整合しました。非線形モデルではそのように `p0` を渡してください。与えないと、`minuit.valid` が `True` で警告もないまま、当てはめが誤ることがあります。これらのモデルの `errors` には、`p0` を与えても注意が必要です。大きさ 1 程度のデータに倍率を掛けた確認では、倍率 1e-11 までは倍率を掛けない当てはめと 0.3% 以内で一致し、1e-12 では約 3% の差でしたが、1e-13 で 70%、1e-14 で 10 倍を超えてずれる例がありました。ずれ始める倍率はモデルとデータで変わるため、strain のようなデータは、当てはめる前にデータと `cov` をそれぞれデータの大きさとその 2 乗で割ってください。
+  - `fit_series()`: {ref}`下の条件 <validated-ja-fit-series>`を参照してください。
   - MCMC（`run_mcmc()`）: 直線、ガウス形、指数のモデルに、データと同じ大きさの `p0` を与えた確認では、倍率 1e-3 と 1e-21 で中央値と幅がサンプリングのばらつきの範囲で一致しました。
   - ARIMA: 予測値と区間が入力の大きさに依存します（{ref}`既知の制限 <timeseries-arima-amplitude-ja>`）。
+
+(validated-ja-fit-series)=
+### `fit_series()` の条件
+
+次の場合は、例外も警告もないまま当てはめが誤ることがあり、`minuit.valid` が `True` のままのこともあります。`cov` を渡した直線モデルは、倍率 1000、1e-3、1e-21 では `p0` の有無によらず整合しました。
+
+- **非線形モデルで `p0` を省く**: 当てはめが誤ることがあります。`p0` はデータと同じ大きさで与えてください。そのように与えたガウス形と指数のモデルは、倍率 1000、1e-3、1e-21 で最良値が整合しました。
+- **strain のような非常に小さいデータ**: 非線形モデルの `errors` は、`p0` を与えても誤ることがあります。大きさ 1 程度のデータに倍率を掛けた確認では、倍率 1e-11 までは倍率を掛けない当てはめと 0.3% 以内で一致しました。1e-12 では約 3% の差があり、1e-13 で 70%、1e-14 で 10 倍を超えてずれる例がありました。ずれ始める倍率はモデルとデータで変わります。当てはめる前に、データと `sigma` をデータの大きさで割ってください（`cov` はその 2 乗で割ります）。
+- **PSD の大きさのデータ（1e-35 以下）**: 最良値も誤ることがあります。同じように割ってください。
+- **`sigma` も `cov` も渡さず、雑音が小さい**: 収束する前に最小化が終わることがあります（振幅 1 のガウス形では、雑音 1e-3 以下で起きました）。`sigma=` を渡してください。
+- **横軸が GPS 時刻の非線形モデル**: 振幅が 1 でも、値と誤差が誤ることがあります（`t0` = 1.4e9 では、ガウス形の中心の誤差が約 500 倍になりました）。`t0` からの時間に対して当てはめ、中心に `t0` を足してください。
+
+```python
+import numpy as np
+from gwexpy.fitting import fit_series
+from gwexpy.timeseries import TimeSeries
+
+
+def gauss(t, A, mu, sigma):
+    return A * np.exp(-0.5 * ((t - mu) / sigma) ** 2)
+
+
+rng = np.random.default_rng(0)
+elapsed = np.arange(100) * 0.1
+values = gauss(elapsed, 1.0, 5.0, 1.0) + 0.05 * rng.standard_normal(100)
+data = TimeSeries(values, t0=1_400_000_000, dt=0.1)
+
+# データ先頭からの時間に対して当てはめ、中心に t0 を足して戻す
+shifted = TimeSeries(data.value, t0=0, dt=data.dt)
+result = fit_series(shifted, gauss, sigma=0.05, p0={"A": 0.8, "mu": 4.8, "sigma": 1.2})
+
+center = data.t0.value + result.params["mu"]  # GPS 時刻
+center_error = result.errors["mu"]  # シフトしても変わらない
+
+assert abs(center - 1_400_000_005.0) < 5 * center_error
+assert 0.001 < center_error < 0.1
+```
 
 (validated-ja-objective-evidence)=
 ## 客観的証拠 (Objective Evidence)

@@ -28,7 +28,43 @@ The algorithms listed on this page are assessed against the evidence recorded in
 
 - **Tolerance**: Numerical tolerance is algorithm- and test-specific. The relevant test or audit entry states the comparison and acceptance condition where one is available.
 - **Invariance**: Scale-invariance checks apply only to algorithms whose evidence explicitly records such a check; they are not a package-wide guarantee.
-- **Nonlinear fits**: With `fit_series(cov=...)`, give a nonlinear model `p0` on the same scale as the data. Without it the fit can be wrong while `minuit.valid` is `True` and no warning is raised. For very small data such as strain, divide the data and `cov` by the data scale (and its square) before fitting. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, the reported `errors` with `p0` agreed with the unscaled fit within 0.3% down to 1e-11 differed by about 3% at 1e-12, but some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data.
+
+(validated-en-fit-series)=
+### Conditions for `fit_series()`
+
+In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. A straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21.
+
+- **Nonlinear model without `p0`**: the fit can be wrong. Give `p0` on the same scale as the data. Gaussian and exponential models with such `p0` gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21.
+- **Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. They differed by about 3% at 1e-12, and some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data. Before fitting, divide the data and `sigma` by the data scale (`cov` by its square).
+- **PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide in the same way.
+- **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass `sigma=`.
+- **GPS time on the x axis with a nonlinear model**: values and errors can be wrong even at amplitude 1 (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`, then add `t0` to the center.
+
+```python
+import numpy as np
+from gwexpy.fitting import fit_series
+from gwexpy.timeseries import TimeSeries
+
+
+def gauss(t, A, mu, sigma):
+    return A * np.exp(-0.5 * ((t - mu) / sigma) ** 2)
+
+
+rng = np.random.default_rng(0)
+elapsed = np.arange(100) * 0.1
+values = gauss(elapsed, 1.0, 5.0, 1.0) + 0.05 * rng.standard_normal(100)
+data = TimeSeries(values, t0=1_400_000_000, dt=0.1)
+
+# Fit against the time from the start of the data, then add t0 back to the center
+shifted = TimeSeries(data.value, t0=0, dt=data.dt)
+result = fit_series(shifted, gauss, sigma=0.05, p0={"A": 0.8, "mu": 4.8, "sigma": 1.2})
+
+center = data.t0.value + result.params["mu"]  # GPS time
+center_error = result.errors["mu"]  # unchanged by the shift
+
+assert abs(center - 1_400_000_005.0) < 5 * center_error
+assert 0.001 < center_error < 0.1
+```
 
 (validated-en-objective-evidence)=
 ## Objective Evidence

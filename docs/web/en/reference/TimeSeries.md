@@ -112,7 +112,7 @@ To choose an averaging method, use `spectrogram(stride=..., method='welch')`
 - Agreement with the unit-scale result has been checked for residual standard deviations from about 0.1 to 100. MA and ARMA forecasts already differ slightly at 0.01, and at strain amplitudes (1e-21) intervals and `sigma2` are wrong by many orders of magnitude.
 - A large offset can do the same when the noise is of order 1: with `d=1`, an offset of 1e9 added to unit noise gave a wrong AR coefficient.
 - `model.res.mle_retvals["converged"]` does not separate wrong fits from correct ones.
-- `method="burg"` does not avoid it. In an AR(1) check the coefficient stayed correct, but its standard error was already wrong at a noise level of 1e-4, the forecast interval at 9e-7, and the forecasts and residuals at 1e-7.
+- `method="burg"` does not avoid it. In AR(1) checks, its standard error was already wrong at a noise level of 1e-4 in some series, and forecast intervals, forecasts, and residuals could be wrong at about 1e-6 and below.
 - `auto=True` can select a different order.
 
 Normalize the data before fitting, then restore the amplitude and unit of the results:
