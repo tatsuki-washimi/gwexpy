@@ -95,8 +95,9 @@ msgstr "3\\. スペクトル線とマスキング"
 #: cad5a4b666394fc999fbf8543b22e263
 msgid ""
 "Real noise contains narrow resonance peaks (lines). You can add them using "
-"Lorentzian or Gaussian shapes."
-msgstr "実際のノイズには狭帯域の共鳴ピーク（スペクトル線）が含まれます。ローレンツ型またはガウス型の形状で追加できます。"
+"Lorentzian or Gaussian shapes. For `lorentzian_line`, `gamma` is the half-"
+"width at half power: the ASD is `amplitude/√2` at `f0 ± gamma`."
+msgstr "実際のノイズには狭帯域の共鳴ピーク（スペクトル線）が含まれます。ローレンツ型またはガウス型の形状で追加できます。`lorentzian_line` の `gamma` は半電力の半幅で、`f0 ± gamma` で ASD が `amplitude/√2` になります。"
 
 #: ../docs_redesign/tutorials/intro_noise.ipynb:100002
 #: 9ca1a9c35fd4416b83c9d0d7da9bb7ce

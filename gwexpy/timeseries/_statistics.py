@@ -101,8 +101,8 @@ class StatisticsMixin(TimeSeriesAttrs, StatisticalMethodsMixin):
             Stride in seconds between RMS calculations.  Quantity-like values
             are intentionally rejected to keep the public API narrow.
         ignore_nan : `bool`, optional
-            Explicit GWexpy extension. If true, calculate each window from
-            finite samples. If omitted or false, use the GWpy default route.
+            Explicit GWexpy extension. If true, omit NaN samples from each window
+            (infinities are kept). If omitted or false, use the GWpy default route.
 
         Returns
         -------

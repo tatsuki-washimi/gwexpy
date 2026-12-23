@@ -91,7 +91,7 @@ field_f = field.fft_time()
 
 #### `filter(*args, **kwargs)`
 
-時間軸（axis 0）に対してデジタルフィルタを適用します。`gwpy.signal.filter_design` で設計したフィルタを受け取ります。デフォルトでは位相歪みを防ぐため `filtfilt` を使用します。
+時間軸（axis 0）に対してデジタルフィルタを適用します。`gwpy.signal.filter_design` で設計したフィルタを受け取ります。デフォルトでは位相歪みを防ぐため `filtfilt` を使用します。読み取るキーワード引数は `analog`、`unit`、`normalize_gain`、`filtfilt` だけです。GWpy の `inplace` を含む他の引数は、警告なしに無視します。結果は常に新しいフィールドです。
 
 #### `resample(rate, **kwargs)`
 

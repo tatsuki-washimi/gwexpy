@@ -75,7 +75,7 @@ fit(self, x)
 fit_transform(self, x)
 ```
 
-フィットと変換を一度に実行します。
+`fit(x)` の後に `transform(x)` を呼びます。`fit` の時点で各ステップがデータを変換するため、返り値を作るときに各ステップがもう一度変換します。
 
 ### `inverse_transform`
 

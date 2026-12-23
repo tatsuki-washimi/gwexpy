@@ -88,7 +88,7 @@ bruco = Bruco(target, aux_channels, excluded_channels=excluded)
 
 ### 2. 解析の実行 (Compute)
 
-データソースに応じて、以下の3つのパターン（Case）を利用できます。
+データソースに応じて、以下の4つのパターン（Case）を利用できます。
 
 #### Case 1: 自動データ取得 (スタンダード)
 チャンネル名と時間を指定するだけで、自動的にデータ（NDS2やフレームファイル）を取得・解析します。
@@ -103,7 +103,7 @@ result = bruco.compute(
     start=start_gps,
     duration=duration,
     batch_size=50,     # 一度に取得するチャンネル数
-    nproc=4            # 並列プロセス数
+    parallel=4         # 並列ジョブ数
 )
 ```
 
@@ -113,6 +113,8 @@ result = bruco.compute(
 
 **A. 辞書で渡す (全データロード済)**
 ```python
+from gwexpy.timeseries import TimeSeries, TimeSeriesDict
+
 aux_dict = TimeSeriesDict.read(..., channels=my_channels)
 result = bruco.compute(
     aux_data=aux_dict  # 辞書を渡す (start, durationは自動推定)
@@ -124,6 +126,9 @@ result = bruco.compute(
 ※ジェネレータ使用時は推定が難しいため `start`, `duration` の指定が推奨されますが、`target_data` がある場合はそこから推定されます。
 
 ```python
+start = start_gps
+end = start + duration
+
 def data_stream(channels):
     for ch in channels:
         yield TimeSeries.get(ch, start, end)
@@ -174,7 +179,7 @@ result = bruco.compute(
 
 ### 3. 結果の表示と保存
 
-`compute()` は `BruCoResult` オブジェクトを返します。このオブジェクトを使って結果を可視化したり、レポートを作成したりできます。
+`compute()` は `BrucoResult` オブジェクトを返します。このオブジェクトを使って結果を可視化したり、レポートを作成したりできます。
 
 #### ステップ 3.1 コヒーレンスのプロット
 各周波数で最もコヒーレンスが高かったチャンネルを色分けして表示します。
@@ -184,7 +189,7 @@ fig_coh = result.plot_coherence()
 fig_coh.show()
 ```
 
-デフォルトでは、**寄与度の高い上位チャンネル（Top-K）**ごとのコヒーレンススペクトルが表示されます。
+デフォルトでは、**コヒーレンスの最大値が高い上位チャンネル（Top-K）**ごとのコヒーレンススペクトルが表示されます。
 以前の「Rank（ランク）」ごとの表示を行いたい場合は、`ranks=[0, 1, ...]` を指定してください。
 
 #### ステップ 3.2 ノイズプロジェクションのプロット
@@ -220,7 +225,7 @@ result.generate_report(output_dir="BruCo_report")
 
 ### Top-N更新のブロックサイズ
 
-`BruCoResult` の Top-N 更新は、チャンネルをブロック単位で処理します。  
+`BrucoResult` の Top-N 更新は、チャンネルをブロック単位で処理します。
 ブロックサイズは以下の順で決まります。
 
 1. `block_size` 引数（`int` または `"auto"`）
@@ -272,12 +277,12 @@ block_size_resolved=414
 - `aux_channels`: 比較対象の補助チャンネル名のリスト。
 - `excluded_channels`: 解析から除外するチャンネル名のリスト。
 
-**`compute(self, start=None, duration=None, fftlength=2.0, overlap=1.0, nproc=4, batch_size=100, top_n=5, block_size=None, ...) -> BruCoResult`**
+**`compute(self, start=None, duration=None, fftlength=2.0, overlap=1.0, parallel=4, batch_size=100, top_n=5, block_size=None, ...) -> BrucoResult`**
 - `start`: GPS開始時刻。データ（`target_data` または `aux_data`辞書）から推定できる場合は省略可能。
 - `duration`: 解析データの長さ（秒）。推定できる場合は省略可能。
 - `fftlength`: スペクトル計算のFFT長（秒）。
 - `overlap`: オーバーラップ長（秒）。
-- `nproc`: 並列計算に使用するプロセス数。
+- `parallel`: データ読み込みとコヒーレンス計算の並列ジョブ数。
 - `batch_size`: 一度にデータを取得するチャンネル数。
 - `top_n`: 各周波数ビンで保持する上位チャンネル数。
 - `block_size`: Top-N 更新のブロックサイズ（`int` または `"auto"`）。
@@ -285,24 +290,29 @@ block_size_resolved=414
 - `aux_data`: (`TimeSeriesDict` or `Iterable`) 事前に取得した補助チャンネルデータ。
 - `preprocess_batch`: (`Callable`) バッチ前処理用コールバック関数。
 
-### `BruCoResult`
+### `BrucoResult`
 
-**`plot_coherence(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_coherence(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - コヒーレンススペクトルをプロットします。
-- **デフォルト動作**: `channels` も `ranks` も指定しない場合、寄与度の高い上位チャンネルを自動選択して描画します。
+- **デフォルト動作**: `channels` も `ranks` も指定しない場合、コヒーレンスの最大値が高い上位チャンネルを自動選択して描画します。
 - `channels`: 特定のチャンネル名を指定して描画します。
 - `ranks`: 特定のランク（0=最大）を指定して描画します（旧動作）。
 - `asd=True`: 振幅コヒーレンス ($\sqrt{C_{xy}^2}$) を表示。
 - `asd=False`: 二乗コヒーレンス ($C_{xy}^2$) を表示。
 - `coherence_threshold`: 指定した値に閾値ラインを表示します（`asd` 設定に合わせて自動変換されます）。
 
-**`plot_projection(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_projection(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - ターゲットASDとノイズプロジェクションをプロットします。
-- **デフォルト動作**: `channels` も `ranks` も指定しない場合、寄与度の高い上位チャンネルを自動選択して描画します。
+- **デフォルト動作**: `channels` も `ranks` も指定しない場合、コヒーレンスの最大値が高い上位チャンネルを自動選択して描画します。
 - `channels`: 特定のチャンネル名を指定して描画します。
 - `ranks`: 特定のランクを指定して描画します（旧動作）。
 - `asd=True`: ASD (振幅スペクトル密度) で表示。 `False` で PSD。
 - `coherence_threshold`: この値以下のコヒーレンスを持つ周波数の寄与を `NaN` としてマスクします（プロット上で途切れます）。
 
-**`generate_report(self, output_dir="BruCo_report", asd=True)`**
-- 指定したディレクトリにレポート（HTML, PNG, CSV）を生成します。
+**`generate_report(self, output_dir, max_rows=2000, coherence_threshold=0.5, plot_ranks=3, asd=True) -> str`**
+- 指定したディレクトリにレポート（`index.html`、`projection.png`、`coherence.png`）を生成し、`index.html` のパスを返します。
+- `output_dir`: 出力先ディレクトリ（必須）。
+- `max_rows`: 周波数ごとの表の最大行数。
+- `coherence_threshold`: プロット、プロジェクション、有意なピークの一覧に使うコヒーレンスの閾値。`asd=True` のときは振幅コヒーレンスです。
+- `plot_ranks`: プロットするランク数。
+- `asd`: `True` は ASD と振幅コヒーレンス、`False` は PSD と二乗コヒーレンス。

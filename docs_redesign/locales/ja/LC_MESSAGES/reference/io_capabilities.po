@@ -1161,6 +1161,10 @@ msgstr "WIN ヘッダ時刻にはタイムゾーンがないため、明示指�
 msgid "WIN channels may start after the first packet or end before the last. Each channel keeps the `t0` of its first packet; internal gaps followed by reappearance, duplicate blocks in one packet, or sample-rate changes raise `ValueError`. Packet and channel payload lengths and decoded sample counts are bounded; cumulative deltas do not wrap at int32 bounds, and only a BCD year transition from `99` to `00` advances the century."
 msgstr "WIN channel は最初の packet より遅く始まることも最後より早く終わることもあります。各 channel は最初に現れた packet の `t0` を保ちます。開始後の内部 gap と再出現、同一 packet 内の重複 block、sample rate の変更は `ValueError` になります。packet と channel の payload 長、decode 後の sample 数は上限内で検証します。累積 delta は int32 境界で wrap せず、BCD 年は `99` から `00` への遷移だけで century を進めます。"
 
+#: ../../reference/io_capabilities.md:223
+msgid "**ATS (`format=\"ats\"`) does not decompress.** A `.gz`, `.bz2` or `.xz` file, given as a path or as a `gzip`, `bz2` or `lzma` file object, gives an error or wrong samples, sometimes without any warning. Decompress it to an `.ats` file first."
+msgstr "**ATS (`format=\"ats\"`) は圧縮ファイルを展開しません。** `.gz`・`.bz2`・`.xz` の path や、`gzip`・`bz2`・`lzma` のファイルオブジェクトを渡すと、誤ったサンプルを返すか（警告が出ないこともあります）、エラーになります。先に `.ats` ファイルへ展開してください。"
+
 #: ../../reference/io_capabilities.md:221
 #: a5e487eccec04ff9b2d578bc83e6d314
 msgid "**ATS.MTH5** is the limited current direct path and requires `mth5>=0.6.8`. It uses `mth5.read_file(..., file_type=\"metronix\")`, requires non-empty one-dimensional channel data and valid start/rate/component/unit metadata, preserves raw values, and maps Ex/Ey to mV/km and Hx/Hy/Hz to nT. Use `TimeSeries.read`; `TimeSeriesDict` is rejected. Source timing and units are authoritative, so reader overrides are rejected rather than ignored."
