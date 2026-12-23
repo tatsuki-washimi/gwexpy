@@ -208,6 +208,28 @@ def _copy_metadata_dict(meta: MetaDataDict, key_prefix: str) -> MetaDataDict:
     return MetaDataDict(items, expected_size=len(items), key_prefix=key_prefix)
 
 
+def _restore_meta_keys(matrix: Any) -> None:
+    """Give an unpickled matrix's 2-D ``meta`` its row and column keys.
+
+    The ``ndarray`` pickle state of ``MetaDataMatrix`` does not hold them, so
+    they are taken from the matrix's row and column labels.  Labels that do not
+    fit ``meta`` give the keys ``MetaDataMatrix`` assigns by default.
+    """
+    meta = getattr(matrix, "meta", None)
+    if not isinstance(meta, MetaDataMatrix) or meta.ndim != 2:
+        return
+    # Set on the loaded object itself, so that references to it stay shared.
+    for name, labels, size, prefix in (
+        ("row_keys", getattr(matrix, "rows", None), meta.shape[0], "row"),
+        ("col_keys", getattr(matrix, "cols", None), meta.shape[1], "col"),
+    ):
+        if not hasattr(meta, name):
+            keys = list(labels) if labels is not None else []
+            if len(keys) != size:
+                keys = [f"{prefix}{i}" for i in range(size)]
+            setattr(meta, name, keys)
+
+
 def _pickle_safe_attrs(attrs: Any, protocol: int) -> dict[str, Any]:
     """Return attrs entries that can be serialized by pickle."""
     if not isinstance(attrs, dict):
@@ -770,6 +792,7 @@ class SeriesMatrix(  # type: ignore[misc]
         super().__setstate__(ndarray_state)
         self.__dict__.update(matrix_state)
         self._value = self.view(np.ndarray)
+        _restore_meta_keys(self)
 
     # NumPy ufunc opt-out.  ``None`` makes every ufunc refuse SeriesMatrix
     # operands, which is what forces ``Quantity * matrix`` (and any other

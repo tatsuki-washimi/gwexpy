@@ -19,6 +19,7 @@ from gwexpy.types.seriesmatrix import SeriesMatrix
 from gwexpy.types.seriesmatrix_base import (
     _copy_metadata_dict,
     _copy_metadata_matrix,
+    _restore_meta_keys,
     _scalar_power_exponent,
 )
 from gwexpy.types.typing import ArrayLike, IndexLike, MetaDataCollectionType, UnitLike
@@ -1282,3 +1283,5 @@ class SpectrogramMatrix(  # type: ignore[misc]
 
         super().__setstate__(np_state)
         self.__dict__.update(my_dict)
+        # ``my_dict`` puts the stored ``meta`` back, so restore its keys again.
+        _restore_meta_keys(self)
