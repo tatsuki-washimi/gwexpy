@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- `SpectrogramMatrix` built with a unit string (e.g. `unit="V"`) no longer
+  raises `TypeError` in `min`, `max`, `mean`, `std`, `var` and `median`.
+
 ## [0.3.0b2] - 2026-12-13
 
 > Beta preview for evaluation. The stable v0.3.0 scope is still open.
