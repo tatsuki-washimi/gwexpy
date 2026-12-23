@@ -261,6 +261,10 @@ ats = TimeSeries.read("data.atss", format="ats.mth5")
   decoded sample counts are bounded, so truncated or overlong payloads do not
   trigger oversized reads. Cumulative deltas do not wrap at int32 bounds, and
   only a BCD year transition from `99` to `00` advances the century.
+- **ATS (`format="ats"`) does not decompress.** A `.gz`, `.bz2` or `.xz`
+  file, given as a path or as a `gzip`, `bz2` or `lzma` file object, gives an
+  error or wrong samples, sometimes without any warning. Decompress it to an
+  `.ats` file first.
 - **ATS.MTH5** is the supported narrow direct path. It calls
   `mth5.read_file(..., file_type="metronix")`, requires one-dimensional
   non-empty channel data plus start/rate/component/unit metadata, preserves raw

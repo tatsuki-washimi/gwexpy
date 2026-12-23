@@ -93,7 +93,7 @@ Inverse spatial FFT for axes in `k` domain, restoring `real` domain.
 
 #### `filter(*args, **kwargs)`
 
-Apply a digital filter along the time axis (axis 0). Accepts filters designed with `gwpy.signal.filter_design`. By default, uses `filtfilt` for zero-phase distortion.
+Apply a digital filter along the time axis (axis 0). Accepts filters designed with `gwpy.signal.filter_design`. By default, uses `filtfilt` for zero-phase distortion. The only keyword arguments read are `analog`, `unit`, `normalize_gain` and `filtfilt`; others, including GWpy's `inplace`, are ignored without a warning. A new field is always returned.
 
 #### `resample(rate, **kwargs)`
 

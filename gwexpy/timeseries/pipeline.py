@@ -150,7 +150,12 @@ class Pipeline:
         return data
 
     def fit_transform(self, x):
-        """Fit the pipeline and return the transformed output."""
+        """Fit the pipeline and return the transformed output.
+
+        This calls ``fit(x)`` and then ``transform(x)``.  ``fit`` already
+        transforms the data with each step to feed the next one, so the steps
+        transform a second time to produce the returned output.
+        """
         self.fit(x)
         return self.transform(x)
 

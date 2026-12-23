@@ -2568,8 +2568,8 @@ class ScalarField(FieldBase):
         Parameters
         ----------
         *args, **kwargs
-            Filter specification. Supports same arguments as
-            :meth:`gwpy.timeseries.TimeSeries.filter`.
+            Filter as for :meth:`~gwpy.timeseries.TimeSeries.filter`.  Only ``analog``,
+            ``unit``, ``normalize_gain``, ``filtfilt`` are read; ``inplace`` etc. ignored.
 
         Returns
         -------

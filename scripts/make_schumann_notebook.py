@@ -147,7 +147,7 @@ f = np.fft.rfftfreq(n, d=1.0 / fs)   # one-sided frequency axis [Hz]
 # Build target ASD [nT/√Hz] as sum of Lorentzians + floor
 asd_target = np.full_like(f, NOISE_FLOOR)
 for f0, q, A in zip(SR_FREQS, SR_Q, SR_AMP):
-    gamma = f0 / (2.0 * q)            # half-width at half-maximum [Hz]
+    gamma = f0 / (2.0 * q)            # half-width at half power [Hz]
     asd_target += A * gamma / np.sqrt((f - f0) ** 2 + gamma ** 2)
 
 # Convert ASD to rfft amplitudes so that Welch PSD ≈ asd_target²
@@ -732,7 +732,7 @@ f = np.fft.rfftfreq(n, d=1.0 / fs)   # 片側周波数軸 [Hz]
 # 目標 ASD をローレンツ和 + フロアで構築
 asd_target = np.full_like(f, NOISE_FLOOR)
 for f0, q, A in zip(SR_FREQS, SR_Q, SR_AMP):
-    gamma = f0 / (2.0 * q)            # 半値半幅 [Hz]
+    gamma = f0 / (2.0 * q)            # 半電力の半幅 [Hz]
     asd_target += A * gamma / np.sqrt((f - f0) ** 2 + gamma ** 2)
 
 # rfft 振幅に変換: Welch PSD ≈ asd_target² となるよう正規化

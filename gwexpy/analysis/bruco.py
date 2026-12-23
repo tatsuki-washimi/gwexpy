@@ -536,7 +536,10 @@ class BrucoResult:
         limit: int = 5,
         band: tuple[float, float] | None = None,
     ) -> list[str]:
-        """Get a list of channels ranked by their total coherence contribution.
+        """Get a list of channels ranked by their maximum coherence.
+
+        A channel's score is the largest coherence recorded for it in any
+        frequency bin where it is in the Top-N, not a sum or average over bins.
 
         Args:
             limit: Maximum number of channels to return.
@@ -717,7 +720,7 @@ class BrucoResult:
         """Plot target spectrum and noise projections for selected ranks or channels.
 
         Default behavior (ranks=None, channels=None):
-            Plots the Top-K contributors (per-channel mode).
+            Plots the Top-K channels by maximum coherence (per-channel mode).
         """
         if ranks is None and channels is None:
             channels = self.get_ranked_channels(max_channels)
@@ -800,7 +803,7 @@ class BrucoResult:
         """Plot coherence spectrum for selected ranks or channels.
 
         Default behavior (ranks=None, channels=None):
-            Plots the Top-K contributors (per-channel mode).
+            Plots the Top-K channels by maximum coherence (per-channel mode).
 
         Parameters
         ----------
