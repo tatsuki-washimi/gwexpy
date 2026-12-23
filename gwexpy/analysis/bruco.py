@@ -17,8 +17,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from astropy import units as u
-from gwpy.io.registry import GetExceptionGroup
 from gwpy.timeseries import TimeSeries, TimeSeriesDict
+
+try:
+    from gwpy.io.registry import GetExceptionGroup
+except ImportError:  # a GWpy release without the grouped get() error
+    _GET_ERRORS: tuple[type[Exception], ...] = ()
+else:
+    _GET_ERRORS = (GetExceptionGroup,)
 
 
 class _ComputePoolState:
@@ -64,7 +70,12 @@ _BRUCO_BLOCK_BYTES_DEFAULT = 64 * 1024 * 1024
 _BRUCO_BLOCK_SIZE_MIN = 16
 _BRUCO_BLOCK_SIZE_MAX = 1024
 # GWpy's ``get()`` raises GetExceptionGroup when every data source fails.
-_FETCH_ERRORS = (GetExceptionGroup, OSError, RuntimeError, ValueError)
+_FETCH_ERRORS: tuple[type[Exception], ...] = (
+    *_GET_ERRORS,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
 
 BrucoMetadataValue: TypeAlias = Union[str, int, float, bool]
 BrucoMetadata: TypeAlias = Mapping[str, BrucoMetadataValue]
@@ -72,9 +83,10 @@ BrucoMetadata: TypeAlias = Mapping[str, BrucoMetadataValue]
 
 def _describe_fetch_error(error: Exception) -> str:
     """Return a log message that keeps the per-source reasons of a failure."""
-    if not isinstance(error, GetExceptionGroup):
+    if not isinstance(error, _GET_ERRORS):
         return str(error)
-    reasons = "; ".join(f"{type(exc).__name__}: {exc}" for exc in error.exceptions)
+    sources = getattr(error, "exceptions", ())
+    reasons = "; ".join(f"{type(exc).__name__}: {exc}" for exc in sources)
     return f"{error} [{reasons}]"
 
 

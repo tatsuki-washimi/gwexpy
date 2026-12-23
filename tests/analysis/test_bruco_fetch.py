@@ -6,13 +6,17 @@ nothing here contacts a data server.
 
 from __future__ import annotations
 
+import importlib.util
 import logging
+import sys
 
 import numpy as np
 import pytest
+from gwpy.io import registry as gwpy_registry
 from gwpy.io.registry import GetExceptionGroup
 from gwpy.timeseries import TimeSeries, TimeSeriesDict
 
+from gwexpy.analysis import bruco as bruco_module
 from gwexpy.analysis.bruco import Bruco
 
 LOGGER_NAME = "gwexpy.analysis.bruco"
@@ -143,6 +147,19 @@ def test_unrelated_errors_from_individual_fetch_are_not_caught(install, error_ty
 
     with pytest.raises(error_type, match="boom"):
         _compute()
+
+
+def test_module_imports_without_get_exception_group(monkeypatch):
+    monkeypatch.delattr(gwpy_registry, "GetExceptionGroup")
+    spec = importlib.util.spec_from_file_location(
+        "gwexpy.analysis._bruco_without_group", bruco_module.__file__
+    )
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+
+    spec.loader.exec_module(module)
+
+    assert module._FETCH_ERRORS == (OSError, RuntimeError, ValueError)
 
 
 @pytest.mark.parametrize(("requested", "forwarded"), [(3, 3), (1, 1), (0, 1), (-1, 1)])
