@@ -185,6 +185,14 @@ plot(self, label: 'str' = 'key', method: 'str' = 'plot', figsize: 'Optional[Any]
 
 データをプロットします。
 
+パラメータ
+----------
+
+label : str, optional
+    ラベル付け方法: ``'key'``（辞書キーを使用）または ``'name'``（各アイテムの name 属性を使用）
+method : str, optional
+    `:class:~gwpy.plot.Plot` の呼び出しメソッド。デフォルト: ``'plot'``
+
 ### `prepend`
 
 ```python
@@ -199,14 +207,6 @@ prepend(self, *args, **kwargs) -> "'FrequencySeriesDict'"
 joined = data.copy()
 joined.prepend(lower)  # data は変わりません
 ```
-
-パラメータ
-----------
-
-label : str, optional
-    ラベル付け方法: ``'key'``（辞書キーを使用）または ``'name'``（各アイテムの name 属性を使用）
-method : str, optional
-    `:class:~gwpy.plot.Plot` の呼び出しメソッド。デフォルト: ``'plot'``
 
 ### `write`
 
