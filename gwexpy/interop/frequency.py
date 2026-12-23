@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import posixpath
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Literal, Optional, TypeVar
+from uuid import uuid4
 
 import numpy as np
 
@@ -121,6 +125,48 @@ def from_xarray_frequencyseries(
     )
 
 
+@contextmanager
+def _replacing_hdf5_entry(
+    group: h5py.Group, path: str, existing: bool
+) -> Iterator[None]:
+    """Clear ``path`` for a new dataset, and undo that if writing it fails.
+
+    An existing entry is deleted before the new one is written, so that HDF5 can
+    reuse its space. A copy is held in an in-memory file until then.
+    """
+    h5 = require_optional("h5py")
+    with h5.File(
+        uuid4().hex, "w", driver="core", backing_store=False, libver="latest"
+    ) as memory:
+        link = None
+        if existing:
+            try:
+                link = group.get(path, getlink=True)
+            except RuntimeError:
+                # ``.`` and ``/`` are not links; deleting them raises below.
+                pass
+            if isinstance(link, h5.HardLink):
+                group.copy(path, memory, name="previous")
+            del group[path]
+
+        written = False
+        try:
+            yield
+            written = True
+        finally:
+            if not written:
+                if path in group:
+                    del group[path]
+                if isinstance(link, h5.HardLink):
+                    # HDF5 cannot copy to a destination path that goes through an
+                    # external link, so open the parent group first.
+                    slash = b"/" if isinstance(path, bytes) else "/"
+                    parent, name = posixpath.split(path.rstrip(slash))
+                    memory.copy("previous", group[parent or "."], name=name)
+                elif link is not None:
+                    group[path] = link
+
+
 def to_hdf5_frequencyseries(
     fs: FrequencySeries,
     group: h5py.Group,
@@ -137,35 +183,55 @@ def to_hdf5_frequencyseries(
     from gwexpy.fields._surface import _format_epoch_value
 
     epoch_gps = _format_epoch_value(getattr(fs, "epoch", None))
-    if path in group:
-        if overwrite:
-            del group[path]
-        else:
-            raise OSError(f"{path} exists in group")
-    dset = group.create_dataset(
-        path, data=fs.value, compression=compression, compression_opts=compression_opts
-    )
-    dset.attrs["unit"] = str(fs.unit)
-    if getattr(fs, "name", None):
-        dset.attrs["name"] = fs.name
-    if getattr(fs, "channel", None):
-        dset.attrs["channel"] = str(fs.channel)
-    if epoch_gps is not None:
-        dset.attrs["epoch"] = epoch_gps
-    if getattr(fs, "df", None) is not None:
-        df_val = fs.df
-        if hasattr(df_val, "to"):
-            dset.attrs["df"] = float(df_val.to("Hz").value)
-        else:
-            dset.attrs["df"] = float(df_val)
-    if getattr(fs, "f0", None) is not None:
-        f0_val = fs.f0
-        if hasattr(f0_val, "to"):
-            dset.attrs["f0"] = float(f0_val.to("Hz").value)
-        else:
-            dset.attrs["f0"] = float(f0_val)
-    dset.attrs["frequencies"] = fs.frequencies.value.tolist()
-    dset.attrs["frequency_unit"] = str(getattr(fs.frequencies, "unit", ""))
+
+    def write(**create_kwargs: Any) -> None:
+        dset = group.create_dataset(
+            path,
+            data=fs.value,
+            compression=compression,
+            compression_opts=compression_opts,
+            **create_kwargs,
+        )
+        dset.attrs["unit"] = str(fs.unit)
+        if getattr(fs, "name", None):
+            dset.attrs["name"] = fs.name
+        if getattr(fs, "channel", None):
+            dset.attrs["channel"] = str(fs.channel)
+        if epoch_gps is not None:
+            dset.attrs["epoch"] = epoch_gps
+        if getattr(fs, "df", None) is not None:
+            df_val = fs.df
+            if hasattr(df_val, "to"):
+                dset.attrs["df"] = float(df_val.to("Hz").value)
+            else:
+                dset.attrs["df"] = float(df_val)
+        if getattr(fs, "f0", None) is not None:
+            f0_val = fs.f0
+            if hasattr(f0_val, "to"):
+                dset.attrs["f0"] = float(f0_val.to("Hz").value)
+            else:
+                dset.attrs["f0"] = float(f0_val)
+        dset.attrs["frequencies"] = fs.frequencies.value.tolist()
+        dset.attrs["frequency_unit"] = str(getattr(fs.frequencies, "unit", ""))
+
+    existing = path in group
+    if existing and not overwrite:
+        raise OSError(f"{path} exists in group")
+
+    with _replacing_hdf5_entry(group, path, existing):
+        try:
+            write()
+            retry = False
+        except (OSError, RuntimeError):
+            retry = True
+        # Retry outside the ``except`` block, where the failed dataset is closed
+        # and HDF5 can reuse its space.
+        if retry:
+            # A long frequency axis does not fit in the object header. Tracking
+            # attribute order lets HDF5 store it outside the header.
+            if path in group:
+                del group[path]
+            write(track_order=True)
 
 
 def from_hdf5_frequencyseries(

@@ -7,6 +7,10 @@
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.
+- `FrequencySeries.to_hdf5_dataset` now writes series longer than 8182 bins
+  instead of raising `OSError: object header message is too large` (these
+  datasets need HDF5 1.8 or later). A write that fails no longer leaves a
+  partial dataset behind, and with `overwrite=True` the existing entry is kept.
 
 ## [0.3.0b2] - 2026-12-13
 

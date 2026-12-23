@@ -614,3 +614,175 @@ def test_hdf5_unconvertible_epoch_leaves_group_untouched(tmp_path, overwrite):
             np.testing.assert_array_equal(h5f["a"][()], [1.0])
         else:
             assert "a" not in h5f
+
+
+# A frequency axis longer than 8182 bins does not fit in an HDF5 object header
+# unless the dataset tracks attribute creation order.
+_LONG_AXIS_SIZES = [8182, 8183, 100_000]
+
+
+def _long_fs(n, *, regular):
+    if regular:
+        axis = {"df": 0.125, "f0": 10.0}
+    else:
+        axis = {"frequencies": np.cumsum(1.0 + (np.arange(n) % 3) * 0.25) * u.Hz}
+    return FrequencySeries(
+        np.arange(n, dtype=float),
+        unit="m",
+        name="n",
+        channel="K1:TEST",
+        epoch=1234567890.5,
+        **axis,
+    )
+
+
+@pytest.mark.parametrize("compression", [None, "gzip"])
+@pytest.mark.parametrize("regular", [True, False], ids=["regular", "irregular"])
+@pytest.mark.parametrize("n", _LONG_AXIS_SIZES)
+def test_hdf5_long_axis_roundtrip(tmp_path, n, regular, compression):
+    h5py = pytest.importorskip("h5py")
+    fs = _long_fs(n, regular=regular)
+    fp = tmp_path / "long.h5"
+    with h5py.File(fp, "w") as h5f:
+        fs.to_hdf5_dataset(h5f, "a", compression=compression)
+    with h5py.File(fp, "r") as h5f:
+        assert h5f["a"].compression == compression
+        result = FrequencySeries.from_hdf5_dataset(h5f, "a")
+
+    np.testing.assert_array_equal(result.value, fs.value)
+    np.testing.assert_array_equal(result.frequencies.value, fs.frequencies.value)
+    assert result.frequencies.unit == u.Hz
+    assert result.unit == u.m
+    assert result.name == "n"
+    assert str(result.channel) == "K1:TEST"
+    assert result.epoch.gps == pytest.approx(1234567890.5, abs=2.4e-7, rel=0)
+
+
+@pytest.mark.parametrize(
+    ("libver", "n"),
+    [(None, 5), (None, 8182), ("latest", 20_000)],
+    ids=["short", "header-limit", "latest-long"],
+)
+def test_hdf5_layout_unchanged_where_writing_already_worked(tmp_path, libver, n):
+    h5py = pytest.importorskip("h5py")
+    kwargs = {} if libver is None else {"libver": libver}
+    with h5py.File(tmp_path / "layout.h5", "w", **kwargs) as h5f:
+        _long_fs(n, regular=False).to_hdf5_dataset(h5f, "a")
+        order = h5f["a"].id.get_create_plist().get_attr_creation_order()
+
+    assert order == 0
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+@pytest.mark.parametrize(
+    ("bad_kwargs", "bad_name", "error"),
+    [
+        ({"compression": "bogus"}, "n", ValueError),
+        ({}, object(), TypeError),
+    ],
+    ids=["create-fails", "attribute-fails"],
+)
+def test_hdf5_failed_write_leaves_group_untouched(
+    tmp_path, overwrite, bad_kwargs, bad_name, error
+):
+    h5py = pytest.importorskip("h5py")
+    bad = SimpleNamespace(
+        value=np.array([2.0]),
+        unit=u.m,
+        name=bad_name,
+        frequencies=np.array([1.0]) * u.Hz,
+    )
+    fp = tmp_path / "failed.h5"
+    with h5py.File(fp, "w") as h5f:
+        if overwrite:
+            h5f.create_dataset("a", data=[1.0])
+        with pytest.raises(error):
+            to_hdf5_frequencyseries(bad, h5f, "a", overwrite=overwrite, **bad_kwargs)
+
+    with h5py.File(fp, "r") as h5f:
+        assert list(h5f) == (["a"] if overwrite else [])
+        if overwrite:
+            np.testing.assert_array_equal(h5f["a"][()], [1.0])
+
+
+def test_hdf5_writes_through_external_link_parent(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    target = tmp_path / "target.h5"
+    with h5py.File(target, "w") as h5f:
+        h5f.create_group("g")
+    with h5py.File(tmp_path / "source.h5", "w") as h5f:
+        h5f["ext"] = h5py.ExternalLink(target.name, "/g")
+        FrequencySeries([1.0, 2.0], df=1).to_hdf5_dataset(h5f, "ext/a")
+
+    with h5py.File(target, "r") as h5f:
+        np.testing.assert_array_equal(h5f["g/a"][()], [1.0, 2.0])
+
+
+@pytest.mark.parametrize(
+    "path", ["a", "group/a", "/group/a", "group/a/", b"group/a", "alias", "ext/a"]
+)
+def test_hdf5_failed_overwrite_restores_entry(tmp_path, path):
+    h5py = pytest.importorskip("h5py")
+    target = tmp_path / "target.h5"
+    with h5py.File(target, "w") as h5f:
+        h5f.create_group("g")
+    bad = SimpleNamespace(
+        value=np.array([2.0]),
+        unit=u.m,
+        name=object(),
+        frequencies=np.array([1.0]) * u.Hz,
+    )
+    fp = tmp_path / "restore.h5"
+    with h5py.File(fp, "w") as h5f:
+        h5f.create_dataset("real", data=[0.0])
+        h5f["alias"] = h5py.SoftLink("/real")
+        h5f["ext"] = h5py.ExternalLink(target.name, "/g")
+        if path != "alias":
+            stored = "group/a" if path == "group/a/" else path
+            _long_fs(100_000, regular=False).to_hdf5_dataset(
+                h5f, stored, compression="gzip"
+            )
+
+        # A trailing slash makes the write fail before the bad name is reached.
+        with pytest.raises(ValueError if path == "group/a/" else TypeError):
+            to_hdf5_frequencyseries(bad, h5f, path, overwrite=True)
+
+        if path == "alias":
+            assert h5f.get(path, getlink=True).path == "/real"
+        else:
+            assert h5f[path].compression == "gzip"
+            result = FrequencySeries.from_hdf5_dataset(h5f, path)
+            expected = _long_fs(100_000, regular=False)
+            np.testing.assert_array_equal(result.value, expected.value)
+            np.testing.assert_array_equal(
+                result.frequencies.value, expected.frequencies.value
+            )
+            assert str(result.channel) == "K1:TEST"
+
+
+@pytest.mark.parametrize("path", [".", "/"])
+def test_hdf5_overwrite_of_non_link_path_still_raises_keyerror(tmp_path, path):
+    h5py = pytest.importorskip("h5py")
+    fs = FrequencySeries([1.0, 2.0], df=1)
+    with h5py.File(tmp_path / "root.h5", "w") as h5f:
+        fs.to_hdf5_dataset(h5f, "a")
+        with pytest.raises(KeyError):
+            fs.to_hdf5_dataset(h5f, path, overwrite=True)
+        assert list(h5f) == ["a"]
+
+
+@pytest.mark.parametrize("libver", [None, "latest"])
+def test_hdf5_overwrite_long_axis(tmp_path, libver):
+    h5py = pytest.importorskip("h5py")
+    kwargs = {} if libver is None else {"libver": libver}
+    fp = tmp_path / "overwrite_long.h5"
+    with h5py.File(fp, "w", **kwargs) as h5f:
+        _long_fs(20_000, regular=False).to_hdf5_dataset(h5f, "a")
+    new = _long_fs(30_000, regular=True)
+    with h5py.File(fp, "a", **kwargs) as h5f:
+        new.to_hdf5_dataset(h5f, "a", overwrite=True)
+
+    with h5py.File(fp, "r") as h5f:
+        assert list(h5f) == ["a"]
+        result = FrequencySeries.from_hdf5_dataset(h5f, "a")
+    np.testing.assert_array_equal(result.frequencies.value, new.frequencies.value)
