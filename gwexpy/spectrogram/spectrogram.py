@@ -1078,10 +1078,10 @@ class Spectrogram(
 
         Notes
         -----
-        - Each TimeSeries inherits ``unit``, ``epoch``, ``channel`` from this
-          Spectrogram.
-        - ``name`` is set to ``"{original_name}_f{freq}"`` or ``"f{freq}"`` if
-          the Spectrogram has no name, where ``freq`` is the frequency value.
+        - Each TimeSeries inherits ``unit``, ``epoch``, ``channel``; ``name`` is
+          ``"{original_name}_f{freq}"``, or ``"f{freq}"`` without a name.
+        - Building each column emits a ``UserWarning`` (``xindex was given to
+          TimeSeries(), x0 will be ignored``); values and time axis are kept.
 
         Examples
         --------

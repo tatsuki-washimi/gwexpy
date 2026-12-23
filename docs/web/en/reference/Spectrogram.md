@@ -12,7 +12,7 @@ Use `Spectrogram` for one time-frequency map with GWexpy analysis, plotting, and
 
 ```python
 Spectrogram(data, t0=None, dt=None, f0=None, df=None, ...)
-Spectrogram.percentile(q, axis="time")
+Spectrogram.percentile(q)
 ```
 
 ## Minimal Example
@@ -22,7 +22,7 @@ from gwexpy.spectrogram import Spectrogram
 import numpy as np
 
 sgm = Spectrogram(np.random.randn(16, 32), dt=1.0, df=1.0)
-med = sgm.percentile(50, axis="time")
+med = sgm.percentile(50)  # FrequencySeries: percentile over time
 ```
 
 ## Related Theory
@@ -58,6 +58,13 @@ See {doc}`api/spectrogram` for the API reference.
 - **Meaning of the two axes**: `t0` / `dt` define time bins, and `f0` / `df` define frequency bins. One pixel means "the strength of one frequency interval within one time window."
 - **Dependence on upstream transforms**: a `Spectrogram` usually comes from `TimeSeries.spectrogram()`, `spectrogram2()`, `q_transform()`, or `hht(..., output="spectrogram")`. Window length, overlap, and transform family therefore directly affect the visual structure.
 - **Unit semantics**: pixel values may represent power, ASD-like magnitude, normalized intensity, or phase-like quantities. You have to fix what the color scale encodes before drawing physical conclusions.
+
+## Converting to series lists
+
+A `Spectrogram` has shape `(ntimes, nfreqs)`.
+
+- `to_timeseries_list()` returns `(TimeSeriesList, frequencies)`: one `TimeSeries` per frequency bin (column), each on the time axis. Each conversion of a column emits a `UserWarning` (`xindex was given to TimeSeries(), x0 will be ignored`); the values and time axis are kept.
+- `to_frequencyseries_list()` returns `(FrequencySeriesList, times)`: one `FrequencySeries` per time bin (row), each on the frequency axis.
 
 ## Analysis Notes
 
