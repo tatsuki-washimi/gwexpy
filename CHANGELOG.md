@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- `MetaDataMatrix` now keeps its row and column keys when pickled, so `.T`,
+  slicing and `reshape` work on an unpickled series matrix instead of raising
+  `AttributeError`. Older pickles load with the default keys. A pickle holding
+  non-default keys cannot be read by earlier releases.
+
 ## [0.3.0b2] - 2026-12-13
 
 > Beta preview for evaluation. The stable v0.3.0 scope is still open.
