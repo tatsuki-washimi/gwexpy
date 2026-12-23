@@ -51,13 +51,16 @@ Algorithms labeled as "Validated" meet the following standards and achieve speci
 (validated-en-fit-series)=
 ### Conditions for `fit_series()`
 
-In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. A straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21.
+In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. With the x axis measured from `t0`, a straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21.
 
 - **Nonlinear model without `p0`**: the fit can be wrong. Give `p0` on the same scale as the data. Gaussian and exponential models with such `p0` gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21.
-- **Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. They differed by about 3% at 1e-12, and some were already 70% off at 1e-13 and more than ten times off at 1e-14. Where this starts depends on the model and data. Before fitting, divide the data and `sigma` by the data scale (`cov` by its square).
-- **PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide in the same way.
-- **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass `sigma=`.
-- **GPS time on the x axis with a nonlinear model**: values and errors can be wrong even at amplitude 1 (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`, then add `t0` to the center.
+- **Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. Across the nonlinear models checked, differences of about 3% appeared at 1e-12, some were already 70% off at 1e-13, and some more than ten times off at 1e-14. Where this starts depends on the model and data. Divide the data before fitting (see below).
+- **PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide the data in the same way.
+- **`limits` much wider than the value** (seen for a Gaussian amplitude of 1e-6 with limits of 0 to 100): values and errors can be wrong even when `p0` and `sigma` are on the data scale. Set `limits` to the scale of the data.
+- **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass the standard deviation of the noise as `sigma=`.
+- **GPS time on the x axis**, straight lines included: values and errors can be wrong even at amplitude 1 and with `cov` (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`. For a peak, add `t0` to the center; the intercept of a straight line is the value at `t0`.
+
+To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries that have the dimension of the amplitude. After fitting, multiply those parameters and their errors by the data scale.
 
 ```python
 import numpy as np
