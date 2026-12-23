@@ -137,6 +137,26 @@ on optional packages or optional metadata helpers.
 | **Zarr** | `zarr` | `zarr` | Reader/writer raises `ImportError` with the required `zarr` extra in its install guidance. |
 | **root.datadisplay** | `uproot` | `root` | Reader raises `ImportError` with the required `root` extra in its install guidance. |
 
+## Saving Fields to HDF5
+
+> **Warning:** `.write(path, format="hdf5")` on `ScalarField`, `VectorField`, `TensorField`, and `FieldDict` **replaces an existing file without asking**, and everything in it is lost. `append=True`, `mode="a"`, `path=`, `compression=`, and other unrecognized keywords are silently ignored. Do not write to a file that holds other data. `overwrite=False` raises `FileExistsError` for an existing file instead.
+
+To store several Fields in one file, put them in a `FieldDict` and write it once. `FieldDict.read()` requires the names of the Fields to load.
+
+```python
+import numpy as np
+from astropy import units as u
+from gwexpy.fields import FieldDict, ScalarField
+
+pressure = ScalarField(np.ones((8, 2, 2, 2)), unit=u.Pa)
+temperature = ScalarField(np.ones((8, 2, 2, 2)), unit=u.K)
+
+FieldDict({"pressure": pressure, "temperature": temperature}).write(
+    "fields.h5", format="hdf5", overwrite=False
+)
+restored = FieldDict.read("fields.h5", ["pressure", "temperature"], format="hdf5")
+```
+
 :::{raw} html
 <span id="io-formats-ja-a"></span>
 :::
