@@ -66,7 +66,7 @@ Use the source keys below in the per-algorithm sections so the bibliography and 
 | **VIF correction** | `calculate_correlation_factor()` | [Spectral API](../reference/api/spectral) / [Spectral Estimation](../reference/api/spectral) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting) |
 | **Forecast timing** | `ArimaResult.forecast()` | [Time Series API](../reference/api/timeseries) / [TimeSeries](../reference/api/timeseries) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Advanced ARIMA](../how-to/fitting/advanced_arima) |
 | **MCMC / GLS likelihood** | `fit_series()` / `GeneralizedLeastSquares` | [Fitting API](../reference/api/fitting) / [gwexpy.fitting](../reference/api/fitting) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting) |
-| **Adaptive whitening** | `whiten()` / `WhiteningModel` | [Preprocessing API](../reference/api/preprocessing) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing) |
+| **Adaptive whitening** | `TimeSeriesMatrix.whiten_channels()`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel` | [Preprocessing API](../reference/api/preprocessing) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing) |
 
 ---
 

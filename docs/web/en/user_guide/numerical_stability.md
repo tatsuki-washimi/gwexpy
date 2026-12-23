@@ -55,7 +55,7 @@ A comparison between standard methods (simple `log10` or fixed `eps`) and `gwexp
 | Item | Standard path | GWexpy path |
 | :--- | :--- | :--- |
 | **Zero Values** | `log10(0)` produces `-inf`, causing blank holes in plots | `safe_log_scale()` applies a data-dependent floor before converting to dB |
-| **Micro-signals** | Rounded to zero by fixed `eps=1e-12`, causing signal loss | **Adaptive channel whitening** (`eps="auto"`) maintains signal sensitivity |
+| **Micro-signals** | Rounded to zero by fixed `eps=1e-12`, causing signal loss | **Adaptive channel whitening** (`eps="auto"`) follows the input variance; standardize first if channel amplitudes differ widely |
 | **Failures** | `NaN` propagates, making the entire dataset uncomputable | Pre/Post-computation validation protects data integrity |
 
 ---
@@ -112,6 +112,16 @@ tsm = TimeSeriesMatrix(np.random.randn(3, 1, 1000) * 1e-21, sample_rate=1024)
 whitened, model = tsm.whiten_channels(eps="auto")
 ```
 
+`eps="auto"` is a single value for all channels, set from the variance of the whole matrix. When channel amplitudes differ by orders of magnitude, the small channels are not whitened. Standardize each channel first:
+
+```python
+x = np.random.randn(2, 1, 4096)
+x[0] *= 1e-18
+x[1] *= 1e-24
+mixed = TimeSeriesMatrix(x, sample_rate=1024)
+whitened_mixed, _ = mixed.standardize(axis="time").whiten_channels(eps="auto")
+```
+
 #### `TimeSeries.whiten()` has no `eps`
 
 `TimeSeries.whiten()` is the ASD-based filter inherited from GWpy. It is a different method from the channel-whitening APIs above and has no `eps` parameter. Extra keyword arguments are only passed to the ASD estimation.
@@ -121,7 +131,7 @@ whitened, model = tsm.whiten_channels(eps="auto")
 | Without `asd` | Estimated from the data using `fftlength`, `overlap`, `method`, and `window` | Raises `TypeError` |
 | With `asd=...` | The supplied ASD; `fftlength`, `overlap`, and `method` have no effect | No effect (silently ignored) |
 
-Neither call guards against a zero ASD. A zero bin in a supplied ASD, or all-zero input when the ASD is estimated, gives non-finite output with a `RuntimeWarning`. Check the result with `np.isfinite()`.
+Neither call guards against a zero ASD. A zero bin in a supplied ASD, or all-zero input when the ASD is estimated, gives non-finite output with a `RuntimeWarning` (bins below `highpass` may leave the output finite). Check the result with `np.isfinite()`.
 
 ```python
 from gwexpy.timeseries import TimeSeries
@@ -141,7 +151,7 @@ whitened_with_asd = data.whiten(asd=asd, fduration=0.5)
 
 **Goal:** Prevent `-inf` values and broken plots when zeros are present.
 **Input:** ASD/PSD-like data with zeros or very quiet regions.
-**Output:** A stable visualization with a dynamic floor.
+**Output:** An array of decibel values with a dynamic floor. `plot()` does not apply this conversion automatically.
 
 Prevents `-inf` values when visualizing spectrograms or PSDs containing zeros or quiet regions.
 
@@ -151,12 +161,18 @@ asd_db = 10 * np.log10(asd)  # Zeros become -inf, breaking the plot
 ```
 
 #### ✅ Good Example: Explicit safe-log conversion
-`safe_log_scale()` calculates a floor from the finite data maximum and the requested dynamic range, then returns decibels.
+`safe_log_scale()` returns `10 * log10`, so pass a power quantity such as a PSD. An ASD has to be squared first.
+
+Values are floored at `max(SAFE_FLOOR, maximum * 10**(-dynamic_range_db / 10))`, where `SAFE_FLOOR` is 1e-50. Divide data near that value, such as a strain PSD, by a reference first.
 
 ```python
 from gwexpy.numerics import safe_log_scale
+from gwexpy.timeseries import TimeSeries
+import numpy as np
 
-asd_db = safe_log_scale(asd.value, dynamic_range_db=120.0)
+data = TimeSeries(np.random.randn(4096) * 1e-21, sample_rate=256)
+psd = data.psd(fftlength=1.0)
+psd_db = safe_log_scale(psd.value / psd.value.max(), dynamic_range_db=120.0)  # dB re max
 ```
 
 ---

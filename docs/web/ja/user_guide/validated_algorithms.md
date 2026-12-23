@@ -82,7 +82,7 @@ myst:
 | **VIF 補正** | `calculate_correlation_factor()` | [Spectral API](../reference/api/spectral.rst) / [Spectral](../reference/Spectral.md) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [Bootstrap 用](../../en/user_guide/tutorials/case_bootstrap_gls_fitting.ipynb) |
 | **予測時刻計算** | `ArimaResult.forecast()` | [Time Series API](../reference/api/timeseries.rst) / [TimeSeries](../reference/TimeSeries.md) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [Advanced ARIMA](../../en/user_guide/tutorials/advanced_arima.ipynb) |
 | **MCMC / GLS 尤度** | `fit_series()` / `GeneralizedLeastSquares` | [Fitting API](../reference/api/fitting.rst) / [gwexpy.fitting](../reference/fitting.md) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [Bootstrap 用](../../en/user_guide/tutorials/case_bootstrap_gls_fitting.ipynb) |
-| **適応ホワイトニング** | `whiten()` / `WhiteningModel` | [前処理 API](../reference/api/preprocessing.rst) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [ML Preprocessing 事例](../../en/user_guide/tutorials/case_ml_preprocessing.ipynb) |
+| **適応ホワイトニング** | `TimeSeriesMatrix.whiten_channels()`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()`、`WhiteningModel` | [前処理 API](../reference/api/preprocessing.rst) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [ML Preprocessing 事例](../../en/user_guide/tutorials/case_ml_preprocessing.ipynb) |
 
 ---
 
