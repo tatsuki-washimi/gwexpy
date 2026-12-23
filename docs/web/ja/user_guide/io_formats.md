@@ -139,6 +139,26 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 | **root.datadisplay** | `uproot` | `root` | reader は必要な `root` extra の案内付きで `ImportError` を送出します。 |
 | **GeoTIFF** | `rasterio`（投影には `pyproj`） | `geospatial` | `ScalarField.read()` と `.write()` には geospatial extra が必要です。 |
 
+## Field を HDF5 に保存するときの注意
+
+> **警告:** `ScalarField`、`VectorField`、`TensorField`、`FieldDict` の `.write(path, format="hdf5")` は、**既存のファイルを確認なしに上書きし**、中身はすべて失われます。`append=True`、`mode="a"`、`path=`、`compression=` などの認識されないキーワードは、黙って無視されます。別のデータがあるファイルには書き込まないでください。`overwrite=False` を指定すると、ファイルがある場合は `FileExistsError` になります。
+
+1 つのファイルに複数の Field を保存するには、`FieldDict` にまとめて一度で書き込みます。`FieldDict.read()` には、読み込む Field の名前を指定する必要があります。
+
+```python
+import numpy as np
+from astropy import units as u
+from gwexpy.fields import FieldDict, ScalarField
+
+pressure = ScalarField(np.ones((8, 2, 2, 2)), unit=u.Pa)
+temperature = ScalarField(np.ones((8, 2, 2, 2)), unit=u.K)
+
+FieldDict({"pressure": pressure, "temperature": temperature}).write(
+    "fields.h5", format="hdf5", overwrite=False
+)
+restored = FieldDict.read("fields.h5", ["pressure", "temperature"], format="hdf5")
+```
+
 ## 地形 Field の入出力
 
 `ScalarField.read(source, name, format="gsi-dem")` は国土地理院 FGD DEM の GML タイルまたは ZIP を読みます。パスの列を渡すとモザイク化します。欠損標高は `NaN` のまま保持します。結果は `(1, nx, ny, 1)` 形状で、経緯度軸にはピクセル中心を度単位で格納し、緯度の北から南への順序を保持します。`axis_order="ascending"` は値と軸を同時に反転します。
