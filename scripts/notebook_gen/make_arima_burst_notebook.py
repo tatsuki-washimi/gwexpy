@@ -78,8 +78,12 @@ print(f"Noise model: {noise_model_name}")
 print(f"Sample count: {len(noise)}, dt={noise.dt}, duration={duration}s")
 print(f"Noise standard deviation: {noise.value.std():.3g}")
 
-noise.plot()
-plt.title(f"Simulated Detector Noise: {noise_model_name}")
+fig, ax = plt.subplots(figsize=(12, 4))
+ax.plot(noise.times.value, noise.value)
+ax.set_xlabel("Time from the start of the data [s]")
+ax.set_ylabel("Noise [strain]")
+ax.set_title(f"Simulated Detector Noise: {noise_model_name}")
+ax.grid(True, alpha=0.3)
 plt.show()
 """
 
@@ -141,7 +145,9 @@ axes[2].plot(
     color="tab:green",
 )
 axes[2].legend(loc="upper right")
-axes[2].set_xlabel("Time [s]")
+for ax in axes:
+    ax.set_ylabel("Strain")
+axes[2].set_xlabel("Time from the start of the data [s]")
 plt.suptitle("Data Preparation: Noise and Signal Injection")
 plt.tight_layout()
 plt.show()
@@ -353,13 +359,13 @@ We inject a sine-Gaussian burst into the second half of the data and use it as t
         """## 3. Learn the background with ARIMA
 We fit an ARIMA model on the first 8 seconds, where no burst is present, so that the model captures the stationary background statistics. Two preparations are needed:
 
-- **Downsample with a low-pass filter.** Taking every n-th sample without a filter folds high-frequency noise into the analysis band and can remove most of a short burst.
+- **Downsample with a low-pass filter.** Taking every n-th sample without a filter folds high-frequency noise into the analysis band. A signal near the new Nyquist frequency can also be largely lost, depending on where the samples fall.
 - **Normalize the data.** ARIMA fitting in gwexpy depends on the data amplitude and can return wrong results without a warning for strain-sized values. We fit data of order unity and multiply the residuals by the scale factor afterwards.
 """,
         """## 3. ARIMA による背景学習
 バーストが存在しない最初の 8 秒間のデータに ARIMA モデルをフィットし、定常背景の統計的特性をモデルに学習させます。その前に 2 つの準備が必要です。
 
-- **低域通過フィルタを通して間引きます。** フィルタを通さずに n 点ごとのサンプルを取り出すと、高周波の雑音が解析帯域に折り返し、短いバーストの大部分が失われることがあります。
+- **低域通過フィルタを通して間引きます。** フィルタを通さずに n 点ごとのサンプルを取り出すと、高周波の雑音が解析帯域に折り返します。また、新しいナイキスト周波数に近い信号は、サンプルを取る位置によっては大部分が失われます。
 - **データを正規化します。** gwexpy の ARIMA の当てはめはデータの大きさに依存し、strain の大きさの値では警告なしに誤った結果を返すことがあります。大きさが 1 程度のデータに当てはめ、後で残差に尺度を掛けて戻します。
 """,
     ),

@@ -127,11 +127,12 @@ msgstr ""
 #: 340698ad08f441a6b8a07d3cd559cfd1
 msgid ""
 "**Downsample with a low-pass filter.** Taking every n-th sample without a"
-" filter folds high-frequency noise into the analysis band and can remove "
-"most of a short burst."
+" filter folds high-frequency noise into the analysis band. A signal near "
+"the new Nyquist frequency can also be largely lost, depending on where the"
+" samples fall."
 msgstr ""
 "**低域通過フィルタを通して間引きます。** フィルタを通さずに n "
-"点ごとのサンプルを取り出すと、高周波の雑音が解析帯域に折り返し、短いバーストの大部分が失われることがあります。"
+"点ごとのサンプルを取り出すと、高周波の雑音が解析帯域に折り返します。また、新しいナイキスト周波数に近い信号は、サンプルを取る位置によっては大部分が失われます。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:70006
 #: 16f054430730492295cb64b2f206c8f5
