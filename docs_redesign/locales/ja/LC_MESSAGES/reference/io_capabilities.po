@@ -797,8 +797,8 @@ msgstr "ndscope 互換"
 
 #: ../../reference/io_capabilities.md:138
 #: d4d7a0a89d834a0fbe011054fdaa6afc
-msgid "`TimeSeriesDict` only. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "`TimeSeriesDict` 限定。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "The supported route is `TimeSeriesDict`. `TimeSeries.read` (one channel: the one named by `channels=`, otherwise the first) and `TimeSeriesMatrix.read` (units are lost) also load these files, outside the supported contract. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "公式対応は `TimeSeriesDict` です。`TimeSeries.read`（1チャネル。`channels=` で指定し、省略時は先頭）と `TimeSeriesMatrix.read`（単位は失われる）でも読めますが、公式対応の範囲外です。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:138
 #: ec7d50a0591e4f93921e7dfa5cd54dbc
@@ -1541,8 +1541,8 @@ msgstr "実装済み（未掲載）"
 
 #: ../../reference/io_capabilities.md:325
 #: 8e8c6affdd1d453c8f586a08ac571aaf
-msgid "`TimeSeriesDict`-only HDF5 schema. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "`TimeSeriesDict` 限定の HDF5 スキーマ。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "HDF5 schema; the supported class is `TimeSeriesDict`. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "HDF5 スキーマ。公式対応は `TimeSeriesDict`。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:325
 #: a02b3748ff744873896963afa1cf4e54

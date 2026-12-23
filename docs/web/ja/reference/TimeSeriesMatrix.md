@@ -121,6 +121,9 @@ coh = mat.coherence(mat)
 | `write()` | 行列をファイルに書き込む |
 | `to_hdf5()` / `to_zarr()` | HDF5/Zarr 形式で保存 |
 
+`hdf.ndscope` は行列の公式 direct I/O の対象外です。`TimeSeriesMatrix.read` でも
+読めますが、単位は失われます。単位を保つには `TimeSeriesDict.read` で読んでください。
+
 ## データ操作
 
 | メソッド | 説明 |

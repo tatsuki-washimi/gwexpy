@@ -763,7 +763,8 @@ Public direct-I/O note:
 `TimeSeriesMatrix` supports generic HDF5 through `read(..., format="hdf5")`,
 `write(..., format="hdf5")`, and `to_hdf5()`, but collection-first formats such
 as `hdf.ndscope` and `xml.diaggui` are not part of the public matrix direct-I/O
-contract.
+contract. `TimeSeriesMatrix.read` does load `hdf.ndscope` files, but the units
+are lost; use `TimeSeriesDict.read` to keep them.
 
 ### `real`
 
