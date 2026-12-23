@@ -458,7 +458,7 @@ class SeriesMatrix(  # type: ignore[misc]
             name = (
                 getattr(source_matrix, "name", "") if source_matrix is not None else ""
             )
-        # #725 (U-1): omitted/None/NaN epoch -> relative; finite (including
+        # #725 (U-1): omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  The public value is kept as
         # before (0.0 when omitted, None when None); NaN is never stored.
         epoch_value, time_reference = resolve_matrix_epoch(

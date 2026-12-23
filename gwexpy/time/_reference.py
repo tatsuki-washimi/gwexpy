@@ -13,8 +13,8 @@ A GWexpy time-axis container is in one of two states:
 Contract for constructor arguments (``t0``, ``epoch``, ``x0``):
 
 ====================  =======================================
-omitted, ``None``     relative
-``NaN``               relative
+omitted               absolute (relative for field classes)
+``None``, ``NaN``     relative
 finite (incl. 0.0)    absolute (an explicit ``0.0`` is GPS 0)
 ``+Inf`` / ``-Inf``   ``ValueError``
 ====================  =======================================
