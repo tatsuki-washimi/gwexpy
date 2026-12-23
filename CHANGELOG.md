@@ -7,10 +7,14 @@
 - `Bruco.compute` no longer stops when GWpy cannot fetch an auxiliary channel
   from any data source. It falls back to fetching the channels one by one, logs
   a warning with the reason for each one that fails, and analyzes the rest. If
-  the target channel cannot be fetched, the error is still raised and the log
-  now names the target.
+  none of them can be fetched, the result is empty and only the warnings report
+  it. If the target channel cannot be fetched, the error is still raised and the
+  log now names the target.
 - `Bruco.compute` now passes its worker count to GWpy's `get()` as `parallel=`
-  instead of the deprecated `nproc=`.
+  instead of the deprecated `nproc=`. For GWOSC requests naming several
+  detectors, the number of threads now follows `parallel`.
+- When a parallel coherence job fails in `Bruco.compute`, for example because a
+  worker process dies, a warning now names the channels left out of the result.
 
 ## [0.3.0b2] - 2026-12-13
 
