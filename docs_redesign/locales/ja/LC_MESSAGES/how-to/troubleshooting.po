@@ -70,6 +70,11 @@ msgstr ""
 "`pip` と Conda の変更を繰り返して環境が混在・破損したと感じる場合: {ref}`インストールガイド <conda-environment-"
 "recommended-gw-analysis>` から専用の Conda 環境を作り直してください。"
 
+#: ../../how-to/troubleshooting.md:12
+msgid ""
+"Plots with a GPS time axis are very slow in Jupyter or IPython: check issue 6 below."
+msgstr "Jupyter や IPython で GPS 時刻軸の図が非常に遅い場合: 下の項目 6 を確認してください。"
+
 #: ../gwexpy-pr487-docs-update/docs_redesign/how-to/troubleshooting.md:13
 #: f1317452335440d98564406cbdca5d99
 msgid "Installation Issues"
@@ -191,6 +196,34 @@ msgid ""
 msgstr ""
 "[クイックスタート](../tutorials/quickstart.md) の最小例から始めた場合、`pygmt` "
 "はオプションであり、最小インストールには含まれない点に注意してください。"
+
+#: ../../how-to/troubleshooting.md:73
+msgid "6. Plots with a GPS time axis are very slow in Jupyter or IPython"
+msgstr "6. Jupyter や IPython で GPS 時刻軸の図が非常に遅い"
+
+#: ../../how-to/troubleshooting.md:74
+msgid ""
+"Such plots can be several to tens of times slower than with the redirection turned "
+"off (see below). The factor depends on the figure and on the disk that holds "
+"`/tmp`; the difference is much smaller when `/tmp` is in memory (tmpfs). The cause "
+"is that LALSuite redirects its standard output and error under IPython, so every "
+"LAL call syncs temporary files in `/tmp`."
+msgstr ""
+"こうした図の描画は、下記の設定で付け替えを無効にした場合と比べて、数倍から数十倍遅くなることがあります。遅くなる度合いは、図の内容と "
+"`/tmp` があるディスクによって変わります。`/tmp` がメモリ上 (tmpfs) にある場合、差はずっと小さくなります。原因は、IPython "
+"では LALSuite が標準出力と標準エラーを付け替えるため、LAL の呼び出しのたびに `/tmp` の一時ファイルが同期されることです。"
+
+#: ../../how-to/troubleshooting.md:77
+msgid ""
+"**Solution:** If LALSuite (`lal`) is installed, turn the redirection off at the top "
+"of your notebook or session:"
+msgstr "**解決策:** LALSuite (`lal`) がインストールされている場合は、Notebook やセッションの最初で付け替えを無効にしてください。"
+
+#: ../../how-to/troubleshooting.md:84
+msgid ""
+"With redirection off, the place where LAL error messages appear may change (Python "
+"exceptions are unaffected)."
+msgstr "無効にすると、LAL のエラーメッセージの表示先が変わることがあります（Python の例外には影響しません）。"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/how-to/troubleshooting.md:74
 #: f915c6036cb444b98af58b366e5db023
