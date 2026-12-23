@@ -290,9 +290,8 @@ msgid "`.xml` is ambiguous, so **use `format=\"xml.diaggui\"` explicitly** for D
 msgstr "`.xml` は用途が曖昧なので、**DiagGUI XML では `format=\"xml.diaggui\"` を明示**してください。"
 
 #: ../../reference/io_capabilities.md:96
-#: 454aed276b654e088ff4cea5a035c10f
-msgid "`NDS2` and `GWOSC` are not file readers, so they use `fetch()` / `fetch_open_data()` instead of `.read()`."
-msgstr "`NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` を使います。"
+msgid "`NDS2` and `GWOSC` are network paths, so data is obtained with `fetch()` / `fetch_open_data()` instead of `.read()`. A local GWOSC HDF5 strain file can be read with `TimeSeries.read(path, format=\"hdf5.gwosc\")` (GWpy's reader); the format must be given explicitly."
+msgstr "`NDS2` と `GWOSC` はネットワーク経由の取得経路なので、データの取得には `.read()` ではなく `fetch()` / `fetch_open_data()` を使います。手元の GWOSC HDF5 strain ファイルは `TimeSeries.read(path, format=\"hdf5.gwosc\")`（GWpy の reader）で読めます。format の指定は必須です。"
 
 #: ../../reference/io_capabilities.md:99
 #: fbb3997c258d4921b90bbaac5890e9f1

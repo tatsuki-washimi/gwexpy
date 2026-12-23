@@ -257,13 +257,16 @@ Return a copy of this dict with each value copied to new memory
 ### `crop`
 
 ```python
-crop(self, start=None, end=None, copy=False) -> 'TimeSeriesDict'
+crop(self, start=None, end=None, *, copy=False) -> 'TimeSeriesDict'
 ```
 
 
-Crop each TimeSeries in the dict.
+Crop each TimeSeries in this dict **in place** and return `self`.
 Accepts any time format supported by gwexpy.time.to_gps (str, datetime, pandas, obspy, etc).
-Returns a new TimeSeriesDict.
+Each entry is replaced by its cropped series; series objects you held before are
+not modified. `copy` applies to sample buffers only: with `copy=False` the new
+series share data with the originals. Dictionary-level read provenance is kept,
+but per-entry read provenance is not carried over to the cropped series.
 
 
 ### `csd`
@@ -734,7 +737,8 @@ Returns a new TimeSeriesDict.
 max(self, *args, **kwargs)
 ```
 
-Compute maximum for each TimeSeries. Returns pandas.Series of scalars.
+Compute the maximum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mean`
 
@@ -742,7 +746,58 @@ Compute maximum for each TimeSeries. Returns pandas.Series of scalars.
 mean(self, *args, **kwargs)
 ```
 
-Compute mean for each TimeSeries. Returns pandas.Series of scalars.
+Compute the mean of each entry. Returns an ndarray of shape `(n, 1)` with one
+row per key in insertion order. The result has no units; take them from the
+entries.
+
+The entries are aligned as by `to_matrix()` first: only the common time range is
+used, sampled at the coarsest sample interval, without interpolation, so a
+grid time with no matching sample gives NaN. Integer and float input is
+computed as float64.
+
+**Known limitation:** the statistics can be NaN even for identical time axes
+with no missing data. When the sample interval is not exact in binary (10, 100
+or 1000 Hz, for example), the grid can gain one point past the end of the data
+(this happens at `t0=0` too), and at GPS times samples that exist also fail to
+match, because grid and sample times are compared in floating point (within
+1 ns).
+
+A result without NaN is not guaranteed to be correct either. With large times
+such as GPS times and such sample intervals, long series can silently get the
+value of another sample. `to_matrix(method=...)` (`"pad"`, `"ffill"`,
+`"bfill"`) can do this for short series too (`"nearest"` at high rates or in
+long series), and
+`to_matrix(fill_value=...)` fills the missed points with that value, which can
+make statistics badly wrong. Power-of-two rates (1, 256 or 16384 Hz, for
+example) are not affected when the grids line up. Compute each entry on its own
+instead:
+
+```python
+means = {key: ts.value.mean() for key, ts in tsd.items()}
+```
+
+If you need the common time range and the entries share one sample interval and
+grid, select it by sample index (`crop`, like GWpy's `TimeSeries.crop`, can be
+off by one sample when the times are not exact in binary, even at `t0=0`):
+
+```python
+start = max(ts.t0.value for ts in tsd.values())
+end = min(ts.span[1] for ts in tsd.values())
+dt = next(iter(tsd.values())).dt.value
+n = round((end - start) / dt)
+if n <= 0:
+    raise ValueError("no common time range")
+means = {}
+for key, ts in tsd.items():
+    i = round((start - ts.t0.value) / dt)
+    means[key] = ts.value[i : i + n].mean()
+```
+
+For `std` or `rms` of small-amplitude float32 data, use `ts.value.astype(float)`
+in these examples.
+
+Do not use `ignore_nan=True` to work around this: it silently drops those
+samples and can return wrong values.
 
 ### `min`
 
@@ -750,7 +805,8 @@ Compute mean for each TimeSeries. Returns pandas.Series of scalars.
 min(self, *args, **kwargs)
 ```
 
-Compute minimum for each TimeSeries. Returns pandas.Series of scalars.
+Compute the minimum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mix_down`
 
@@ -959,7 +1015,8 @@ Otherwise performs signal processing resampling (gwpy's native behavior).
 rms(self, *args, **kwargs)
 ```
 
-Compute RMS for each TimeSeries. Returns pandas.Series of scalars.
+Compute the RMS of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `rolling_max`
 
@@ -1055,7 +1112,8 @@ Run state_segments on each item (returns Series of SegmentLists).
 std(self, *args, **kwargs)
 ```
 
-Compute standard deviation for each TimeSeries. Returns pandas.Series of scalars.
+Compute the standard deviation of each entry (`ddof=0` by default). The return
+layout and time alignment are the same as for [`mean`](#mean).
 
 ### `step`
 
@@ -1111,6 +1169,10 @@ Returns a new TimeSeriesDict.
 ```python
 to_matrix(self, *, align='intersection', **kwargs)
 ```
+
+Samples that exist can become NaN here, or take another sample's value, when
+grid times do not match in floating point; see the known limitation under
+[`mean`](#mean).
 
 
 Convert dictionary to TimeSeriesMatrix with alignment.
