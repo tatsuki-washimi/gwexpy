@@ -8,6 +8,9 @@ for :class:`~gwexpy.fields.ScalarField`, :class:`~gwexpy.fields.VectorField`,
   ``"gwexpy.field_dict"``) and ``gwexpy_schema_version`` (``1``) distinguish
   Field HDF5 files from ``SegmentTable`` (``"gwexpy.segment_table"``),
   GWDama (``"gwexpy.hdf.gwdama"``), and GWpy Series HDF5 files.
+- An HDF5 group holds one Field or one ``FieldDict``. Writing another one, of
+  the same or a different kind, to an open file or group that already holds one
+  raises ``ValueError`` and changes nothing.
 - A bare ``.h5`` / ``.hdf5`` extension does not uniquely identify a file on
   read: content identification checks ``gwexpy_schema`` (or an explicitly
   supported unversioned legacy Field layout containing ``data`` and
@@ -459,6 +462,68 @@ def _decode_provenance_value(
 # ---------------------------------------------------------------------------
 
 
+def _holds_field(grp: h5py.Group) -> bool:
+    """Return True if *grp* already stores a Field or FieldDict of any kind."""
+    if not any(name in grp for name in ("data", "components", "fields")):
+        # Schema attributes alone are left by a write that failed before it
+        # stored any data; the caller may retry into the same group.
+        return False
+    if "gwexpy_field_kind" in grp.attrs:
+        # Groups inside a FieldDict carry the kind but no schema attributes.
+        return True
+    try:
+        return _check_h5_group_is_field(grp)
+    except (KeyError, OSError, RuntimeError):
+        # One of these names is a broken link, so it is not a stored Field.
+        return False
+
+
+def _reject_write(grp: h5py.Group, reason: str) -> None:
+    raise ValueError(
+        f"Cannot write to HDF5 group {grp.name!r}: it already contains {reason}. "
+        "Write to a different group, or collect the fields in one FieldDict "
+        "and write them together into an empty group. Nothing was changed."
+    )
+
+
+def _require_no_field(grp: h5py.Group) -> None:
+    """Raise before anything is written if *grp* already stores a Field."""
+    if _holds_field(grp):
+        _reject_write(grp, "a Field or FieldDict")
+
+
+def _require_free_names(grp: h5py.Group, names: Sequence[str]) -> None:
+    """Raise before anything is written if *grp* already uses one of *names*."""
+    taken = [name for name in names if name in grp]
+    if taken:
+        _reject_write(grp, ", ".join(map(repr, taken)))
+
+
+def _encode_field_provenance(
+    field: ScalarField,
+    *,
+    skip_unsupported_provenance: bool,
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
+    """Encode ``_gwex_*`` provenance (except GeoMetadata and transient slots)."""
+    prov_dict: dict[str, Any] = {}
+    prov_arrays: dict[str, np.ndarray] = {}
+    for attr_name, attr_val in field.__dict__.items():
+        if (
+            not attr_name.startswith("_gwex_")
+            or attr_name == "_gwex_geo"
+            or attr_name in _INTERNAL_TRANSIENT_GWEX_ATTRS
+        ):
+            continue
+        try:
+            prov_dict[attr_name] = _encode_provenance_value(
+                attr_val, prov_arrays, attr_name.lstrip("_")
+            )
+        except TypeError:
+            if not skip_unsupported_provenance:
+                raise
+    return prov_dict, prov_arrays
+
+
 def _write_scalar_group(
     grp: h5py.Group,
     field: ScalarField,
@@ -516,24 +581,9 @@ def _write_scalar_group(
     if field.geo is not None:
         grp.attrs["gwexpy_geo_json"] = _encode_geo(field.geo)
 
-    # Provenance (_gwex_* except _gwex_geo and transient slots)
-    prov_dict: dict[str, Any] = {}
-    prov_arrays: dict[str, np.ndarray] = {}
-    for attr_name, attr_val in field.__dict__.items():
-        if (
-            not attr_name.startswith("_gwex_")
-            or attr_name == "_gwex_geo"
-            or attr_name in _INTERNAL_TRANSIENT_GWEX_ATTRS
-        ):
-            continue
-        try:
-            prov_dict[attr_name] = _encode_provenance_value(
-                attr_val, prov_arrays, attr_name.lstrip("_")
-            )
-        except TypeError:
-            if not skip_unsupported_provenance:
-                raise
-
+    prov_dict, prov_arrays = _encode_field_provenance(
+        field, skip_unsupported_provenance=skip_unsupported_provenance
+    )
     if prov_dict:
         grp.attrs["gwexpy_provenance_json"] = json.dumps(
             prov_dict, separators=(",", ":"), sort_keys=True
@@ -1116,6 +1166,16 @@ def write_scalarfield_hdf5(
     """Write a :class:`ScalarField` to an HDF5 file or group."""
     mode = "w" if overwrite else "x"
     with _open_h5(target, mode) as root:
+        _require_no_field(root)
+        names = ["data", "axes"]
+        # Only a field with array-valued provenance creates this subgroup.
+        if "provenance_arrays" in root:
+            _, prov_arrays = _encode_field_provenance(
+                field, skip_unsupported_provenance=skip_unsupported_provenance
+            )
+            if prov_arrays:
+                names.append("provenance_arrays")
+        _require_free_names(root, names)
         write_schema_attrs(root, FIELD_SCHEMA_NAME, FIELD_SCHEMA_VERSION)
         _write_scalar_group(
             root,
@@ -1172,6 +1232,8 @@ def write_vectorfield_hdf5(
     """Write a :class:`VectorField` to an HDF5 file or group."""
     mode = "w" if overwrite else "x"
     with _open_h5(target, mode) as root:
+        _require_no_field(root)
+        _require_free_names(root, ["components"])
         write_schema_attrs(root, FIELD_SCHEMA_NAME, FIELD_SCHEMA_VERSION)
         _write_vector_group(
             root,
@@ -1230,6 +1292,8 @@ def write_tensorfield_hdf5(
     """Write a :class:`TensorField` to an HDF5 file or group."""
     mode = "w" if overwrite else "x"
     with _open_h5(target, mode) as root:
+        _require_no_field(root)
+        _require_free_names(root, ["components"])
         write_schema_attrs(root, FIELD_SCHEMA_NAME, FIELD_SCHEMA_VERSION)
         _write_tensor_group(
             root,
@@ -1288,6 +1352,8 @@ def write_fielddict_hdf5(
     """Write a heterogeneous :class:`FieldDict` to an HDF5 file or group."""
     mode = "w" if overwrite else "x"
     with _open_h5(target, mode) as root:
+        _require_no_field(root)
+        _require_free_names(root, ["fields"])
         write_schema_attrs(root, FIELD_DICT_SCHEMA_NAME, FIELD_SCHEMA_VERSION)
         keys = [str(k) for k in field_dict.keys()]
         root.attrs["gwexpy_field_order"] = json.dumps(keys)
