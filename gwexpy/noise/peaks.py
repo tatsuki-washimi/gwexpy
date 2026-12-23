@@ -58,7 +58,8 @@ def lorentzian_line(
     Q : float, optional
         Quality factor. gamma = f0 / (2*Q). Either Q or gamma must be provided.
     gamma : float, optional
-        HWHM (Half Width at Half Maximum).
+        Half-width at half power: the ASD is ``amplitude / sqrt(2)`` at
+        ``f0 +/- gamma``, so this is the HWHM of the PSD, not of the ASD.
     frequencies : array-like, optional
         Target frequency array.
     **kwargs

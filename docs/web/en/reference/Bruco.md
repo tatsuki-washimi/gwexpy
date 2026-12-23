@@ -184,7 +184,7 @@ fig_coh = result.plot_coherence()
 fig_coh.show()
 ```
 
-By default, coherence spectra are shown for the **top contributing channels (Top-K)**.
+By default, coherence spectra are shown for the **channels with the highest maximum coherence (Top-K)**.
 To display by rank as in the previous behavior, specify `ranks=[0, 1, ...]`.
 
 #### Step 3.2: Plotting Noise Projection
@@ -289,7 +289,7 @@ block_size_resolved=414
 
 **`plot_coherence(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
 - Plots the coherence spectrum.
-- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the top contributing channels.
+- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the channels with the highest maximum coherence.
 - `channels`: Specify particular channel names to plot.
 - `ranks`: Specify particular ranks (0=highest) to plot (legacy behavior).
 - `asd=True`: Display amplitude coherence ($\sqrt{C_{xy}^2}$).
@@ -298,7 +298,7 @@ block_size_resolved=414
 
 **`plot_projection(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
 - Plots the target ASD and noise projections.
-- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the top contributing channels.
+- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the channels with the highest maximum coherence.
 - `channels`: Specify particular channel names to plot.
 - `ranks`: Specify particular ranks to plot (legacy behavior).
 - `asd=True`: Display as ASD (Amplitude Spectral Density). `False` for PSD.

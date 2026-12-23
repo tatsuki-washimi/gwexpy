@@ -536,7 +536,10 @@ class BrucoResult:
         limit: int = 5,
         band: tuple[float, float] | None = None,
     ) -> list[str]:
-        """Get a list of channels ranked by their total coherence contribution.
+        """Get a list of channels ranked by their maximum coherence.
+
+        A channel's score is the largest coherence recorded for it in any
+        frequency bin where it is in the Top-N, not a sum or average over bins.
 
         Args:
             limit: Maximum number of channels to return.

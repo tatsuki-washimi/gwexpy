@@ -184,7 +184,7 @@ fig_coh = result.plot_coherence()
 fig_coh.show()
 ```
 
-デフォルトでは、**寄与度の高い上位チャンネル（Top-K）**ごとのコヒーレンススペクトルが表示されます。
+デフォルトでは、**コヒーレンスの最大値が高い上位チャンネル（Top-K）**ごとのコヒーレンススペクトルが表示されます。
 以前の「Rank（ランク）」ごとの表示を行いたい場合は、`ranks=[0, 1, ...]` を指定してください。
 
 #### ステップ 3.2 ノイズプロジェクションのプロット
@@ -289,7 +289,7 @@ block_size_resolved=414
 
 **`plot_coherence(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
 - コヒーレンススペクトルをプロットします。
-- **デフォルト動作**: `channels` も `ranks` も指定しない場合、寄与度の高い上位チャンネルを自動選択して描画します。
+- **デフォルト動作**: `channels` も `ranks` も指定しない場合、コヒーレンスの最大値が高い上位チャンネルを自動選択して描画します。
 - `channels`: 特定のチャンネル名を指定して描画します。
 - `ranks`: 特定のランク（0=最大）を指定して描画します（旧動作）。
 - `asd=True`: 振幅コヒーレンス ($\sqrt{C_{xy}^2}$) を表示。
@@ -298,7 +298,7 @@ block_size_resolved=414
 
 **`plot_projection(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
 - ターゲットASDとノイズプロジェクションをプロットします。
-- **デフォルト動作**: `channels` も `ranks` も指定しない場合、寄与度の高い上位チャンネルを自動選択して描画します。
+- **デフォルト動作**: `channels` も `ranks` も指定しない場合、コヒーレンスの最大値が高い上位チャンネルを自動選択して描画します。
 - `channels`: 特定のチャンネル名を指定して描画します。
 - `ranks`: 特定のランクを指定して描画します（旧動作）。
 - `asd=True`: ASD (振幅スペクトル密度) で表示。 `False` で PSD。
