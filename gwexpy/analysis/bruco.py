@@ -1244,6 +1244,8 @@ class Bruco:
                     )
 
             end = start + duration
+            # GWpy's GWOSC source rejects a negative thread count.
+            fetch_parallel = max(1, parallel or 1)
             if fftlength > duration:
                 raise ValueError(
                     f"fftlength ({fftlength}) cannot be longer than duration ({duration})."
@@ -1260,7 +1262,9 @@ class Bruco:
                     target_ts = target_data
                 else:
                     logger.info(f"Fetching target data: {self.target}")
-                    target_ts = TimeSeries.get(self.target, start, end, nproc=parallel)
+                    target_ts = TimeSeries.get(
+                        self.target, start, end, parallel=fetch_parallel
+                    )
 
                 # Calculate Target PSD reference (Internal storage is PSD)
                 target_spectrum = target_ts.psd(fftlength=fftlength, overlap=overlap)
@@ -1459,7 +1463,11 @@ class Bruco:
                     # Fetch batch data
                     try:
                         batch_dict = TimeSeriesDict.get(
-                            batch_channels, start, end, allow_tape=True, nproc=parallel
+                            batch_channels,
+                            start,
+                            end,
+                            allow_tape=True,
+                            parallel=fetch_parallel,
                         )
                     except _FETCH_ERRORS as e:
                         logger.warning(

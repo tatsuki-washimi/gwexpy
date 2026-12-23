@@ -9,6 +9,8 @@
   a warning with the reason for each one that fails, and analyzes the rest. If
   the target channel cannot be fetched, the error is still raised and the log
   now names the target.
+- `Bruco.compute` now passes its worker count to GWpy's `get()` as `parallel=`
+  instead of the deprecated `nproc=`.
 
 ## [0.3.0b2] - 2026-12-13
 

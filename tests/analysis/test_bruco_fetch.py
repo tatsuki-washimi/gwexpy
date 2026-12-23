@@ -143,3 +143,20 @@ def test_unrelated_errors_from_individual_fetch_are_not_caught(install, error_ty
 
     with pytest.raises(error_type, match="boom"):
         _compute()
+
+
+@pytest.mark.parametrize(("requested", "forwarded"), [(3, 3), (1, 1), (0, 1), (-1, 1)])
+def test_worker_count_is_forwarded_as_parallel(
+    install, monkeypatch, requested, forwarded
+):
+    fake = install(FakeSources())
+    monkeypatch.setattr(Bruco, "_run_and_update_batch", lambda *a, **k: None)
+
+    _compute(parallel=requested)
+
+    # GWpy's GWOSC source raises for a negative thread count, so values below
+    # one (serial coherence in Bruco) are forwarded as 1.
+    assert fake.series_calls == [("X1:TARGET", {"parallel": forwarded})]
+    assert fake.batch_calls == [
+        (["X1:AUX-A", "X1:AUX-B"], {"allow_tape": True, "parallel": forwarded})
+    ]
