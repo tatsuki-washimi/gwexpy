@@ -27,7 +27,7 @@ If you want to run MIC-related test functionality locally, installing via `conda
 
 ```bash
 mamba install -c conda-forge mictools
-python scripts/install_minepy.py
+python scripts/dev_tools/install_minepy.py
 ```
 
 ## Style and linting

@@ -203,14 +203,15 @@ msgstr "6. Jupyter や IPython で GPS 時刻軸の図が非常に遅い"
 
 #: ../../how-to/troubleshooting.md:74
 msgid ""
-"Such plots can be roughly 10 to 50 times slower than usual when `/tmp` is on an SSD; "
-"the difference is smaller when `/tmp` is in memory (tmpfs). The cause is that "
-"LALSuite redirects its standard output and error under IPython, so every LAL call "
-"syncs temporary files in `/tmp`."
+"Such plots can be several to tens of times slower than with the redirection turned "
+"off (see below). The factor depends on the figure and on the disk that holds "
+"`/tmp`; the difference is much smaller when `/tmp` is in memory (tmpfs). The cause "
+"is that LALSuite redirects its standard output and error under IPython, so every "
+"LAL call syncs temporary files in `/tmp`."
 msgstr ""
-"`/tmp` が SSD 上にある場合、こうした図の描画が約 10〜50 倍遅くなることがあります。`/tmp` がメモリ上 (tmpfs) "
-"にある場合、差は小さくなります。原因は、IPython では LALSuite が標準出力と標準エラーを付け替えるため、LAL の呼び出しのたびに "
-"`/tmp` の一時ファイルが同期されることです。"
+"こうした図の描画は、下記の設定で付け替えを無効にした場合と比べて、数倍から数十倍遅くなることがあります。遅くなる度合いは、図の内容と "
+"`/tmp` があるディスクによって変わります。`/tmp` がメモリ上 (tmpfs) にある場合、差はずっと小さくなります。原因は、IPython "
+"では LALSuite が標準出力と標準エラーを付け替えるため、LAL の呼び出しのたびに `/tmp` の一時ファイルが同期されることです。"
 
 #: ../../how-to/troubleshooting.md:77
 msgid ""

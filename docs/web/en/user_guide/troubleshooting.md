@@ -71,7 +71,7 @@ conda install -c conda-forge pygmt
 If you started from the smallest example in [Quickstart](quickstart.md), note that `pygmt` is optional and is not part of the minimal install.
 
 ### 6. Plots with a GPS time axis are very slow in Jupyter or IPython
-Such plots can be roughly 10 to 50 times slower than usual when `/tmp` is on an SSD; the difference is smaller when `/tmp` is in memory (tmpfs).
+Such plots can be several to tens of times slower than with the redirection turned off (see below). The factor depends on the figure and on the disk that holds `/tmp`; the difference is much smaller when `/tmp` is in memory (tmpfs).
 The cause is that LALSuite redirects its standard output and error under IPython, so every LAL call syncs temporary files in `/tmp`.
 
 **Solution:**
