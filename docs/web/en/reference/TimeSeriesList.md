@@ -542,12 +542,13 @@ off by one sample when the times are not exact in binary, even at `t0=0`):
 ```python
 start = max(ts.t0.value for ts in tsl)
 end = min(ts.span[1] for ts in tsl)
-if end <= start:
+dt = tsl[0].dt.value
+n = round((end - start) / dt)
+if n <= 0:
     raise ValueError("no common time range")
 means = []
 for ts in tsl:
-    i = round((start - ts.t0.value) / ts.dt.value)
-    n = round((end - start) / ts.dt.value)
+    i = round((start - ts.t0.value) / dt)
     means.append(ts.value[i : i + n].mean())
 ```
 

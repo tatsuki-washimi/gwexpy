@@ -226,12 +226,13 @@ means = [ts.value.mean() for ts in tsl]
 ```python
 start = max(ts.t0.value for ts in tsl)
 end = min(ts.span[1] for ts in tsl)
-if end <= start:
+dt = tsl[0].dt.value
+n = round((end - start) / dt)
+if n <= 0:
     raise ValueError("no common time range")
 means = []
 for ts in tsl:
-    i = round((start - ts.t0.value) / ts.dt.value)
-    n = round((end - start) / ts.dt.value)
+    i = round((start - ts.t0.value) / dt)
     means.append(ts.value[i : i + n].mean())
 ```
 
