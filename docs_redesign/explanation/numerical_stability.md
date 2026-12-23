@@ -122,7 +122,7 @@ Prevents `-inf` values when visualizing spectrograms or PSDs containing zeros or
 
 #### ❌ Bad Example: Numerical errors via manual conversion
 ```python
-asd_db = 10 * np.log10(asd)  # Zeros become -inf, breaking the plot
+psd_db = 10 * np.log10(psd)  # Zeros become -inf, breaking the plot
 ```
 
 #### ✅ Good Example: Explicit safe-log conversion

@@ -154,7 +154,7 @@ whitened_with_asd = data.whiten(asd=asd, fduration=0.5)
 
 #### ❌ 悪い例: 手動変換による数値エラー
 ```python
-asd_db = 10 * np.log10(asd)  # 0 があると -inf になりプロットが崩れる
+psd_db = 10 * np.log10(psd)  # 0 があると -inf になりプロットが崩れる
 ```
 
 #### ✅ 良い例: 明示的な安全な対数変換

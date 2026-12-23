@@ -61,19 +61,21 @@ def get_psd_normalization_factor(window, fs, mode="standard"):
         Sampling frequency in Hz.
     mode : {'standard', 'dtt'}, optional
         The normalization mode.
+
         - 'standard': 1 / (fs * sum(w^2)), without the factor of 2 for a
           one-sided spectrum.
         - 'dtt': sum(w)^2 / (fs * N), the reciprocal of
           ``get_enbw(window, fs, mode='dtt')``.
+
         Only the exact string 'dtt' selects DTT. Any other value (including
         'DTT') is treated as 'standard' without a warning or an error.
 
     Returns
     -------
     factor : float
-        'standard': multiplier for |FFT|^2. 'dtt': multiplier for
-        |FFT / sum(w)|^2, not for the raw |FFT|^2. The resulting PSDs differ in
-        general. 0.0 if the window sums to zero.
+        'standard': multiplier for ``|FFT|^2``. 'dtt': multiplier for
+        ``|FFT / sum(w)|^2``, not for the raw ``|FFT|^2``. The resulting PSDs
+        differ in general. 0.0 if the window sums to zero.
 
     """
     w = np.asarray(window)
