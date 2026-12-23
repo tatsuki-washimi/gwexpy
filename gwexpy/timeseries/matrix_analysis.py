@@ -175,7 +175,19 @@ class TimeSeriesMatrixAnalysisMixin:
 
         By default, NaNs propagate within each reduced slice. Set
         ``ignore_nan=True`` to omit NaNs. The reduction returns numerical RMS
-        values as a NumPy array or scalar.
+        values as a NumPy array or scalar, without unit, keys or time axis.
+
+        Parameters
+        ----------
+        axis : str, int or None
+            'time' (default), 'channel' (axis 0, the rows), an integer, or
+            None for all elements.
+        keepdims : bool, optional
+            If True, keep the reduced axis with length 1.
+        ignore_nan : bool, optional
+            If True, omit NaNs.  Default is False.
+        **kwargs
+            Passed to ``numpy.mean`` or ``numpy.nanmean``.
 
         Notes
         -----
@@ -201,7 +213,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where: Any = True,
         **kwargs: Any,
     ) -> Any:
-        """Compute minimum along the specified axis."""
+        """Compute minimum along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        or None for all elements.  NaNs propagate unless ``ignore_nan=True``.
+        Returns a NumPy array or scalar with the input dtype, without unit,
+        keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanmin if ignore_nan else np.min
@@ -224,7 +242,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where: Any = True,
         **kwargs: Any,
     ) -> Any:
-        """Compute maximum along the specified axis."""
+        """Compute maximum along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        or None for all elements.  NaNs propagate unless ``ignore_nan=True``.
+        Returns a NumPy array or scalar with the input dtype, without unit,
+        keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanmax if ignore_nan else np.max

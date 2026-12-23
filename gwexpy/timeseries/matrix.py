@@ -94,6 +94,11 @@ class TimeSeriesMatrix(  # type: ignore[misc]
     `detrend`, `filter`, `resample`) and bivariate spectral methods
     (e.g., `csd`, `coherence`) between matrices.
 
+    `resample` (both a sample rate and a time-bin width) and `lock_in` rebuild
+    the matrix from the per-element results.  Row and column keys are
+    regenerated (``row0``, ..., ``col0``, ...), row and column metadata are
+    reset, and the matrix ``name`` and ``attrs`` are empty.
+
     Key methods:
 
     .. autosummary::
@@ -159,7 +164,12 @@ class TimeSeriesMatrix(  # type: ignore[misc]
 
     @classmethod
     def read(cls, source, *args: Any, **kwargs: Any):  # type: ignore[override]
-        """Read a `TimeSeriesMatrix` from a supported source."""
+        """Read a `TimeSeriesMatrix` from a supported source.
+
+        With ``format="hdf5"`` given explicitly, ``source`` may also be an open
+        binary file-like object.  The reader does not close it and does not
+        restore the stream position.
+        """
         from gwexpy._bootstrap import register_all
 
         register_all()
