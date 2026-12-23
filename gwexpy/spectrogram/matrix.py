@@ -296,7 +296,7 @@ class SpectrogramMatrix(  # type: ignore[misc]
 
         # #725, PR #928: omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  ``epoch`` is independent of
-        # ``times`` here, so ``times`` alone does not make the matrix absolute.
+        # ``times`` here: ``times`` does not affect the state.
         # A matrix passed as ``data`` keeps its epoch and state when ``epoch``
         # is omitted.
         source = data if isinstance(data, SpectrogramMatrix) else None

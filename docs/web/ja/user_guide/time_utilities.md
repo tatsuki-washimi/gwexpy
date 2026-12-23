@@ -386,6 +386,8 @@ GWexpy のコンテナ（`TimeSeries`、`FrequencySeries`、`Spectrogram`、各 
 
 `ScalarField` は「省略」の行が当てはまりません。`epoch` を省略すると、`axis0` に GPS 時刻を渡していても `"relative"` です。
 
+状態を持つオブジェクトを、原点を指定せずに同じクラスへそのまま渡すと状態を引き継ぎます（`ScalarField` を除く）。系列から Matrix を直接作ると引き継がないので、`TimeSeriesDict` や `TimeSeriesList` の `to_matrix()` を使ってください。
+
 `relative` なオブジェクトでも GWpy 互換のため `t0` が `0.0 s` を返す場合があるため、相対原点 `0` と GPS エポック `0` を区別するときは `t0 == 0` ではなく `.time_reference` を参照してください。
 
 ### `with_epoch()` による明示的な時刻アンカー

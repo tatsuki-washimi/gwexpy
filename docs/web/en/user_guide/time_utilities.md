@@ -358,6 +358,8 @@ GWexpy containers (`TimeSeries`, `FrequencySeries`, `Spectrogram`, their `Matrix
 
 `ScalarField` does not follow the "Omitted" row: without `epoch` it is `"relative"`, even if `axis0` holds GPS times.
 
+Passing an object that has a state back to its own class without a new origin keeps the state (`ScalarField` excepted), but a matrix built directly from series does not inherit it, so use `to_matrix()` on a `TimeSeriesDict` or `TimeSeriesList` instead.
+
 Because a relative object still reports a finite `t0` (such as `0.0 s`) for GWpy compatibility, check `.time_reference` rather than `t0 == 0` to distinguish relative origin `0` from GPS epoch `0`.
 
 ### Anchoring Relative Data with `with_epoch()`

@@ -1,7 +1,7 @@
 """SpectrogramMatrix timing-reference state (#725, v0.3.0 Step 7c-1, decision U-1).
 
 Contract under test (``SpectrogramMatrix.epoch`` is independent of ``times``;
-the explicit ``times`` axis alone does not make a matrix absolute):
+the explicit ``times`` axis does not affect the state):
 
 * ``epoch`` omitted -> ``"absolute"``; ``None`` or ``NaN`` -> ``"relative"``
   and the public ``epoch`` is unchanged (``0.0`` omitted, ``None`` for ``None``)

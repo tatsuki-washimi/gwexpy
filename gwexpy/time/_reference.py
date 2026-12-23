@@ -126,7 +126,7 @@ def resolve_time_inputs(
         The constructor arguments that name the time origin (for example
         ``{"t0": t0, "epoch": epoch, "x0": x0}``).  ``None`` means relative.
     explicit_axis
-        Retained for caller compatibility. Under #725 Option A, an explicit
+        Retained for caller compatibility.  An explicit
         time axis (``times=``/``xindex=``) does not change the state: with no
         ``t0``/``epoch``/``x0`` it is ``"absolute"`` (or inherited from
         ``data``), and ``None``/``NaN`` there still makes it ``"relative"``.

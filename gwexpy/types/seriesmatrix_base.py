@@ -289,13 +289,13 @@ class SeriesMatrix(  # type: ignore[misc]
     ``time_reference`` is ``"absolute"`` when ``epoch`` is a known GPS time
     and ``"relative"`` when no absolute time is known.  Omitting ``epoch``
     makes the matrix absolute, or keeps the state of a matrix passed as data;
-    ``None`` or ``NaN`` makes it relative.  The public ``epoch`` is ``0.0``
-    when omitted and ``None`` when ``None`` was given.  A finite
-    ``epoch``, including an explicit ``0.0``, is an absolute GPS time.
-    ``+Inf`` and ``-Inf`` raise `ValueError`.  Assigning ``NaN`` or ``±Inf``
-    to ``epoch`` later also raises `ValueError`; a finite assignment leaves
-    ``time_reference`` unchanged.  The state is carried by slicing, copies,
-    arithmetic, pickle and the conversion to and from element series.
+    ``None`` or ``NaN`` makes it relative.  A finite ``epoch`` (including
+    ``0.0``) is absolute; ``+Inf`` and ``-Inf`` raise `ValueError`.  A
+    relative matrix may report ``epoch == 0.0``, so that value alone does
+    **not** mean GPS 0.  Assigning ``NaN`` or ``±Inf`` later raises
+    `ValueError`; a finite assignment keeps ``time_reference``.  Slicing,
+    copies, arithmetic, pickle, ``to_matrix()`` and selecting an element series
+    or spectrogram carry the state; a matrix built from series does not.
     ``epoch`` is the origin at construction time: slicing the sample axis
     moves the coordinate origin but not ``epoch``.
     """
