@@ -85,7 +85,7 @@ coh = mat.coherence(mat)
 
 | メソッド | 説明 |
 |---------|------|
-| `mean()` / `std()` / `max()` / `min()` / `median()` | 統計量計算 |
+| `mean()` / `std()` / `rms()` / `max()` / `min()` / `median()` | 統計量計算（[縮約の軸と戻り値](#縮約の軸と戻り値)） |
 | `rolling_mean()` / `rolling_std()` / `rolling_max()` / `rolling_min()` | ローリング統計 |
 | `pca()` / `ica()` | PCA/ICA 分解 |
 | `impute()` | 欠損値の補完 |
@@ -129,3 +129,36 @@ coh = mat.coherence(mat)
 | `append()` / `prepend()` | サンプル軸に沿って別の行列を追加 |
 | `interpolate()` | 新しいサンプル軸に補間 |
 | `pad()` | サンプル軸に沿ってパディング |
+| `reshape()` | 行・列の形を変更 |
+
+## 縮約の軸と戻り値
+
+- `rms()`、`min()`、`max()`、`mean()`、`std()` の `axis` の既定は `"time"`（サンプル軸）です。`"channel"` は軸 0（行だけを縮約し、形は `(列数, サンプル数)`）です。整数、整数のタプル、`None`（全要素）も指定できます。
+- `var()` と `median()` の `axis` の既定は `None` で、`"time"` や `"channel"` などの軸名は `TypeError` になります。
+- 複素数の `rms()` は絶対値を取らず、`sqrt(mean(x**2))` の複素数を返します。大きさの RMS は `matrix.abs().rms()` で計算します。
+- `keepdims=True` は縮約した軸を長さ 1 で残します。
+- NaN は既定で伝播します。`ignore_nan=True` で除外します。
+- 戻り値は NumPy の配列またはスカラーで、単位、行・列キー、時間軸を持ちません。`min()` と `max()` は入力の dtype を保ちます。`rms()` は整数入力で `float64`、`float32` 入力で `float32` になります。
+
+## 位相
+
+`radian(unwrap=False)` と `degree(unwrap=False)` は、格納している値の偏角（`np.angle`）を返します。解析信号は計算せず、`unwrap` 以外の引数は受け付けません。実数データの結果は 0 か π（0° か 180°）です。実信号の瞬時位相には `matrix.hilbert().radian()` を使います。
+
+## 出力のキーとメタデータ
+
+- `resample()`（サンプリングレート指定と `"1s"` などの時間ビン指定の両方）は、各セルの単位、名前、チャンネルと、行列の epoch を保ちます。
+- `lock_in()` は各セルを同じ行・列の位置に置き、名前、チャンネル、単位はスカラーの `TimeSeries.lock_in` の結果と同じです。
+- どちらも行・列キーは `row0, row1, …` と `col0, col1, …` に作り直し、行・列のメタデータは初期化し、行列の `name` と `attrs` は空になります。
+- `lock_in()` は行列の `epoch` を引き継ぎません。出力の `epoch` は 0 になります（`t0` と時間軸は、要素ごとに `TimeSeries.lock_in` を呼んだ結果と同じです）。
+
+## reshape
+
+`reshape(*shape, order="C", copy=None)` の `shape` は `(行数, 列数)` か、現在のサンプル数を含む `(行数, 列数, サンプル数)` です。セルは `order`（既定は C 順序の `"C"`、ほかに `"F"`）で並べます。`order="A"` は使わないでください。サンプルが Fortran 順に配置されていると、セルの名前・単位と値の対応が崩れます。
+
+- `copy=True` はサンプルをコピーします。`copy=None`（既定）と `copy=False` は、NumPy がビューを返せる場合にサンプルを元の行列と共有します。並べ替えが必要な場合（C 順序のデータに `order="F"` など）は、`copy=False` でもコピーになります。
+- サンプル軸、要素ごとのメタデータ、`attrs` は元の行列から独立しています。
+- 行・列キーとメタデータは、`(行数, 列数)` が変わらない場合だけ保ちます。変わる場合はキーを作り直します。`name` と `epoch` は保ちます。
+
+## HDF5 のファイル状オブジェクト
+
+`read(f, format="hdf5")` は、`"rb"` で開いたファイルや `io.BytesIO` も読めます。`format="hdf5"` は明示してください。`read()` はオブジェクトを閉じないので、呼び出し元で閉じます。読み込み後のストリーム位置は元に戻りません。

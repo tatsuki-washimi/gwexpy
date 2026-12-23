@@ -414,8 +414,11 @@ class SeriesMatrixIOMixin:
 
         Parameters
         ----------
-        source : str or path-like
-            Path to file to read.
+        source : str, path-like, or binary file-like object
+            Path to the file.  HDF5 can also be read from an open binary
+            file-like object (a file opened with ``"rb"``, or `io.BytesIO`)
+            with ``format="hdf5"``.  The reader does not close it; closing it
+            is up to the caller.  The stream position is not restored.
         format : str, optional
             File format. If None, inferred from extension.
         **kwargs
