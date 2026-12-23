@@ -440,7 +440,8 @@ deg : `bool`, optional
     If `True`, return the phase in degrees.
     Default is `False` (radians).
 **kwargs
-    Additional arguments passed to the underlying calculation.
+    Passed to `radian()` or `degree()`. `SpectrogramMatrix` accepts only
+    `unwrap` there, so any other keyword raises `TypeError`.
 
 Returns
 -------
@@ -502,8 +503,11 @@ Read a SeriesMatrix from file.
 
 Parameters
 ----------
-source : str or path-like
-    Path to file to read.
+source : str, path-like, or binary file-like object
+    Path to the file. HDF5 can also be read from an open binary file-like
+    object (a file opened with `"rb"`, or `io.BytesIO`) with `format="hdf5"`.
+    The reader does not close it; closing it is up to the caller. The stream
+    position is not restored, so call `seek(0)` before reading it again.
 format : str, optional
     File format. If None, inferred from extension.
 **kwargs
@@ -564,7 +568,13 @@ Reshape the matrix dimensions.
 rms(self, axis=None, keepdims=False, ignore_nan=True)
 ```
 
-_No documentation available._
+Root mean square of the sample values (`sqrt(mean(x**2))` for real data).
+
+`axis` is an integer or `None` (default, all elements) on the
+`(row, col, time, frequency)` array. Axis names are not accepted.
+`keepdims=True` keeps the reduced axis with length 1. NaNs are ignored unless
+`ignore_nan=False`. The result is a `Quantity` with the matrix-level `unit`;
+per-cell `units` are not carried over.
 
 ### `row_index`
 
