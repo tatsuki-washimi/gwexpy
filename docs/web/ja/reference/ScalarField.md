@@ -104,6 +104,7 @@ field_f = field.fft_time()
 - `compute_psd(field, point_or_region, ...)`: 指定した空間点または領域での Welch PSD 推定。
 - `coherence_map(field, ref_point, ...)`: 基準点と断面内の各点とのコヒーレンスマップ。
 - `compute_xcorr(field, point_a, point_b, ...)`: 2点間の相互相関関数。
+  正のラグは、`point_b` の信号が `point_a` の信号より先行することを示します。
 - `time_delay_map(field, ref_point, ...)`: 相関に基づく推定遅延マップの作成。
 
 ### デモデータ生成
