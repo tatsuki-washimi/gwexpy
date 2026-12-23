@@ -126,6 +126,12 @@ class TimeSeriesAnalysisMixin(TimeSeriesAttrs):
         --------
         gwexpy.timeseries.arima.fit_arima
 
+        Warnings
+        --------
+        Known limitation: results depend on the data amplitude and can be wrong
+        without any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
+
         """
         from gwexpy.timeseries.arima import fit_arima
         from gwexpy.timeseries.timeseries import TimeSeries

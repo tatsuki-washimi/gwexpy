@@ -177,6 +177,7 @@ This is the quantity mapping assumed when forecast timestamps are extended forwa
 **Assumptions**:
 - The time system must be **GPS Time (no leap seconds)**.
 - Using this in time systems with leap seconds (like UTC) will result in a 1-second offset in future predictions.
+- Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data, so normalize the data before fitting.
 
 **Source reference**: {ref}`S3 <validated-en-source-references>`
 

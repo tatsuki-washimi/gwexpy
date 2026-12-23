@@ -43,7 +43,7 @@ The numerical algorithms implemented in `gwexpy` have undergone a rigorous valid
 Algorithms labeled as "Validated" meet the following standards and achieve specific precision (tolerance) benchmarks:
 
 - **Tolerance**: We generally use $10^{-12}$ (relative error) as the passing criterion. This indicates no significant logic differences beyond standard double-precision rounding errors.
-- **Invariance**: All algorithms are verified for "Scale Invariance," ensuring results remain consistent even after scaling data (e.g., multiplying by 1000).
+- **Invariance**: Scale behavior is checked per algorithm; it is not a package-wide guarantee. With the input multiplied by one common factor (1000, 1e-3, or 1e-21), results stayed consistent for the k-space FFT, the transient FFT, GLS (direct solver and `fit_series(cov=...)`), MCMC (within sampling noise), and whitening. The VIF factor does not depend on the data. ARIMA is the exception: forecast values and intervals depend on the amplitude of the input ({ref}`known limitation <timeseries-arima-amplitude-en>`).
 
 (validated-en-objective-evidence)=
 ## Objective Evidence
@@ -190,6 +190,7 @@ This is the quantity mapping assumed when forecast timestamps are extended forwa
 **Assumptions**:
 - The time system must be **GPS Time (no leap seconds)**.
 - Using this in time systems with leap seconds (like UTC) will result in a 1-second offset in future predictions.
+- Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data ({ref}`known limitation <timeseries-arima-amplitude-en>`).
 
 **Source reference**: {ref}`S3 <validated-en-source-references>`
 

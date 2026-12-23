@@ -104,6 +104,63 @@ To choose an averaging method, use `spectrogram(stride=..., method='welch')`
 3. comparing FFT-based outputs without checking units or amplitude conventions
 4. expecting a single-channel series to encode multi-channel causality or spatial structure by itself
 
+(timeseries-arima-amplitude-en)=
+### Known limitation: ARIMA results depend on the data amplitude
+
+`fit_arima()`, `arima()`, `ar()`, `ma()`, and `arma()` are not scale invariant. When the standard deviation of the noise that drives the series (roughly, the residual standard deviation) is far from 1, coefficients, forecasts, confidence intervals, standard errors, likelihood, and AIC can be wrong. No warning is raised.
+
+- Agreement with the unit-scale result has been checked for residual standard deviations from about 0.1 to 100. MA and ARMA fits can already differ at 0.01, and at strain amplitudes (1e-21) intervals and `sigma2` are wrong by many orders of magnitude.
+- `model.res.mle_retvals["converged"]` does not separate wrong fits from correct ones.
+- Another `method` does not avoid it: `method="burg"` still gets the coefficients but returns wrong forecasts, intervals, and residuals when the noise is 1e-6 or smaller.
+- `auto=True` can select a different order.
+
+Normalize the data before fitting, then restore the amplitude and unit of the results:
+
+```python
+import numpy as np
+from gwexpy.timeseries import TimeSeries
+
+
+def forecast_normalized(series, steps, order=(1, 0, 0), **arima_options):
+    offset = series.value.mean()
+    scale = np.std(np.diff(series.value))  # rough size of the driving noise
+    normalized = TimeSeries(
+        (series.value - offset) / scale, t0=series.t0, dt=series.dt
+    )
+    model = normalized.arima(order=order, **arima_options)
+
+    residual_std = np.std(model.residuals().value[order[1] :])
+    if not 0.1 < residual_std < 100:
+        raise ValueError(f"adjust scale: residual std is {residual_std:g}")
+
+    def restore(part):
+        values = part.value * scale + offset
+        return TimeSeries(values, t0=part.t0, dt=part.dt, unit=series.unit)
+
+    forecast, interval = model.forecast(steps=steps)
+    return restore(forecast), restore(interval["lower"]), restore(interval["upper"])
+
+
+rng = np.random.default_rng(0)
+values = np.zeros(2000)
+for i in range(1, values.size):
+    values[i] = 0.7 * values[i - 1] + rng.standard_normal()
+
+unit_amplitude = TimeSeries(values, t0=0, sample_rate=256, unit="strain")
+strain = TimeSeries(1e-21 * values, t0=0, sample_rate=256, unit="strain")
+
+reference = forecast_normalized(unit_amplitude, steps=5)
+result = forecast_normalized(strain, steps=5)
+
+# forecast, lower and upper bounds are proportional to the input amplitude
+for expected, got in zip(reference, result):
+    np.testing.assert_allclose(got.value / 1e-21, expected.value, rtol=1e-4)
+```
+
+For `d > 0`, pass `trend="n"` (the default constant term is rejected there).
+
+AR and MA coefficients are the same before and after normalization. `sigma2` is in units of `scale**2`, a constant term is relative to `offset`, and likelihood and AIC refer to the normalized data.
+
 ## Where to go next
 
 - conventions for moving from time to frequency: [FFT_Conventions](FFT_Conventions.md)
@@ -138,7 +195,7 @@ To choose an averaging method, use `spectrogram(stride=..., method='welch')`
 ### Modeling and Preprocessing
 
 - **`arima(order=(p,d,q))`**
-  Fit an ARIMA time-series model.
+  Fit an ARIMA time-series model. Results depend on the data amplitude: see the {ref}`known limitation <timeseries-arima-amplitude-en>`.
 - **`forecast(backend="chronos", horizon=..., quantiles=(0.1, 0.5, 0.9))`**
   Run zero-shot forecasting with an optional pretrained backend (`backend="chronos"` via `pip install "gwexpy[chronos]"` or `backend="timesfm"` via `pip install "gwexpy[timesfm]"`). `horizon` is a time span in seconds (numeric or Astropy time `Quantity`, with `N_pred = floor(horizon / dt)`). Returns a `TimeSeries` directly whose values are the 0.5 quantile (median, `.center_kind == "median"`, `.estimate_mean is None`), with uncertainty metadata (`.lower`, `.upper`, `.quantiles`, `.uncertainty_kind == "predictive"`, `.interval_levels`) attached; use `.to_timeseriesdict()` to expand into independent `TimeSeries` entries. For `backend="timesfm"`, `quantiles` must be a subset of `(0.1, 0.2, ..., 0.9)` and `N_pred <= 1024`.
 

@@ -16,7 +16,7 @@ Standard analysis in `gwexpy` works out-of-the-box with high stability. Refer to
 - You want to deeply understand the numerical behavior of algorithms and tune parameters like `eps` or `tol`.
 :::
 
-`gwexpy` is designed to handle data with an extremely wide dynamic range without numerical breakdown.
+`gwexpy` includes stabilization for operations such as whitening, safe log conversion, and ICA so that very small or very large amplitudes can be processed. This does not hold for every method: ARIMA fitting depends on the data amplitude and can return wrong results without a warning ({ref}`known limitation <timeseries-arima-amplitude-en>`).
 
 **Search hints:** `numerical stability`, `NaN`, `Inf`, `whiten`, `eps`, `safe log`, `tol`
 
@@ -68,7 +68,7 @@ A comparison between standard methods (simple `log10` or fixed `eps`) and `gwexp
 | **Adaptive Whitening** | `.whiten()` | Zero-division / Signal loss | `eps="auto"` is recommended |
 | **Safe Log** | `.plot()`, `.spectrogram()` | `-inf` holes in plots | Adjustable via `dynamic_range` |
 | **Internal Standardization** | `ica_fit()` | Non-convergence | Works regardless of input amplitude |
-| **Relative Tolerance** | Various | Early termination | Auto-scales `tol` based on variance |
+| **Relative Tolerance** | `ica_fit()` | Early termination | `tol="auto"` is applied to internally standardized data |
 
 ### Epsilon contract
 
