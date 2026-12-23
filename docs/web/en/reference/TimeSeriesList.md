@@ -529,7 +529,16 @@ with no missing data. When the sample interval is not exact in binary (10, 100
 or 1000 Hz, for example), the grid can gain one point past the end of the data
 (this happens at `t0=0` too), and at GPS times samples that exist also fail to
 match, because grid and sample times are compared in floating point (within
-1 ns). Compute each entry on its own instead:
+1 ns).
+
+A result without NaN is not guaranteed to be correct either. With large times
+such as GPS times and such sample intervals, long series can silently get the
+value of another sample. `to_matrix(method=...)` (`"pad"`, `"ffill"`,
+`"bfill"` or `"nearest"`) can do this for short series too, and
+`to_matrix(fill_value=...)` fills the missed points with that value, which can
+make statistics badly wrong. Power-of-two rates (1, 256 or 16384 Hz, for
+example) are not affected when the grids line up. Compute each entry on its own
+instead:
 
 ```python
 means = [ts.value.mean() for ts in tsl]
@@ -812,8 +821,9 @@ Returns a new TimeSeriesList.
 to_matrix(self, *, align='intersection', **kwargs)
 ```
 
-Samples that exist can become NaN here when grid times do not match in
-floating point; see the known limitation under [`mean`](#mean).
+Samples that exist can become NaN here, or take another sample's value, when
+grid times do not match in floating point; see the known limitation under
+[`mean`](#mean).
 
 Convert list to TimeSeriesMatrix with alignment.
 

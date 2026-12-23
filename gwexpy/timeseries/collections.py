@@ -1829,8 +1829,8 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
     def to_matrix(self, *, align="intersection", **kwargs):
         """Convert the dictionary to a `TimeSeriesMatrix` with alignment.
 
-        Grid times are matched in floating point, so samples that exist can
-        become NaN; see the known limitation of :meth:`mean`.
+        Grid times are matched in floating point, so values can be NaN or come
+        from another sample; see the known limitation of :meth:`mean`.
         """
         from gwexpy.timeseries.preprocess import align_timeseries_collection
 
@@ -2035,12 +2035,12 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         interval, without interpolation, so a grid time with no matching sample
         gives NaN. Integer and float input is computed as float64.
 
-        Known limitation: the result can be NaN even for identical time axes
-        with no missing data. When the sample interval is not exact in binary
-        (10, 100 or 1000 Hz, for example), the grid can gain one point past the
-        end of the data (at ``t0=0`` too), and at GPS times samples that exist
-        also fail to match in floating point (within 1 ns). Compute each entry
-        on its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        Known limitation: the result can be NaN or silently wrong even for
+        identical, complete time axes whose sample interval is not exact in
+        binary (10, 100 or 1000 Hz): the grid can gain a point past the data
+        (at ``t0=0`` too), and at GPS times samples fail to match (within 1 ns)
+        or, in long series, take another sample's value. Compute each entry on
+        its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
         workaround: it silently drops those samples and can return wrong
         values.
         """
@@ -2579,8 +2579,8 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
     def to_matrix(self, *, align="intersection", **kwargs):
         """Convert list to TimeSeriesMatrix with alignment.
 
-        Grid times are matched in floating point, so samples that exist can
-        become NaN; see the known limitation of :meth:`mean`.
+        Grid times are matched in floating point, so values can be NaN or come
+        from another sample; see the known limitation of :meth:`mean`.
 
         Parameters
         ----------
@@ -2815,12 +2815,12 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         interval, without interpolation, so a grid time with no matching sample
         gives NaN. Integer and float input is computed as float64.
 
-        Known limitation: the result can be NaN even for identical time axes
-        with no missing data. When the sample interval is not exact in binary
-        (10, 100 or 1000 Hz, for example), the grid can gain one point past the
-        end of the data (at ``t0=0`` too), and at GPS times samples that exist
-        also fail to match in floating point (within 1 ns). Compute each entry
-        on its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        Known limitation: the result can be NaN or silently wrong even for
+        identical, complete time axes whose sample interval is not exact in
+        binary (10, 100 or 1000 Hz): the grid can gain a point past the data
+        (at ``t0=0`` too), and at GPS times samples fail to match (within 1 ns)
+        or, in long series, take another sample's value. Compute each entry on
+        its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
         workaround: it silently drops those samples and can return wrong
         values.
         """
