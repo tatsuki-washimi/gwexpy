@@ -131,6 +131,12 @@ def to_hdf5_frequencyseries(
 ) -> None:
     """Write a `FrequencySeries` to an HDF5 group."""
     require_optional("h5py")
+    # Convert before touching the group, so that a failed conversion neither
+    # leaves a partial dataset nor removes the one being overwritten.
+    # Not ``to_gps``: it truncates some small-valued ``Time`` inputs by 1 s.
+    from gwexpy.fields._surface import _format_epoch_value
+
+    epoch_gps = _format_epoch_value(getattr(fs, "epoch", None))
     if path in group:
         if overwrite:
             del group[path]
@@ -144,12 +150,8 @@ def to_hdf5_frequencyseries(
         dset.attrs["name"] = fs.name
     if getattr(fs, "channel", None):
         dset.attrs["channel"] = str(fs.channel)
-    if getattr(fs, "epoch", None) is not None:
-        epoch_val = fs.epoch
-        if hasattr(epoch_val, "to"):
-            dset.attrs["epoch"] = float(epoch_val.to("s").value)
-        else:
-            dset.attrs["epoch"] = float(epoch_val)
+    if epoch_gps is not None:
+        dset.attrs["epoch"] = epoch_gps
     if getattr(fs, "df", None) is not None:
         df_val = fs.df
         if hasattr(df_val, "to"):

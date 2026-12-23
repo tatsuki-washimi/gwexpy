@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
+  (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
+  dataset behind.
+
 ## [0.3.0b2] - 2026-12-13
 
 > Beta preview for evaluation. The stable v0.3.0 scope is still open.

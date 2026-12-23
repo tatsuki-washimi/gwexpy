@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from astropy import units as u
+from astropy.time import Time
 
 from gwexpy.frequencyseries import FrequencySeries
 from gwexpy.interop.frequency import (
@@ -517,3 +520,97 @@ class TestHdf5FrequencySeries:
             fs2 = from_hdf5_frequencyseries(FrequencySeries, h5f, "ch")
         assert fs2 is not None
         assert len(fs2) == 5
+
+
+@pytest.mark.parametrize(
+    ("epoch", "expected_gps"),
+    [
+        (0, 0.0),
+        (5, 5.0),
+        (100, 100.0),
+        (1234567890.5, 1234567890.5),
+        (Time(1234567890.25, format="gps"), 1234567890.25),
+        (Time("2020-01-01T00:00:00", scale="utc"), 1261872018.0),
+        (Time("2020-01-01T00:00:37", scale="tai"), 1261872018.0),
+    ],
+    ids=["zero", "small-5", "small-100", "float", "time-gps", "time-utc", "time-tai"],
+)
+def test_hdf5_epoch_roundtrip(tmp_path, epoch, expected_gps):
+    h5py = pytest.importorskip("h5py")
+    fs = FrequencySeries(
+        [1.0, 2.0, 3.0],
+        df=0.5,
+        unit="m",
+        name="n",
+        channel="K1:TEST",
+        epoch=epoch,
+    )
+    fp = tmp_path / "epoch.h5"
+    with h5py.File(fp, "w") as h5f:
+        fs.to_hdf5_dataset(h5f, "a")
+    with h5py.File(fp, "r") as h5f:
+        stored = h5f["a"].attrs["epoch"]
+        result = FrequencySeries.from_hdf5_dataset(h5f, "a")
+
+    assert isinstance(stored, np.float64)
+    # float64 spacing near GPS 1.2e9 is about 2.4e-7 s.
+    assert stored == pytest.approx(expected_gps, abs=2.4e-7, rel=0)
+    assert result.epoch is not None
+    assert result.epoch.gps == pytest.approx(expected_gps, abs=2.4e-7, rel=0)
+    assert result.name == "n"
+    assert str(result.channel) == "K1:TEST"
+    assert result.unit == u.m
+    np.testing.assert_array_equal(result.value, fs.value)
+    np.testing.assert_array_equal(result.frequencies.value, fs.frequencies.value)
+
+
+def test_hdf5_attributes_without_epoch_are_unchanged(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    fs = FrequencySeries([1.0, 2.0], df=0.5, unit="m", name="n", channel="K1:TEST")
+    with h5py.File(tmp_path / "no_epoch.h5", "w") as h5f:
+        to_hdf5_frequencyseries(fs, h5f, "a")
+        attrs = dict(h5f["a"].attrs)
+        result = from_hdf5_frequencyseries(FrequencySeries, h5f, "a")
+
+    np.testing.assert_array_equal(attrs.pop("frequencies"), [0.0, 0.5])
+    assert attrs == {
+        "unit": "m",
+        "name": "n",
+        "channel": "K1:TEST",
+        "df": 0.5,
+        "f0": 0.0,
+        "frequency_unit": "Hz",
+    }
+    assert result.epoch is None
+
+
+def test_hdf5_overwrite_replaces_epoch(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    with h5py.File(tmp_path / "overwrite.h5", "w") as h5f:
+        FrequencySeries([1.0], df=1, epoch=100).to_hdf5_dataset(h5f, "a")
+        new = FrequencySeries([2.0], df=1, epoch=0)
+        with pytest.raises(OSError, match="exists"):
+            new.to_hdf5_dataset(h5f, "a")
+        assert h5f["a"].attrs["epoch"] == pytest.approx(100.0, abs=1e-9, rel=0)
+
+        new.to_hdf5_dataset(h5f, "a", overwrite=True)
+
+        assert h5f["a"].attrs["epoch"] == 0.0
+        np.testing.assert_array_equal(h5f["a"][()], [2.0])
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_hdf5_unconvertible_epoch_leaves_group_untouched(tmp_path, overwrite):
+    h5py = pytest.importorskip("h5py")
+    bad = SimpleNamespace(value=np.array([2.0]), unit=u.m, epoch="not-a-time")
+    with h5py.File(tmp_path / "bad_epoch.h5", "w") as h5f:
+        if overwrite:
+            h5f.create_dataset("a", data=[1.0])
+
+        with pytest.raises(ValueError):
+            to_hdf5_frequencyseries(bad, h5f, "a", overwrite=overwrite)
+
+        if overwrite:
+            np.testing.assert_array_equal(h5f["a"][()], [1.0])
+        else:
+            assert "a" not in h5f
