@@ -15,6 +15,8 @@
   detectors, the number of threads now follows `parallel`.
 - When a parallel coherence job fails in `Bruco.compute`, for example because a
   worker process dies, a warning now names the channels left out of the result.
+- `Bruco.compute` now also warns, once per batch, when the coherence of single
+  channels cannot be calculated (for example, data shorter than `fftlength`).
 
 ## [0.3.0b2] - 2026-12-13
 

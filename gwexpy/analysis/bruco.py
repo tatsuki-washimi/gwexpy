@@ -117,6 +117,45 @@ def _describe_fetch_error(error: Exception) -> str:
     return f"{error} [{'; '.join(reasons)}]"
 
 
+class _BatchResults(list):
+    """Coherence results of a batch, with ``None`` for each failed channel.
+
+    ``failures`` holds their (name, reason) pairs, so that a worker process can
+    hand them back to the parent, which logs them.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.failures: list[tuple[str, str]] = []
+
+
+def _limited(items: Sequence[str], separator: str) -> str:
+    shown = list(items[:_LOG_REASONS_MAX])
+    if len(items) > _LOG_REASONS_MAX:
+        shown.append(f"and {len(items) - _LOG_REASONS_MAX} more")
+    return separator.join(shown)
+
+
+def _warn_failed_channels(failures: Sequence[tuple[str, str]]) -> None:
+    """Log one warning for all channels of a batch that gave no result."""
+    if not failures:
+        return
+    by_reason: dict[str, list[str]] = {}
+    for name, reason in failures:
+        by_reason.setdefault(_shorten(reason), []).append(name)
+    reasons = [
+        f"{reason} ({names[0]}"
+        + (f" and {len(names) - 1} other(s))" if len(names) > 1 else ")")
+        for reason, names in by_reason.items()
+    ]
+    logger.warning(
+        f"Coherence calculation failed for {len(failures)} channel(s), which are "
+        "left out of the result: "
+        f"{_limited([name for name, _ in failures], ', ')}. "
+        f"Reasons: {_limited(reasons, '; ')}"
+    )
+
+
 def _metadata_dict(metadata: BrucoMetadata | None) -> dict[str, BrucoMetadataValue]:
     if metadata is None:
         return {}
@@ -1615,13 +1654,15 @@ class Bruco:
         if not aux_list:
             return []
         if parallel <= 1:
-            return self._calculate_batch_coherence_fast(
+            serial_results = self._calculate_batch_coherence_fast(
                 target_ts,
                 aux_list,
                 fftlength,
                 overlap,
                 target_frequencies,
             )
+            _warn_failed_channels(getattr(serial_results, "failures", []))
+            return serial_results
 
         if pool_state is None:
             with _ComputePoolState(parallel) as owned_state:
@@ -1637,6 +1678,7 @@ class Bruco:
 
         chunk_size = max(1, int(np.ceil(len(aux_list) / parallel)))
         results: list[tuple[str, np.ndarray] | None] = []
+        failures: list[tuple[str, str]] = []
         executor = pool_state.get_executor()
         futures = {
             executor.submit(
@@ -1651,19 +1693,19 @@ class Bruco:
         }
         for future in as_completed(futures):
             try:
-                results.extend(future.result())
+                chunk_results = future.result()
             except (RuntimeError, ValueError, TypeError) as exc:
                 if isinstance(exc, BrokenProcessPool):
                     pool_state.reset_broken_executor()
-                names = ", ".join(
-                    str(getattr(aux, "name", None)) for aux in futures[future]
+                reason = f"{type(exc).__name__}: {exc}"
+                failures.extend(
+                    (str(getattr(aux, "name", None)), reason) for aux in futures[future]
                 )
-                logger.warning(
-                    "Coherence calculation failed; these channels are left out "
-                    f"of the result: {names}. "
-                    f"Reason: {_shorten(f'{type(exc).__name__}: {exc}')}"
-                )
+            else:
+                results.extend(chunk_results)
+                failures.extend(getattr(chunk_results, "failures", []))
 
+        _warn_failed_channels(failures)
         return results
 
     @staticmethod
@@ -1763,11 +1805,12 @@ class Bruco:
         overlap: float,
         target_frequencies: np.ndarray,
     ) -> list[tuple[str, np.ndarray] | None]:
-        results: list[tuple[str, np.ndarray] | None] = []
+        results = _BatchResults()
         engine_cache: dict[tuple[float, int], FastCoherenceEngine] = {}
         target_cache: dict[float, TimeSeries] = {}
 
         for aux in aux_list:
+            reasons: list[str] = []
             try:
                 res = Bruco._calculate_fast_coherence(
                     target,
@@ -1777,11 +1820,16 @@ class Bruco:
                     target_frequencies,
                     engine_cache,
                     target_cache,
+                    reasons,
                 )
-                results.append(res)
             except (RuntimeError, ValueError, TypeError) as exc:
                 logger.debug(f"Calculation failed for {aux.name}: {exc}")
-                results.append(None)
+                reasons.append(f"{type(exc).__name__}: {exc}")
+                res = None
+            results.append(res)
+            if res is None:
+                reason = reasons[0] if reasons else "no result"
+                results.failures.append((str(getattr(aux, "name", None)), reason))
 
         return results
 
@@ -1794,7 +1842,9 @@ class Bruco:
         target_frequencies: np.ndarray,
         engine_cache: dict[tuple[float, int], FastCoherenceEngine],
         target_cache: dict[float, TimeSeries],
+        reasons: list[str] | None = None,
     ) -> tuple[str, np.ndarray] | None:
+        """Return ``(name, coherence)``, or ``None`` after adding to ``reasons``."""
         try:
             sr_target = float(target.sample_rate.value)
             sr_aux = float(aux.sample_rate.value)
@@ -1819,6 +1869,8 @@ class Bruco:
 
             min_len = min(len(target_rs), len(aux_rs))
             if min_len <= 0:
+                if reasons is not None:
+                    reasons.append("no samples to compare")
                 return None
             if len(target_rs) != min_len:
                 target_rs = target_rs[:min_len]
@@ -1860,6 +1912,8 @@ class Bruco:
             logger.debug(
                 f"Coherence calculation (fast engine) failed for channel {getattr(aux, 'name', 'unknown')}: {e}"
             )
+            if reasons is not None:
+                reasons.append(f"{type(e).__name__}: {e}")
             return None
 
     @staticmethod
