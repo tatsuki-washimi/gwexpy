@@ -106,8 +106,12 @@ append(self, *args, **kwargs) -> "'FrequencySeriesDict'"
 ```
 
 
-Append to each FrequencySeries in the dict (in-place).
-Returns self.
+Append one `FrequencySeries` to every entry **in place**; returns `self`. As
+with `prepend`, `other` is a single series, not a mapping, and no keys are added.
+
+`inplace=False` does not produce a new collection: `self` is returned unchanged
+and the appended results are discarded. To keep the original unchanged, call
+`copy()` first, as shown under `prepend`.
 
 
 ### `apply_response`
@@ -127,9 +131,8 @@ Returns a new FrequencySeriesDict.
 copy(self) -> "'FrequencySeriesBaseDict[_FS]'"
 ```
 
-od.copy() -> a shallow copy of od
-
-*(Inherited from `OrderedDict`)*
+Return a new mapping of the same class with every series copied, data included.
+Editing the copy does not change the original.
 
 ### `crop`
 
