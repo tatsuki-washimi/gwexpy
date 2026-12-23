@@ -899,3 +899,43 @@ msgstr "[チュートリアル一覧](../tutorials/index.md) - 各手法の実�
 
 #~ msgid "[Advanced ARIMA](../tutorials/index.md)"
 #~ msgstr "[ARIMA 応用](../tutorials/index.md)"
+
+#: ../../explanation/validated_algorithms.md:33
+msgid "Conditions for `fit_series()`"
+msgstr "`fit_series()` の条件"
+
+#: ../../explanation/validated_algorithms.md:35
+msgid "In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. With the x axis measured from `t0`, a straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21."
+msgstr "次の場合は、例外も警告もないまま当てはめが誤ることがあり、`minuit.valid` が `True` のままのこともあります。横軸を `t0` からの時間にした場合、`cov` を渡した直線モデルは、倍率 1000、1e-3、1e-21 では `p0` の有無によらず整合しました。"
+
+#: ../../explanation/validated_algorithms.md:37
+msgid "**Nonlinear model without `p0`**: the fit can be wrong. Give `p0` on the same scale as the data. Gaussian and exponential models with such `p0` gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21."
+msgstr "**非線形モデルで `p0` を省く**：当てはめが誤ることがあります。`p0` はデータと同じ大きさで与えてください。そのように与えたガウス形と指数のモデルは、倍率 1000、1e-3、1e-21 で最良値が整合しました。"
+
+#: ../../explanation/validated_algorithms.md:38
+msgid "**Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. Across the nonlinear models checked, differences of about 3% appeared at 1e-12, some were already 70% off at 1e-13, and some more than ten times off at 1e-14. Where this starts depends on the model and data. Divide the data before fitting (see below)."
+msgstr "**strain のような非常に小さいデータ**：非線形モデルの `errors` は、`p0` を与えても誤ることがあります。ガウス形と指数のモデルで、大きさ 1 程度のデータに倍率を掛けた確認では、倍率 1e-11 までは倍率を掛けない当てはめと 0.3% 以内で一致しました。確かめた非線形モデル全体では、1e-12 で約 3% の差が出て、1e-13 で 70%、1e-14 で 10 倍を超えてずれる例がありました。ずれ始める倍率はモデルとデータで変わります。当てはめる前にデータを割ってください（下を参照）。"
+
+#: ../../explanation/validated_algorithms.md:39
+msgid "**PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide the data in the same way."
+msgstr "**PSD の大きさのデータ（1e-35 以下）**：最良値も誤ることがあります。同じようにデータを割ってください。"
+
+#: ../../explanation/validated_algorithms.md:40
+msgid "**`limits` much wider than the value** (seen for a Gaussian amplitude of 1e-6 with limits of 0 to 100): values and errors can be wrong even when `p0` and `sigma` are on the data scale. Set `limits` to the scale of the data."
+msgstr "**値より極端に広い `limits`**（ガウス形の振幅 1e-6 に範囲 0〜100 を与えた例）：`p0` と `sigma` をデータと同じ大きさで与えても、値と誤差が誤ることがあります。`limits` はデータの大きさに合わせてください。"
+
+#: ../../explanation/validated_algorithms.md:41
+msgid "**Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass the standard deviation of the noise as `sigma=`."
+msgstr "**`sigma` も `cov` も渡さず、雑音が小さい**：収束する前に最小化が終わることがあります（振幅 1 のガウス形では、雑音 1e-3 以下で起きました）。雑音の標準偏差を `sigma=` に渡してください。"
+
+#: ../../explanation/validated_algorithms.md:42
+msgid "**GPS time on the x axis**, straight lines included: values and errors can be wrong even at amplitude 1 and with `cov` (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`. For a peak, add `t0` to the center; the intercept of a straight line is the value at `t0`."
+msgstr "**横軸が GPS 時刻**（直線モデルを含む）：振幅が 1 でも、`cov` を渡していても、値と誤差が誤ることがあります（`t0` = 1.4e9 では、ガウス形の中心の誤差が約 500 倍になりました）。`t0` からの時間に対して当てはめてください。ピークの場合は中心に `t0` を足します。直線の切片は `t0` での値になります。"
+
+#: ../../explanation/validated_algorithms.md:44
+msgid "To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries of the parameters proportional to the data (amplitudes, offsets, straight-line slopes and intercepts, polynomial coefficients, and so on). After fitting, multiply the values and errors of the same parameters by the data scale. Leave parameters that are not proportional to the data, such as centers, widths, and time constants, as they are."
+msgstr "データを割る場合は、データと `sigma` をデータの大きさで割り（`cov` はその 2 乗で割ります）、データに比例するパラメータ（振幅、オフセット、直線の傾きと切片、多項式の係数など）の `p0` と `limits` も割ります。当てはめ後に、同じパラメータの値と誤差にデータの大きさを掛けます。中心時刻、幅、時定数のように、データに比例しないパラメータはそのままにします。"
+
+#: ../../explanation/validated_algorithms.md:181
+msgid "Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data, so normalize the data before fitting."
+msgstr "ここで扱うのは時刻だけです。予測値と区間は入力データの大きさに依存するため、当てはめる前にデータを正規化してください。"

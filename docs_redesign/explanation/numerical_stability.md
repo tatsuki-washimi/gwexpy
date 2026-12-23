@@ -16,6 +16,8 @@ Refer to this detailed guide when:
 
 `gwexpy` provides selected stabilization utilities for operations such as whitening and logarithmic conversion. Their behavior and limits depend on the API used.
 
+ARIMA fitting (`fit_arima()`, `arima()`, `ar()`, `ma()`, `arma()`) depends on the data amplitude. When the residual standard deviation is far from 1, results can be wrong without a warning, so normalize the data before fitting. The `fit_arima` API documentation describes the limitation.
+
 (numerical-stability-en-tldr)=
 ## TL;DR
 

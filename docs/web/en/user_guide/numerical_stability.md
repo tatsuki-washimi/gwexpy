@@ -10,13 +10,13 @@ myst:
 
 :::{note}
 **Who should read this page?**
-Standard analysis in `gwexpy` works out-of-the-box with high stability. Refer to this detailed guide only if:
+Refer to this detailed guide if:
 - You see "holes" or "unusual colors" in your plots caused by `NaN` or `Inf`.
 - You are working with extremely small signals (below $10^{-23}$) or huge signals (above 1) simultaneously.
 - You want to deeply understand the numerical behavior of algorithms and tune parameters like `eps` or `tol`.
 :::
 
-`gwexpy` is designed to handle data with an extremely wide dynamic range without numerical breakdown.
+`gwexpy` includes stabilization for operations such as whitening, safe log conversion, and ICA so that very small or very large amplitudes can be processed. This does not hold for every method: ARIMA fitting depends on the data amplitude and can return wrong results without a warning ({ref}`known limitation <timeseries-arima-amplitude-en>`), and nonlinear `fit_series()` models need data-scaled input ({ref}`scale conditions <validated-algorithms-validation-criteria>`).
 
 **Search hints:** `numerical stability`, `NaN`, `Inf`, `whiten`, `eps`, `safe log`, `tol`
 
@@ -68,7 +68,7 @@ A comparison between standard methods (simple `log10` or fixed `eps`) and `gwexp
 | **Adaptive Whitening** | `TimeSeriesMatrix.whiten_channels()`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()` | Zero-division / Signal loss | `eps="auto"` is recommended |
 | **Safe Log** | `gwexpy.numerics.safe_log_scale()` | `-inf` from zero values during dB conversion | Adjustable via `dynamic_range_db` |
 | **Internal Standardization** | `ica_fit()` | Non-convergence | Works regardless of input amplitude |
-| **Relative Tolerance** | Various | Early termination | Auto-scales `tol` based on variance |
+| **Relative Tolerance** | `ica_fit()` | Early termination | `tol="auto"` is applied to internally standardized data |
 
 ### Epsilon contract
 
