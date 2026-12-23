@@ -243,8 +243,8 @@ class TimeSeriesMatrixSpectralMixin:
         result.  Row and column keys are regenerated (``row0``, ...,
         ``col0``, ...), row and column metadata are reset, and the matrix
         ``name`` and ``attrs`` are empty.  The source ``epoch`` is not carried
-        over: the outputs have ``epoch`` 0, while ``t0`` and the time axis are
-        kept.
+        over: the outputs have ``epoch`` 0, while ``t0`` and the time axis match
+        ``TimeSeries.lock_in`` on each cell.
 
         """
         output = kwargs.get("output", "amp_phase")

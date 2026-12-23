@@ -361,8 +361,8 @@ the `(row, col, time, frequency)` array. Axis names are not accepted.
 `keepdims=True` keeps the reduced axes with length 1. NaNs propagate unless
 `ignore_nan=True`.
 
-The result is a `Quantity` with the matrix-level `unit`. Per-cell `units` are
-not carried over, so it is dimensionless when the matrix has no unit of its own.
+The result is a `Quantity` with the matrix-level `unit` (a unit shared by all
+cells). With mixed cell units and no `unit`, it is a plain NumPy array or scalar.
 
 ### `mean`
 
@@ -557,8 +557,8 @@ RMS of the magnitude.
 the `(row, col, time, frequency)` array. Axis names are not accepted.
 `keepdims=True` keeps the reduced axes with length 1. Unlike the other
 statistics, NaNs are ignored unless `ignore_nan=False`. The result is a
-`Quantity` with the matrix-level `unit`. Per-cell `units` are not carried over,
-so it is dimensionless when the matrix has no unit of its own.
+`Quantity` with the matrix-level `unit` (a unit shared by all cells). With mixed
+cell units and no `unit`, it is a plain NumPy array or scalar.
 
 ### `row_index`
 

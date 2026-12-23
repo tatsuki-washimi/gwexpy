@@ -501,7 +501,7 @@ keys are regenerated (`row0`, `row1`, …, `col0`, `col1`, …), row and column
 metadata are reset, and the matrix `name` and `attrs` are empty.
 
 The `epoch` of the source is not carried over: the outputs have `epoch` 0, while
-`t0` and the time axis are kept.
+`t0` and the time axis match those of `TimeSeries.lock_in` on each cell.
 
 
 ### `lowpass`

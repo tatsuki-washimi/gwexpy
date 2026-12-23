@@ -99,7 +99,7 @@ class TimeSeriesMatrix(  # type: ignore[misc]
     regenerated (``row0``, ..., ``col0``, ...), row and column metadata are
     reset, and the matrix ``name`` and ``attrs`` are empty.  `lock_in` also
     does not carry over ``epoch``: its outputs have ``epoch`` 0, while ``t0``
-    and the time axis are kept.
+    and the time axis match ``TimeSeries.lock_in`` on each cell.
 
     Key methods:
 
