@@ -163,6 +163,20 @@ returns `self`. For a mapping, existing keys are extended and new keys
 are inserted; `copy=True` copies only newly inserted series, not the
 dictionary.
 
+`inplace=False` does not produce a new collection (same as GWpy): `self` is
+returned, the data appended to existing keys is discarded, and keys found only
+in `other` are still inserted into `self`. To keep the original unchanged,
+call `copy()` first:
+
+```python
+joined = data.copy()
+joined.append(new)  # data is unchanged
+```
+
+`copy()` does not carry over the provenance recorded on read (such as GWDama
+HDF5 root and dataset attributes), so a later write drops those attributes
+without a warning.
+
 
 ### `asd`
 
@@ -880,12 +894,28 @@ Alias for plot(). Plots all series.
 ### `prepend`
 
 ```python
-prepend(self, *args, **kwargs) -> 'TimeSeriesDict'
+prepend(self, other, **kwargs) -> 'TimeSeriesDict'
 ```
 
 
-Prepend to each TimeSeries in the dict (in-place).
-Returns self.
+Prepend another mapping of TimeSeries key by key **in place**; returns `self`.
+Existing keys are extended at the start. A key found only in `other` is inserted
+as the same object, not a copy, so a later in-place `append` to it also changes
+`other`.
+
+`inplace=False` does not produce a new collection (same as GWpy): `self` is
+returned, the data prepended to existing keys is discarded, and keys found only
+in `other` are still inserted into `self`. To keep the original unchanged,
+call `copy()` first:
+
+```python
+joined = later.copy()
+joined.prepend(earlier)  # later is unchanged
+```
+
+`copy()` does not carry over the provenance recorded on read (such as GWDama
+HDF5 root and dataset attributes), so a later write drops those attributes
+without a warning.
 
 
 ### `psd`
