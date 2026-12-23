@@ -79,7 +79,7 @@ class TimeSeriesAnalysisMixin(TimeSeriesAttrs):
         Parameters
         ----------
         method : str
-            Standardization method: 'zscore', 'minmax', etc.
+            Standardization method: 'zscore' or 'robust'.
         ddof : int
             Delta degrees of freedom for std calculation.
         robust : bool
