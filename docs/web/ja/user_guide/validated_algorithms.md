@@ -82,7 +82,7 @@ myst:
 | **VIF 補正** | `calculate_correlation_factor()` | [Spectral API](../reference/api/spectral.rst) / [Spectral](../reference/Spectral.md) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [Bootstrap 用](../../en/user_guide/tutorials/case_bootstrap_gls_fitting.ipynb) |
 | **予測時刻計算** | `ArimaResult.forecast()` | [Time Series API](../reference/api/timeseries.rst) / [TimeSeries](../reference/TimeSeries.md) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [Advanced ARIMA](../../en/user_guide/tutorials/advanced_arima.ipynb) |
 | **MCMC / GLS 尤度** | `fit_series()` / `GeneralizedLeastSquares` | [Fitting API](../reference/api/fitting.rst) / [gwexpy.fitting](../reference/fitting.md) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [Bootstrap 用](../../en/user_guide/tutorials/case_bootstrap_gls_fitting.ipynb) |
-| **適応ホワイトニング** | `whiten()` / `WhiteningModel` | [前処理 API](../reference/api/preprocessing.rst) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [ML Preprocessing 事例](../../en/user_guide/tutorials/case_ml_preprocessing.ipynb) |
+| **適応ホワイトニング** | `TimeSeriesMatrix.whiten_channels()`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()`、`WhiteningModel` | [前処理 API](../reference/api/preprocessing.rst) | {ref}`客観的証拠 <validated-ja-objective-evidence>` | [ML Preprocessing 事例](../../en/user_guide/tutorials/case_ml_preprocessing.ipynb) |
 
 ---
 
@@ -231,13 +231,13 @@ MCMC の対数尤度計算では、複素残差に対してもエルミート形
 
 (validated-ja-adaptive-whitening)=
 ### 6. 適応ホワイトニング
-**対象**: `whiten()`, `WhiteningModel`, `.whiten(eps="auto")`
+**対象**: `TimeSeriesMatrix.whiten_channels(eps="auto")`、`whiten_matrix()`、`gwexpy.signal.preprocessing.whiten()`、`WhiteningModel`
 
-適応ホワイトニングでは、自動的に決まる安定化パラメータを用いて、非常に小さい PSD ビンや局所的な数値アンダーフローがあっても正規化が破綻しにくいようにしています。
+適応ホワイトニングでは、入力の分散に合わせて `eps` を決め、共分散の固有値が非常に小さい場合でも PCA/ZCA のチャンネル間ホワイトニングが破綻しにくいようにしています。`TimeSeries.whiten()` は `eps` を持たない ASD ベースの別のメソッドです。
 
 **前提条件・仮定**:
-- ホワイトニングに用いる FFT セグメントの範囲では、データが局所的に準定常とみなせること。
-- 適応 `eps` は小さい分母を安定化するためのものであり、明らかに非定常なバーストや不適切な窓長設定まで補償するものではありません。
+- 共分散は入力全体から 1 つ推定するため、その区間でデータが定常とみなせること。
+- 適応 `eps` は小さい固有値を安定化するためのものであり、明らかに非定常なバーストまで補償するものではありません。
 
 **参照元**: {ref}`S4 <validated-ja-source-references>`
 

@@ -572,7 +572,7 @@ SUMMARY_EN = """\
 | `EPS_PSD` | Project PSD-scale constant (not applied inside `ts.asd()`) | Explicit scale-appropriate PSD regularisation only |
 | `EPS_COHERENCE` | Project constant for coherence-denominator clipping | Not applied by `ts.coherence()` in this lesson |
 | `eps_for_dtype(dtype)` | Machine epsilon for the working dtype | When mixing float32/float64 |
-| `safe_log_scale(x, db)` | dB conversion with bounded dynamic range | All dB / log plots |
+| `safe_log_scale(x, dynamic_range_db=db)` | dB conversion with bounded dynamic range | All dB / log plots |
 | `safe_epsilon(x)` | Data-relative epsilon | Adaptive thresholding |
 
 **Physics sanity checklist for ASD pipelines:**
@@ -593,7 +593,7 @@ SUMMARY_JA = """\
 | `EPS_PSD` | プロジェクトの PSD スケール定数（`ts.asd()` 内部では適用されない） | 明示的でスケールに適した PSD 正則化のみ |
 | `EPS_COHERENCE` | コヒーレンス分母クリッピング用のプロジェクト定数 | このレッスンの `ts.coherence()` では適用されない |
 | `eps_for_dtype(dtype)` | 作業 dtype のマシンイプシロン | float32/float64 混合時 |
-| `safe_log_scale(x, db)` | 動的範囲制限付き dB 変換 | 全 dB/ログプロット |
+| `safe_log_scale(x, dynamic_range_db=db)` | 動的範囲制限付き dB 変換 | 全 dB/ログプロット |
 | `safe_epsilon(x)` | データ相対イプシロン | 適応的閾値処理 |
 
 **ASD パイプラインの物理健全性チェックリスト：**
@@ -762,7 +762,10 @@ TRANSLATIONS = [
     ("`eps_for_dtype(dtype)`", "`eps_for_dtype(dtype)`"),
     ("Machine epsilon for the working dtype", "作業 dtype のマシンイプシロン"),
     ("When mixing float32/float64", "float32/float64 混合時"),
-    ("`safe_log_scale(x, db)`", "`safe_log_scale(x, db)`"),
+    (
+        "`safe_log_scale(x, dynamic_range_db=db)`",
+        "`safe_log_scale(x, dynamic_range_db=db)`",
+    ),
     ("dB conversion with bounded dynamic range", "動的範囲制限付き dB 変換"),
     ("All dB / log plots", "全 dB/ログプロット"),
     ("`safe_epsilon(x)`", "`safe_epsilon(x)`"),
