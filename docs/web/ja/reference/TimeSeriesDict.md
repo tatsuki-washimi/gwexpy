@@ -176,21 +176,25 @@ python-control、MNE、pandas、polars から TimeSeriesDict を作成します�
 だけで、最も粗いサンプル間隔で補間せずに取り出すため、該当するサンプルがない点は
 NaN になります。整数と浮動小数点の入力は float64 で計算します。
 
-**既知の制限:** 実際にあるサンプルも NaN になることがあります。格子の時刻とサンプルの
-時刻は浮動小数点のまま照合する（許容差 1 ns）ため、サンプル間隔が2進数で正確に表せず
-（10、100、1000 Hz など）`t0` が GPS 時刻の場合は、時間軸が同一でも起こり、統計値は
-NaN になります。代わりに要素ごとに計算してください。
+**既知の制限:** 時間軸が同一で欠損がなくても、統計値が NaN になることがあります。
+サンプル間隔が2進数で正確に表せない場合（10、100、1000 Hz など）、格子の末尾にデータの
+外の点が 1 つ増えることがあり（`t0=0` でも起きます）、GPS 時刻では実在するサンプルも
+照合に失敗します。格子の時刻とサンプルの時刻を浮動小数点のまま照合する（許容差 1 ns）
+ためです。代わりに要素ごとに計算してください。
 
 ```python
 means = {key: ts.value.mean() for key, ts in tsd.items()}
 ```
 
 全要素に共通する時刻範囲が必要で、要素のサンプル間隔と格子がそろっている場合は、
-サンプルの添字で切り出してください（GPS 時刻では `crop` が 1 サンプルずれることがあります）。
+サンプルの添字で切り出してください。`crop` は、時刻が2進数で正確に表せないと
+`t0=0` でも 1 サンプルずれることがあります（GWpy の `TimeSeries.crop` と同じ挙動です）。
 
 ```python
 start = max(ts.t0.value for ts in tsd.values())
 end = min(ts.span[1] for ts in tsd.values())
+if end <= start:
+    raise ValueError("no common time range")
 means = {}
 for key, ts in tsd.items():
     i = round((start - ts.t0.value) / ts.dt.value)
@@ -198,7 +202,10 @@ for key, ts in tsd.items():
     means[key] = ts.value[i : i + n].mean()
 ```
 
-`ignore_nan=True` は回避策になりません。NaN になったサンプルを黙って捨て、誤った値を返します。
+float32 の小さい振幅のデータで `std` や `rms` を計算するときは、これらの例で
+`ts.value.astype(float)` を使ってください。
+
+`ignore_nan=True` は回避策になりません。NaN になったサンプルを黙って捨てるため、誤った値を返すことがあります。
 
 ### `phase`
 

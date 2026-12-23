@@ -2035,12 +2035,14 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         interval, without interpolation, so a grid time with no matching sample
         gives NaN. Integer and float input is computed as float64.
 
-        Known limitation: grid times are matched to sample times in floating
-        point (within 1 ns), so samples that exist can become NaN, even for
-        identical time axes (for example at 10, 100 or 1000 Hz with a GPS
-        ``t0``). Compute each entry on its own (``ts.value.mean()``) instead.
-        ``ignore_nan=True`` is not a workaround: it silently drops those
-        samples and returns wrong values.
+        Known limitation: the result can be NaN even for identical time axes
+        with no missing data. When the sample interval is not exact in binary
+        (10, 100 or 1000 Hz, for example), the grid can gain one point past the
+        end of the data (at ``t0=0`` too), and at GPS times samples that exist
+        also fail to match in floating point (within 1 ns). Compute each entry
+        on its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        workaround: it silently drops those samples and can return wrong
+        values.
         """
         return self.to_matrix().mean(**kwargs)
 
@@ -2813,12 +2815,14 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         interval, without interpolation, so a grid time with no matching sample
         gives NaN. Integer and float input is computed as float64.
 
-        Known limitation: grid times are matched to sample times in floating
-        point (within 1 ns), so samples that exist can become NaN, even for
-        identical time axes (for example at 10, 100 or 1000 Hz with a GPS
-        ``t0``). Compute each entry on its own (``ts.value.mean()``) instead.
-        ``ignore_nan=True`` is not a workaround: it silently drops those
-        samples and returns wrong values.
+        Known limitation: the result can be NaN even for identical time axes
+        with no missing data. When the sample interval is not exact in binary
+        (10, 100 or 1000 Hz, for example), the grid can gain one point past the
+        end of the data (at ``t0=0`` too), and at GPS times samples that exist
+        also fail to match in floating point (within 1 ns). Compute each entry
+        on its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        workaround: it silently drops those samples and can return wrong
+        values.
         """
         return self.to_matrix().mean(**kwargs)
 

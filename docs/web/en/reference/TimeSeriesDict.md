@@ -755,22 +755,26 @@ used, sampled at the coarsest sample interval, without interpolation, so a
 grid time with no matching sample gives NaN. Integer and float input is
 computed as float64.
 
-**Known limitation:** samples that exist can also become NaN. Grid times are
-matched to sample times in floating point (within 1 ns), so this can happen even
-for identical time axes when the sample interval is not exact in binary (10,
-100 or 1000 Hz, for example) and `t0` is a GPS time; the statistics are then
-NaN. Compute each entry on its own instead:
+**Known limitation:** the statistics can be NaN even for identical time axes
+with no missing data. When the sample interval is not exact in binary (10, 100
+or 1000 Hz, for example), the grid can gain one point past the end of the data
+(this happens at `t0=0` too), and at GPS times samples that exist also fail to
+match, because grid and sample times are compared in floating point (within
+1 ns). Compute each entry on its own instead:
 
 ```python
 means = {key: ts.value.mean() for key, ts in tsd.items()}
 ```
 
 If you need the common time range and the entries share one sample interval and
-grid, select it by sample index (`crop` can be off by one sample at GPS times):
+grid, select it by sample index (`crop`, like GWpy's `TimeSeries.crop`, can be
+off by one sample when the times are not exact in binary, even at `t0=0`):
 
 ```python
 start = max(ts.t0.value for ts in tsd.values())
 end = min(ts.span[1] for ts in tsd.values())
+if end <= start:
+    raise ValueError("no common time range")
 means = {}
 for key, ts in tsd.items():
     i = round((start - ts.t0.value) / ts.dt.value)
@@ -778,8 +782,11 @@ for key, ts in tsd.items():
     means[key] = ts.value[i : i + n].mean()
 ```
 
+For `std` or `rms` of small-amplitude float32 data, use `ts.value.astype(float)`
+in these examples.
+
 Do not use `ignore_nan=True` to work around this: it silently drops those
-samples and returns wrong values.
+samples and can return wrong values.
 
 ### `min`
 

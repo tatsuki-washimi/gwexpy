@@ -278,9 +278,10 @@ msgstr "`TimeSeriesDict.to_matrix()` と `TimeSeriesList.to_matrix()`"
 #: ../../reference/gwpy_added_api.md 25ff0baad44c4b9a8eb7b80496be3ecf
 msgid ""
 "Aligns onto a common time grid through `align_timeseries_collection()`; "
-"exact axis equality is not required when alignment succeeds."
+"exact axis equality is not required when alignment succeeds. NaN can "
+"appear even for identical time axes (floating-point grid matching)."
 msgstr ""
-"`align_timeseries_collection()` によって共通の時間グリッドに整列します。整列が成功すれば、軸の厳密な一致は不要です。"
+"`align_timeseries_collection()` によって共通の時間グリッドに整列します。整列が成功すれば、軸の厳密な一致は不要です。時間軸が同一でも、格子の浮動小数点の照合で NaN が入ることがあります。"
 
 #: ../../reference/gwpy_added_api.md b723518455944557bc35b25ee2b5b32b
 msgid ""
