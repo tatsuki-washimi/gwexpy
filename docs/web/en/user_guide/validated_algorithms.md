@@ -60,7 +60,7 @@ In the following cases the fit can be wrong without an exception or a warning, a
 - **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass the standard deviation of the noise as `sigma=`.
 - **GPS time on the x axis**, straight lines included: values and errors can be wrong even at amplitude 1 and with `cov` (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`. For a peak, add `t0` to the center; the intercept of a straight line is the value at `t0`.
 
-To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries that have the dimension of the amplitude. After fitting, multiply those parameters and their errors by the data scale.
+To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries of the parameters proportional to the data (amplitudes, offsets, straight-line slopes and intercepts, polynomial coefficients, and so on). After fitting, multiply the values and errors of the same parameters by the data scale. Leave parameters that are not proportional to the data, such as centers, widths, and time constants, as they are.
 
 ```python
 import numpy as np

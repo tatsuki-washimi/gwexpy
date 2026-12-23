@@ -934,8 +934,8 @@ msgid "**GPS time on the x axis**, straight lines included: values and errors ca
 msgstr "**横軸が GPS 時刻**（直線モデルを含む）：振幅が 1 でも、`cov` を渡していても、値と誤差が誤ることがあります（`t0` = 1.4e9 では、ガウス形の中心の誤差が約 500 倍になりました）。`t0` からの時間に対して当てはめてください。ピークの場合は中心に `t0` を足します。直線の切片は `t0` での値になります。"
 
 #: ../../explanation/validated_algorithms.md:44
-msgid "To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries that have the dimension of the amplitude. After fitting, multiply those parameters and their errors by the data scale."
-msgstr "データを割る場合は、データと `sigma` をデータの大きさで割り（`cov` はその 2 乗で割ります）、`p0` と `limits` のうち振幅の次元を持つものも割ります。当てはめ後に、それらのパラメータとその誤差にデータの大きさを掛けます。"
+msgid "To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries of the parameters proportional to the data (amplitudes, offsets, straight-line slopes and intercepts, polynomial coefficients, and so on). After fitting, multiply the values and errors of the same parameters by the data scale. Leave parameters that are not proportional to the data, such as centers, widths, and time constants, as they are."
+msgstr "データを割る場合は、データと `sigma` をデータの大きさで割り（`cov` はその 2 乗で割ります）、データに比例するパラメータ（振幅、オフセット、直線の傾きと切片、多項式の係数など）の `p0` と `limits` も割ります。当てはめ後に、同じパラメータの値と誤差にデータの大きさを掛けます。中心時刻、幅、時定数のように、データに比例しないパラメータはそのままにします。"
 
 #: ../../explanation/validated_algorithms.md:181
 msgid "Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data, so normalize the data before fitting."
