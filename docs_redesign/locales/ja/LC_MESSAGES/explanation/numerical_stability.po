@@ -542,3 +542,6 @@ msgstr "[前提条件と規約](prerequisites_and_conventions.md) — ドキュ�
 #~ msgid "[Glossary](../reference/index.md) — Definitions for `NaN/Inf propagation` and more"
 #~ msgstr "[用語集](../reference/index.md) — `NaN/Inf propagation` 等の用語定義"
 
+#: ../../explanation/numerical_stability.md:19
+msgid "ARIMA fitting (`fit_arima()`, `arima()`, `ar()`, `ma()`, `arma()`) depends on the data amplitude. When the residual standard deviation is far from 1, results can be wrong without a warning, so normalize the data before fitting. The `fit_arima` API documentation describes the limitation."
+msgstr "ARIMA の当てはめ（`fit_arima()`、`arima()`、`ar()`、`ma()`、`arma()`）はデータの大きさに依存します。残差の標準偏差が 1 から離れると、警告なしに誤った結果になることがあるため、当てはめる前にデータを正規化してください。制限の内容は `fit_arima` の API 文書に記載しています。"

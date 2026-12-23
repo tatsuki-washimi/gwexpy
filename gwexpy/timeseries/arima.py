@@ -355,6 +355,21 @@ def fit_arima(
     Common upstream warnings from pmdarima/statsmodels are suppressed to keep
     notebook output clean (e.g., convergence and verbose/disp deprecations).
 
+    Warnings
+    --------
+    Known limitation: the fit is not scale invariant. When the standard
+    deviation of the noise driving the series (roughly, the residual standard
+    deviation) is far from 1, coefficients, forecasts, intervals, standard
+    errors, likelihood and AIC can be wrong, and no warning is raised.
+    Agreement with the unit-scale result has been checked from about 0.1 to
+    100. A large offset can have the same effect. ``mle_retvals["converged"]``
+    does not reveal a wrong fit, and ``method="burg"`` does not avoid it
+    (wrong standard errors, intervals and forecasts for small amplitudes such
+    as strain). ``auto=True`` can select a different order. Until this is
+    fixed, subtract the mean, divide the data by its noise scale before
+    fitting, and convert the results back; the TimeSeries reference page has
+    an example.
+
     """
     if not STATSMODELS_AVAILABLE:
         raise ImportError(

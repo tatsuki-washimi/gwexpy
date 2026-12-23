@@ -43,7 +43,50 @@ The numerical algorithms implemented in `gwexpy` have undergone a rigorous valid
 Algorithms labeled as "Validated" meet the following standards and achieve specific precision (tolerance) benchmarks:
 
 - **Tolerance**: We generally use $10^{-12}$ (relative error) as the passing criterion. This indicates no significant logic differences beyond standard double-precision rounding errors.
-- **Invariance**: All algorithms are verified for "Scale Invariance," ensuring results remain consistent even after scaling data (e.g., multiplying by 1000).
+- **Invariance**: Scale behavior is checked per algorithm; it is not a package-wide guarantee. With the input multiplied by one common factor (1000, 1e-3, or 1e-21), results stayed consistent for the k-space FFT, the transient FFT, the direct GLS solver, and whitening (PCA/ZCA, `whiten_channels()`, `TimeSeries.whiten()`). The VIF factor does not depend on the data. The following have conditions or exceptions:
+  - `fit_series()`: see {ref}`the conditions below <validated-en-fit-series>`.
+  - MCMC (`run_mcmc()`): for the straight-line, Gaussian, and exponential models with `p0` on the data scale, medians and widths agreed within sampling noise at factors of 1e-3 and 1e-21.
+  - ARIMA: forecast values and intervals depend on the amplitude of the input ({ref}`known limitation <timeseries-arima-amplitude-en>`).
+
+(validated-en-fit-series)=
+### Conditions for `fit_series()`
+
+In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. With the x axis measured from `t0`, a straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21.
+
+- **Nonlinear model without `p0`**: the fit can be wrong. Give `p0` on the same scale as the data. Gaussian and exponential models with such `p0` gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21.
+- **Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. Across the nonlinear models checked, differences of about 3% appeared at 1e-12, some were already 70% off at 1e-13, and some more than ten times off at 1e-14. Where this starts depends on the model and data. Divide the data before fitting (see below).
+- **PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide the data in the same way.
+- **`limits` much wider than the value** (seen for a Gaussian amplitude of 1e-6 with limits of 0 to 100): values and errors can be wrong even when `p0` and `sigma` are on the data scale. Set `limits` to the scale of the data.
+- **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass the standard deviation of the noise as `sigma=`.
+- **GPS time on the x axis**, straight lines included: values and errors can be wrong even at amplitude 1 and with `cov` (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`. For a peak, add `t0` to the center; the intercept of a straight line is the value at `t0`.
+
+To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries of the parameters proportional to the data (amplitudes, offsets, straight-line slopes and intercepts, polynomial coefficients, and so on). After fitting, multiply the values and errors of the same parameters by the data scale. Leave parameters that are not proportional to the data, such as centers, widths, and time constants, as they are.
+
+```python
+import numpy as np
+from gwexpy.fitting import fit_series
+from gwexpy.timeseries import TimeSeries
+
+
+def gauss(t, A, mu, sigma):
+    return A * np.exp(-0.5 * ((t - mu) / sigma) ** 2)
+
+
+rng = np.random.default_rng(0)
+elapsed = np.arange(100) * 0.1
+values = gauss(elapsed, 1.0, 5.0, 1.0) + 0.05 * rng.standard_normal(100)
+data = TimeSeries(values, t0=1_400_000_000, dt=0.1)
+
+# Fit against the time from the start of the data, then add t0 back to the center
+shifted = TimeSeries(data.value, t0=0, dt=data.dt)
+result = fit_series(shifted, gauss, sigma=0.05, p0={"A": 0.8, "mu": 4.8, "sigma": 1.2})
+
+center = data.t0.value + result.params["mu"]  # GPS time
+center_error = result.errors["mu"]  # unchanged by the shift
+
+assert abs(center - 1_400_000_005.0) < 5 * center_error
+assert 0.001 < center_error < 0.1
+```
 
 (validated-en-objective-evidence)=
 ## Objective Evidence
@@ -190,6 +233,7 @@ This is the quantity mapping assumed when forecast timestamps are extended forwa
 **Assumptions**:
 - The time system must be **GPS Time (no leap seconds)**.
 - Using this in time systems with leap seconds (like UTC) will result in a 1-second offset in future predictions.
+- Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data ({ref}`known limitation <timeseries-arima-amplitude-en>`).
 
 **Source reference**: {ref}`S3 <validated-en-source-references>`
 
