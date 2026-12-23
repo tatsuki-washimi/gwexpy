@@ -257,7 +257,7 @@ def check_time_setter_value(value: object, *, name: str) -> None:
         raise ValueError(
             f"{name} must be a finite time when assigned, got {value!r}. "
             "A non-finite value cannot be stored; to express an unknown "
-            "absolute time construct the object without t0/epoch (relative)."
+            "absolute time construct the object with epoch=None (relative)."
         )
 
 
