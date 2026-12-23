@@ -233,8 +233,8 @@ def read_timeseries_ats(
         along time). In-memory streams (``BytesIO``) are not supported.
         Compressed files are not decompressed: decompress them first. A
         ``.gz``, ``.bz2`` or ``.xz`` path, or a ``gzip``, ``bz2`` or ``lzma``
-        file object, gives wrong samples with only a size-mismatch warning,
-        or an error.
+        file object, gives an error or wrong samples, sometimes without any
+        warning.
     unit : str or Unit, optional
         Physical unit override (default: V).
     epoch : float or datetime, optional
