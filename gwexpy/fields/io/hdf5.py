@@ -468,6 +468,9 @@ def _holds_field(grp: h5py.Group) -> bool:
         # Schema attributes alone are left by a write that failed before it
         # stored any data; the caller may retry into the same group.
         return False
+    if "gwexpy_field_kind" in grp.attrs:
+        # Groups inside a FieldDict carry the kind but no schema attributes.
+        return True
     try:
         return _check_h5_group_is_field(grp)
     except (KeyError, OSError, RuntimeError):

@@ -243,6 +243,29 @@ def test_child_group_of_a_field_group_is_a_separate_target(tmp_path, kind):
         assert _read_component(kind, child).unit == u.K
 
 
+@pytest.mark.parametrize("versioned", [True, False])
+@pytest.mark.parametrize("second_kind", _KINDS)
+@pytest.mark.parametrize("member_kind", ["scalar", "vector", "tensor"])
+def test_member_group_of_a_field_dict_is_not_mixed(
+    tmp_path, member_kind, second_kind, versioned
+):
+    """Member groups carry no schema attributes but hold a Field."""
+    member = _field(member_kind, 1.0, u.Pa, "pressure")
+    with h5py.File(tmp_path / "member.h5", "w") as handle:
+        FieldDict({"pressure": member}).write(handle, format="hdf5")
+        if not versioned:
+            for name in list(handle.attrs):
+                del handle.attrs[name]
+        before = _snapshot(handle)
+
+        with pytest.raises(ValueError, match="already contains .*FieldDict"):
+            _field(second_kind, 2.0, u.K, "temperature").write(
+                handle["fields/field_0"], format="hdf5"
+            )
+
+        assert _snapshot(handle) == before
+
+
 def test_retry_after_unsupported_provenance_still_succeeds(tmp_path):
     """A write that stored no data yet does not make the group occupied."""
     field = _scalar(1.0, u.Pa, "pressure")
@@ -256,11 +279,14 @@ def test_retry_after_unsupported_provenance_still_succeeds(tmp_path):
         assert ScalarField.read(handle, format="hdf5").unit == u.Pa
 
 
+@pytest.mark.parametrize("points_to_itself", [False, True])
 @pytest.mark.parametrize("name", ["data", "fields"])
 @pytest.mark.parametrize("kind", ["vector", "tensor"])
-def test_unrelated_broken_link_does_not_block_a_write(tmp_path, kind, name):
+def test_unrelated_broken_link_does_not_block_a_write(
+    tmp_path, kind, name, points_to_itself
+):
     with h5py.File(tmp_path / "broken.h5", "w") as handle:
-        handle[name] = h5py.SoftLink("/nowhere")
+        handle[name] = h5py.SoftLink(f"/{name}" if points_to_itself else "/nowhere")
 
         _field(kind, 1.0, u.Pa, "pressure").write(handle, format="hdf5")
 
