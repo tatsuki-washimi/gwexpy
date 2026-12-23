@@ -2035,12 +2035,12 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         interval, without interpolation, so a grid time with no matching sample
         gives NaN. Integer and float input is computed as float64.
 
-        Known limitation: the result can be NaN or silently wrong even for
-        identical, complete time axes whose sample interval is not exact in
-        binary (10, 100 or 1000 Hz): the grid can gain a point past the data
-        (at ``t0=0`` too), and at GPS times samples fail to match (within 1 ns)
-        or, in long series, take another sample's value. Compute each entry on
-        its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        Known limitation: the result can be NaN even for identical, complete
+        time axes whose sample interval is not exact in binary (10, 100 or
+        1000 Hz), from an extra grid point (at ``t0=0`` too) or failed matches
+        at GPS times. When the series' ranges differ, another sample's value
+        can also be used without any warning. Compute each entry on its own
+        (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
         workaround: it silently drops those samples and can return wrong
         values.
         """
@@ -2815,12 +2815,12 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         interval, without interpolation, so a grid time with no matching sample
         gives NaN. Integer and float input is computed as float64.
 
-        Known limitation: the result can be NaN or silently wrong even for
-        identical, complete time axes whose sample interval is not exact in
-        binary (10, 100 or 1000 Hz): the grid can gain a point past the data
-        (at ``t0=0`` too), and at GPS times samples fail to match (within 1 ns)
-        or, in long series, take another sample's value. Compute each entry on
-        its own (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        Known limitation: the result can be NaN even for identical, complete
+        time axes whose sample interval is not exact in binary (10, 100 or
+        1000 Hz), from an extra grid point (at ``t0=0`` too) or failed matches
+        at GPS times. When the series' ranges differ, another sample's value
+        can also be used without any warning. Compute each entry on its own
+        (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
         workaround: it silently drops those samples and can return wrong
         values.
         """

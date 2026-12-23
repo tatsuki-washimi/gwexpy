@@ -534,7 +534,8 @@ match, because grid and sample times are compared in floating point (within
 A result without NaN is not guaranteed to be correct either. With large times
 such as GPS times and such sample intervals, long series can silently get the
 value of another sample. `to_matrix(method=...)` (`"pad"`, `"ffill"`,
-`"bfill"` or `"nearest"`) can do this for short series too, and
+`"bfill"`) can do this for short series too (`"nearest"` at high rates or in
+long series), and
 `to_matrix(fill_value=...)` fills the missed points with that value, which can
 make statistics badly wrong. Power-of-two rates (1, 256 or 16384 Hz, for
 example) are not affected when the grids line up. Compute each entry on its own
