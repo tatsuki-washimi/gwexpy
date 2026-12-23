@@ -11,7 +11,7 @@ Noise ヘルパは検出器ノイズモデル、合成 ASD、時間領域ノイ�
 ## 代表的なシグネチャ
 
 ```python
-from_pygwinc(ifo, quantity="strain", fmin=10, fmax=8192, df=1.0)
+from_pygwinc(model, frequencies=None, quantity="strain", fmin=10.0, fmax=4000.0, df=1.0)
 gaussian(duration, sample_rate, std=1.0, mean=0.0, ...)
 ```
 
@@ -53,23 +53,23 @@ noise = gaussian(duration=1.0, sample_rate=1024, std=0.1)
 
 | 関数 | 説明 |
 |------|------|
-| `from_pygwinc(ifo, *, quantity='strain', fmin=10, fmax=8192, df=1.0)` | pyGWINC 検出器ノイズモデル (aLIGO, AdV など) から ASD を生成 |
-| `from_obspy(model, *, quantity='displacement', fmin=0.01, fmax=100)` | ObsPy 地震ノイズモデル (NLNM, NHNM) から ASD を生成 |
+| `from_pygwinc(model, frequencies=None, quantity='strain', fmin=10.0, fmax=4000.0, df=1.0)` | pyGWINC 検出器ノイズモデル (aLIGO, AdV など) から ASD を生成 |
+| `from_obspy(model, frequencies=None, quantity='acceleration')` | ObsPy 地震ノイズモデル (NLNM, NHNM) から ASD を生成 |
 
 ### カラードノイズ ASD
 
 | 関数 | 説明 |
 |------|------|
 | `power_law(exponent, amplitude=1.0, f_ref=1.0, frequencies=...)` | べき乗則 ASD (f^-exponent) を生成 |
-| `white_noise(amplitude=1.0, frequencies=...)` | ホワイトノイズ ASD (フラットスペクトル) |
-| `pink_noise(amplitude=1.0, frequencies=...)` | ピンクノイズ ASD (1/f^0.5) |
-| `red_noise(amplitude=1.0, frequencies=...)` | レッド/ブラウニアンノイズ ASD (1/f) |
+| `white_noise(amplitude, frequencies=...)` | ホワイトノイズ ASD (フラットスペクトル) |
+| `pink_noise(amplitude, f_ref=1.0, frequencies=...)` | ピンクノイズ ASD (1/f^0.5) |
+| `red_noise(amplitude, f_ref=1.0, frequencies=...)` | レッド/ブラウニアンノイズ ASD (1/f) |
 
 ### 地磁気ノイズモデル
 
 | 関数 | 説明 |
 |------|------|
-| `schumann_resonance(harmonics=8, frequencies=...)` | シューマン共振モデル (~7.83 Hz とその高調波) |
+| `schumann_resonance(frequencies=None, modes=None, amplitude_scale=1.0, **kwargs)` | シューマン共振モデル (~7.83 Hz とより高次のモード)。`frequencies` は必須 |
 | `geomagnetic_background(frequencies=...)` | 背景地磁気ノイズモデル |
 
 ### スペクトル線形状
@@ -103,10 +103,10 @@ noise = gaussian(duration=1.0, sample_rate=1024, std=0.1)
 | 関数 | 説明 |
 |------|------|
 | `sine(duration, sample_rate, frequency, ...)` | サイン波 |
-| `square(duration, sample_rate, frequency, duty=0.5, ...)` | 矩形波 |
-| `sawtooth(duration, sample_rate, frequency, width=1.0, ...)` | のこぎり波 |
+| `square(duration, sample_rate, frequency, amplitude=1.0, phase=0.0, duty=0.5, ...)` | 矩形波 |
+| `sawtooth(duration, sample_rate, frequency, amplitude=1.0, phase=0.0, width=1.0, ...)` | のこぎり波 |
 | `triangle(duration, sample_rate, frequency, ...)` | 三角波 |
-| `chirp(duration, sample_rate, f0, f1, method='linear', ...)` | 周波数掃引コサイン (チャープ) |
+| `chirp(duration, sample_rate, f0, f1, t1=None, method='linear', ...)` | 周波数掃引コサイン (チャープ) |
 
 ### 過渡信号
 
@@ -114,11 +114,13 @@ noise = gaussian(duration=1.0, sample_rate=1024, std=0.1)
 |------|------|
 | `step(duration, sample_rate, t_step=0.0, amplitude=1.0, ...)` | ステップ (ヘビサイド) 関数 |
 | `impulse(duration, sample_rate, t_impulse=0.0, amplitude=1.0, ...)` | インパルス信号 |
-| `exponential(duration, sample_rate, tau, decay=True, ...)` | 指数関数 (減衰/成長) |
+| `exponential(duration, sample_rate, tau, amplitude=1.0, t_start=0.0, decay=True, ...)` | 指数関数 (減衰/成長) |
 
 ## 使用例
 
 ```python
+import numpy as np
+
 from gwexpy.noise.wave import sine, gaussian, chirp, from_asd
 from gwexpy.noise.asd import from_pygwinc, schumann_resonance
 
@@ -136,5 +138,5 @@ asd = from_pygwinc('aLIGO', quantity='strain', fmin=4.0, fmax=1024.0, df=0.01)
 noise = from_asd(asd, duration=128, sample_rate=2048, t0=0)
 
 # シューマン共振モデル
-sch_asd = schumann_resonance(harmonics=5)
+sch_asd = schumann_resonance(frequencies=np.arange(1.0, 50.0, 0.1))
 ```

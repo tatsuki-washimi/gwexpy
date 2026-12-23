@@ -11,7 +11,7 @@ Use the noise helpers to generate detector-noise models, synthetic ASD curves, a
 ## Representative Signatures
 
 ```python
-from_pygwinc(ifo, quantity="strain", fmin=10, fmax=8192, df=1.0)
+from_pygwinc(model, frequencies=None, quantity="strain", fmin=10.0, fmax=4000.0, df=1.0)
 gaussian(duration, sample_rate, std=1.0, mean=0.0, ...)
 ```
 
@@ -54,23 +54,23 @@ Functions for generating Amplitude Spectral Density. All functions return `Frequ
 
 | Function | Description |
 |----------|-------------|
-| `from_pygwinc(ifo, *, quantity='strain', fmin=10, fmax=8192, df=1.0)` | Generate ASD from pyGWINC detector noise models (aLIGO, AdV, etc.) |
-| `from_obspy(model, *, quantity='displacement', fmin=0.01, fmax=100)` | Generate ASD from ObsPy seismic noise models (NLNM, NHNM) |
+| `from_pygwinc(model, frequencies=None, quantity='strain', fmin=10.0, fmax=4000.0, df=1.0)` | Generate ASD from pyGWINC detector noise models (aLIGO, AdV, etc.) |
+| `from_obspy(model, frequencies=None, quantity='acceleration')` | Generate ASD from ObsPy seismic noise models (NLNM, NHNM) |
 
 ### Colored Noise ASD
 
 | Function | Description |
 |----------|-------------|
 | `power_law(exponent, amplitude=1.0, f_ref=1.0, frequencies=...)` | Generate power-law ASD (f^-exponent) |
-| `white_noise(amplitude=1.0, frequencies=...)` | White noise ASD (flat spectrum) |
-| `pink_noise(amplitude=1.0, frequencies=...)` | Pink noise ASD (1/f^0.5) |
-| `red_noise(amplitude=1.0, frequencies=...)` | Red/Brownian noise ASD (1/f) |
+| `white_noise(amplitude, frequencies=...)` | White noise ASD (flat spectrum) |
+| `pink_noise(amplitude, f_ref=1.0, frequencies=...)` | Pink noise ASD (1/f^0.5) |
+| `red_noise(amplitude, f_ref=1.0, frequencies=...)` | Red/Brownian noise ASD (1/f) |
 
 ### Geomagnetic Noise Models
 
 | Function | Description |
 |----------|-------------|
-| `schumann_resonance(harmonics=8, frequencies=...)` | Schumann resonance model (~7.83 Hz and harmonics) |
+| `schumann_resonance(frequencies=None, modes=None, amplitude_scale=1.0, **kwargs)` | Schumann resonance model (~7.83 Hz and higher modes). `frequencies` is required |
 | `geomagnetic_background(frequencies=...)` | Background geomagnetic noise model |
 
 ### Spectral Line Shapes
@@ -104,10 +104,10 @@ Functions for generating time-series waveforms. All functions return `TimeSeries
 | Function | Description |
 |----------|-------------|
 | `sine(duration, sample_rate, frequency, ...)` | Sine wave |
-| `square(duration, sample_rate, frequency, duty=0.5, ...)` | Square wave |
-| `sawtooth(duration, sample_rate, frequency, width=1.0, ...)` | Sawtooth wave |
+| `square(duration, sample_rate, frequency, amplitude=1.0, phase=0.0, duty=0.5, ...)` | Square wave |
+| `sawtooth(duration, sample_rate, frequency, amplitude=1.0, phase=0.0, width=1.0, ...)` | Sawtooth wave |
 | `triangle(duration, sample_rate, frequency, ...)` | Triangle wave |
-| `chirp(duration, sample_rate, f0, f1, method='linear', ...)` | Swept-frequency cosine (chirp) |
+| `chirp(duration, sample_rate, f0, f1, t1=None, method='linear', ...)` | Swept-frequency cosine (chirp) |
 
 ### Transient Signals
 
@@ -115,11 +115,13 @@ Functions for generating time-series waveforms. All functions return `TimeSeries
 |----------|-------------|
 | `step(duration, sample_rate, t_step=0.0, amplitude=1.0, ...)` | Step (Heaviside) function |
 | `impulse(duration, sample_rate, t_impulse=0.0, amplitude=1.0, ...)` | Impulse signal |
-| `exponential(duration, sample_rate, tau, decay=True, ...)` | Exponential (decay/growth) |
+| `exponential(duration, sample_rate, tau, amplitude=1.0, t_start=0.0, decay=True, ...)` | Exponential (decay/growth) |
 
 ## Examples
 
 ```python
+import numpy as np
+
 from gwexpy.noise.wave import sine, gaussian, chirp, from_asd
 from gwexpy.noise.asd import from_pygwinc, schumann_resonance
 
@@ -137,6 +139,6 @@ asd = from_pygwinc('aLIGO', quantity='strain', fmin=4.0, fmax=1024.0, df=0.01)
 noise = from_asd(asd, duration=128, sample_rate=2048, t0=0)
 
 # Schumann resonance model
-sch_asd = schumann_resonance(harmonics=5)
+sch_asd = schumann_resonance(frequencies=np.arange(1.0, 50.0, 0.1))
 ```
 
