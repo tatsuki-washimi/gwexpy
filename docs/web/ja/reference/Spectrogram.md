@@ -12,7 +12,7 @@
 
 ```python
 Spectrogram(data, t0=None, dt=None, f0=None, df=None, ...)
-Spectrogram.percentile(q)
+Spectrogram.percentile(percentile)
 ```
 
 ## 最小例
@@ -22,7 +22,7 @@ from gwexpy.spectrogram import Spectrogram
 import numpy as np
 
 sgm = Spectrogram(np.random.randn(16, 32), dt=1.0, df=1.0)
-med = sgm.percentile(50)  # FrequencySeries: percentile over time
+med = sgm.percentile(50)  # 時間方向のパーセンタイル（gwpy の FrequencySeries）
 ```
 
 ## 関連理論
@@ -119,7 +119,7 @@ gwexpy の pickle は可搬性を優先しており、unpickle 時に **GWpy 型
 
 | メソッド | 説明 |
 |---------|------|
-| `percentile(q)` | 時間方向のパーセンタイルを `FrequencySeries` で返す |
+| `percentile(percentile)` | 時間方向のパーセンタイルを gwpy の `FrequencySeries` で返す |
 | `bootstrap_asd()` | ブートストラップ ASD 推定 |
 | `rebin()` | 時間/周波数リビン |
 | `interpolate()` | 補間 |

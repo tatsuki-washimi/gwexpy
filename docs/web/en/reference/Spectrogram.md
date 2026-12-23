@@ -12,7 +12,7 @@ Use `Spectrogram` for one time-frequency map with GWexpy analysis, plotting, and
 
 ```python
 Spectrogram(data, t0=None, dt=None, f0=None, df=None, ...)
-Spectrogram.percentile(q)
+Spectrogram.percentile(percentile)
 ```
 
 ## Minimal Example
@@ -22,7 +22,7 @@ from gwexpy.spectrogram import Spectrogram
 import numpy as np
 
 sgm = Spectrogram(np.random.randn(16, 32), dt=1.0, df=1.0)
-med = sgm.percentile(50)  # FrequencySeries: percentile over time
+med = sgm.percentile(50)  # gwpy FrequencySeries: percentile over time
 ```
 
 ## Related Theory
