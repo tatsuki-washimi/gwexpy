@@ -127,6 +127,12 @@ msgstr "スライスは `FrequencySeriesMatrix` を返す"
 msgid "Access is also possible using row/col labels"
 msgstr "row/col ラベルでもアクセスできる"
 
+#: ../../how-to/containers/matrix_frequencyseries.ipynb:70006
+msgid ""
+"A single element such as `fsm[0, 0]` holds the same `Channel` object as the "
+"matrix, so editing an attribute of its `channel` also changes the matrix"
+msgstr "`fsm[0, 0]` のように取り出した 1 要素は行列と同じ `Channel` オブジェクトを持つため、その `channel` の属性を書き換えると行列側も変わる"
+
 #: ../../how-to/containers/matrix_frequencyseries.ipynb:90002
 #: 94fe6d16a4be4f3487abc844109c64a7
 msgid "Sample Axis Editing (frequency axis)"
