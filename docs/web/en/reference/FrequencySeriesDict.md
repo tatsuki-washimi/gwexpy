@@ -280,8 +280,18 @@ prepend(self, *args, **kwargs) -> "'FrequencySeriesDict'"
 ```
 
 
-Prepend to each FrequencySeries in the dict (in-place).
-Returns self.
+Prepend one `FrequencySeries` to every entry **in place**; returns `self`. The
+arguments are passed to the `prepend` of each series, so `other` is a single
+series, not a mapping, and no keys are added.
+
+`inplace=False` does not produce a new collection: `self` is returned unchanged
+and the prepended results are discarded. To keep the original unchanged, call
+`copy()` first:
+
+```python
+joined = data.copy()
+joined.prepend(lower)  # data is unchanged
+```
 
 
 ### `read`

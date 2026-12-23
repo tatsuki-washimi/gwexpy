@@ -173,6 +173,10 @@ joined = data.copy()
 joined.append(new)  # data is unchanged
 ```
 
+`copy()` does not carry over the provenance recorded on read (such as GWDama
+HDF5 root and dataset attributes), so a later write drops those attributes
+without a warning.
+
 
 ### `asd`
 
@@ -852,6 +856,10 @@ call `copy()` first:
 joined = later.copy()
 joined.prepend(earlier)  # later is unchanged
 ```
+
+`copy()` does not carry over the provenance recorded on read (such as GWDama
+HDF5 root and dataset attributes), so a later write drops those attributes
+without a warning.
 
 
 ### `psd`

@@ -908,8 +908,8 @@ msgid "**HDF5** is the safest general recommendation for structured GW data."
 msgstr "**HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。"
 
 #: ../../reference/io_capabilities.md:177
-msgid "**`EventTable` HDF5:** pass `serialize_meta=True` to `write()` to keep column units, descriptions and masks, as in `events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)`. Without it, Astropy warns, units and descriptions are dropped, and masked entries come back as ordinary values (the mask is stored in a separate `<column>.mask` column). Pass the output file name as a `str`: a `Path` without a directory part, such as `Path(\"events.h5\")`, raises `TypeError` on write."
-msgstr "**`EventTable` の HDF5:** 列の単位・説明・mask を残すには、`events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)` のように `write()` に `serialize_meta=True` を渡してください。指定しないと Astropy が警告を出し、単位と説明は失われ、mask された要素は通常の値として読み戻されます（mask は別の `<列名>.mask` 列に保存されます）。出力ファイル名は `str` で渡してください。`Path(\"events.h5\")` のようにディレクトリ部分を持たない `Path` は、書き出しで `TypeError` になります。"
+msgid "**`EventTable` HDF5:** pass `serialize_meta=True` to `write()` to keep column units, descriptions and masks, as in `events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)`. Without it, Astropy warns, units and descriptions are dropped, and masked entries come back as ordinary values (the mask is stored in a separate `<column>.mask` column). Pass the output file name as a `str`: with `format=\"hdf5\"`, a `Path` without a directory part, such as `Path(\"events.h5\")`, raises `TypeError` on write."
+msgstr "**`EventTable` の HDF5:** 列の単位・説明・mask を残すには、`events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)` のように `write()` に `serialize_meta=True` を渡してください。指定しないと Astropy が警告を出し、単位と説明は失われ、mask された要素は通常の値として読み戻されます（mask は別の `<列名>.mask` 列に保存されます）。出力ファイル名は `str` で渡してください。`format=\"hdf5\"` を指定した場合、`Path(\"events.h5\")` のようにディレクトリ部分を持たない `Path` は、書き出しで `TypeError` になります。"
 
 #: ../../reference/io_capabilities.md:175
 #: 367b11f9e0ce4c59b9f7fbe164fcae33

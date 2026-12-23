@@ -105,6 +105,9 @@ joined = later.copy()
 joined.prepend(earlier)  # later は変わらない
 ```
 
+`copy()` は読み込み時の来歴（GWDama HDF5 の root・dataset 属性など）を引き継がないため、
+その後の書き出しでは警告なしにそれらの属性が失われます。
+
 ### `asd` / `psd`
 
 ```python
