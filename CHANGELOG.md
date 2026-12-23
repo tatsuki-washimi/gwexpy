@@ -10,7 +10,8 @@
   Previously the write rewrote attributes before failing, so an earlier field
   could read back with the new unit and name, or its `FieldDict` keys could no
   longer be read. Write to a different group, or collect the fields in one
-  `FieldDict`. Writes that succeeded before are unchanged.
+  `FieldDict` and write it to an empty group. Writes that succeeded before are
+  unchanged.
 
 ## [0.3.0b2] - 2026-12-13
 

@@ -467,7 +467,7 @@ def _require_free_names(grp: h5py.Group, names: Sequence[str]) -> None:
             f"Cannot write to HDF5 group {grp.name!r}: it already contains "
             f"{', '.join(map(repr, taken))} (a Field may already be stored there). "
             "Write to a different group, or collect the fields in one FieldDict "
-            "and write them together. Nothing was changed."
+            "and write them together into an empty group. Nothing was changed."
         )
 
 
