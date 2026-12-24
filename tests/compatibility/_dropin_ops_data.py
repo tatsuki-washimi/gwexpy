@@ -10,7 +10,14 @@ import numpy as np
 from astropy.time import Time
 
 from tests.compatibility._dropin_ops_calc import GPS, noise, series
-from tests.compatibility._dropin_table import Raises, Returns, case, differs
+from tests.compatibility._dropin_table import (
+    ABSENT,
+    Raises,
+    Returns,
+    always,
+    case,
+    differs,
+)
 
 
 def _register(name: str, func: Any, **options: Any) -> None:
@@ -137,7 +144,16 @@ def _spectrogram_list(ns, ctx):
 @case(
     "array-of-timeseries",
     known="Array(timeseries) loses the type and the time axis",
-    expect=differs("dx", "epoch", "kind", "x0", "xindex", "xunit"),
+    expect=differs(
+        {
+            "result.kind": always("Array"),
+            "result.epoch": always(None),
+            "result.x0": always(ABSENT),
+            "result.dx": always(ABSENT),
+            "result.xunit": always(ABSENT),
+            "result.xindex": always(ABSENT),
+        }
+    ),
 )
 def _array(ns, ctx):
     return _module(ns, "types").Array(series(ns))

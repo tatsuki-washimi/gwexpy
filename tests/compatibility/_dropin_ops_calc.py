@@ -8,7 +8,8 @@ from typing import Any
 import numpy as np
 from astropy import units as u
 
-from tests.compatibility._dropin_table import Raises, case, differs
+from tests.compatibility._dropin_describe import describe_array
+from tests.compatibility._dropin_table import Raises, always, case, differs
 
 GPS = 1_000_000_000
 
@@ -164,12 +165,24 @@ def _round_trip(value: Any) -> Any:
     return pickle.loads(pickle.dumps(value))
 
 
-@case("pickle-gps", known=_PICKLE, expect=differs("dx"))
+# What GWexpy has after a round trip: the spacing taken from two GPS times.
+_DX = 0.009999990463256836
+_CROP_START = 1_000_000_001.009999
+
+
+def _quantity(value: Any, unit: str, kind: str = "Quantity") -> tuple[Any, ...]:
+    return ("quantity", kind, describe_array(value), unit)
+
+
+_PICKLE_DX = differs({"result.dx": always(_quantity(_DX, "s"))})
+
+
+@case("pickle-gps", known=_PICKLE, expect=_PICKLE_DX)
 def _pickle(ns, ctx):
     return _round_trip(series(ns))
 
 
-@case("pickle-gps-after-times", known=_PICKLE, expect=differs("dx"))
+@case("pickle-gps-after-times", known=_PICKLE, expect=_PICKLE_DX)
 def _pickle_times(ns, ctx):
     data = series(ns)
     assert data.times is not None
@@ -180,7 +193,18 @@ def _pickle_times(ns, ctx):
     "pickle-then-crop",
     known="a pickle round trip changes the spacing, so a later crop returns "
     "other samples, start time and coordinates",
-    expect=differs("value", "epoch", "x0", "dx", "xindex"),
+    expect=differs(
+        {
+            # One sample later than GWpy's samples 100 to 199.
+            "result.value": always(describe_array(noise()[101:201])),
+            "result.epoch": always(("epoch", describe_array(_CROP_START))),
+            "result.x0": always(_quantity(_CROP_START, "s")),
+            "result.dx": always(_quantity(_DX, "s")),
+            "result.xindex": always(
+                _quantity(GPS + np.arange(101, 201) * _DX, "s", "Index")
+            ),
+        }
+    ),
 )
 def _pickle_crop(ns, ctx):
     return _round_trip(series(ns)).crop(GPS + 1, GPS + 2)
@@ -196,7 +220,11 @@ def _pickle_irregular(ns, ctx):
     return _round_trip(_irregular(ns, ctx))
 
 
-@case("pickle-frequencyseries", known=_PICKLE, expect=differs("dx"))
+@case(
+    "pickle-frequencyseries",
+    known=_PICKLE,
+    expect=differs({"result.dx": always(_quantity(0.09999999999999964, "Hz"))}),
+)
 def _pickle_frequency(ns, ctx):
     return _round_trip(ns.FrequencySeries(noise(64), f0=10, df=0.1, unit="m"))
 

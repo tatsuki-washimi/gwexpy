@@ -8,7 +8,7 @@ both libraries.  This module must not import either of them.
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -24,9 +24,14 @@ class Raises:
 
 @dataclass(frozen=True)
 class Differs:
-    """Both succeed and exactly these fields of the description differ."""
+    """Both succeed and differ at exactly these places, with these values.
 
-    fields: frozenset[str]
+    A key is the path of a place in the description, such as ``result.name`` or
+    ``result['X1:A'].value``.  Its function receives what GWpy has there and
+    returns what GWexpy has there today.
+    """
+
+    places: Mapping[str, Callable[[Any], Any]]
 
 
 @dataclass(frozen=True)
@@ -36,9 +41,18 @@ class Returns:
     build: Callable[[], Any]
 
 
-def differs(*fields: str) -> Differs:
-    """Return the expectation that exactly ``fields`` differ."""
-    return Differs(frozenset(fields))
+def differs(places: Mapping[str, Callable[[Any], Any]]) -> Differs:
+    """Return the expectation that exactly ``places`` differ, with their values."""
+    return Differs(places)
+
+
+def always(value: Any) -> Callable[[Any], Any]:
+    """Return a place function for a value that does not depend on GWpy's."""
+    return lambda _: value
+
+
+#: Description of a field that one of the two results does not have.
+ABSENT = ("<absent from the description>",)
 
 
 @dataclass(frozen=True)

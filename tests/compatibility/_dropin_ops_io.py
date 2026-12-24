@@ -20,8 +20,9 @@ import numpy as np
 from astropy import units as u
 from scipy.io import wavfile
 
+from tests.compatibility._dropin_describe import decode, describe_array
 from tests.compatibility._dropin_ops_calc import GPS, noise, series
-from tests.compatibility._dropin_table import Raises, Returns, case, differs
+from tests.compatibility._dropin_table import Raises, Returns, always, case, differs
 
 # What astropy says when no format is found for a path.
 _NO_FORMAT = Raises("IORegistryError", "Format could not be identified")
@@ -115,11 +116,21 @@ def _dict_read(filename: str, **kwargs: Any) -> Any:
 _register("dict-hdf5-all", _dict_read("dict.h5"))
 _register("dict-hdf5-window", _dict_read("dict.h5", start=GPS + 1, end=GPS + 2))
 _register("dict-hdf5-one-name", _dict_read("dict.h5", names=["X1:B"]))
+_EMPTY = describe_array(np.array([], dtype="float64"))
 _register(
     "dict-hdf5-end-before-data",
     _dict_read("dict.h5", end=GPS - 1),
     known="a window ending before the data is empty, unlike GWpy's samples",
-    expect=differs("value", "xindex"),
+    expect=differs(
+        {
+            f"result[{name!r}].{field}": always(value)
+            for name in ("X1:A", "X1:B")
+            for field, value in (
+                ("value", _EMPTY),
+                ("xindex", ("quantity", "Index", _EMPTY, "s")),
+            )
+        }
+    ),
 )
 _register(
     "dict-hdf5-pad-format",
@@ -144,7 +155,12 @@ _register(
     "wav-read",
     _read("mono.wav"),
     known="a mono WAV gets the name and channel 'channel_0'",
-    expect=differs("name", "channel"),
+    expect=differs(
+        {
+            "result.name": always("channel_0"),
+            "result.channel": always("channel_0"),
+        }
+    ),
 )
 
 
@@ -216,6 +232,23 @@ def _gwf(source: Any, **kwargs: Any) -> Any:
     return operation
 
 
+def _one_more_value(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
+    """GWpy's samples followed by one pad value."""
+    return describe_array(np.append(decode(gwpy), -1.0))
+
+
+def _one_more_time(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
+    """GWpy's coordinates followed by the time of the extra sample."""
+    times = np.append(decode(gwpy[2]), 1_000_000_001.999999)
+    return ("quantity", "Index", describe_array(times), "s")
+
+
+def _nan_for_zero(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
+    """GWpy's samples with NaN where it filled the gap with zero."""
+    values = decode(gwpy)
+    return describe_array(np.where(values == 0, np.nan, values))
+
+
 _TWO = [FIRST, SECOND]
 _GAPPED = [FIRST, AFTER_GAP]
 _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
@@ -232,7 +265,9 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
         _gwf(FIRST, start=GPS + 1.0033, end=GPS + 2.0071, pad=-1),
         {
             "known": "pad= with an off-grid window returns 101 samples, GWpy 100",
-            "expect": differs("value", "xindex"),
+            "expect": differs(
+                {"result.value": _one_more_value, "result.xindex": _one_more_time}
+            ),
         },
     ),
     "two-files": (_gwf(_TWO), {}),
@@ -248,7 +283,10 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
     "gap-raise": (_gwf(_GAPPED), {"gwpy_raises": "ValueError"}),
     "gap-pad": (
         _gwf(_GAPPED, gap="pad"),
-        {"known": "gap='pad' fills NaN, GWpy fills 0", "expect": differs("value")},
+        {
+            "known": "gap='pad' fills NaN, GWpy fills 0",
+            "expect": differs({"result.value": _nan_for_zero}),
+        },
     ),
     "gap-pad-value": (_gwf(_GAPPED, gap="pad", pad=5), {}),
     "verbose": (

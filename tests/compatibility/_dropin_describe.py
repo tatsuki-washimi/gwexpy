@@ -37,6 +37,16 @@ def _array(value: Any) -> tuple[Any, ...]:
     return ("array", array.dtype.str, array.shape, array.tobytes())
 
 
+#: Description of the numbers of an array, as in the value field of a series.
+describe_array = _array
+
+
+def decode(described: tuple[Any, ...]) -> np.ndarray:
+    """Return the array of an ``("array", dtype, shape, bytes)`` description."""
+    _, dtype, shape, data = described
+    return np.frombuffer(data, dtype=dtype).reshape(shape)
+
+
 def _attribute(obj: Any, name: str) -> Any:
     try:
         value = getattr(obj, name)
