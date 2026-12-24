@@ -13,6 +13,143 @@ from gwexpy.timeseries import TimeSeries
 F_TRUE = 7.3  # Hz
 
 
+def test_internal_wosa_averages_per_window_standard_power():
+    t = np.array([0.1, 0.4, 0.8, 1.2, 1.6, 2.1, 2.4, 2.8, 3.2, 3.6, 4.1, 4.4, 4.8])
+    y = np.sin(2 * np.pi * 0.7 * t) + 0.2 * np.cos(2 * np.pi * 1.1 * t)
+    ts = TimeSeries(y, times=t, unit="m")
+    f = np.array([0.3, 0.7, 1.1])
+    windows = np.array([[0.0, 2.5], [2.0, 5.0]])
+    actual = ts._wosa_lombscargle(f, windows)
+    expected = np.mean(
+        [ts[(t >= a) & (t < b)].lombscargle(f).value for a, b in windows], axis=0
+    )
+    np.testing.assert_allclose(actual.value, expected)
+    assert actual.unit == u.dimensionless_unscaled
+    with pytest.raises(ValueError, match="three finite"):
+        ts._wosa_lombscargle(f, [[0.0, 0.5]])
+
+
+def test_internal_wosa_independent_reference_and_fail_closed():
+    t = np.array([0.0, 0.25, 0.5, 1.0, 2.0, 2.25, 2.75, 4.0, 4.25, 4.5, 5.0, 6.0])
+    y = np.array([np.nan, 3.0, -1.0, 1.0, 4.0, 10.0, -0.5, 2.0, 1.0, 8.0, 20.0, -80.0])
+    f = np.array([0.17, 0.31, 0.66])
+    bounds = [[0.0, 2.0], [2.0, 6.0]]
+    refs, improvements, nulls = [], [], []
+    for start, stop in bounds:
+        take = (t >= start) & (t < stop) & np.isfinite(y)
+        tx, yy = t[take], y[take]
+        tx -= tx[0]
+        rss0 = np.sum((yy - yy.mean()) ** 2)
+        fit_improvements = []
+        for freq in f:
+            phase = 2 * np.pi * freq * tx
+            design = np.column_stack((np.ones(tx.size), np.sin(phase), np.cos(phase)))
+            coef, _, rank, _ = np.linalg.lstsq(design, yy, rcond=None)
+            assert rank == 3
+            fit_improvements.append(rss0 - np.sum((yy - design @ coef) ** 2))
+        nulls.append(rss0)
+        improvements.append(fit_improvements)
+        refs.append(np.asarray(fit_improvements) / rss0)
+    equal = np.mean(refs, axis=0)
+    pooled = np.sum(improvements, axis=0) / np.sum(nulls)
+    assert not np.allclose(equal, pooled)
+    for epoch in (11.0, 1_400_000_000.125):
+        ts = TimeSeries(y, times=t + epoch, unit="m")
+        np.testing.assert_allclose(
+            ts._wosa_lombscargle(f, bounds).value, equal, atol=2e-13
+        )
+    with pytest.raises(ValueError, match="numeric relative seconds"):
+        TimeSeries(y, times=t)._wosa_lombscargle(f, np.array(bounds) * u.s)
+    with pytest.raises(ValueError, match="rank-deficient"):
+        TimeSeries(np.arange(6.0), t0=0, dt=1)._wosa_lombscargle([1.0], [[0, 6]])
+    with pytest.raises(ValueError, match="null residual"):
+        TimeSeries(np.ones(6), t0=0, dt=1)._wosa_lombscargle(f, [[0, 6]])
+    with pytest.raises(TypeError, match="real-valued"):
+        TimeSeries(np.arange(6.0) + 1j, t0=0, dt=1)._wosa_lombscargle(f, [[0, 6]])
+
+
+def test_internal_wosa_stable_low_frequency_and_scale_invariance():
+    t = np.arange(6.0)
+    y = np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0])
+    freq = np.array([1e-7, 1e-5, 0.17])
+    rss0 = np.dot(y - y.mean(), y - y.mean())
+    reference = []
+    for frequency in freq:
+        phase = 2 * np.pi * frequency * t
+        sine = np.sin(phase)
+        cos_minus_one = -2 * np.sin(phase / 2) ** 2
+        design = np.column_stack(
+            (
+                np.ones(6),
+                sine / np.linalg.norm(sine),
+                cos_minus_one / np.linalg.norm(cos_minus_one),
+            )
+        )
+        coef, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
+        assert rank == 3
+        residual = y - design @ coef
+        reference.append(1 - np.dot(residual, residual) / rss0)
+    for scale in (1.0, 1e-170, 1e170):
+        actual = (
+            TimeSeries(y * scale, t0=0, dt=1)._wosa_lombscargle(freq, [[0, 6]]).value
+        )
+        np.testing.assert_allclose(actual, reference, rtol=2e-12, atol=2e-13)
+    with pytest.raises(ValueError, match="nonfinite phase.*Hz"):
+        TimeSeries(y, t0=0, dt=1)._wosa_lombscargle([1e308], [[0, 6]])
+
+
+def test_internal_wosa_preserves_regular_gaps_at_gps_epoch():
+    dt = 1e-7
+    y = np.array([2.0, np.nan, 3.0, -1.0, np.nan, 4.0, -0.5, 2.0])
+    t = np.arange(y.size) * dt
+    freq = np.array([0.033, 0.11, 0.205]) / dt
+    keep = np.isfinite(y)
+    selected_t, selected_y = t[keep], y[keep]
+    selected_t = selected_t - selected_t[0]
+    reference = []
+    rss0 = np.sum((selected_y - selected_y.mean()) ** 2)
+    for frequency in freq:
+        phase = 2 * np.pi * frequency * selected_t
+        design = np.column_stack(
+            (np.ones(keep.sum()), np.sin(phase), np.cos(phase) - 1)
+        )
+        coef, _, rank, _ = np.linalg.lstsq(design, selected_y, rcond=None)
+        assert rank == 3
+        reference.append(1 - np.sum((selected_y - design @ coef) ** 2) / rss0)
+    series = TimeSeries(y, t0=1_400_000_000.125, dt=dt)
+    np.testing.assert_allclose(
+        series._wosa_lombscargle(freq, [[0, 8 * dt]]).value,
+        reference,
+        atol=2e-13,
+        rtol=0,
+    )
+
+
+def test_internal_wosa_exact_half_cycle_and_additive_offset():
+    y = np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0])
+    series = TimeSeries(y, t0=0, dt=1)
+    with pytest.raises(ValueError, match="rank-deficient.*0.5 Hz"):
+        series._wosa_lombscargle([0.5], [[0, 6]])
+    freq = np.array([1e-7, 1e-5, 0.17])
+    scale = np.spacing(1.0)
+    plain = series._wosa_lombscargle(freq, [[0, 6]]).value
+    shifted = (
+        TimeSeries(1.0 + y * scale, t0=0, dt=1)._wosa_lombscargle(freq, [[0, 6]]).value
+    )
+    np.testing.assert_allclose(shifted, plain, atol=4e-10, rtol=0)
+
+
+def test_internal_wosa_rejects_unresolved_extreme_phase():
+    y = np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0])
+    t = np.array([0.0, 0.375, 0.625, 1.125, 1.375, 1.625])
+    series = TimeSeries(y, times=t)
+    with pytest.raises(ValueError, match="phase resolution.*Hz"):
+        series._wosa_lombscargle([2**51 + 0.5], [[0, 2]])
+    near_alias = TimeSeries(np.array([3.0, 4.0, 1.0, 5.0, 2.0, 6.0]), t0=0, dt=1)
+    with pytest.raises(ValueError, match="phase resolution is insufficient.*Hz"):
+        near_alias._wosa_lombscargle([np.nextafter(0.5, 1.0)], [[0, 6]])
+
+
 def _irregular_series(
     *, seed: int = 0, t_base: float = 0.0, unit: str = "m", amp: float = 1.0
 ):
