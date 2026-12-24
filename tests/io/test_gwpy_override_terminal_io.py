@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import io
 import json
 import warnings
@@ -15,6 +16,7 @@ import pytest
 from astropy import units as u
 from astropy.io.registry.base import IORegistryError
 from gwpy.frequencyseries import FrequencySeries as GwpyFrequencySeries
+from gwpy.io import gwf as gwpy_gwf
 from gwpy.timeseries import TimeSeries as GwpyTimeSeries
 from gwpy.timeseries import TimeSeriesDict as GwpyTimeSeriesDict
 
@@ -1036,3 +1038,56 @@ def test_frequencyseries_write_matches_gwpy(tmp_path: Path) -> None:
         actual.write(uppercase)
     with pytest.raises(IORegistryError):
         expected.write(uppercase)
+
+
+@pytest.fixture
+def framel_input(monkeypatch: pytest.MonkeyPatch) -> list[np.ndarray]:
+    """Record the values python-framel would store, without needing python-framel."""
+    received: list[np.ndarray] = []
+
+    def write(tsdict: Any, outfile: Any, start: Any, end: Any, **kwargs: Any) -> None:
+        for series in tsdict.values():
+            array = series.value
+            # python-framel copies ``nbytes`` from the first element and takes
+            # the type from ``dtype.name``; strides and byte order are not read.
+            raw = ctypes.string_at(array.ctypes.data, array.nbytes)
+            received.append(np.frombuffer(raw, dtype=array.dtype.name))
+
+    write.__module__ = "gwpy.timeseries.io.gwf.framel"
+    monkeypatch.setattr(gwpy_gwf, "get_backend_function", lambda *a, **k: write)
+    return received
+
+
+@pytest.mark.parametrize("member", ["TimeSeries", "TimeSeriesDict"])
+def test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays(
+    member: str, tmp_path: Path, framel_input: list[np.ndarray]
+) -> None:
+    """Contiguous native arrays reach FrameL as with GWpy; others reach it intact."""
+    libraries = {
+        "gwexpy": (TimeSeries, TimeSeriesDict),
+        "gwpy": (GwpyTimeSeries, GwpyTimeSeriesDict),
+    }
+
+    def stored(library: str, data: np.ndarray) -> np.ndarray:
+        series_class, dict_class = libraries[library]
+        obj = series_class(data, t0=10, dt=0.5, name="X1:A", copy=False)
+        if member == "TimeSeriesDict":
+            obj = dict_class({"X1:A": obj})
+        obj.write(tmp_path / "out.gwf", format="gwf")
+        return framel_input.pop()
+
+    contiguous = np.arange(1.0, 9.0)
+    np.testing.assert_array_equal(stored("gwpy", contiguous), contiguous)
+    np.testing.assert_array_equal(stored("gwexpy", contiguous), contiguous)
+
+    wide = np.arange(16.0)
+    np.testing.assert_array_equal(stored("gwpy", wide[::2]), wide[:8])
+    np.testing.assert_array_equal(stored("gwexpy", wide[::2]), wide[::2])
+
+    swapped = contiguous.astype(contiguous.dtype.newbyteorder("S"))
+    assert not np.array_equal(stored("gwpy", swapped), contiguous)
+    np.testing.assert_array_equal(stored("gwexpy", swapped), contiguous)
+
+    with pytest.raises(TypeError, match="int8"):
+        stored("gwexpy", contiguous.astype("int8"))
+    assert framel_input == []

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from importlib import import_module as _import_module
 
+from ._gwf_framel_write import _register_framel_safe_writers
 from .collections import TimeSeriesDict, TimeSeriesList
 from .matrix import TimeSeriesMatrix
 from .pipeline import (
@@ -16,6 +17,9 @@ from .pipeline import (
     WhitenTransform,
 )
 from .timeseries import TimeSeries
+
+# On import, so that ``default_registry.write`` is covered before any other I/O.
+_register_framel_safe_writers(TimeSeries, TimeSeriesDict)
 
 __all__ = [
     "TimeSeries",

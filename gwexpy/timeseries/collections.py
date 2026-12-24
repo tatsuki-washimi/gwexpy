@@ -1440,7 +1440,26 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return to_tmultigraph(self, name=name)
 
     def write(self, target: str, *args: Any, **kwargs: Any) -> Any:
-        """Write the collection to a supported target."""
+        """Write the collection to a supported target.
+
+        Parameters
+        ----------
+        target : `str`, `pathlib.Path`, or file-like
+            Where to write.
+        *args
+            Further arguments of the writer selected by ``format``.
+        **kwargs
+            ``format`` and the keyword arguments of that writer.
+
+        Notes
+        -----
+        GWF output with the FrameL backend: strided, reversed and
+        non-native-endian arrays are copied to contiguous, native-endian
+        arrays before they are written; the collection itself is not changed.
+        FrameL has no type for ``bool``, ``int8``, ``float16`` or extended
+        precision data; these raise `TypeError` before the file is opened.
+
+        """
         from ._gwf_io import _require_absolute_for_gwf_write
 
         _require_absolute_for_gwf_write(
