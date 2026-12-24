@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 from astropy import units as u
 from gwpy.timeseries import TimeSeries as GWpyTimeSeries
+from gwpy.types.index import Index
 
 from gwexpy.timeseries import TimeSeries, TimeSeriesDict
 from gwexpy.timeseries.preprocess import align_timeseries_collection
@@ -45,23 +46,78 @@ def test_to_matrix_rejects_it_beside_a_regular_series():
         collection.to_matrix()
 
 
-@pytest.mark.parametrize(
-    "times", [TIMES, (TIMES * 1000) * u.ms], ids=["seconds", "milliseconds"]
-)
-def test_the_advised_rebuild_aligns_every_sample(times):
-    x = _without_dt(times=times)
-    rebuilt = TimeSeries(
-        x.value,
-        t0=x.t0.to_value("s") - T0,
-        sample_rate=3,
-        name=x.name,
-        unit=x.unit,
+def test_the_message_advises_sample_numbers_not_a_subtraction():
+    with pytest.raises(ValueError) as error:
+        align_timeseries_collection([_without_dt()])
+
+    message = str(error.value)
+    assert "t0=j / rate" in message
+    assert "subtracting" in message
+    assert "align_timeseries_collection" in message
+
+
+def _rebuild(x, j, rate):
+    """The rebuild that the Notes of ``align_timeseries_collection`` advise."""
+    return TimeSeries(x.value, t0=j / rate, sample_rate=rate, name=x.name, unit=x.unit)
+
+
+@pytest.mark.parametrize("scale", [1 * u.s, 1000 * u.ms], ids=["s", "ms"])
+@pytest.mark.parametrize("n", [1, 64])
+def test_the_advised_rebuild_aligns_every_sample(scale, n):
+    # ``y`` starts one sample after ``x``.
+    series = {}
+    for name, j in (("x", 0), ("y", 1)):
+        times = (T0 + (j + np.arange(n)) / 3) * scale.value * scale.unit
+        source = TimeSeries(j + np.arange(float(n)), times=times, name=name, unit="m")
+        series[name] = _rebuild(source, j, 3)
+
+    values, aligned_times, _ = align_timeseries_collection(
+        list(series.values()), how="union"
     )
 
-    values, aligned_times, _ = align_timeseries_collection([rebuilt])
+    # A column holds its sample number in every row that it covers.
+    expected = np.arange(n + 1.0)
+    np.testing.assert_array_equal(values[:n, 0], expected[:n])
+    np.testing.assert_array_equal(values[1:, 1], expected[1:])
+    assert np.isnan(values[n:, 0]).all()
+    assert np.isnan(values[0, 1])
+    np.testing.assert_allclose(aligned_times.value, expected / 3, atol=1e-6)
 
-    np.testing.assert_array_equal(values[:, 0], np.arange(4.0))
-    np.testing.assert_allclose(aligned_times.value, np.arange(4) / 3, atol=1e-6)
+
+def _raise_attribute_error(self):
+    raise AttributeError("bug in subclass")
+
+
+@pytest.mark.parametrize("times", [TIMES, TIMES[:1]], ids=["uneven", "one-sample"])
+@pytest.mark.parametrize("base", [TimeSeries, GWpyTimeSeries])
+@pytest.mark.parametrize("name", ["dt", "dx"])
+def test_a_subclass_that_overrides_dt_or_dx_keeps_its_attribute_error(
+    name, base, times
+):
+    # GWpy's constructor deletes ``dx`` for uneven ``times``.
+    override = property(_raise_attribute_error, fdel=lambda self: None)
+    cls = type("Override", (base,), {name: override})
+    series = cls(np.arange(float(len(times))), times=times, name="x", unit="m")
+
+    with pytest.raises(AttributeError, match="no 'dt' member"):
+        align_timeseries_collection([series])
+
+
+@pytest.mark.parametrize("cls", [TimeSeries, GWpyTimeSeries])
+def test_a_broken_time_index_keeps_its_attribute_error(cls):
+    series = cls([1.0], times=np.array([T0]), name="x")
+    series._xindex = np.array([T0])
+
+    with pytest.raises(AttributeError, match="no 'dt' member"):
+        align_timeseries_collection([series])
+
+
+def test_a_failure_while_judging_does_not_hide_the_first_error(monkeypatch):
+    series = _without_dt(times=TIMES[:1])
+    monkeypatch.setattr(Index, "regular", property(_raise_attribute_error))
+
+    with pytest.raises(AttributeError, match="no 'dt' member"):
+        align_timeseries_collection([series])
 
 
 @pytest.mark.parametrize(

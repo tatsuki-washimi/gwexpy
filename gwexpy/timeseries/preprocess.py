@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Sequence
+from inspect import getattr_static
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -22,6 +23,7 @@ import numpy as np
 import numpy.typing as npt
 from astropy import units as u
 from gwpy.timeseries.core import TimeSeriesBase
+from gwpy.types.index import Index
 
 from gwexpy.numerics import SAFE_FLOOR_STRAIN
 from gwexpy.numerics.scaling import _resolve_epsilon
@@ -147,15 +149,29 @@ def _validate_alignment_input(
 
 
 def _has_undefined_dt(ts: Any) -> bool:
-    """Whether ``ts`` is a time series whose time axis defines no ``dt``.
+    """Whether the standard ``dt`` cannot be derived from the time axis of ``ts``.
 
-    As in GWpy's ``Series.dx``: no ``dt`` is stored, and the time index has a
-    single point or is not evenly spaced.
+    True only for a time series that takes ``dt``, ``dx`` and ``xindex`` from
+    GWpy or GWexpy unchanged, stores no ``dt``, and has a time index with a
+    single point or uneven spacing. Anything else is a different error.
     """
     if not isinstance(ts, TimeSeriesBase) or hasattr(ts, "_dx"):
         return False
+    from .timeseries import TimeSeries
+
+    standard = all(
+        getattr_static(type(ts), name, None)
+        in (getattr_static(TimeSeriesBase, name), getattr_static(TimeSeries, name))
+        for name in ("dt", "dx", "xindex")
+    )
     xindex = getattr(ts, "_xindex", None)
-    return xindex is not None and not xindex.regular
+    if not standard or not isinstance(xindex, Index):
+        return False
+    try:
+        return not xindex.regular
+    except (AttributeError, IndexError, TypeError, ValueError):
+        # The index itself is broken: the caller re-raises its first error.
+        return False
 
 
 def _detect_time_units(
@@ -203,12 +219,11 @@ def _detect_time_units(
                 raise ValueError(
                     f"align_timeseries_collection: series {ts.name!r} has no dt: "
                     "its times (a single one, or unevenly spaced at float "
-                    "precision) do not define one. If they are meant to be "
-                    "evenly spaced, rebuild it with TimeSeries(x.value, "
-                    "t0=x.t0.to_value('s') - ref, sample_rate=rate_in_Hz, "
-                    "name=x.name, unit=x.unit), counting the t0 of every series "
-                    "from a common reference time ref: at GPS times, matching "
-                    "time stamps can otherwise miss samples without a warning."
+                    "precision) do not define one. If the series are evenly "
+                    "spaced and you know the sample number j at which each one "
+                    "starts, rebuild every series with t0=j / rate (subtracting "
+                    "a reference from the rounded t0 does not work); see the "
+                    "Notes of align_timeseries_collection."
                 ) from exc
             if dt is None:
                 raise ValueError(
@@ -660,7 +675,16 @@ def align_timeseries_collection(
     -----
     - A ``ValueError`` is raised for a series that counts as regular but has no
       ``dt``: a ``times=`` array of one sample, or one unevenly spaced at float
-      precision (an interval of 1/3 s at GPS times, for example).
+      precision (an interval of 1/3 s at GPS times, for example). If such series
+      are evenly spaced and you know the sample number ``j`` at which each one
+      starts, counted at its own rate from one reference time common to all,
+      rebuild every series of the call, not only the failing one:
+      ``TimeSeries(x.value, t0=j / rate, sample_rate=rate, name=x.name,
+      unit=x.unit)``, with ``rate`` in Hz; pass ``channel=x.channel`` and any
+      other metadata you have set yourself. Times of the result are relative to
+      the reference time. Subtracting a reference from a ``t0`` that was already
+      rounded to float64 keeps the rounding error: at GPS times a column can
+      then be all NaN without a warning.
     - ``how="intersection"`` computes the semi-open intersection of spans and
       raises ``ValueError`` if the intersection is empty.
     - ``how="union"`` spans the semi-open union of all series and uses
