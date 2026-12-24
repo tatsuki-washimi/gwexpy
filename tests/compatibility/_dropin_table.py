@@ -87,6 +87,9 @@ class Case:
         against an operation that compares nothing because it is broken.
     needs
         Optional backend; the operation is skipped when it is missing.
+    before_reader
+        GWexpy raises before it reads or writes through a GWF reader.  Every
+        other GWF operation must reach the reader as plain GWpy does.
     """
 
     func: Callable[[Any, Context], Any]
@@ -94,6 +97,7 @@ class Case:
     expect: Raises | Differs | Returns | ByReader | None = None
     gwpy_raises: str | None = None
     needs: str | None = None
+    before_reader: bool = False
 
 
 @dataclass(frozen=True)
@@ -114,6 +118,7 @@ def case(
     expect: Raises | Differs | Returns | ByReader | None = None,
     gwpy_raises: str | None = None,
     needs: str | None = None,
+    before_reader: bool = False,
 ) -> Callable[[Callable[[Any, Context], Any]], Callable[[Any, Context], Any]]:
     """Register an operation under ``name``."""
     if known and expect is None:
@@ -129,7 +134,7 @@ def case(
     ) -> Callable[[Any, Context], Any]:
         if name in CASES:
             raise ValueError(f"duplicate case name: {name}")
-        CASES[name] = Case(func, known, expect, gwpy_raises, needs)
+        CASES[name] = Case(func, known, expect, gwpy_raises, needs, before_reader)
         return func
 
     return register

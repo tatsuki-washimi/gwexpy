@@ -338,6 +338,7 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
     "verbose": (
         _gwf(FIRST, verbose=False),
         {
+            "before_reader": True,
             "known": "verbose= is rejected",
             "expect": Raises("ValueError", "keyword argument 'verbose'"),
         },
@@ -345,6 +346,7 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
     "series-class": (
         _gwf(FIRST, series_class=None),
         {
+            "before_reader": True,
             "known": "series_class= is rejected",
             "expect": Raises("ValueError", "keyword argument 'series_class'"),
         },
@@ -352,6 +354,7 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
     "parallel-one-file": (
         _gwf(FIRST, parallel=2),
         {
+            "before_reader": True,
             "known": "parallel= with a single path raises",
             "expect": Raises("_GWFParallelContractError", "require a list or tuple"),
         },
@@ -373,6 +376,7 @@ for _label, (_operation, _options) in _GWF_CASES.items():
 @case(
     "gwf-empty-list",
     needs="gwf",
+    before_reader=True,
     known="an empty list of files raises",
     expect=Raises("ValueError", "must be non-empty"),
 )
@@ -462,6 +466,7 @@ def _write_gwf(ns, ctx):
 @case(
     "write-gwf-no-format",
     needs="gwf",
+    before_reader=True,
     known="writing gwf without format= raises",
     expect=_NO_FORMAT,
 )

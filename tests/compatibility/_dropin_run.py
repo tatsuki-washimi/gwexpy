@@ -15,6 +15,7 @@ import importlib.util
 import os
 import pickle
 import sys
+import threading
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -34,23 +35,29 @@ def _missing(backend: str | None) -> str | None:
     return f"{backend} backend is not installed (looked for {', '.join(modules)})"
 
 
+def _new_record() -> dict[str, set[str]]:
+    return {"read": set(), "write": set()}
+
+
 @contextlib.contextmanager
-def _recording(used: set[str]) -> Iterator[None]:
+def _recording(used: dict[str, set[str]]) -> Iterator[None]:
     """Add to ``used`` each GWpy GWF backend whose read or write is called."""
 
     def watch(frame, event, _) -> None:
-        if event != "call" or frame.f_code.co_name not in ("read", "write"):
+        if event != "call" or frame.f_code.co_name not in used:
             return
         package, _, module = frame.f_globals.get("__name__", "").rpartition(".")
         if package == "gwpy.timeseries.io.gwf":
-            used.add(module)
+            used[frame.f_code.co_name].add(module)
 
-    previous = sys.getprofile()
+    previous = sys.getprofile(), threading.getprofile()
     sys.setprofile(watch)
+    threading.setprofile(watch)  # GWpy reads in new threads for parallel=
     try:
         yield
     finally:
-        sys.setprofile(previous)
+        sys.setprofile(previous[0])
+        threading.setprofile(previous[1])
 
 
 def _broken_gwf(ns, folder: Path) -> str | None:
@@ -83,10 +90,10 @@ def main(library: str, workdir: Path) -> None:
     ns = Namespace(library)
     inputs = workdir / "inputs"
     no_gwf = inputs / "gwf-unavailable.txt"
-    readers: dict[str, set[str]] = {}
+    readers: dict[str, dict[str, set[str]]] = {}
     if library == "gwpy":
         inputs.mkdir()
-        with _recording(readers.setdefault("<inputs>", set())):
+        with _recording(readers.setdefault("<inputs>", _new_record())):
             reason = _missing("gwf") or _broken_gwf(ns, inputs)
             if reason:
                 no_gwf.write_text(reason)
@@ -102,7 +109,7 @@ def main(library: str, workdir: Path) -> None:
         out = workdir / f"{library}-{index:03d}"
         out.mkdir()
         watched = (
-            _recording(readers.setdefault(name, set()))
+            _recording(readers.setdefault(name, _new_record()))
             if item.needs == "gwf"
             else contextlib.nullcontext()
         )
@@ -118,7 +125,10 @@ def main(library: str, workdir: Path) -> None:
     imported = sys.modules.get("gwexpy")
     state = {
         "results": results,
-        "gwf_readers": {name: sorted(used) for name, used in readers.items()},
+        "gwf_readers": {
+            name: {kind: sorted(modules) for kind, modules in used.items()}
+            for name, used in readers.items()
+        },
         "gwexpy": None if imported is None else imported.__file__,
         "gwexpy_modules": sorted(
             name for name in sys.modules if name.split(".")[0] == "gwexpy"

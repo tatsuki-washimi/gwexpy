@@ -21,17 +21,21 @@ The xfail turns into a failure (XPASS) when the operation no longer differs at
 all.
 
 The GWF reader (FrameCPP, FrameL or LALFrame) is the one that the plain GWpy run
-really called, and some expectations depend on it.  GWexpy must call the same
-one.  GWF operations are skipped only when no reader can be used, or when the
-reader is one that the table does not know; with
+really read with, and some expectations depend on it.  In each GWF operation
+GWexpy must call the reader's read and write as plain GWpy does, unless the
+table states that it raises before reaching them.  Only the calls are watched:
+reading and then not using the result is not detected.  GWF operations are
+skipped only when no reader can be used, or when plain GWpy read with several
+readers or one that the table does not know; with
 ``GWEXPY_DROPIN_REQUIRE_GWF=1`` they fail instead.
 
-The test was run with GWpy 4.0.2 (FrameL and LALFrame) and 4.0.1 (FrameCPP and
-LALFrame).  GWpy 4.1.0 is in the CI step but had not been run at that time.
+The test was run with GWpy 4.0.2 (FrameL and LALFrame), 4.0.1 (FrameCPP and
+LALFrame) and 4.1.0 (LALFrame).  The CI step itself had not run at that time.
 """
 
 from __future__ import annotations
 
+import datetime
 import os
 import pickle
 import subprocess
@@ -256,24 +260,40 @@ def _reader_problem(used: list[str]) -> str | None:
     if len(used) == 1 and used[0] in READERS:
         return None
     return (
-        f"plain GWpy called the GWF reader(s) {used}; this test has expectations "
+        f"plain GWpy read with the GWF reader(s) {used}; this test has expectations "
         f"for exactly one of {list(READERS)}"
     )
 
 
-def _gwf_reader(runs: dict[str, dict[str, Any]], name: str, succeeded: bool) -> str:
-    """Return the reader of the plain GWpy run, after checking GWexpy's."""
+def _gwf_reader(
+    runs: dict[str, dict[str, Any]], name: str, raised: bool, before_reader: bool
+) -> str:
+    """Return the reader of the plain GWpy run, after checking GWexpy's calls."""
     plain = runs["gwpy"]["gwf_readers"]
-    used = sorted({reader for readers in plain.values() for reader in readers})
+    # What the preparation reads ("<inputs>") only shows that GWF can be used.
+    used = sorted(
+        {
+            reader
+            for case_name, calls in plain.items()
+            if case_name != "<inputs>"
+            for reader in calls["read"]
+        }
+    )
     problem = _reader_problem(used)
     if problem:
         if os.environ.get(REQUIRE_GWF) == "1":
             pytest.fail(problem)
         pytest.skip(problem)
     ours = runs["gwexpy"]["gwf_readers"][name]
-    # GWexpy may raise before it reaches a reader, but may not succeed without.
-    if ours != plain[name] and (ours or succeeded):
-        pytest.fail(f"GWexpy called the GWF reader(s) {ours}, plain GWpy {plain[name]}")
+    reached = bool(ours["read"] or ours["write"])
+    if before_reader:
+        if reached or not raised:
+            pytest.fail(
+                "marked as raising before the GWF reader, but GWexpy "
+                f"{'raised' if raised else 'succeeded'} with calls {ours}"
+            )
+    elif not reached or ours != plain[name]:
+        pytest.fail(f"GWexpy made the GWF calls {ours}, plain GWpy {plain[name]}")
     return used[0]
 
 
@@ -306,7 +326,7 @@ def test_same_result_as_gwpy(runs, name: str) -> None:
 
     expect = item.expect
     if item.needs == "gwf":
-        reader = _gwf_reader(runs, name, actual[0] == "ok")
+        reader = _gwf_reader(runs, name, actual[0] == "raise", item.before_reader)
         if isinstance(expect, ByReader):
             expect = expect.readers[reader]
 
@@ -368,3 +388,47 @@ def test_a_stated_path_that_names_two_places_is_not_accepted() -> None:
 @pytest.mark.parametrize("used", [[], ["otherlib"], ["framel", "lalframe"]])
 def test_a_reader_without_expectations_is_reported(used: list[str]) -> None:
     assert "expectations" in str(_reader_problem(used))
+
+
+_READ = {"read": ["framel"], "write": []}
+_WRITE = {"read": [], "write": ["framel"]}
+_NO_CALL: dict[str, list[str]] = {"read": [], "write": []}
+
+
+@pytest.mark.parametrize(
+    ("plain", "ours", "raised", "before_reader"),
+    [
+        pytest.param({"case": _WRITE}, _WRITE, False, False, id="writes-only"),
+        pytest.param(
+            {"<inputs>": _READ, "case": _NO_CALL},
+            _NO_CALL,
+            False,
+            False,
+            id="preparation-only",
+        ),
+        pytest.param({"case": _READ}, _NO_CALL, True, False, id="raised-without-calls"),
+        pytest.param({"case": _READ}, _READ, True, True, id="reached-despite-mark"),
+    ],
+)
+def test_gwf_calls_that_prove_nothing_fail(
+    monkeypatch: pytest.MonkeyPatch,
+    plain: dict[str, Any],
+    ours: dict[str, list[str]],
+    raised: bool,
+    before_reader: bool,
+) -> None:
+    monkeypatch.setenv(REQUIRE_GWF, "1")
+    runs = {
+        "gwpy": {"gwf_readers": plain},
+        "gwexpy": {"gwf_readers": {"case": ours}},
+    }
+    with pytest.raises(pytest.fail.Exception):
+        _gwf_reader(runs, "case", raised, before_reader)
+
+
+def test_a_date_key_is_described() -> None:
+    day = datetime.date(2026, 1, 2)
+    old, new = describe({day: 1}), describe({day: 2})
+    assert [path for path, _, _ in _differences(old, new)] == [
+        "result[('date', '2026-01-02')]"
+    ]

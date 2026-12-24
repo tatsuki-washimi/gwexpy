@@ -94,6 +94,8 @@ def describe(obj: Any) -> Any:
         return ("unit", str(obj))
     if isinstance(obj, datetime.datetime):
         return ("datetime", obj.isoformat())
+    if isinstance(obj, datetime.date):
+        return ("date", obj.isoformat())
     if type(obj).__name__ == "LIGOTimeGPS":
         return ("gps", int(obj.gpsSeconds), int(obj.gpsNanoSeconds))
     if type(obj).__name__ == "Time" and hasattr(obj, "jd1"):
