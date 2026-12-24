@@ -302,7 +302,14 @@ def run_gate(gate: str, with_fixtures: bool) -> None:
             "GWEXPY_ALLOW_ZARR",
             "1",
         )
-        run_cmd(["pytest", "-q", "tests/io/test_zarr_reader.py"])
+        run_cmd(
+            [
+                "pytest",
+                "-q",
+                "tests/io/test_zarr_reader.py",
+                "tests/io/test_zarr_chunked_reader.py",
+            ]
+        )
         return
 
     if gate == "io-gwf":
