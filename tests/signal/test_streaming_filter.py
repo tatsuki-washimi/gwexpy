@@ -711,3 +711,102 @@ def test_stored_axis_is_compared_on_the_grid_of_the_first_chunk():
     chunk = TimeSeries(np.ones(64), t0=start, dt=0.1 * (1 + 0.9e-9))
     chunk._xindex = Index(start + np.arange(64) * 0.1, unit=u.s, copy=False)
     stream.process(chunk)
+
+
+def shifted(delta):
+    def apply(chunk):
+        chunk = chunk.copy()
+        chunk.shift(delta)
+        return chunk
+
+    return apply
+
+
+def reassigned(name):
+    """Assign the epoch of a chunk back to itself through one of its aliases."""
+
+    def apply(chunk):
+        chunk = chunk.copy()
+        setattr(
+            chunk, name, chunk.t0.value if name == "epoch" else getattr(chunk, name)
+        )
+        return chunk
+
+    return apply
+
+
+EPOCH_OPERATIONS = {
+    "shift0": shifted(0),
+    "shift1": shifted(1),
+    "shift-2": shifted(-2),
+    "t0": reassigned("t0"),
+    "x0": reassigned("x0"),
+    "epoch": reassigned("epoch"),
+}
+
+
+def cached_t0_ns_chunks(t0_ns, rate, size=64, count=4):
+    parent = TimeSeries(np.arange(float(size * count)), t0_ns=t0_ns, sample_rate=rate)
+    parent.times  # noqa: B018
+    return [parent[i * size : (i + 1) * size] for i in range(count)]
+
+
+@pytest.mark.parametrize("operation", EPOCH_OPERATIONS)
+@pytest.mark.parametrize("rate", [10, 100, 1000, 4096, 65536])
+@pytest.mark.parametrize(
+    "t0_ns", [1_000_000_000_640_000_000, 1_300_000_000_123_456_789]
+)
+def test_cached_slices_after_an_epoch_operation_are_accepted(t0_ns, rate, operation):
+    """These operations rebuild the integer epoch from a rounded float64."""
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    chunks = [EPOCH_OPERATIONS[operation](c) for c in cached_t0_ns_chunks(t0_ns, rate)]
+    output = np.concatenate([stream.process(chunk).value for chunk in chunks])
+    data = np.arange(256.0)
+    np.testing.assert_allclose(output, lfilter([0.5, 0.5], [1.0], data))
+
+
+@pytest.mark.parametrize("operation", ["shift0", "t0", "x0", "epoch"])
+def test_epoch_operation_on_the_first_chunk_only_is_accepted(operation):
+    chunks = cached_t0_ns_chunks(1_000_000_000_000_000_000, 100)
+    chunks[0] = EPOCH_OPERATIONS[operation](chunks[0])
+    stream = StreamingFilter([1.0], kind="fir")
+    for chunk in chunks:
+        stream.process(chunk)
+
+
+def test_reference_dt_stays_that_of_the_first_chunk():
+    dt = 0.1
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(64), t0=0, dt=dt))
+    for i, factor in enumerate([1 + 0.9e-9, 1 - 0.9e-9, 1 + 0.9e-9], start=1):
+        stream.process(TimeSeries(np.ones(64), t0=i * 64 * dt, dt=dt * factor))
+        assert stream._next.dt == dt
+
+
+@pytest.mark.parametrize("first_form", ["t0", "t0_ns"])
+@pytest.mark.parametrize("offset", [-3e-9, -1e-9, 1e-9, 3e-9])
+def test_float_chunk_near_zero_epoch_tolerates_two_nanoseconds(first_form, offset):
+    """Both a float stream and a ``t0_ns`` stream stop at 2 ns there."""
+    rate = 128
+    first = {"t0": 1.0} if first_form == "t0" else {"t0_ns": 1_000_000_000}
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(64), sample_rate=rate, **first))
+    chunk = TimeSeries(np.ones(64), t0=1.5 + offset, sample_rate=rate)
+    if abs(offset) > 2e-9:
+        assert_rejected(stream, chunk, match="contiguous")
+    else:
+        stream.process(chunk)
+
+
+def test_mean_step_far_from_dt_does_not_replace_it():
+    """Only a mean step within 1e-9 of the reference replaces a derived ``dt``."""
+    dt = 1 / 1024  # not a whole number of nanoseconds; exact in float64
+    start = 1_000_000_000.0
+    chunk = TimeSeries(np.ones(64), t0=start, dt=dt)
+    axis = start + np.arange(64) * dt
+    axis[-1] = np.nextafter(axis[-1], np.inf)
+    chunk._xindex = Index(axis, unit=u.s, copy=False)
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(chunk)
+    assert stream._next.dt == dt
+    stream.process(TimeSeries(np.ones(64), t0=start + 64 * dt, dt=dt))

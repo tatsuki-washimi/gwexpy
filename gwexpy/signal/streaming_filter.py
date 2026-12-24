@@ -40,7 +40,7 @@ class _StreamState(NamedTuple):
     exact: bool  # the first chunk carried t0_ns
     tail: float  # last coordinate of the previous chunk
     metadata: tuple[Any, Any, Any]  # unit, channel, name
-    integers: tuple[int, int] | None  # of the first chunk, see _ChunkTime
+    cadence_ns: int | None  # of the first chunk, see _ChunkTime
 
 
 class _ChunkTime(NamedTuple):
@@ -54,18 +54,17 @@ class _ChunkTime(NamedTuple):
     tolerance: float | None  # None when float64 times must match exactly
     first: float  # first coordinate
     last: float  # last coordinate
-    # Epoch and cadence in nanoseconds carried by a series built with ``t0_ns``;
-    # they stay exact when reading ``times`` rounds the float64 coordinates.
-    integers: tuple[int, int] | None
+    # Cadence in nanoseconds carried by a series built with ``t0_ns``; it stays
+    # exact when reading ``times`` rounds the float64 ``dt``.
+    cadence_ns: int | None
 
 
-def _carried_integers(chunk: TimeSeries) -> tuple[int, int] | None:
-    """Return the integer epoch and cadence of ``chunk`` if it carries both."""
-    t0_ns = getattr(chunk, "_gwex_t0_gps_ns", None)
+def _carried_cadence_ns(chunk: TimeSeries) -> int | None:
+    """Return the integer cadence of a chunk that also carries an integer epoch."""
     dt_ns = getattr(chunk, "_gwex_dt_gps_ns", None)
-    if t0_ns is None or dt_ns is None:
+    if getattr(chunk, "_gwex_t0_gps_ns", None) is None or dt_ns is None:
         return None
-    return int(t0_ns), int(dt_ns)
+    return int(dt_ns)
 
 
 def _rounding_floor(dt: float) -> float:
@@ -153,7 +152,7 @@ def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _Chunk
         tolerance=tolerance,
         first=start if axis is None else float(axis[0]),
         last=start + (n - 1) * dt if axis is None else float(axis[-1]),
-        integers=_carried_integers(chunk),
+        cadence_ns=_carried_cadence_ns(chunk),
     )
 
 
@@ -163,9 +162,10 @@ def _is_contiguous(previous: _StreamState, time: _ChunkTime) -> bool:
     The expected start is computed from the first chunk and the number of
     samples processed, never from the rounded coordinates of the previous chunk.
     """
-    if previous.integers is not None and time.integers is not None:
-        t0_ns, dt_ns = previous.integers
-        if time.integers != (t0_ns + previous.samples * dt_ns, dt_ns):
+    # Only the cadence: ``shift`` and the epoch setters rebuild the integer
+    # epoch from a rounded float64, so the position is left to the checks below.
+    if previous.cadence_ns is not None and time.cadence_ns is not None:
+        if time.cadence_ns != previous.cadence_ns:
             return False
 
     if previous.exact and previous.dt_ns is not None:
@@ -217,8 +217,6 @@ class StreamingFilter:
       within 4 ulp (about 1 microsecond there) of
       ``first t0 + processed samples * dt``.  Near the zero epoch, where 4 ulp
       is less than 2 ns, the tolerance is 2 ns (at most 1/1000 of a sample).
-      The mean step of a stored axis replaces a ``dt`` that was derived from
-      its first two coordinates.
       An already stored time axis must agree within the same tolerance with
       ``t0 + i * dt`` or with the axis that GWpy generates from ``t0`` and
       ``dt``.
@@ -231,8 +229,8 @@ class StreamingFilter:
       its exact float64 value).
     * If the first chunk and a later one both carry an integer epoch and
       cadence (from a series built with ``t0_ns`` whose ``dt`` is a whole
-      number of nanoseconds), these must also match exactly, even when
-      reading ``times`` has rounded ``t0`` and ``dt``.
+      number of nanoseconds), the integer cadences must also be equal, even
+      when reading ``times`` has rounded ``dt``.
 
     Some contiguous input is still rejected:
 
@@ -246,18 +244,26 @@ class StreamingFilter:
       error exceeds the tolerance;
     * near the zero epoch, a stream of stored-axis slices that started with a
       very short chunk from the middle of a series;
-    * stored-axis slices of a series that crosses a large power of two, such
-      as 2**24 or 2**30 s.
+    * stored-axis slices of a series that crosses a power of two seconds (at
+      16000 Hz already 2048 s);
+    * after ``shift`` or an epoch assignment, chunks of a ``t0_ns`` series
+      whose ``dt`` is a whole number of nanoseconds, because these operations
+      rebuild ``t0_ns`` from a float64;
+    * slices on which ``times`` was read after slicing and which were then
+      copied, for example at 100 or 1000 Hz and current GPS times, because
+      the copy takes ``dt`` from the rounded coordinates.
 
     A sample rate difference cannot always be detected.  Reading ``times``
     rounds ``dt`` to the float64 spacing of the epoch (about 0.24 microseconds
     at current GPS times), and a slice taken afterwards can then have the same
     ``t0``, ``dt`` and time axis for a slightly different rate, so it is
-    accepted unless integer epochs tell them apart.  At current GPS times this
-    happens, for example, for 1 ppm from 16 to 131072 Hz and for 0.1 % from
-    about 8 kHz; high rates are affected at smaller epochs too.  Short chunks
-    built with ``times=`` can also be accepted briefly.  A slice taken before
-    ``times`` is read keeps the exact ``dt``.
+    accepted.  Integer cadences tell the two apart only when both series carry
+    one (``dt`` a whole number of nanoseconds; not the case at 1024 or
+    16384 Hz).  At current GPS times this happens, for example, for 1 ppm from
+    16 to 131072 Hz and for 0.1 % from about 8 kHz; high rates are affected at
+    smaller epochs too.  Short chunks built with ``times=`` can also be
+    accepted briefly.  A slice taken before ``times`` is read keeps the exact
+    ``dt``, but a copy made after its ``times`` were read does not.
     """
 
     def __init__(self, coefficients: Any, *, kind: str = "sos") -> None:
@@ -337,7 +343,7 @@ class StreamingFilter:
                 exact=time.exact,
                 tail=time.last,
                 metadata=metadata,
-                integers=time.integers,
+                cadence_ns=time.cadence_ns,
             )
         else:
             self._next = previous._replace(
