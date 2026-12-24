@@ -638,11 +638,12 @@ def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
         f"align_timeseries_collection: {sum(doubtful.values())} value(s) of "
         f"{len(doubtful)} series ({names}) may be missing or taken from another "
         "sample. Samples are placed by number only if t0 and dt put every series "
-        "on one sample grid; otherwise time stamps are compared. Re-create a "
-        "series with the intended times, e.g. TimeSeries(x.value, t0=..., "
-        "sample_rate=...) (needed after cropping a series whose .times had been "
-        "read), resample the series to one grid, or pass method='nearest' or "
-        "tolerance= to accept offsets.",
+        "on one sample grid; otherwise time stamps are compared. If a series was "
+        "cropped or sliced after its .times had been read, cut it from the "
+        "original by sample number instead: TimeSeries(x.value[i:i+n], "
+        "t0=x.t0.value + i / rate, sample_rate=rate). Otherwise resample the "
+        "series to one grid, or pass method='nearest' or tolerance= to accept "
+        "offsets.",
         UserWarning,
         stacklevel=4,
     )
@@ -712,10 +713,14 @@ def align_timeseries_collection(
     - Known limitation: reading ``.times`` (plotting and aligning do) stores
       rounded time stamps, and a part sliced or cropped from the series
       afterwards takes its ``t0`` and ``dt`` from them. At GPS times with a
-      ``dt`` not exact in binary, such a part is off its sample grid, so values
-      can be NaN or come from another sample, not always with a warning.
-      Re-create it with the intended times, e.g.
-      ``TimeSeries(x.value, t0=..., sample_rate=...)``.
+      ``dt`` not exact in binary, such a part is off its sample grid (and a
+      ``crop`` can start one sample off), so values can be NaN or come from
+      another sample, not always with a warning. Cut the part from the original
+      series by sample number instead:
+      ``TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)``.
+      A ``t0`` that equals a rounded time stamp of another series is still
+      matched by time stamp; counting every ``t0`` from a common reference time
+      avoids that.
 
     """
     # 1. Validate input

@@ -769,49 +769,49 @@ used, sampled at the coarsest sample interval, without interpolation, so a
 grid time with no matching sample gives NaN. Integer and float input is
 computed as float64.
 
-**Known limitation:** the statistics can be NaN even for identical time axes
-with no missing data. When the sample interval is not exact in binary (10, 100
-or 1000 Hz, for example), the grid can gain one point past the end of the data
-(this happens at `t0=0` too), and at GPS times samples that exist also fail to
-match, because grid and sample times are compared in floating point (within
-1 ns).
+Samples are placed by sample number when `t0` and `dt` put every entry on one
+sample grid: every `dt` is a multiple of the smallest one and divides the
+coarsest one, and every `t0` is a whole number of that smallest `dt` from the
+first grid time, within the float resolution of the times. A coarser entry whose
+samples fall between the grid times is still NaN there. Otherwise every entry
+is matched by time stamp, as by `TimeSeries.asfreq`; with sample intervals that
+are not exact in binary (10, 100 or 1000 Hz, for example), especially at GPS
+times, a sample can then be missed or another sample used. A `UserWarning` then
+says how many values are missing or taken from another sample, and in which
+entries. It does not check the values that `method` or `tolerance` fill in
+between samples.
 
-A result without NaN is not guaranteed to be correct either. With large times
-such as GPS times and such sample intervals, long series can silently get the
-value of another sample. `to_matrix(method=...)` (`"pad"`, `"ffill"`,
-`"bfill"`) can do this for short series too (`"nearest"` at high rates or in
-long series), and
-`to_matrix(fill_value=...)` fills the missed points with that value, which can
-make statistics badly wrong. Power-of-two rates (1, 256 or 16384 Hz, for
-example) are not affected when the grids line up. Compute each entry on its own
-instead:
+**Known limitation:** reading `.times` (plotting and aligning do it too) stores
+time stamps rounded to float precision, and a part sliced or cropped from the
+series afterwards takes its `t0` and `dt` from them. At GPS times such a part no
+longer lies on the sample grid, and a `crop` can start one sample off, so values
+can be NaN or come from another sample, and not every such case is warned. Cut
+the part from the original series `ts` by sample number instead (`rate` is its
+sample rate in Hz, `n` the number of samples):
+
+```python
+i = round((start - ts.t0.value) * rate)
+part = TimeSeries(
+    ts.value[i : i + n],
+    t0=ts.t0.value + i / rate,
+    sample_rate=rate,
+    unit=ts.unit,
+    name=ts.name,
+)
+```
+
+If the warning remains, the new start equals a rounded time stamp of another
+entry. Count every `t0` from a common reference time then, for example
+`t0=i / rate` for this part and `t0=ts.t0.value - reference` for the others.
+
+`ignore_nan=True` does not repair a warned result: it silently drops the missed
+samples and can return wrong values. `to_matrix(fill_value=...)` fills them with
+that value, which can make statistics badly wrong. Statistics of each entry over
+its own time range need no alignment:
 
 ```python
 means = {key: ts.value.mean() for key, ts in tsd.items()}
 ```
-
-If you need the common time range and the entries share one sample interval and
-grid, select it by sample index (`crop`, like GWpy's `TimeSeries.crop`, can be
-off by one sample when the times are not exact in binary, even at `t0=0`):
-
-```python
-start = max(ts.t0.value for ts in tsd.values())
-end = min(ts.span[1] for ts in tsd.values())
-dt = next(iter(tsd.values())).dt.value
-n = round((end - start) / dt)
-if n <= 0:
-    raise ValueError("no common time range")
-means = {}
-for key, ts in tsd.items():
-    i = round((start - ts.t0.value) / dt)
-    means[key] = ts.value[i : i + n].mean()
-```
-
-For `std` or `rms` of small-amplitude float32 data, use `ts.value.astype(float)`
-in these examples.
-
-Do not use `ignore_nan=True` to work around this: it silently drops those
-samples and can return wrong values.
 
 ### `min`
 
@@ -1200,9 +1200,9 @@ Returns a new TimeSeriesDict.
 to_matrix(self, *, align='intersection', **kwargs)
 ```
 
-Samples that exist can become NaN here, or take another sample's value, when
-grid times do not match in floating point; see the known limitation under
-[`mean`](#mean).
+Series on one sample grid are aligned by sample number. Otherwise a value can be
+missing or come from another sample; see the warning and the known limitation
+under [`mean`](#mean).
 
 
 Convert dictionary to TimeSeriesMatrix with alignment.
