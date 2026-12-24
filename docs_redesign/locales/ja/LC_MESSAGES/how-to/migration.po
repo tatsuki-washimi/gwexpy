@@ -61,8 +61,8 @@ msgstr "v0.1.1"
 msgid "1. Lorentzian Peak Parameters"
 msgstr "1. ローレンツ型ピークのパラメータ"
 
-msgid "The `fwhm` (Full Width at Half Maximum) parameter in `gwexpy.noise.peaks.lorentzian_line()` has been renamed to `gamma` (Half Width at Half Maximum) to better align with the underlying mathematical implementation and typical spectral modeling conventions."
-msgstr "`gwexpy.noise.peaks.lorentzian_line()` の `fwhm`（半値全幅, Full Width at Half Maximum）パラメータは、内部の数学的実装や一般的なスペクトルモデリングの慣習に合わせて `gamma`（半値半幅, Half Width at Half Maximum）に改名されました。"
+msgid "The `fwhm` (Full Width at Half Maximum) parameter in `gwexpy.noise.peaks.lorentzian_line()` has been renamed to `gamma` to better align with the underlying mathematical implementation and typical spectral modeling conventions. `gamma` is the half-width at half power: at `f0 ± gamma` the ASD is 1/√2 of its peak and the PSD is half of its peak."
+msgstr "`gwexpy.noise.peaks.lorentzian_line()` の `fwhm`（半値全幅, Full Width at Half Maximum）パラメータは、内部の数学的実装や一般的なスペクトルモデリングの慣習に合わせて `gamma` に改名されました。`gamma` は半電力の半幅です。`f0 ± gamma` で ASD はピークの 1/√2、PSD はピークの半分になります。"
 
 msgid "How to Migrate"
 msgstr "移行方法"

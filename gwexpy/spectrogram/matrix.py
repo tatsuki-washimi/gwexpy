@@ -19,6 +19,7 @@ from gwexpy.types.seriesmatrix import SeriesMatrix
 from gwexpy.types.seriesmatrix_base import (
     _copy_metadata_dict,
     _copy_metadata_matrix,
+    _restore_meta_keys,
     _scalar_power_exponent,
 )
 from gwexpy.types.typing import ArrayLike, IndexLike, MetaDataCollectionType, UnitLike
@@ -294,9 +295,9 @@ class SpectrogramMatrix(  # type: ignore[misc]
             if len(meta_units) == 1:
                 obj.unit = next(iter(meta_units))
 
-        # #725 (U-1): omitted/None/NaN epoch -> relative; finite (including
+        # #725, PR #928: omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  ``epoch`` is independent of
-        # ``times`` here, so ``times`` alone does not make the matrix absolute.
+        # ``times`` here: ``times`` does not affect the state.
         # A matrix passed as ``data`` keeps its epoch and state when ``epoch``
         # is omitted.
         source = data if isinstance(data, SpectrogramMatrix) else None
@@ -1282,3 +1283,5 @@ class SpectrogramMatrix(  # type: ignore[misc]
 
         super().__setstate__(np_state)
         self.__dict__.update(my_dict)
+        # ``my_dict`` puts the stored ``meta`` back, so restore its keys again.
+        _restore_meta_keys(self)

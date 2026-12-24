@@ -79,7 +79,7 @@ class TimeSeriesAnalysisMixin(TimeSeriesAttrs):
         Parameters
         ----------
         method : str
-            Standardization method: 'zscore', 'minmax', etc.
+            Standardization method: 'zscore' or 'robust'.
         ddof : int
             Delta degrees of freedom for std calculation.
         robust : bool
@@ -125,6 +125,12 @@ class TimeSeriesAnalysisMixin(TimeSeriesAttrs):
         See Also
         --------
         gwexpy.timeseries.arima.fit_arima
+
+        Warnings
+        --------
+        Known limitation: results depend on the data amplitude and can be wrong
+        without any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
 
         """
         from gwexpy.timeseries.arima import fit_arima

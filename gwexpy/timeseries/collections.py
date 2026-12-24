@@ -1827,7 +1827,11 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         )
 
     def to_matrix(self, *, align="intersection", **kwargs):
-        """Convert the dictionary to a `TimeSeriesMatrix` with alignment."""
+        """Convert the dictionary to a `TimeSeriesMatrix` with alignment.
+
+        Grid times are matched in floating point, so values can be NaN or come
+        from another sample; see the known limitation of :meth:`mean`.
+        """
         from gwexpy.timeseries.preprocess import align_timeseries_collection
 
         # Ensure consistent order (keys sorted) or specific
@@ -1891,13 +1895,19 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         """Crop each TimeSeries in place and return ``self``.
 
         Accepts any time format supported by gwexpy.time.to_gps (str, datetime, pandas, obspy, etc).
+
+        Each entry is replaced by its cropped series; previously held series
+        objects are not modified. ``copy`` applies to sample buffers only:
+        with ``copy=False`` the new series share data with the originals.
+        Dictionary-level read provenance is kept, but per-entry read
+        provenance is not carried over to the cropped series.
         """
         for key, ts in self.items():
             self[key] = ts.crop(start=start, end=end, copy=copy)
         return self
 
     def append(self, other, *, copy=True, **kwargs) -> TimeSeriesDict:
-        """Append in place and return ``self``; ``copy`` only affects new keys."""
+        """Append in place and return ``self``; ``copy`` only affects new keys, ``inplace=False`` drops data for existing keys."""
         if isinstance(other, BaseTimeSeries):
             for ts in self.values():
                 ts.append(other, **kwargs)
@@ -1915,9 +1925,9 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return result
 
     def prepend(self, other, **kwargs) -> TimeSeriesDict:
-        """Prepend ``other`` to this mapping key by key.
+        """Prepend ``other`` key by key in place; ``copy()`` first to keep ``self``.
 
-        Returns self.
+        Returns ``self`` even if ``inplace=False``, which drops data for existing keys.
         """
         for key, series in other.items():
             if key in self:
@@ -2017,23 +2027,51 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a grid time with no matching sample
+        gives NaN. Integer and float input is computed as float64.
+
+        Known limitation: the result can be NaN even for identical, complete
+        time axes whose sample interval is not exact in binary (10, 100 or
+        1000 Hz), from an extra grid point (at ``t0=0`` too) or failed matches
+        at GPS times. When the series' ranges differ, another sample's value
+        can also be used without any warning. Compute each entry on its own
+        (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        workaround: it silently drops those samples and can return wrong
+        values.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
-        """Compute standard deviation. Vectorized via TimeSeriesMatrix."""
+        """Compute the standard deviation of each entry (``ddof=0`` by default).
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().std(**kwargs)
 
     def rms(self, **kwargs):
-        """Compute root-mean-square. Vectorized via TimeSeriesMatrix."""
+        """Compute the root-mean-square of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().rms(**kwargs)
 
     def min(self, **kwargs):
-        """Compute minimum. Vectorized via TimeSeriesMatrix."""
+        """Compute the minimum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().min(**kwargs)
 
     def max(self, **kwargs):
-        """Compute maximum. Vectorized via TimeSeriesMatrix."""
+        """Compute the maximum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().max(**kwargs)
 
     def correlation(self, other=None, **kwargs):
@@ -2541,6 +2579,9 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
     def to_matrix(self, *, align="intersection", **kwargs):
         """Convert list to TimeSeriesMatrix with alignment.
 
+        Grid times are matched in floating point, so values can be NaN or come
+        from another sample; see the known limitation of :meth:`mean`.
+
         Parameters
         ----------
         align : str, optional
@@ -2766,23 +2807,51 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a grid time with no matching sample
+        gives NaN. Integer and float input is computed as float64.
+
+        Known limitation: the result can be NaN even for identical, complete
+        time axes whose sample interval is not exact in binary (10, 100 or
+        1000 Hz), from an extra grid point (at ``t0=0`` too) or failed matches
+        at GPS times. When the series' ranges differ, another sample's value
+        can also be used without any warning. Compute each entry on its own
+        (``ts.value.mean()``) instead. ``ignore_nan=True`` is not a
+        workaround: it silently drops those samples and can return wrong
+        values.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
-        """Compute standard deviation. Vectorized via TimeSeriesMatrix."""
+        """Compute the standard deviation of each entry (``ddof=0`` by default).
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().std(**kwargs)
 
     def rms(self, **kwargs):
-        """Compute root-mean-square. Vectorized via TimeSeriesMatrix."""
+        """Compute the root-mean-square of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().rms(**kwargs)
 
     def min(self, **kwargs):
-        """Compute minimum. Vectorized via TimeSeriesMatrix."""
+        """Compute the minimum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().min(**kwargs)
 
     def max(self, **kwargs):
-        """Compute maximum. Vectorized via TimeSeriesMatrix."""
+        """Compute the maximum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().max(**kwargs)
 
     def correlation(self, other=None, **kwargs):

@@ -96,7 +96,7 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 
 - `.read()` / `.write()` は gwpy の I/O レジストリを利用します。
 - `.xml` は用途が曖昧なので、**DiagGUI XML では `format="xml.diaggui"` を明示**してください。
-- `NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` を使います。
+- `NDS2` と `GWOSC` はネットワーク経由の取得経路なので、データの取得には `.read()` ではなく `fetch()` / `fetch_open_data()` を使います。手元の GWOSC HDF5 strain ファイルは `TimeSeries.read(path, format="hdf5.gwosc")`（GWpy の reader）で読めます。format の指定は必須です。
 
 (io-formats-ja-supported-classes)=
 ## 対応クラスの早見表
@@ -139,6 +139,26 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 | **root.datadisplay** | `uproot` | `root` | reader は必要な `root` extra の案内付きで `ImportError` を送出します。 |
 | **GeoTIFF** | `rasterio`（投影には `pyproj`） | `geospatial` | `ScalarField.read()` と `.write()` には geospatial extra が必要です。 |
 
+## Field を HDF5 に保存するときの注意
+
+> **警告:** `ScalarField`、`VectorField`、`TensorField`、`FieldDict` の `.write(path, format="hdf5")` は、**既存のファイルを確認なしに上書きし**、中身はすべて失われます。`append=True`、`mode="a"`、`path=`、`compression=` などの認識されないキーワードは、黙って無視されます。別のデータがあるファイルには書き込まないでください。`overwrite=False` を指定すると、ファイルがある場合は `FileExistsError` になります。
+
+1 つのファイルに複数の Field を保存するには、`FieldDict` にまとめて一度で書き込みます。`FieldDict.read()` には、読み込む Field の名前を指定する必要があります。
+
+```python
+import numpy as np
+from astropy import units as u
+from gwexpy.fields import FieldDict, ScalarField
+
+pressure = ScalarField(np.ones((8, 2, 2, 2)), unit=u.Pa)
+temperature = ScalarField(np.ones((8, 2, 2, 2)), unit=u.K)
+
+FieldDict({"pressure": pressure, "temperature": temperature}).write(
+    "fields.h5", format="hdf5", overwrite=False
+)
+restored = FieldDict.read("fields.h5", ["pressure", "temperature"], format="hdf5")
+```
+
 ## 地形 Field の入出力
 
 `ScalarField.read(source, name, format="gsi-dem")` は国土地理院 FGD DEM の GML タイルまたは ZIP を読みます。パスの列を渡すとモザイク化します。欠損標高は `NaN` のまま保持します。結果は `(1, nx, ny, 1)` 形状で、経緯度軸にはピクセル中心を度単位で格納し、緯度の北から南への順序を保持します。`axis_order="ascending"` は値と軸を同時に反転します。
@@ -158,7 +178,7 @@ GW 系の標準保存・交換・取得経路です。
 |---|:---:|---|---|---|
 | **GWF** (`.gwf`) | ○ / ○ | `TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()` | LIGO/KAGRA の標準交換 | 標準形式。gwpy 経由 |
 | **HDF5** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`。その他のクラスは `format="hdf5"` を使用 | 長期保存、メタデータ保持 | native time-series HDF5 は自動判別。その他のファミリは明示を推奨 |
-| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope 互換 | `TimeSeriesDict` 限定。writer は `rate_hz` を使用し、reader は外部データの `sample_rate` も受理します。データを持つ group にどちらの属性もない場合は、黙って読み飛ばさず group 名を含む `ValueError` を送出します。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
+| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope 互換 | 公式対応は `TimeSeriesDict` です。`TimeSeries.read` と `TimeSeriesMatrix.read` でも読めますが、公式対応の範囲外です。`channels=` には `channels=["K1:B"]` のようにリストを渡します。省略すると `TimeSeries.read` は名前順で先頭のチャネルを返します。`TimeSeriesMatrix.read` は単位を失い、サンプルレート・開始時刻・長さが違うチャネルを、警告なしに最も低いレートの1つの格子へそろえます。速いチャネルは間引かれ（アンチエイリアスなし）、範囲は共通部分に切り詰められ、対応する標本がない格子点は NaN になります。writer は `rate_hz` を使用し、reader は外部データの `sample_rate` も受理します。データを持つ group にどちらの属性もない場合は、黙って読み飛ばさず group 名を含む `ValueError` を送出します。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | **hdf.gwdama** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.gwdama", group="run1")`, `.write(..., format="hdf.gwdama")` | GWDama 階層 HDF5 | HDF5 拡張子を共有するため `format` を明示します。入れ子の group に対応し、標本化情報がなければ `ValueError`、`t0` がなければ警告して 0.0 を使用します。未知の属性も再保存できます。`gwdama` パッケージは不要です。 |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT 出力 | `products` 必須。旧 alias: `dttxml` |
 | **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay のプロット（TIME / FFT / FFTTIME） | `uproot`（`root` extra）が必要です。自動判別はしません |
@@ -181,6 +201,7 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 ```
 
 - **HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。
+- **`EventTable` の HDF5:** 列の単位・説明・mask を残すには、`events.write("events.h5", format="hdf5", path="events", serialize_meta=True)` のように `write()` に `serialize_meta=True` を渡してください。指定しないと Astropy が警告を出し、単位と説明は失われ、mask された要素は通常の値として読み戻されます（mask は別の `<列名>.mask` 列に保存されます）。出力ファイル名は `str` で渡してください。`format="hdf5"` を指定した場合、`Path("events.h5")` のようにディレクトリ部分を持たない `Path` は、書き出しで `TypeError` になります。
 - **GWF** は `TimeSeries`、`TimeSeriesDict`、`StateVector`、`StateVectorDict` で `.gwf` ファイルの list / tuple 入力に対応します。ファイル名順ではなく、decode 後 payload の実際の時刻 span 順で結合し、同じ span は入力順を維持します。連続 span はそのまま結合し、ギャップは既定で失敗します。`pad=<値>` または `gap="pad"` で埋められ、`gap="ignore"` では埋めずに連結します。オーバーラップする span は既定または `gap="raise"` で失敗しますが、`gap="ignore"` では decode 後 span 順に連結し、オーバーラップの連結を許可します。`start` / `end` が実データの外側に伸びる場合も、既定の `gap="raise"` では失敗します。外側区間を埋めるには `pad=<値>` または `gap="pad"` を使ってください。`gap="pad"` を明示的な `pad=` なしで使うと、ギャップおよび外側区間は `NaN` で充填されます（`SeriesMatrix.append` と同じ挙動）。非浮動小数点チャンネルをこの方法で読むと `ValueError` になるため、整数チャンネルでは明示的に `pad=` を渡してください。`gap="ignore"` は内部ギャップも外側の `start` / `end` 区間も padding しません。複数ファイルでは `TimeSeries` と `TimeSeriesDict` は先頭 source から channel を自動検出できますが、multi-worker の `StateVector` と `StateVectorDict` には明示的な channel selector が必要です。
 - **GWF parallel read:** 4 種の reader は `parallel=` と互換 alias の `nproc=` を受け取ります。`None`、`False`、`1` は serial、`True` は `min(CPU 数, source 数, 8)` worker、明示値は 2〜8 の整数です。両方を指定すると file/backend I/O 前に `TypeError` になります。実際に複数 worker を使う場合は個別の local `.gwf` frame path の list / tuple（`str`、`bytes`、`os.PathLike`）が必要です。public parallel boundary では各 `PathLike` を `os.fspath` で一度だけ immutable な `str` / `bytes` snapshot に変換し、その同じ snapshot を validation、scheduling、spawn worker に渡します。そのため `os.fspath` の例外は I/O 前に伝播し、`PathLike` が後から resolver / worker source を変えることはできません。existence で受理するのは local regular file（symlink を含む）に解決する正確な元の `os.fspath` spelling だけであり、percent-decode した counterpart を resolver / worker source に置換しません。未解決 spelling はまず raw token 化し、GWF/path/URI-like final token を持つ LAL cache-shaped 3〜5 token record を拒否します。header field に slash、backslash、drive、UNC-like text があっても同様です。続いて最大 4 回の percent decode の各段階で、cache、token boundary の URI（`//` なしの `file:` / `http:` を含む）、composite hazard を span/backend I/O 前に検査します。query/composite source、glob、file-like object も拒否されます。parallel mode では、2 つの `.gwf` 名を `+`、`|`、`;`、`@`、空白で連結した式（percent-encoding を含む）も意図的に拒否します。判定は path component 単位なので、これらの文字は通常の単一 filename または directory component 内では使用できます。Windows の drive / UNC の単一 path 表記は構造的に受理されます。ファイル名に時刻 segment がない場合、preflight は選択済み local backend に scheduling validation のためだけに問い合わせます。結合順は引き続き decode 後 payload span で決まります。spawn-safe process の backend 例外（`ImportError` を含む）はそのまま伝播し、daemon process からは preflight で拒否されます。これは既存の gwpy-style unified reader interface に対する GWF 固有の拡張です。
 - **DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format="xml.diaggui", products=...)` に揃えます。
@@ -258,6 +279,8 @@ ats = TimeSeries.read("data.atss", format="ats.mth5")
 - **不正なWIN payloadはfail-closedで拒否します。**
   packet長、channel長、decode後のsample数を上限内で検証するため、truncatedまたはoverlongなpayloadによる過大readを避けます。
   累積deltaはint32境界でwrapせず、BCD年が `99` から `00` へ変わる場合だけcenturyを進めます。
+- **ATS (`format="ats"`) は圧縮ファイルを展開しません。**
+  `.gz`・`.bz2`・`.xz` の path や、`gzip`・`bz2`・`lzma` のファイルオブジェクトを渡すと、誤ったサンプルを返すか（警告が出ないこともあります）、エラーになります。先に `.ats` ファイルへ展開してください。
 - **ATS.MTH5** は対応済みの限定 direct path です。
   `mth5.read_file(..., file_type="metronix")` を使い、1次元で空でない channel
   data、start/rate/component/unit metadata を要求します。raw value は rescale
@@ -379,7 +402,7 @@ audio = TimeSeriesDict.read("sound.flac", format="flac")
 
 | 形式 | 状態 | 補足 |
 |---|---|---|
-| `hdf.ndscope` | 実装済み（未掲載） | `TimeSeriesDict` 限定の HDF5 スキーマ。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
+| `hdf.ndscope` | 実装済み（未掲載） | HDF5 スキーマ。公式対応は `TimeSeriesDict`。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | `hdf.gwdama` | 実装済み（形式を明示） | `TimeSeriesDict` の GWDama HDF5 読み書き。入れ子の group と `group=` 選択に対応。alias は `gwdama`, `gwdama-hdf5` |
 | `ATS.MTH5` | 実装済み（一部対応） | MTH5 経由の current public direct path |
 | `MTH5 standalone` | 対応中 | 専用 `format="mth5"` は未整備。public direct-I/O としては未公開 |

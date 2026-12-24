@@ -197,7 +197,7 @@ print(f"Median frequency: {np.median(central):.2f} Hz")  # ≈ 5.0 Hz
 analytic = ts.hilbert(pad=100)
 
 # Or apply a window function
-ts_windowed = ts.taper(side='both')
+ts_windowed = ts.taper(side='leftright')
 analytic = ts_windowed.hilbert()
 ```
 

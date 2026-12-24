@@ -6,174 +6,239 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: GWexpy\n"
+"Project-Id-Version:  GWexpy\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-06-28 19:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: ja <LL@li.org>\n"
 "Language: ja\n"
+"Language-Team: ja <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10002
-#: 7f916bee5cce4a20ba24c0e5b6325030
+#: d5a4695c42584e9a81dd14b9758223ce
 msgid "ARIMA-Based Burst Detection"
 msgstr "ARIMA を用いたバーストイベント検出"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10003
-#: 2089273afb0c43b79567c93a4f8dd853
+#: 79cf6fb881474d89ba46039f2cef21d8
 msgid "Idea sketch for burst gravitational-wave searches"
 msgstr "バースト重力波探索のアイデアスケッチ"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10005
-#: 4b2827034b314805a0331a89d256d842
+#: 71aac8f6cbd6429b999e84d6162d5127
 msgid "Introduction"
 msgstr "はじめに"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10006
-#: 0baabc00e46b426faf34267121a4db88
+#: f6cd51fb2e21401f8235cc25a2187b4b
 msgid ""
-"Detector data are dominated by approximately stationary background noise, "
-"while burst gravitational waves (for example from core-collapse supernovae) "
-"appear as short, non-stationary transients embedded in that noise."
-msgstr ""
-"検出器データは近似的に定常な背景ノイズに支配されており、バースト重力波（例：コアコラプス超新星由来）はそのノイズ中に埋め込まれた短時間の非定常過渡現象として現れます。"
+"Detector data are dominated by approximately stationary background noise,"
+" while burst gravitational waves (for example from core-collapse "
+"supernovae) appear as short, non-stationary transients embedded in that "
+"noise."
+msgstr "検出器データは近似的に定常な背景ノイズに支配されており、バースト重力波（例：コアコラプス超新星由来）はそのノイズ中に埋め込まれた短時間の非定常過渡現象として現れます。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10008
-#: 02800070a4b44b079b0a55a65a165298
+#: 77513117e70e422c962ebad332ee88f3
 msgid ""
 "This notebook demonstrates the idea of using an **autoregressive model "
-"(ARIMA)** to learn the stationary background and make burst-like residuals "
-"stand out. It is a simple example of an unmodeled search strategy that does "
-"not rely on waveform templates."
+"(ARIMA)** to learn the stationary background and make burst-like "
+"residuals stand out. It is a simple example of an unmodeled search "
+"strategy that does not rely on waveform templates."
 msgstr ""
 "本ノートブックでは、**自己回帰モデル（ARIMA）** "
 "を用いて定常背景を学習し、バースト的な残差を際立たせるアイデアを示します。これは波形テンプレートに依存しない、アンモデルド探索戦略の基本的な例です。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10010
-#: 6cdd43fdf068422aa68feec8916bf9f4
+#: 258429fd9b364a10a461047f6c5cbcbc
 msgid "References"
 msgstr "参考文献"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10011
-#: 0c1acff7725642ea988d246343ba9360
+#: 30676b578afb4f17a2f0b9cba07a5142
 msgid ""
-"Autoregressive Search of Gravitational Waves: Denoising (ARIMA_DeNoise.pdf)"
+"Autoregressive Search of Gravitational Waves: Denoising "
+"(ARIMA_DeNoise.pdf)"
 msgstr ""
-"Autoregressive Search of Gravitational Waves: Denoising (ARIMA_DeNoise.pdf)"
+"Autoregressive Search of Gravitational Waves: Denoising "
+"(ARIMA_DeNoise.pdf)"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10012
-#: 2ba3493828f64d2fb88733dde452a79d
+#: 642101e705734db097ffebcaca8e3341
 msgid "BEACON: Autoregressive Search for Unmodeled transients (BEACON.pdf)"
 msgstr "BEACON: Autoregressive Search for Unmodeled transients (BEACON.pdf)"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:10013
-#: 8a9ce90441174e64a50d0f463696eb24
+#: 93c68fe32fb14230b30e7c3a9d0a137a
 msgid "Sparkler: Autoregressive Search of Unmodeled GW (Sparkler_1min.pdf)"
 msgstr "Sparkler: Autoregressive Search of Unmodeled GW (Sparkler_1min.pdf)"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:30002
-#: 597b9ac173544aefb853ec493110e407
+#: 87f85a82c12e4a63868bee24a8ea07f3
 msgid "1. Generate detector noise"
 msgstr "1\\. 検出器ノイズの生成"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:30003
-#: f1a270a3f96742dcb6b3db8f466cc42a
+#: e7fc65bab7ca45c8afd6e545b221b26f
 msgid ""
-"First we simulate detector background noise. When available we use an aLIGO "
-"design-sensitivity model; otherwise we fall back to generic colored noise."
+"First we simulate detector background noise. When available we use the "
+"aLIGO design sensitivity; otherwise we fall back to a simple analytic "
+"detector-like curve. The numbers quoted in the summary are for the aLIGO "
+"case."
 msgstr ""
-"まず検出器の背景ノイズをシミュレートします。aLIGO "
-"設計感度モデルが利用可能な場合はそれを使用し、利用できない場合は汎用カラードノイズにフォールバックします。"
+"まず検出器の背景ノイズをシミュレートします。利用できる場合は aLIGO "
+"の設計感度を使用し、利用できない場合は検出器に似た簡単な解析曲線にフォールバックします。まとめに示す数値は aLIGO の場合のものです。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:50002
-#: 8100e9bbb5c44813b0b87a36947c2ff5
+#: f3f8356af30547979483d05088f4b722
 msgid "2. Inject a burst signal"
 msgstr "2\\. バースト信号の注入"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:50003
-#: decbe106f36a4d419bae300f999c6fd2
+#: 9582145fd1fb48c593d7231936e02115
 msgid ""
-"We inject a sine-Gaussian burst into the second half of the data and use it "
-"as the test segment."
-msgstr "サイン・ガウスバーストをデータの後半に注入し、それをテストセグメントとして使用します。"
+"We inject a sine-Gaussian burst into the second half of the data and use "
+"it as the test segment. The amplitude is set by the matched-filter "
+"signal-to-noise ratio (SNR), the value an ideal search with a known "
+"waveform would reach."
+msgstr "サイン・ガウスバーストをデータの後半に注入し、それをテストセグメントとして使用します。振幅は整合フィルタの信号対雑音比（SNR）で指定します。これは波形が既知の理想的な探索で得られる値です。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:70002
-#: fea484bd791d4e1486782d5bba20bb68
+#: 54ae9606cef3456089e653ac83787b81
 msgid "3. Learn the background with ARIMA"
 msgstr "3\\. ARIMA による背景学習"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:70003
-#: 0c222ebae49346d990ab46ee25ffbd5a
+#: dcd5337b3e934c83a010aab3ce231f73
 msgid ""
-"We fit an ARIMA model on the first 8 seconds, where no burst is present, so "
-"that the model captures the stationary background statistics. The data are "
-"moderately downsampled to keep the example lightweight."
+"We fit an ARIMA model on the first 8 seconds, where no burst is present, "
+"so that the model captures the stationary background statistics. Two "
+"preparations are needed:"
 msgstr ""
-"バーストが存在しない最初の 8 秒間のデータに ARIMA "
-"モデルをフィットし、定常背景の統計的特性をモデルが学習できるようにします。例を軽量に保つため、データは適度にダウンサンプリングされます。"
+"バーストが存在しない最初の 8 秒間のデータに ARIMA モデルをフィットし、定常背景の統計的特性をモデルに学習させます。その前に 2 "
+"つの準備が必要です。"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:70005
+#: 340698ad08f441a6b8a07d3cd559cfd1
+msgid ""
+"**Downsample with a low-pass filter.** Taking every n-th sample without a"
+" filter folds high-frequency noise into the analysis band. A signal near "
+"the new Nyquist frequency can also be largely lost, depending on where the"
+" samples fall."
+msgstr ""
+"**低域通過フィルタを通して間引きます。** フィルタを通さずに n "
+"点ごとのサンプルを取り出すと、高周波の雑音が解析帯域に折り返します。また、新しいナイキスト周波数に近い信号は、サンプルを取る位置によっては大部分が失われます。"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:70006
+#: 16f054430730492295cb64b2f206c8f5
+msgid ""
+"**Normalize the data.** ARIMA fitting in gwexpy depends on the data "
+"amplitude and can return wrong results without a warning for strain-sized"
+" values. We fit data of order unity and multiply the residuals by the "
+"scale factor afterwards."
+msgstr ""
+"**データを正規化します。** gwexpy の ARIMA の当てはめはデータの大きさに依存し、strain "
+"の大きさの値では警告なしに誤った結果を返すことがあります。大きさが 1 程度のデータに当てはめ、後で残差に尺度を掛けて戻します。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:90002
-#: 72c01f91928b4e35845caa58896fa874
+#: 8bb8d4f57e9b4b69b696b04823c4ca72
 msgid "4. Compute residuals and detect anomalies"
 msgstr "4\\. 残差の計算と異常検出"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:90003
-#: e1adaea79a2e420898dfbea698d18e43
+#: 0851cc26cf7642a39bcb6e4a1c3e7760
 msgid ""
-"We apply the fitted model to the remaining data and inspect the residuals. "
-"Stationary noise should leave small residuals, while an unmodeled burst "
-"produces a localized excess."
-msgstr ""
-"フィットしたモデルを残りのデータに適用し、残差を調べます。定常ノイズでは残差が小さく収まりますが、モデル化されていないバーストが存在すると局所的な過剰が生じます。"
+"We apply the trained model, without refitting it, and inspect the "
+"residuals. Stationary noise should leave small residuals, while an "
+"unmodeled burst produces a localized excess."
+msgstr "学習したモデルを再適合せずに適用し、残差を調べます。定常ノイズでは残差が小さく収まりますが、モデル化されていないバーストが存在すると局所的な過剰が生じます。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:110002
-#: 6128398ffc0945089b053e640bb1672a
+#: 0c463f6dc5c340cb8ed2d54c62669eca
 msgid "5. Evaluate performance versus SNR"
 msgstr "5\\. SNR に対する性能評価"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:110003
-#: 7083ff1ac9ae4570afc9e333c7f8a2de
+#: d52c36f5dbbb4fe79ace546de9cbb6ed
 msgid ""
-"Finally we repeat the injection for several signal-to-noise ratios to "
-"estimate how the residual-based detection responds as the burst becomes "
-"weaker."
-msgstr "最後に、さまざまな信号対雑音比でバースト注入を繰り返し、バーストが弱くなるにつれて残差ベースの検出がどのように応答するかを推定します。"
+"Finally we repeat the injection for several SNR values and many noise "
+"realizations, and count false alarms on noise alone with the same "
+"thresholds."
+msgstr "最後に、複数の SNR と多数のノイズ実現でバースト注入を繰り返し、同じしきい値でノイズのみの場合の誤警報も数えます。"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:130002
-#: b37699f565024e3e9b6ab3017c220f31
+#: 39e636b535544c03ac807bb8cd0b6414
 msgid "Summary"
 msgstr "まとめ"
 
 #: ../../how-to/case-studies/case_arima_burst_search.ipynb:130004
-#: ccd9ef69f97b4d5d82ad1c045c3d5d6a
+#: f837b8ce095c4829af588f3bf4cce411
+msgid "What this example shows"
+msgstr "この例で分かること"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130005
+#: f7730010c99941fbb7cfd54597f03a3b
+msgid "With the aLIGO noise model and the fixed random seeds used here:"
+msgstr "ここで使った aLIGO ノイズモデルと固定した乱数の種では、次の結果になります。"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130007
+#: 270768c439b74a54bdf5e4db2297ef04
+msgid ""
+"**Threshold 5 sigma**: none of the 200 noise-only trials raised a false "
+"alarm. A burst of SNR 5 was found in only a few percent of the trials, "
+"SNR 8 in about two thirds, and SNR 10 or more in nearly all of them."
+msgstr ""
+"**しきい値 5 sigma**: ノイズのみの 200 試行で誤警報はありませんでした。SNR 5 のバーストが見つかる試行は数 % "
+"にとどまり、SNR 8 では約 3 分の 2、SNR 10 以上ではほぼすべてで検出できます。"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130008
+#: 6fde5b29436d4c31a1945df8a5ae8bce
+msgid ""
+"**Threshold 4 sigma**: the detection rate is higher (about 55% at SNR 6),"
+" but about one noise-only trial in six raised a false alarm."
+msgstr "**しきい値 4 sigma**: 検出率は上がりますが（SNR 6 で約 55%）、ノイズのみの試行の約 6 回に 1 回で誤警報が出ます。"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130009
+#: 1175be719ab8419984bea12463f790fd
+msgid ""
+"**Limits**: weak bursts (SNR 5 and below) are mostly missed. The ARIMA "
+"residual only approximately whitens the noise and uses no information "
+"about the waveform. Zero false alarms in 200 short trials does not "
+"determine the false-alarm rate of a long observation."
+msgstr ""
+"**限界**: 弱いバースト（SNR 5 以下）はほとんど見逃されます。ARIMA "
+"の残差はノイズを近似的に白色化するだけで、波形の情報を使いません。短い 200 試行で誤警報がゼロでも、長時間観測の誤警報率は定まりません。"
+
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130011
+#: f49d8815680c4d6fb137c0d6a7f42744
 msgid "Key ideas behind ARIMA-based burst searches"
 msgstr "ARIMA を用いたバースト探索の核心的なアイデア"
 
-#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130005
-#: 81b38eeb42d9410488552fad51069939
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130012
+#: c25a84a61fc74d279268f937589cf6a0
 msgid ""
-"**Background suppression**: model and subtract stationary noise to improve "
-"the visibility of weak transients."
-msgstr "**背景抑制**: 定常ノイズをモデル化・差し引きすることで、弱い過渡現象の視認性を向上させる。"
+"**Background suppression**: model and subtract stationary noise to "
+"improve the visibility of transients."
+msgstr "**背景抑制**: 定常ノイズをモデル化・差し引きすることで、過渡現象の視認性を向上させる。"
 
-#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130006
-#: bbc859207cfe466a81ebf0a12a557c3e
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130013
+#: bc859bd9dca24e0a9e05df8813bb525c
 msgid ""
 "**Residual analysis**: monitor deviations from the expected residual "
 "distribution to identify unmodeled events."
 msgstr "**残差解析**: 期待される残差分布からの逸脱を監視し、モデル化されていないイベントを同定する。"
 
-#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130008
-#: 9288a6e93fa24c4ea3a81b30dfd6353b
+#: ../../how-to/case-studies/case_arima_burst_search.ipynb:130015
+#: 366ba2aec1be49fbaf2525cbac3cc937
 msgid ""
-"Production pipelines such as BEACON extend this idea to multiple channels "
-"and coherence checks, but this notebook captures the core intuition in a "
-"compact example."
+"Production pipelines such as BEACON extend this idea to multiple channels"
+" and coherence checks, but this notebook captures the core intuition in a"
+" compact example."
 msgstr ""
 "BEACON "
 "などの本番パイプラインはこのアイデアを複数チャンネルおよびコヒーレンスチェックへと拡張していますが、本ノートブックはその核心的な直観をコンパクトな例で示しています。"

@@ -75,12 +75,12 @@ class Spectrogram(
         Time step between rows.
 
     t0 : `float`, `~astropy.units.Quantity`, optional
-        Start time of the data.  Omitting ``t0`` and ``epoch`` (or passing
-        ``None`` or ``NaN``) makes the spectrogram
-        ``time_reference == "relative"``: the time axis starts at ``0 s``
-        (or wherever it was cropped to) and no absolute GPS time is known.
-        A finite value, including an explicit ``0.0``, is an absolute GPS
-        time.  ``+Inf`` and ``-Inf`` raise `ValueError`.
+        Start time of the data.  Omitting ``t0`` and ``epoch`` gives
+        ``time_reference == "absolute"``, or keeps the state of a
+        `Spectrogram` passed as data.  ``None`` or ``NaN`` gives
+        ``"relative"``: no absolute GPS time is known.  A finite value,
+        including an explicit ``0.0``, is an absolute GPS time.  ``+Inf`` and
+        ``-Inf`` raise `ValueError`.
 
     frequencies : array-like, optional
         Frequency values corresponding to each column. If provided,
@@ -1078,10 +1078,10 @@ class Spectrogram(
 
         Notes
         -----
-        - Each TimeSeries inherits ``unit``, ``epoch``, ``channel`` from this
-          Spectrogram.
-        - ``name`` is set to ``"{original_name}_f{freq}"`` or ``"f{freq}"`` if
-          the Spectrogram has no name, where ``freq`` is the frequency value.
+        - Each TimeSeries inherits ``unit``, ``epoch``, ``channel``; ``name`` is
+          ``"{original_name}_f{freq}"``, or ``"f{freq}"`` without a name.
+        - Building each column emits a ``UserWarning`` (``xindex was given to
+          TimeSeries(), x0 will be ignored``); values and time axis are kept.
 
         Examples
         --------

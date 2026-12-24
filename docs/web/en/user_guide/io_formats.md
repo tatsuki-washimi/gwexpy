@@ -96,7 +96,7 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 
 - `.read()` / `.write()` uses the gwpy-style I/O registry.
 - `.xml` is ambiguous, so **use `format="xml.diaggui"` explicitly** for DiagGUI XML data.
-- `NDS2` and `GWOSC` are not file readers, so they use `fetch()` / `fetch_open_data()` instead of `.read()`.
+- `NDS2` and `GWOSC` are network paths, so data is obtained with `fetch()` / `fetch_open_data()` instead of `.read()`. A local GWOSC HDF5 strain file can be read with `TimeSeries.read(path, format="hdf5.gwosc")` (GWpy's reader); the format must be given explicitly.
 
 (io-formats-en-supported-classes)=
 ## Supported Classes at a Glance
@@ -140,6 +140,26 @@ on optional packages or optional metadata helpers.
 | **root.datadisplay** | `uproot` | `root` | Reader raises `ImportError` with the required `root` extra in its install guidance. |
 | **GeoTIFF** | `rasterio` (`pyproj` for projection) | `geospatial` | `ScalarField.read()` and `.write()` require the geospatial extra. |
 
+## Saving Fields to HDF5
+
+> **Warning:** `.write(path, format="hdf5")` on `ScalarField`, `VectorField`, `TensorField`, and `FieldDict` **replaces an existing file without asking**, and everything in it is lost. `append=True`, `mode="a"`, `path=`, `compression=`, and other unrecognized keywords are silently ignored. Do not write to a file that holds other data. `overwrite=False` raises `FileExistsError` for an existing file instead.
+
+To store several Fields in one file, put them in a `FieldDict` and write it once. `FieldDict.read()` requires the names of the Fields to load.
+
+```python
+import numpy as np
+from astropy import units as u
+from gwexpy.fields import FieldDict, ScalarField
+
+pressure = ScalarField(np.ones((8, 2, 2, 2)), unit=u.Pa)
+temperature = ScalarField(np.ones((8, 2, 2, 2)), unit=u.K)
+
+FieldDict({"pressure": pressure, "temperature": temperature}).write(
+    "fields.h5", format="hdf5", overwrite=False
+)
+restored = FieldDict.read("fields.h5", ["pressure", "temperature"], format="hdf5")
+```
+
 ## Terrain Field I/O
 
 `ScalarField.read(source, name, format="gsi-dem")` reads GSI FGD DEM GML tiles or a ZIP archive. Pass a sequence of tile paths to mosaic them. Missing elevations remain `NaN`. The result has shape `(1, nx, ny, 1)` with longitude and latitude pixel centers in degrees; native north-to-south latitude order is preserved. Use `axis_order="ascending"` to reverse the latitude axis and values together.
@@ -159,7 +179,7 @@ If you are unsure, start with **HDF5**. Use **GWF** when you need external stand
 |---|:---:|---|---|---|
 | **GWF** (`.gwf`) | ○ / ○ | `TimeSeries.read()`, `TimeSeriesDict.read()`, `StateVector.read()`, `StateVectorDict.read()`, `.write()` | Standard LIGO/KAGRA frame exchange | Standard format, via gwpy |
 | **HDF5** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`; other classes use `format="hdf5"` | Long-term storage with metadata | Native time-series HDF5 auto-identifies; prefer explicit format for other families |
-| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | `TimeSeriesDict` only. Writers use `rate_hz`; readers also accept external `sample_rate`. A group holding data but neither attribute raises `ValueError` naming the group, rather than being silently skipped. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
+| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | The supported route is `TimeSeriesDict`. `TimeSeries.read` and `TimeSeriesMatrix.read` also load these files, outside the supported contract. `channels=` takes a list, for example `channels=["K1:B"]`; without it `TimeSeries.read` returns the first channel by name. `TimeSeriesMatrix.read` loses units and, without warning, puts channels with different sample rates, start times or lengths on one grid at the lowest rate: faster channels are decimated (no anti-aliasing), the span is cut to the common overlap, and grid points with no matching sample become NaN. Writers use `rate_hz`; readers also accept external `sample_rate`. A group holding data but neither attribute raises `ValueError` naming the group, rather than being silently skipped. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | **hdf.gwdama** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.gwdama", group="run1")`, `.write(..., format="hdf.gwdama")` | GWDama hierarchical HDF5 | Specify `format` because HDF5 suffixes are shared. Nested groups are supported. Missing `sample_rate` and `dt` raises `ValueError`; missing `t0` warns and uses 0.0. Unknown HDF5 attributes round-trip. Requires only `h5py`, not `gwdama`. |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT outputs | `products` is required; legacy alias: `dttxml` |
 | **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay plots (TIME / FFT / FFTTIME) | Requires `uproot` (`root` extra); never auto-identified |
@@ -182,6 +202,7 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 ```
 
 - **HDF5** is the safest general recommendation for structured GW data.
+- **`EventTable` HDF5:** pass `serialize_meta=True` to `write()` to keep column units, descriptions and masks, as in `events.write("events.h5", format="hdf5", path="events", serialize_meta=True)`. Without it, Astropy warns, units and descriptions are dropped, and masked entries come back as ordinary values (the mask is stored in a separate `<column>.mask` column). Pass the output file name as a `str`: with `format="hdf5"`, a `Path` without a directory part, such as `Path("events.h5")`, raises `TypeError` on write.
 - **GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries`, `TimeSeriesDict`, `StateVector`, and `StateVectorDict`. Files are merged by each decoded payload's actual time span (not filename order); equal decoded spans retain input order. Contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap="pad"` fills gaps, and `gap="ignore"` concatenates without filling. Overlapping spans are rejected by default or with `gap="raise"`, while `gap="ignore"` concatenates files in decoded-span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap="raise"` behavior rejects the request; use `pad=<value>` or `gap="pad"` to fill the outer interval. When `gap="pad"` is used without an explicit `pad=`, gaps and outer intervals are filled with `NaN` (matching `SeriesMatrix.append`); reading a non-floating-point channel this way raises a `ValueError`, so pass an explicit `pad=` for integer channels. `gap="ignore"` never pads missing samples, including outer `start`/`end` ranges. `TimeSeries` and `TimeSeriesDict` may auto-discover channels from the first multi-file source; multi-worker `StateVector` and `StateVectorDict` reads require an explicit channel selector.
 - **GWF parallel reads:** all four readers accept `parallel=` and the compatible `nproc=` alias. `None`, `False`, and `1` keep serial behavior; `True` selects `min(CPU count, source count, 8)` workers; explicit worker counts must be integers from 2 through 8. Supplying both aliases raises `TypeError` before file/backend I/O. Actual multi-worker reads require a list or tuple of individual local `.gwf` frame paths (`str`, `bytes`, or `os.PathLike`). At the public parallel boundary, each `PathLike` is converted with `os.fspath` exactly once into an immutable `str`/`bytes` snapshot; that same snapshot is validated, scheduled, and passed to the spawned worker. `os.fspath` errors therefore propagate before I/O, and a `PathLike` cannot change its later resolver or worker source. Only an exact original `os.fspath` spelling that is a local regular file (including a symlink) is accepted by existence; a percent-decoded counterpart is never substituted for the resolver or worker source. Unresolved spellings are first tokenized raw: LAL cache-shaped three-to-five-token records with a GWF/path/URI-like final token are rejected even when the header fields contain arbitrary slash, backslash, drive, or UNC-like text. Bounded percent decoding then checks every stage for cache, token-boundary URI (including `file:`/`http:` forms without `//`), and composite hazards before span/backend I/O. Query/composite sources, globs, and file-like objects are also rejected. In parallel mode, expressions that join two `.gwf` names with `+`, `|`, `;`, `@`, or whitespace (including percent-encoded spellings) are intentionally rejected. The check is path-component-aware: these characters remain valid inside an ordinary filename or directory component. Windows drive and UNC single-path spellings are accepted structurally. When a filename has no encoded time segment, preflight queries the selected local backend only for scheduling validation; decoded payload spans still determine merge order. Spawn-safe workers propagate backend exceptions—including `ImportError`—unchanged; daemon processes are rejected during preflight. This is a GWF-specific extension of the existing gwpy-style unified reader interface.
 - **DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format="xml.diaggui", products=...)`.
@@ -260,6 +281,10 @@ ats = TimeSeries.read("data.atss", format="ats.mth5")
   decoded sample counts are bounded, so truncated or overlong payloads do not
   trigger oversized reads. Cumulative deltas do not wrap at int32 bounds, and
   only a BCD year transition from `99` to `00` advances the century.
+- **ATS (`format="ats"`) does not decompress.** A `.gz`, `.bz2` or `.xz`
+  file, given as a path or as a `gzip`, `bz2` or `lzma` file object, gives an
+  error or wrong samples, sometimes without any warning. Decompress it to an
+  `.ats` file first.
 - **ATS.MTH5** is the supported narrow direct path. It calls
   `mth5.read_file(..., file_type="metronix")`, requires one-dimensional
   non-empty channel data plus start/rate/component/unit metadata, preserves raw
@@ -386,7 +411,7 @@ It exists mainly to collect not-yet-prominent implementations and placeholders i
 
 | Format | Status | Notes |
 |---|---|---|
-| `hdf.ndscope` | Implemented, not yet prominent | `TimeSeriesDict`-only HDF5 schema. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
+| `hdf.ndscope` | Implemented, not yet prominent | HDF5 schema; the supported class is `TimeSeriesDict`. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | `hdf.gwdama` | Implemented, explicit format | `TimeSeriesDict` GWDama HDF5 read/write with nested groups and `group=` selection. Aliases: `gwdama`, `gwdama-hdf5` |
 | `ATS.MTH5` | Implemented with partial scope | Current public direct path backed by MTH5 |
 | `MTH5 standalone` | In progress | Dedicated `format="mth5"` is not exposed yet; not published as public direct I/O |

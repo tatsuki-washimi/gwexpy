@@ -81,9 +81,9 @@ class StatisticalMethodsMixin:
         res = func(data, **kwargs)
 
         if unit is not None:
-            from astropy.units import Quantity
+            from astropy.units import Quantity, Unit
 
-            unit = unit**result_unit_power
+            unit = (Unit(unit) if isinstance(unit, str) else unit) ** result_unit_power
             result = Quantity(res, unit=unit)
             if quantity_out is not None and staged_out is not None:
                 np.copyto(np.asarray(quantity_out), np.asarray(staged_out))

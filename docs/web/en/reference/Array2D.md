@@ -569,7 +569,7 @@ subset
 ### `max`
 
 ```python
-max(self, axis=None, out=None, keepdims=False, initial=None, where=True, ignore_nan=True)
+max(self, axis=None, out=None, keepdims=False, initial=<no value>, where=<no value>, *, ignore_nan=False)
 ```
 
 a.max(axis=None, out=None, keepdims=False, initial=<no value>, where=True)
@@ -587,7 +587,7 @@ numpy.amax : equivalent function
 ### `mean`
 
 ```python
-mean(self, axis=None, dtype=None, out=None, keepdims=False, *, where=True, ignore_nan=True)
+mean(self, axis=None, dtype=None, out=None, keepdims=False, *, where=True, ignore_nan=False)
 ```
 
 a.mean(axis=None, dtype=None, out=None, keepdims=False, *, where=True)
@@ -605,8 +605,10 @@ numpy.mean : equivalent function
 ### `median`
 
 ```python
-median(self, axis=None, out=None, overwrite_input=False, keepdims=False, ignore_nan=True)
+median(self, axis=None, **kwargs)
 ```
+
+NaN values propagate by default; pass `ignore_nan=True` to skip them.
 
 
 Compute the median along the specified axis.
@@ -694,7 +696,7 @@ array([7.,  2.])
 ### `min`
 
 ```python
-min(self, axis=None, out=None, keepdims=False, initial=None, where=True, ignore_nan=True)
+min(self, axis=None, out=None, keepdims=False, initial=<no value>, where=<no value>, *, ignore_nan=False)
 ```
 
 a.min(axis=None, out=None, keepdims=False, initial=<no value>, where=True)
@@ -987,7 +989,7 @@ Examples
 ### `std`
 
 ```python
-std(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=True)
+std(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=False)
 ```
 
 a.std(axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True)
@@ -1125,7 +1127,7 @@ z : `~astropy.units.Quantity`
 ### `var`
 
 ```python
-var(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=True)
+var(self, axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True, ignore_nan=False)
 ```
 
 a.var(axis=None, dtype=None, out=None, ddof=0, keepdims=False, *, where=True)

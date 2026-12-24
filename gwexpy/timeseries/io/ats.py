@@ -227,9 +227,14 @@ def read_timeseries_ats(
 
     Parameters
     ----------
-    source : str, Path, or list of str/Path
-        Path to the ATS file, an open file object, or a list of paths
-        (segments of the same channel are concatenated along time).
+    source : str, Path, binary file, or list of str/Path
+        Path to the ATS file, a file on disk opened with ``open(path, "rb")``,
+        or a list of paths (segments of the same channel are concatenated
+        along time). In-memory streams (``BytesIO``) are not supported.
+        Compressed files are not decompressed: decompress them first. A
+        ``.gz``, ``.bz2`` or ``.xz`` path, or a ``gzip``, ``bz2`` or ``lzma``
+        file object, gives an error or wrong samples, sometimes without any
+        warning.
     unit : str or Unit, optional
         Physical unit override (default: V).
     epoch : float or datetime, optional
