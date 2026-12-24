@@ -40,6 +40,7 @@ class _StreamState(NamedTuple):
     exact: bool  # the first chunk carried t0_ns
     tail: float  # last coordinate of the previous chunk
     metadata: tuple[Any, Any, Any]  # unit, channel, name
+    integers: tuple[int, int] | None  # of the first chunk, see _ChunkTime
 
 
 class _ChunkTime(NamedTuple):
@@ -53,6 +54,18 @@ class _ChunkTime(NamedTuple):
     tolerance: float | None  # None when float64 times must match exactly
     first: float  # first coordinate
     last: float  # last coordinate
+    # Epoch and cadence in nanoseconds carried by a series built with ``t0_ns``;
+    # they stay exact when reading ``times`` rounds the float64 coordinates.
+    integers: tuple[int, int] | None
+
+
+def _carried_integers(chunk: TimeSeries) -> tuple[int, int] | None:
+    """Return the integer epoch and cadence of ``chunk`` if it carries both."""
+    t0_ns = getattr(chunk, "_gwex_t0_gps_ns", None)
+    dt_ns = getattr(chunk, "_gwex_dt_gps_ns", None)
+    if t0_ns is None or dt_ns is None:
+        return None
+    return int(t0_ns), int(dt_ns)
 
 
 def _rounding_floor(dt: float) -> float:
@@ -114,7 +127,8 @@ def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _Chunk
                 # the mean step is the same value, only finer.  A ``dt`` given to
                 # the constructor is kept.
                 mean_step = float(axis[-1] - axis[0]) / (n - 1)
-                if abs(mean_step - dt) <= _DT_RTOL * dt:
+                reference = dt if previous is None else previous.dt
+                if abs(mean_step - reference) <= _DT_RTOL * reference:
                     dt = mean_step
             if previous is not None:
                 step = previous.dt
@@ -139,6 +153,7 @@ def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _Chunk
         tolerance=tolerance,
         first=start if axis is None else float(axis[0]),
         last=start + (n - 1) * dt if axis is None else float(axis[-1]),
+        integers=_carried_integers(chunk),
     )
 
 
@@ -148,6 +163,11 @@ def _is_contiguous(previous: _StreamState, time: _ChunkTime) -> bool:
     The expected start is computed from the first chunk and the number of
     samples processed, never from the rounded coordinates of the previous chunk.
     """
+    if previous.integers is not None and time.integers is not None:
+        t0_ns, dt_ns = previous.integers
+        if time.integers != (t0_ns + previous.samples * dt_ns, dt_ns):
+            return False
+
     if previous.exact and previous.dt_ns is not None:
         expected_ns = previous.start_ns + previous.samples * previous.dt_ns
         if time.exact and time.dt_ns is not None:
@@ -197,15 +217,22 @@ class StreamingFilter:
       within 4 ulp (about 1 microsecond there) of
       ``first t0 + processed samples * dt``.  Near the zero epoch, where 4 ulp
       is less than 2 ns, the tolerance is 2 ns (at most 1/1000 of a sample).
+      The mean step of a stored axis replaces a ``dt`` that was derived from
+      its first two coordinates.
       An already stored time axis must agree within the same tolerance with
       ``t0 + i * dt`` or with the axis that GWpy generates from ``t0`` and
-      ``dt``; its ``dt`` is refined to its mean step.
+      ``dt``.
     * Otherwise ``dt`` must be a whole number of nanoseconds and times must
       match exactly.
     * If the first chunk carries ``t0_ns`` and ``dt`` is a whole number of
       nanoseconds, the stream follows integer epochs: a ``t0_ns`` chunk must
-      match exactly, and the ``t0`` of any other chunk must be within 2 ns of
-      the expected epoch (at GPS epochs this means its exact float64 value).
+      match exactly, and the ``t0`` of any other chunk must be within 2 ns (at
+      most 1/1000 of a sample) of the expected epoch (at GPS epochs this means
+      its exact float64 value).
+    * If the first chunk and a later one both carry an integer epoch and
+      cadence (from a series built with ``t0_ns`` whose ``dt`` is a whole
+      number of nanoseconds), these must also match exactly, even when
+      reading ``times`` has rounded ``t0`` and ``dt``.
 
     Some contiguous input is still rejected:
 
@@ -217,14 +244,20 @@ class StreamingFilter:
       reading ``times``;
     * start times accumulated by repeated floating-point addition, once their
       error exceeds the tolerance;
-    * near the zero epoch, a long stream of stored-axis slices that started
-      with a very short chunk from the middle of a series.
+    * near the zero epoch, a stream of stored-axis slices that started with a
+      very short chunk from the middle of a series;
+    * stored-axis slices of a series that crosses a large power of two, such
+      as 2**24 or 2**30 s.
 
-    A sample rate difference cannot always be detected.  Reading ``times`` at a
-    GPS epoch rounds ``dt`` to about 0.24 microseconds, and a slice taken
-    afterwards is then identical for any rate within that rounding (for example
-    1 ppm at 1000 Hz, or 0.1 % at 16384 Hz), so it is accepted.  A slice taken
-    before ``times`` is read keeps the exact ``dt``.
+    A sample rate difference cannot always be detected.  Reading ``times``
+    rounds ``dt`` to the float64 spacing of the epoch (about 0.24 microseconds
+    at current GPS times), and a slice taken afterwards can then have the same
+    ``t0``, ``dt`` and time axis for a slightly different rate, so it is
+    accepted unless integer epochs tell them apart.  At current GPS times this
+    happens, for example, for 1 ppm from 16 to 131072 Hz and for 0.1 % from
+    about 8 kHz; high rates are affected at smaller epochs too.  Short chunks
+    built with ``times=`` can also be accepted briefly.  A slice taken before
+    ``times`` is read keeps the exact ``dt``.
     """
 
     def __init__(self, coefficients: Any, *, kind: str = "sos") -> None:
@@ -304,6 +337,7 @@ class StreamingFilter:
                 exact=time.exact,
                 tail=time.last,
                 metadata=metadata,
+                integers=time.integers,
             )
         else:
             self._next = previous._replace(

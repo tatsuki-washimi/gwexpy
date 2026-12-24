@@ -629,3 +629,85 @@ def test_explicit_times_at_gps_epoch_remain_rejected():
         for start, stop in bounds([16] * 4):
             times = GPS + np.arange(start, stop) / 1000
             stream.process(TimeSeries(np.zeros(stop - start), times=times))
+
+
+@pytest.mark.parametrize("shift_ns", [0, -64])
+def test_cached_slice_with_another_integer_cadence_is_rejected(shift_ns):
+    """Rounded coordinates hide 1 ns in ``dt``; the integer state does not.
+
+    With ``shift_ns=-64`` the wrong slice has the expected integer epoch, so
+    only its cadence tells it apart.
+    """
+
+    def parent(dt_ns, t0_ns=10**18):
+        series = TimeSeries(
+            np.ones(128), t0_ns=t0_ns, sample_rate=1_000_000_000 / dt_ns
+        )
+        series.times  # noqa: B018
+        return series
+
+    good, bad = parent(10_000_000), parent(10_000_001, 10**18 + shift_ns)
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    stream.process(good[:64])
+    wrong = bad[64:]
+    assert wrong.t0 == good[64:].t0 and wrong.dt == good[64:].dt
+    assert_rejected(stream, wrong, match="contiguous")
+    stream.process(good[64:])
+
+
+def test_long_stream_from_the_start_with_a_two_sample_first_chunk():
+    """The raw ``dt`` of a later chunk is off by more than 1e-9; its mean is not."""
+    parent = TimeSeries(np.ones(8000), t0=2047.50037, sample_rate=5000)
+    parent.times  # noqa: B018
+    stream = StreamingFilter([1.0], kind="fir")
+    for start, stop in [(0, 2), (2, 4000), (4000, 8000)]:
+        stream.process(parent[start:stop])
+    assert stream._next.samples == 8000
+
+
+@pytest.mark.parametrize("ulps", [-5, -4, 4, 5])
+def test_float_start_tolerance_is_four_ulp(ulps):
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(64), t0=GPS, sample_rate=128))
+    start = GPS + 0.5
+    chunk = TimeSeries(
+        np.ones(64), t0=start + ulps * np.spacing(start), sample_rate=128
+    )
+    if abs(ulps) > 4:
+        assert_rejected(stream, chunk, match="contiguous")
+    else:
+        stream.process(chunk)
+
+
+@pytest.mark.parametrize("offset", [-3e-10, -2e-10, 2e-10, 3e-10])
+def test_zero_epoch_tolerance_is_a_thousandth_of_a_sample(offset):
+    """At 4 MHz the floor is 0.25 ns, not 2 ns."""
+    rate = 4_000_000
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(64), t0=0, sample_rate=rate))
+    chunk = TimeSeries(np.ones(64), t0=64 / rate + offset, sample_rate=rate)
+    if abs(offset) > 2.5e-10:
+        assert_rejected(stream, chunk, match="contiguous")
+    else:
+        stream.process(chunk)
+
+
+def test_coarse_stored_dt_is_replaced_by_its_mean_step():
+    """At 12.6 Hz the first two coordinates give ``dt`` too coarsely."""
+    t0, rate, offset = 803_784.833, 12.6, 200_003
+    size = offset + 1233
+    parent = TimeSeries(np.ones(size), times=t0 + np.arange(size) / rate)
+    stream = StreamingFilter([1.0], kind="fir")
+    for start, stop in bounds([33, 100, 100, 1000]):
+        stream.process(parent[offset + start : offset + stop])
+    assert stream._next.samples == 1233
+
+
+def test_stored_axis_is_compared_on_the_grid_of_the_first_chunk():
+    """A chunk ``dt`` within 1e-9 must not move the grid of its stored axis."""
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(640), t0=0, dt=0.1))
+    start = 640 * 0.1
+    chunk = TimeSeries(np.ones(64), t0=start, dt=0.1 * (1 + 0.9e-9))
+    chunk._xindex = Index(start + np.arange(64) * 0.1, unit=u.s, copy=False)
+    stream.process(chunk)
