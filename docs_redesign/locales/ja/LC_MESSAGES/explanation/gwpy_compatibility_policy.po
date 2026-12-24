@@ -92,11 +92,17 @@ msgstr "変更前後の挙動を特定するrelease-note disclosure。"
 msgid "Scope narrower than the whole public API, with parent errors and all other results preserved."
 msgstr "public API 全体より狭いscopeであり、親のerrorとその他すべての結果を維持すること。"
 
-msgid "The only approved exception is `non_intersecting_window_safety`. It applies after a successful parent HDF5 `TimeSeriesDict.read()` call when an explicit read window is mathematically completely disjoint from a returned series and GWpy selected only samples outside the requested sample-selection domain. GWexpy returns a zero-length entry for that disjoint key. It does not reinterpret parent errors, modify a partial overlap, override `pad=`, remove collection keys, or change any other result."
-msgstr "承認済みの例外は `non_intersecting_window_safety` だけです。これは、親の HDF5 `TimeSeriesDict.read()` が成功した後、明示的なread windowと返却seriesが数学的に完全非交差であり、GWpy が要求されたsample-selection domainの外側にあるsampleだけを選択した場合に適用します。GWexpy はその非交差keyにzero-length entryを返します。親のerrorを再解釈せず、部分交差を変更せず、`pad=`を上書きせず、collection keyを削除せず、その他の結果も変更しません。"
+msgid "Two exceptions are approved."
+msgstr "承認済みの例外は 2 件です。"
 
-msgid "An unexplained divergence, an unmarked divergence, or a proposed extension of this exception beyond that subcase remains a release blocker."
-msgstr "説明のない差異、markerのない差異、またはこの例外を当該subcaseより広げる提案は、引き続きrelease blockerです。"
+msgid "The first is `non_intersecting_window_safety`. It applies after a successful parent HDF5 `TimeSeriesDict.read()` call when an explicit read window is mathematically completely disjoint from a returned series and GWpy selected only samples outside the requested sample-selection domain. GWexpy returns a zero-length entry for that disjoint key. It does not reinterpret parent errors, modify a partial overlap, override `pad=`, remove collection keys, or change any other result."
+msgstr "1 件目は `non_intersecting_window_safety` です。これは、親の HDF5 `TimeSeriesDict.read()` が成功した後、明示的なread windowと返却seriesが数学的に完全非交差であり、GWpy が要求されたsample-selection domainの外側にあるsampleだけを選択した場合に適用します。GWexpy はその非交差keyにzero-length entryを返します。親のerrorを再解釈せず、部分交差を変更せず、`pad=`を上書きせず、collection keyを削除せず、その他の結果も変更しません。"
+
+msgid "The second is `gwf_framel_array_layout_safety`. It applies when a GWexpy `TimeSeries` or `TimeSeriesDict` is written to GWF with the FrameL backend. python-framel copies the memory of an array as it is, so for a strided, reversed, or non-native-endian array GWpy stores other values without an error, or raises for strided complex data. GWexpy passes the backend a contiguous, native-endian copy of such an array. For a dtype that FrameL cannot store, where GWpy raises or aborts the process, GWexpy raises `TypeError` before the file is opened. It does not change the data written for a contiguous native-endian array, the caller's series, other backends or formats, `StateVector` writes, or calls on GWpy objects."
+msgstr "2 件目は `gwf_framel_array_layout_safety` です。これは、GWexpy の `TimeSeries` または `TimeSeriesDict` を FrameL バックエンドで GWF に書く場合に適用します。python-framel は配列のメモリをそのまま複製するため、飛び飛び・逆順・非 native バイト順の配列では、GWpy は例外なしに違う値を保存するか、飛び飛びの複素数データでは例外を送出します。GWexpy はそのような配列について、連続で native バイト順のコピーをバックエンドに渡します。FrameL が保存できない dtype（GWpy では例外になるかプロセスが異常終了する型）では、GWexpy はファイルを開く前に `TypeError` を送出します。連続で native バイト順の配列に対して書かれるデータ、呼び出し側の系列、ほかのバックエンドや形式、`StateVector` の書き込み、GWpy のオブジェクトに対する呼び出しは変更しません。"
+
+msgid "An unexplained divergence, an unmarked divergence, or a proposed extension of either exception beyond its subcase remains a release blocker."
+msgstr "説明のない差異、markerのない差異、またはいずれかの例外を当該subcaseより広げる提案は、引き続きrelease blockerです。"
 
 msgid "Where extension is allowed"
 msgstr "拡張が許される範囲"

@@ -4,9 +4,12 @@ For APIs corresponding to GWpy, default finite numerical results, selected
 samples, axes, and successful completion are governed by the
 [GWpy behavioral compatibility policy](https://tatsuki-washimi.github.io/gwexpy/docs/explanation/gwpy_compatibility_policy.html).
 Intentional divergence from these guarantees requires explicit user opt-in.
-The sole named, human-approved safety exception,
-`non_intersecting_window_safety`, covers a completely disjoint HDF5 read window
-and must satisfy every policy gate.
+There are two named, human-approved safety exceptions.
+`non_intersecting_window_safety` covers a completely disjoint HDF5 read window.
+`gwf_framel_array_layout_safety` covers GWF output with the FrameL backend:
+GWexpy stores the values of strided, reversed, and non-native-endian arrays
+(such as the output of `bandpass()`) that GWpy stores incorrectly without an
+error. Each must satisfy every policy gate.
 
 ## GWpy 4 legacy-proxy migration
 

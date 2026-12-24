@@ -48,17 +48,29 @@ sample-selection domain. Every safety exception must have all of the following:
 5. Scope narrower than the whole public API, with parent errors and all other
    results preserved.
 
-The only approved exception is
-`non_intersecting_window_safety`. It applies after a successful parent HDF5
-`TimeSeriesDict.read()` call when an explicit read window is mathematically
-completely disjoint from a returned series and GWpy selected only samples
-outside the requested sample-selection domain. GWexpy returns a zero-length
-entry for that disjoint key. It does not reinterpret parent errors, modify a
-partial overlap, override `pad=`, remove collection keys, or change any other
-result.
+Two exceptions are approved.
+
+The first is `non_intersecting_window_safety`. It applies after a successful
+parent HDF5 `TimeSeriesDict.read()` call when an explicit read window is
+mathematically completely disjoint from a returned series and GWpy selected only
+samples outside the requested sample-selection domain. GWexpy returns a
+zero-length entry for that disjoint key. It does not reinterpret parent errors,
+modify a partial overlap, override `pad=`, remove collection keys, or change any
+other result.
+
+The second is `gwf_framel_array_layout_safety`. It applies when a GWexpy
+`TimeSeries` or `TimeSeriesDict` is written to GWF with the FrameL backend.
+python-framel copies the memory of an array as it is, so for a strided,
+reversed, or non-native-endian array GWpy stores other values without an error,
+or raises for strided complex data. GWexpy passes the backend a contiguous,
+native-endian copy of such an array. For a dtype that FrameL cannot store, where
+GWpy raises or aborts the process, GWexpy raises `TypeError` before the file is
+opened. It does not change the data written for a contiguous native-endian
+array, the caller's series, other backends or formats, `StateVector` writes, or
+calls on GWpy objects.
 
 An unexplained divergence, an unmarked divergence, or a proposed extension of
-this exception beyond that subcase remains a release blocker.
+either exception beyond its subcase remains a release blocker.
 
 ## Where extension is allowed
 

@@ -11,6 +11,20 @@
   back as the new one or not at all. Write each field to its own group, or
   collect the fields in one `FieldDict` and write it to an empty group. Files
   that already mix kinds are read as before. Writing to a path is unchanged.
+- **Behavior change:** GWF output of a `TimeSeries` or `TimeSeriesDict` with
+  the FrameL backend now stores the values of the series. python-framel copies
+  the memory of an array as it is, so earlier releases wrote other values,
+  without an error, for strided arrays (`ts[::2]`, `.real` and `.imag` of complex
+  series), reversed arrays (the output of `bandpass()`, `lowpass()`,
+  `highpass()`, `notch()`, and `zpk()` with their default settings), and
+  non-native-endian arrays (for example data read from FITS, HDF5, or netCDF).
+  For dtypes that FrameL cannot store, such as `bool` or `int8`, a `TypeError`
+  that names a type to convert to is now raised before the file is opened,
+  instead of `UnboundLocalError` or an aborted process. **Check GWF files that
+  you wrote from such arrays:** compare them with the source data, or write them
+  again. GWpy's classes still behave as before, so this differs from GWpy
+  (safety exception `gwf_framel_array_layout_safety`); `StateVector` and
+  `StateVectorDict` writes are not changed either.
 
 ### Fixed
 
