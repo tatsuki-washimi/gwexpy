@@ -222,15 +222,29 @@ class StreamingFilter:
       ``dt``.
     * Otherwise ``dt`` must be a whole number of nanoseconds and times must
       match exactly.
-    * If the first chunk carries ``t0_ns`` and ``dt`` is a whole number of
-      nanoseconds, the stream follows integer epochs: a ``t0_ns`` chunk must
-      match exactly, and the ``t0`` of any other chunk must be within 2 ns (at
-      most 1/1000 of a sample) of the expected epoch (at GPS epochs this means
-      its exact float64 value).
+    * If the first chunk carries ``t0_ns`` and its ``dt`` is a whole number of
+      nanoseconds, the stream follows integer epochs: a later ``t0_ns`` chunk
+      whose ``dt`` is also a whole number of nanoseconds must match exactly,
+      and the ``t0`` of any other chunk must be within 2 ns (at most 1/1000 of
+      a sample) of the expected epoch (at GPS epochs this means its exact
+      float64 value).  This goes by the ``dt`` a chunk has when it is
+      processed; reading ``times`` can round it so that it is no longer a whole
+      number of nanoseconds.
     * If the first chunk and a later one both carry an integer epoch and
       cadence (from a series built with ``t0_ns`` whose ``dt`` is a whole
       number of nanoseconds), the integer cadences must also be equal, even
       when reading ``times`` has rounded ``dt``.
+
+    A slice taken from a series after its ``times`` were read carries a rounded
+    ``dt``.  In a stream that starts with such a slice, the expected start
+    drifts from the true time in proportion to the number of processed samples.
+    The ``t0`` of GWpy's own slices drifts by the same amount (to float64
+    rounding), so slices of the same series still join.  A separate chunk at
+    the true time (read from another file, for example) can then be rejected,
+    and one at the drifted position accepted.  The drift can exceed one sample
+    on long inputs: about 4.5 samples after 8192 samples at 16000 Hz and
+    current GPS times.  To avoid it, slice the series before its ``times`` are
+    read.
 
     Some contiguous input is still rejected:
 
@@ -240,30 +254,30 @@ class StreamingFilter:
     * with such coarse coordinates, a one-sample slice of a series whose
       ``times`` had been read, and a mixture of slices taken before and after
       reading ``times``;
+    * slices on which ``times`` was read after slicing and which were then
+      copied, for example at 100 or 1000 Hz and current GPS times, because
+      the copy takes ``dt`` from the rounded coordinates;
     * start times accumulated by repeated floating-point addition, once their
       error exceeds the tolerance;
     * near the zero epoch, a stream of stored-axis slices that started with a
       very short chunk from the middle of a series;
-    * stored-axis slices of a series that crosses a power of two seconds (at
-      16000 Hz already 2048 s);
+    * very short stored-axis slices of a series that crosses a power of two
+      seconds, for example 2-sample chunks just after 2048 s at 16000 Hz;
     * after ``shift`` or an epoch assignment, chunks of a ``t0_ns`` series
       whose ``dt`` is a whole number of nanoseconds, because these operations
-      rebuild ``t0_ns`` from a float64;
-    * slices on which ``times`` was read after slicing and which were then
-      copied, for example at 100 or 1000 Hz and current GPS times, because
-      the copy takes ``dt`` from the rounded coordinates.
+      rebuild ``t0_ns`` from a float64.
 
     A sample rate difference cannot always be detected.  Reading ``times``
     rounds ``dt`` to the float64 spacing of the epoch (about 0.24 microseconds
     at current GPS times), and a slice taken afterwards can then have the same
     ``t0``, ``dt`` and time axis for a slightly different rate, so it is
-    accepted.  Integer cadences tell the two apart only when both series carry
-    one (``dt`` a whole number of nanoseconds; not the case at 1024 or
-    16384 Hz).  At current GPS times this happens, for example, for 1 ppm from
-    16 to 131072 Hz and for 0.1 % from about 8 kHz; high rates are affected at
-    smaller epochs too.  Short chunks built with ``times=`` can also be
-    accepted briefly.  A slice taken before ``times`` is read keeps the exact
-    ``dt``, but a copy made after its ``times`` were read does not.
+    accepted.  The integer cadence check tells the two apart only when both
+    series carry one (``dt`` a whole number of nanoseconds; not the case at
+    1024 or 16384 Hz).  At current GPS times this happens, for example, for
+    1 ppm from 16 to 131072 Hz and for 0.1 % from about 8 kHz; high rates are
+    affected at smaller epochs too.  Short chunks built with ``times=`` can
+    also be accepted briefly.  A slice taken before ``times`` is read keeps the
+    exact ``dt``.
     """
 
     def __init__(self, coefficients: Any, *, kind: str = "sos") -> None:

@@ -665,6 +665,23 @@ def test_long_stream_from_the_start_with_a_two_sample_first_chunk():
     assert stream._next.samples == 8000
 
 
+@pytest.mark.parametrize("epoch_kind", ["t0", "t0_ns"])
+@pytest.mark.parametrize("rate", [10, 1000, 16000])
+def test_long_slices_of_a_series_whose_times_were_read_join(rate, epoch_kind):
+    """The rounded ``dt`` drifts from the true time exactly as the slices do."""
+    t0_ns = 1_450_000_000_123_456_789
+    sizes = [8192, 64, 8192]
+    data = np.random.default_rng(1223).normal(size=sum(sizes))
+    epoch = {"t0": t0_ns / 1e9} if epoch_kind == "t0" else {"t0_ns": t0_ns}
+    parent = TimeSeries(data, sample_rate=rate, **epoch)
+    parent.times  # noqa: B018
+    whole = StreamingFilter(COEFF).process(parent)
+    stream = StreamingFilter(COEFF)
+    for start, stop in bounds(sizes):
+        out = stream.process(parent[start:stop])
+        np.testing.assert_allclose(out.value, whole.value[start:stop], atol=1e-12)
+
+
 @pytest.mark.parametrize("ulps", [-5, -4, 4, 5])
 def test_float_start_tolerance_is_four_ulp(ulps):
     stream = StreamingFilter([1.0], kind="fir")
