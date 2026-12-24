@@ -15,6 +15,33 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class Raises:
+    """Only GWexpy raises: this class, with ``message`` in its text."""
+
+    name: str
+    message: str
+
+
+@dataclass(frozen=True)
+class Differs:
+    """Both succeed and exactly these fields of the description differ."""
+
+    fields: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Returns:
+    """GWexpy succeeds and returns exactly what ``build()`` returns."""
+
+    build: Callable[[], Any]
+
+
+def differs(*fields: str) -> Differs:
+    """Return the expectation that exactly ``fields`` differ."""
+    return Differs(frozenset(fields))
+
+
+@dataclass(frozen=True)
 class Case:
     """One operation of the table.
 
@@ -23,8 +50,12 @@ class Case:
     func
         ``func(ns, ctx)`` returning the value to compare.
     known
-        Ticket number and short note for a difference that exists today.  The
-        test is then a strict xfail.
+        Short description of a difference that exists today.  The test is then
+        a strict xfail.
+    expect
+        How GWexpy behaves today, for a ``known`` difference.  Any other
+        difference is an ordinary failure.  Without ``known``, a ``Returns``
+        is the accepted GWexpy result of an operation on which GWpy raises.
     gwpy_raises
         Exception class name that plain GWpy is expected to raise.  Guards
         against an operation that compares nothing because it is broken.
@@ -34,6 +65,7 @@ class Case:
 
     func: Callable[[Any, Context], Any]
     known: str | None = None
+    expect: Raises | Differs | Returns | None = None
     gwpy_raises: str | None = None
     needs: str | None = None
 
@@ -53,17 +85,20 @@ def case(
     name: str,
     *,
     known: str | None = None,
+    expect: Raises | Differs | Returns | None = None,
     gwpy_raises: str | None = None,
     needs: str | None = None,
 ) -> Callable[[Callable[[Any, Context], Any]], Callable[[Any, Context], Any]]:
     """Register an operation under ``name``."""
+    if known and expect is None:
+        raise ValueError(f"{name}: a known difference needs an expectation")
 
     def register(
         func: Callable[[Any, Context], Any],
     ) -> Callable[[Any, Context], Any]:
         if name in CASES:
             raise ValueError(f"duplicate case name: {name}")
-        CASES[name] = Case(func, known, gwpy_raises, needs)
+        CASES[name] = Case(func, known, expect, gwpy_raises, needs)
         return func
 
     return register

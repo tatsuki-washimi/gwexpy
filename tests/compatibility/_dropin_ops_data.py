@@ -10,7 +10,7 @@ import numpy as np
 from astropy.time import Time
 
 from tests.compatibility._dropin_ops_calc import GPS, noise, series
-from tests.compatibility._dropin_table import case
+from tests.compatibility._dropin_table import Raises, Returns, case, differs
 
 
 def _register(name: str, func: Any, **options: Any) -> None:
@@ -23,23 +23,49 @@ def _module(ns: Any, name: str) -> Any:
 
 # -- time ---------------------------------------------------------------------
 
-_LENGTH_ONE = "C27b: a one-element array gives an array, not one time"
+_LENGTH_ONE = "a one-element array gives an array, not a single time"
 
-_TO_GPS: dict[str, tuple[Any, str | None]] = {
-    "string": ("2026-01-02 03:04:05.5", None),
-    "datetime": (datetime.datetime(2026, 1, 2, 3, 4, 5, 500000), None),
-    "float": (GPS + 0.125, None),
-    "time": (Time(GPS + 0.25, format="gps", scale="tai"), None),
-    "one-element-array": (np.array([5.0]), _LENGTH_ONE),
-    "array": (np.array([5.0, 6.5]), None),
+
+def _five_seconds() -> np.ndarray:
+    utc = datetime.timezone.utc
+    return np.array([datetime.datetime(1980, 1, 6, 0, 0, 5, tzinfo=utc)], dtype=object)
+
+
+_TO_GPS: dict[str, Any] = {
+    "string": "2026-01-02 03:04:05.5",
+    "datetime": datetime.datetime(2026, 1, 2, 3, 4, 5, 500000),
+    "float": GPS + 0.125,
+    "time": Time(GPS + 0.25, format="gps", scale="tai"),
 }
-for _label, (_value, _known) in _TO_GPS.items():
-    _register(
-        f"to-gps-{_label}",
-        lambda ns, ctx, v=_value: ns.to_gps(v),
-        known=_known,
-        gwpy_raises="TypeError" if _label == "array" else None,
-    )
+for _label, _value in _TO_GPS.items():
+    _register(f"to-gps-{_label}", lambda ns, ctx, v=_value: ns.to_gps(v))
+
+
+@case(
+    "to-gps-one-element-array",
+    known=_LENGTH_ONE,
+    expect=Returns(lambda: np.array([5.0])),
+)
+def _to_gps_one(ns, ctx):
+    return ns.to_gps(np.array([5.0]))
+
+
+# GWpy accepts no arrays; GWexpy converts them on purpose.
+@case(
+    "to-gps-array",
+    gwpy_raises="TypeError",
+    expect=Returns(lambda: np.array([5.0, 6.5])),
+)
+def _to_gps_array(ns, ctx):
+    return ns.to_gps(np.array([5.0, 6.5]))
+
+
+@case("to-gps-nanoseconds")
+def _to_gps_nanoseconds(ns, ctx):
+    return [
+        ns.to_gps("2026-01-02 03:04:05.999999999"),
+        ns.to_gps(Time(GPS, 0.999999999, format="gps", scale="tai")),
+    ]
 
 
 @case("from-gps")
@@ -47,7 +73,7 @@ def _from_gps(ns, ctx):
     return [ns.from_gps(GPS), ns.from_gps(GPS + 0.5), ns.from_gps(0)]
 
 
-@case("from-gps-one-element-array", known=_LENGTH_ONE)
+@case("from-gps-one-element-array", known=_LENGTH_ONE, expect=Returns(_five_seconds))
 def _from_gps_array(ns, ctx):
     return ns.from_gps(np.array([5.0]))
 
@@ -57,7 +83,7 @@ def _tconvert(ns, ctx):
     return [ns.tconvert(GPS), ns.tconvert("2026-01-02 00:00:00")]
 
 
-@case("tconvert-one-element-array", known=_LENGTH_ONE)
+@case("tconvert-one-element-array", known=_LENGTH_ONE, expect=Returns(_five_seconds))
 def _tconvert_array(ns, ctx):
     return ns.tconvert(np.array([5.0]))
 
@@ -94,7 +120,11 @@ def _list_gap(ns, ctx):
     return ns.TimeSeriesList(full[:100], full[200:]).join()
 
 
-@case("spectrogramlist-two-items", known="C27a: SpectrogramList(a, b) raises")
+@case(
+    "spectrogramlist-two-items",
+    known="SpectrogramList(a, b) raises",
+    expect=Raises("TypeError", "positional arguments"),
+)
 def _spectrogram_list(ns, ctx):
     one = series(ns).spectrogram(1)
     owner = _module(ns, "spectrogram")
@@ -104,12 +134,20 @@ def _spectrogram_list(ns, ctx):
     return list(cls(one, one.copy()))
 
 
-@case("array-of-timeseries", known="C27a: Array(ts) loses the type and time axis")
+@case(
+    "array-of-timeseries",
+    known="Array(timeseries) loses the type and the time axis",
+    expect=differs("dx", "epoch", "kind", "x0", "xindex", "xunit"),
+)
 def _array(ns, ctx):
     return _module(ns, "types").Array(series(ns))
 
 
-@case("delete-epoch", known="未登録（audit-gwpy-2 V6）: Array epoch cannot be deleted")
+@case(
+    "delete-epoch",
+    known="the epoch of an Array cannot be deleted",
+    expect=Raises("AttributeError", "has no deleter"),
+)
 def _delete_epoch(ns, ctx):
     data = _module(ns, "types").Array([1.0, 2.0], epoch=GPS)
     del data.epoch
@@ -118,7 +156,8 @@ def _delete_epoch(ns, ctx):
 
 @case(
     "spectrogram-epoch-none",
-    known="未登録（audit-gwpy-2 V5）: Spectrogram.epoch = None raises",
+    known="Spectrogram.epoch = None raises",
+    expect=Raises("AttributeError", "has no deleter"),
 )
 def _epoch_none(ns, ctx):
     data = series(ns).spectrogram(1)
@@ -126,14 +165,19 @@ def _epoch_none(ns, ctx):
     return data
 
 
-@case("infinite-t0", known="未登録（audit-gwpy-2 3節）: t0=inf raises")
+@case(
+    "infinite-t0",
+    known="an infinite t0 raises",
+    expect=Raises("ValueError", "t0 must not be infinite"),
+)
 def _infinite(ns, ctx):
     return ns.TimeSeries([1.0, 2.0], t0=np.inf, dt=1).t0
 
 
 @case(
     "import-spectral-variance",
-    known="未登録（audit-gwpy-2 V8）: SpectralVariance is not exported",
+    known="gwexpy.frequencyseries does not export SpectralVariance",
+    expect=Raises("AttributeError", "SpectralVariance"),
 )
 def _spectral_variance(ns, ctx):
     return _module(ns, "frequencyseries").SpectralVariance.__name__

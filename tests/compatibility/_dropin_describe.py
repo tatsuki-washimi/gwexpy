@@ -19,7 +19,7 @@ from astropy.units import Quantity, UnitBase
 def public_kind(obj: Any) -> str:
     """Return the class name, ignoring subclasses added by GWexpy."""
     for base in type(obj).__mro__:
-        if base.__module__.split(".")[0] != "gwexpy":
+        if base.__module__.split(".")[0] not in ("gwexpy", "abc", "typing"):
             return base.__name__
     return type(obj).__name__
 

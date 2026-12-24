@@ -4,7 +4,7 @@ Read operations use files written by plain GWpy, which is the situation of a
 user who replaces the import and keeps existing data.
 
 A comma-separated string of GWF paths is left out on purpose: it can end the
-process with a segmentation fault (C22).
+process with a segmentation fault.
 """
 
 from __future__ import annotations
@@ -17,10 +17,14 @@ from typing import Any
 
 import h5py
 import numpy as np
+from astropy import units as u
 from scipy.io import wavfile
 
 from tests.compatibility._dropin_ops_calc import GPS, noise, series
-from tests.compatibility._dropin_table import case
+from tests.compatibility._dropin_table import Raises, Returns, case, differs
+
+# What astropy says when no format is found for a path.
+_NO_FORMAT = Raises("IORegistryError", "Format could not be identified")
 
 # GWF file names follow the frame convention, which GWpy uses to pick files.
 FIRST = f"X-FIRST-{GPS}-4.gwf"
@@ -94,7 +98,10 @@ _register("hdf5-format", _read("a.h5", "X1:A", format="hdf5"))
 _register("csv-gzip", _read("a.csv.gz", format="csv"))
 _register("txt-format", _read("a.txt", format="txt"))
 _register(
-    "txt-no-format", _read("a.txt"), known="C15: reading txt without format= raises"
+    "txt-no-format",
+    _read("a.txt"),
+    known="reading txt without format= raises",
+    expect=_NO_FORMAT,
 )
 
 
@@ -111,7 +118,8 @@ _register("dict-hdf5-one-name", _dict_read("dict.h5", names=["X1:B"]))
 _register(
     "dict-hdf5-end-before-data",
     _dict_read("dict.h5", end=GPS - 1),
-    known="C23b: a window ending before the data is empty, not GWpy's samples",
+    known="a window ending before the data is empty, unlike GWpy's samples",
+    expect=differs("value", "xindex"),
 )
 _register(
     "dict-hdf5-pad-format",
@@ -120,7 +128,9 @@ _register(
 _register(
     "dict-hdf5-pad-no-format",
     _dict_read("dict.h5", start=GPS + 1, end=GPS + 6, pad=0),
-    known="C26: pad= is lost when format= is omitted",
+    known="pad= is not passed on when format= is omitted, so reading past the "
+    "end of the data raises",
+    expect=Raises("ValueError", "does not cover requested interval"),
 )
 
 
@@ -133,14 +143,16 @@ def _wav_values(ns, ctx):
 _register(
     "wav-read",
     _read("mono.wav"),
-    known="未登録（audit-gwpy-1 #2）: a mono WAV gets name and channel 'channel_0'",
+    known="a mono WAV gets the name and channel 'channel_0'",
+    expect=differs("name", "channel"),
 )
 
 
 # Values only, so that the channel name difference above cannot keep this xfail.
 @case(
     "wav-window-before-data",
-    known="C23b: a WAV window ending before the data is empty",
+    known="a WAV window ending before the data is empty, unlike GWpy's samples",
+    expect=Returns(lambda: [np.array([], dtype="<i2"), u.dimensionless_unscaled]),
 )
 def _wav_before(ns, ctx):
     data = ns.TimeSeries.read(ctx.inputs / "mono.wav", end=-1)
@@ -157,7 +169,11 @@ def _spectrogram_read(ns, ctx):
     return ns.Spectrogram.read(ctx.inputs / "sg.h5", "sg")
 
 
-@case("spectrogram-read-bytesio", known="C15: HDF5 from BytesIO raises a lock error")
+@case(
+    "spectrogram-read-bytesio",
+    known="reading a Spectrogram from BytesIO raises a lock error",
+    expect=Raises("CrossProcessHDF5LockError", "has no filesystem pathname"),
+)
 def _spectrogram_bytes(ns, ctx):
     handle = io.BytesIO((ctx.inputs / "sg.h5").read_bytes())
     return ns.Spectrogram.read(handle, "sg", format="hdf5")
@@ -166,7 +182,8 @@ def _spectrogram_bytes(ns, ctx):
 @case(
     "spectrogram-read-read-only-folder",
     needs="unprivileged",
-    known="未登録（audit-gwpy-1 #17）: reading needs a lock file beside the data",
+    known="reading a Spectrogram needs a lock file beside the data",
+    expect=Raises("CrossProcessHDF5LockError", "provenance lock unavailable"),
 )
 def _spectrogram_read_only(ns, ctx):
     shutil.copy(ctx.inputs / "sg.h5", ctx.out / "sg.h5")
@@ -201,55 +218,80 @@ def _gwf(source: Any, **kwargs: Any) -> Any:
 
 _TWO = [FIRST, SECOND]
 _GAPPED = [FIRST, AFTER_GAP]
-_GWF_CASES: dict[str, tuple[Any, str | None]] = {
-    "all": (_gwf(FIRST), None),
-    "window": (_gwf(FIRST, start=GPS + 1, end=GPS + 2), None),
+_GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
+    "all": (_gwf(FIRST), {}),
+    "window": (_gwf(FIRST, start=GPS + 1, end=GPS + 2), {}),
     "off-grid": (
         _gwf(FIRST, start=GPS + 1, end=GPS + 2.005),
-        "C14a: an off-grid window is reported as not covered",
+        {
+            "known": "an off-grid window is reported as not covered",
+            "expect": Raises("ValueError", "does not cover requested interval"),
+        },
     ),
     "off-grid-pad": (
         _gwf(FIRST, start=GPS + 1.0033, end=GPS + 2.0071, pad=-1),
-        "C14a: pad= adds a sample to an off-grid window",
+        {
+            "known": "pad= with an off-grid window returns 101 samples, GWpy 100",
+            "expect": differs("value", "xindex"),
+        },
     ),
-    "two-files": (_gwf(_TWO), None),
-    "two-files-across": (_gwf(_TWO, start=GPS + 3, end=GPS + 5), None),
+    "two-files": (_gwf(_TWO), {}),
+    "two-files-across": (_gwf(_TWO, start=GPS + 3, end=GPS + 5), {}),
     "two-files-inside-first": (
         _gwf(_TWO, start=GPS + 1, end=GPS + 3),
-        "未登録（audit-gwpy-1 #9）: a window inside one file of a list raises",
+        {
+            "known": "a window inside one file of a list raises",
+            # The text before the channel differs between the two environments.
+            "expect": Raises("ValueError", "'X1:A' from"),
+        },
     ),
-    "gap-raise": (_gwf(_GAPPED), None),
-    "gap-pad": (_gwf(_GAPPED, gap="pad"), "C23a: gap='pad' fills NaN, GWpy fills 0"),
-    "gap-pad-value": (_gwf(_GAPPED, gap="pad", pad=5), None),
+    "gap-raise": (_gwf(_GAPPED), {"gwpy_raises": "ValueError"}),
+    "gap-pad": (
+        _gwf(_GAPPED, gap="pad"),
+        {"known": "gap='pad' fills NaN, GWpy fills 0", "expect": differs("value")},
+    ),
+    "gap-pad-value": (_gwf(_GAPPED, gap="pad", pad=5), {}),
     "verbose": (
         _gwf(FIRST, verbose=False),
-        "未登録（audit-gwpy-1 #10）: verbose= is rejected",
+        {
+            "known": "verbose= is rejected",
+            "expect": Raises("ValueError", "keyword argument 'verbose'"),
+        },
     ),
     "series-class": (
         _gwf(FIRST, series_class=None),
-        "未登録（audit-gwpy-1 #11）: series_class= is rejected",
+        {
+            "known": "series_class= is rejected",
+            "expect": Raises("ValueError", "keyword argument 'series_class'"),
+        },
     ),
     "parallel-one-file": (
         _gwf(FIRST, parallel=2),
-        "未登録（audit-gwpy-1 #13）: parallel= with one path raises",
+        {
+            "known": "parallel= with a single path raises",
+            "expect": Raises("_GWFParallelContractError", "require a list or tuple"),
+        },
     ),
     # Without a window, GWpy 4.0.2 cannot read a LAL cache file itself.
     "cache-file-window": (
         _gwf("two.cache", start=GPS + 1, end=GPS + 3),
-        "C22: a cache file with a window raises",
+        {
+            "known": "a windowed read of a cache file raises: its file:// URL is "
+            "parsed as a file name",
+            "expect": Raises("ValueError", "cannot parse file name"),
+        },
     ),
 }
-for _label, (_operation, _known) in _GWF_CASES.items():
-    _register(
-        f"gwf-{_label}",
-        _operation,
-        known=_known,
-        needs="gwf",
-        gwpy_raises="ValueError" if _label == "gap-raise" else None,
-    )
+for _label, (_operation, _options) in _GWF_CASES.items():
+    _register(f"gwf-{_label}", _operation, needs="gwf", **_options)
 
 
-@case("gwf-empty-list", needs="gwf", known="C22: an empty list of files raises")
+@case(
+    "gwf-empty-list",
+    needs="gwf",
+    known="an empty list of files raises",
+    expect=Raises("ValueError", "must be non-empty"),
+)
 def _gwf_empty(ns, ctx):
     return ns.TimeSeries.read([], "X1:A", format="gwf")
 
@@ -291,7 +333,8 @@ def _write_hdf5(ns, ctx):
 
 @case(
     "write-hdf5-write-only-handle",
-    known="未登録（audit-gwpy-1 #20）: writing to a handle opened with 'wb' raises",
+    known="writing HDF5 to a handle opened with 'wb' raises",
+    expect=Raises("UnsupportedOperation", "read"),
 )
 def _write_handle(ns, ctx):
     path = ctx.out / "w.h5"
@@ -313,7 +356,8 @@ _register("write-txt", _write_text("w.txt", format="txt"))
 _register(
     "write-txt-no-format",
     _write_text("w.txt"),
-    known="C15: writing txt without format= raises",
+    known="writing txt without format= raises",
+    expect=_NO_FORMAT,
 )
 
 
@@ -332,7 +376,10 @@ def _write_gwf(ns, ctx):
 
 
 @case(
-    "write-gwf-no-format", needs="gwf", known="C15: writing gwf without format= raises"
+    "write-gwf-no-format",
+    needs="gwf",
+    known="writing gwf without format= raises",
+    expect=_NO_FORMAT,
 )
 def _write_gwf_auto(ns, ctx):
     path = str(ctx.out / "w.gwf")
@@ -359,7 +406,8 @@ def _write_frequency(ns, ctx):
 
 @case(
     "write-frequencyseries-txt-no-format",
-    known="C15: writing a spectrum to txt without format= raises",
+    known="writing a spectrum to txt without format= raises",
+    expect=_NO_FORMAT,
 )
 def _write_frequency_txt(ns, ctx):
     path = ctx.out / "w.txt"
@@ -376,7 +424,8 @@ def _write_spectrogram(ns, ctx):
 
 @case(
     "write-spectrogram-csv-no-format",
-    known="C15: writing a spectrogram to csv without format= raises",
+    known="writing a spectrogram to csv without format= raises",
+    expect=_NO_FORMAT,
 )
 def _write_spectrogram_csv(ns, ctx):
     path = ctx.out / "w.csv"

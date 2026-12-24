@@ -8,11 +8,11 @@ from typing import Any
 import numpy as np
 from astropy import units as u
 
-from tests.compatibility._dropin_table import case
+from tests.compatibility._dropin_table import Raises, case, differs
 
 GPS = 1_000_000_000
 
-_PICKLE = "C27a: pickle round trip changes the sample spacing"
+_PICKLE = "a pickle round trip changes the sample spacing"
 
 
 def noise(size: int = 1024, seed: int = 1234) -> np.ndarray:
@@ -76,7 +76,7 @@ def _append(ns, ctx):
 @case("append-gap-pad")
 def _append_pad(ns, ctx):
     full = series(ns)
-    return full[:100].copy().append(full[200:], gap="pad", pad=0, inplace=False)
+    return full[:100].copy().append(full[200:], gap="pad", pad=-3, inplace=False)
 
 
 @case("prepend")
@@ -107,7 +107,11 @@ def _resample_quantity(ns, ctx):
     return series(ns, sample_rate=1000).resample(100 * u.Hz)
 
 
-@case("resample-string", known="C27a: a rate given as a string raises")
+@case(
+    "resample-string",
+    known="a sample rate given as a string raises",
+    expect=Raises("UnitConversionError", "are not convertible"),
+)
 def _resample_string(ns, ctx):
     return series(ns).resample("50")
 
@@ -160,19 +164,24 @@ def _round_trip(value: Any) -> Any:
     return pickle.loads(pickle.dumps(value))
 
 
-@case("pickle-gps", known=_PICKLE)
+@case("pickle-gps", known=_PICKLE, expect=differs("dx"))
 def _pickle(ns, ctx):
     return _round_trip(series(ns))
 
 
-@case("pickle-gps-after-times", known=_PICKLE)
+@case("pickle-gps-after-times", known=_PICKLE, expect=differs("dx"))
 def _pickle_times(ns, ctx):
     data = series(ns)
     assert data.times is not None
     return _round_trip(data)
 
 
-@case("pickle-then-crop", known=_PICKLE)
+@case(
+    "pickle-then-crop",
+    known="a pickle round trip changes the spacing, so a later crop returns "
+    "other samples, start time and coordinates",
+    expect=differs("value", "epoch", "x0", "dx", "xindex"),
+)
 def _pickle_crop(ns, ctx):
     return _round_trip(series(ns)).crop(GPS + 1, GPS + 2)
 
@@ -187,7 +196,7 @@ def _pickle_irregular(ns, ctx):
     return _round_trip(_irregular(ns, ctx))
 
 
-@case("pickle-frequencyseries", known=_PICKLE)
+@case("pickle-frequencyseries", known=_PICKLE, expect=differs("dx"))
 def _pickle_frequency(ns, ctx):
     return _round_trip(ns.FrequencySeries(noise(64), f0=10, df=0.1, unit="m"))
 
