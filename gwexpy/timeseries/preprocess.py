@@ -697,18 +697,23 @@ def align_timeseries_collection(
       raises ``ValueError`` if the intersection is empty.
     - ``how="union"`` spans the semi-open union of all series and uses
       ``fill_value`` outside each series' coverage.
-    - One ``UserWarning`` is issued when, judging by ``t0`` and ``dt`` of a
-      regular series, a row at the time of one of its samples lacks that sample,
-      or a row inside its range is empty although its ``dt`` divides the output
-      ``dt``. Rows between samples that are filled by ``method`` or
-      ``tolerance`` are not checked.
+    - One ``UserWarning`` is issued when values may be missing or taken from
+      another sample, judged by the stored ``t0`` and ``dt`` of each regular
+      series: a row at the time of one of its samples lacks that sample; a row
+      inside its range is empty although its ``dt`` divides the output ``dt``;
+      or, when some ``dt`` was read from time stamps, a series fills less than
+      half the rows its rate ratio gives. Rows between samples that are filled
+      by ``method`` or ``tolerance`` are not checked. The count in the message
+      is an estimate.
     - Known limitation: reading ``.times`` (plotting and aligning do) stores
-      rounded time stamps, and a part sliced or cropped from the series
-      afterwards takes its ``t0`` and ``dt`` from them. At GPS times with a
-      ``dt`` not exact in binary, such a part is off its sample grid (and a
-      ``crop`` can start one sample off), so values can be NaN or come from
-      another sample, not always with a warning. Cut the part from the original
-      series by sample number instead:
+      rounded time stamps, and a series built from it afterwards (a slice,
+      ``crop``, ``copy()``, ``impute()``, ``standardize()``) takes its ``t0``
+      and ``dt`` from them. At GPS times with a ``dt`` not exact in binary, it
+      is then off its sample grid (and a ``crop`` can start one sample off), so
+      values can be NaN or come from another sample. This is not always warned:
+      rows that have drifted off the samples look like rows between samples.
+      The same holds for a series made from a ``times=`` array. Cut the part
+      from the original series by sample number instead:
       ``TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)``.
       A ``t0`` that equals a rounded time stamp of another series is still
       matched by time stamp; counting every ``t0`` from a common reference time

@@ -532,17 +532,20 @@ samples fall between the grid times is still NaN there. Otherwise every entry
 is matched by time stamp, as by `TimeSeries.asfreq`; with sample intervals that
 are not exact in binary (10, 100 or 1000 Hz, for example), especially at GPS
 times, a sample can then be missed or another sample used. A `UserWarning` then
-says how many values are missing or taken from another sample, and in which
+estimates how many values are missing or taken from another sample, and names the
 entries. It does not check the values that `method` or `tolerance` fill in
-between samples.
+between samples, and it does not catch every case (see below).
 
 **Known limitation:** reading `.times` (plotting and aligning do it too) stores
-time stamps rounded to float precision, and a part sliced or cropped from the
-series afterwards takes its `t0` and `dt` from them. At GPS times such a part no
-longer lies on the sample grid, and a `crop` can start one sample off, so values
-can be NaN or come from another sample, and not every such case is warned. Cut
-the part from the original series `ts` by sample number instead (`rate` is its
-sample rate in Hz, `n` the number of samples):
+time stamps rounded to float precision, and a series built from it afterwards (a
+slice, `crop`, `copy()`, `impute()`, `standardize()`) takes its `t0` and `dt`
+from them; so can a series made from a `times=` array. At GPS times such a series
+no longer lies on the sample grid, and a `crop` can start one sample off, so
+values can be NaN or come from another sample. This is not always warned, in
+particular with `method=` or `tolerance=`, or when the sample rates are not
+integer multiples of each other. Cut the part from the original series `ts` by
+sample number instead (`rate` is its sample rate in Hz, `n` the number of
+samples):
 
 ```python
 i = round((start - ts.t0.value) * rate)

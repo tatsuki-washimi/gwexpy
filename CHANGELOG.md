@@ -14,32 +14,37 @@
 
 ### Fixed
 
-- **Behavior change:** `align_timeseries_collection` no longer loses or swaps
-  samples when the series lie on one sample grid. This affects
+- **Behavior change:** `align_timeseries_collection` now places series by sample
+  number when they lie on one sample grid. This affects
   `to_matrix()`, the statistics and other methods of `TimeSeriesDict` and
   `TimeSeriesList` that use it (`mean`, `std`, `rms`, `min`, `max`, `pca`, ...)
   and the matrix readers built on it. Grid times were compared with time stamps
   in floating point, so at GPS times with sample intervals that are not exact in
   binary (10, 100 or 1000 Hz, for example) existing samples became NaN, or a row
   got the value of another sample, without a warning.
-  - Series on one sample grid are now placed by sample number: every `dt` is a
-    multiple of the smallest one and divides the coarsest one, and every `t0` is
-    a whole number of the smallest `dt` from the first grid time. Times that
-    differ by less than the float resolution (about 0.5 µs at GPS times) are one
-    instant.
-  - Any other call returns the same values as before. A new `UserWarning` gives
-    the number of values that are missing or taken from another sample. It does
-    not check the values that `method` or `tolerance` fill in between samples.
+  - On one sample grid, every `dt` is a multiple of the smallest one and divides
+    the coarsest one, and every `t0` is a whole number of the smallest `dt` from
+    the first grid time. Times that differ by no more than the float resolution
+    are one instant (about 0.5 µs at current GPS times, about 1 µs after 2048).
+  - Any other call returns the same values as before. A new `UserWarning`
+    estimates how many values are missing or taken from another sample. It does
+    not catch every case (see the known limitation), and it does not check the
+    values that `method` or `tolerance` fill in between samples.
   - The grid can be one row shorter: a last row added only by floating-point
     round-off (at `t0=0` too), at the excluded end time, is gone.
   - Recompute results obtained from affected data, in particular with
     `ignore_nan=True`, `fill_value=` or `method=`.
-  - **Known limitation:** a part sliced or cropped from a series after its
-    `.times` was read (plotting and aligning read it) is not repaired, and not
-    every such case is warned. Cut the part from the original series by sample
-    number, `TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate,
-    sample_rate=rate)`. If the new `t0` equals a rounded time stamp of another
-    series, count every `t0` from a common reference time.
+  - **Known limitation:** a series built again after `.times` was read (a slice,
+    `crop`, `copy()`, `impute()`, `standardize()`; plotting and aligning read
+    `.times`), or made from a `times=` array, can carry a rounded `t0` and `dt`.
+    At GPS times with a `dt` not exact in binary it is not repaired, and not
+    every such case is warned: a warning can be missing in particular when
+    `method=` or `tolerance=` fills the rows, or when the series are sampled at
+    rates that are not integer multiples of each other. Cut the part from the
+    original series by sample number,
+    `TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)`.
+    If the new `t0` equals a rounded time stamp of another series, count every
+    `t0` from a common reference time.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.
