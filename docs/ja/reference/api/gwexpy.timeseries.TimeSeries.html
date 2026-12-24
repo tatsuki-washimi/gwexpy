@@ -568,7 +568,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/32017bdc71f364181f93c0aadc8f2a75791c1f35">32017bdc</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/889c28c9c3946533942e8c56256b30d04c716eb5">889c28c9</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -1583,6 +1583,56 @@ workers and are rejected during preflight.</p>
 <dt class="sig sig-object py" id="gwexpy.timeseries.TimeSeries.write">
 <span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#gwexpy.timeseries.TimeSeries.write" title="Link to this definition">#</a></dt>
 <dd><p>Write a <cite>TimeSeries</cite> through the registered I/O handlers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">パラメータ<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>target</strong> (<cite>str</cite>, <cite>pathlib.Path</cite>, or file-like) -- Where to write.</p></li>
+<li><p><strong>*args</strong> -- Further arguments of the writer selected by <code class="docutils literal notranslate"><span class="pre">format</span></code>.</p></li>
+<li><p><strong>**kwargs</strong> -- <code class="docutils literal notranslate"><span class="pre">format</span></code> and the keyword arguments of that writer.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition- admonition">
+<p class="admonition-title">メモ</p>
+<p>GWF output with the FrameL backend: strided, reversed and
+non-native-endian arrays are copied to a contiguous, native-endian
+array before they are written; the series itself is not changed.
+FrameL has no type for <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code>, <code class="docutils literal notranslate"><span class="pre">float16</span></code> or extended
+precision data; these raise <cite>TypeError</cite> before the file is opened.</p>
+</div>
+<p>The available built-in formats are:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Format</p></th>
+<th class="head"><p>Read</p></th>
+<th class="head"><p>Write</p></th>
+<th class="head"><p>Auto-identify</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>gwf</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-odd"><td><p>gwf.framecpp</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-even"><td><p>gwf.framel</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-odd"><td><p>gwf.lalframe</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd></dl>
 
 <dl class="py property">

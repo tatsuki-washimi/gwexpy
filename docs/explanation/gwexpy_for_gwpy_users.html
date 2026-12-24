@@ -453,7 +453,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/32017bdc71f364181f93c0aadc8f2a75791c1f35">32017bdc</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/889c28c9c3946533942e8c56256b30d04c716eb5">889c28c9</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -475,10 +475,13 @@ If you want the full API surface regardless of GWpy compatibility, use the <a cl
 requires corresponding GWpy APIs to preserve default finite numerical results,
 sample selection, axis information, and successful completion. Use
 GWexpy-specific APIs or explicit opt-in options when you intentionally want
-different numerical behavior. The policy’s sole named, human-approved safety
-exception, <code class="docutils literal notranslate"><span class="pre">non_intersecting_window_safety</span></code>, covers a completely disjoint HDF5
-read window and must satisfy every policy gate; it does not authorize broader
-divergence.</p>
+different numerical behavior. The policy has two named, human-approved safety
+exceptions: <code class="docutils literal notranslate"><span class="pre">non_intersecting_window_safety</span></code> covers a completely disjoint HDF5
+read window, and <code class="docutils literal notranslate"><span class="pre">gwf_framel_array_layout_safety</span></code> covers GWF output with the
+FrameL backend, where GWexpy stores the values of strided, reversed, and
+non-native-endian arrays (such as the output of <code class="docutils literal notranslate"><span class="pre">bandpass()</span></code>) that GWpy stores
+incorrectly without an error. Each must satisfy every policy gate; neither
+authorizes broader divergence.</p>
 <p>Check the <a class="reference internal" href="../about/documentation_version.html"><span class="std std-doc">documentation version</span></a> against your installed package and read <a class="reference internal" href="../about/known_limitations.html"><span class="std std-doc">Known limitations</span></a> before migrating. The recipes below assume your existing inputs, such as <code class="docutils literal notranslate"><span class="pre">cache</span></code> and <code class="docutils literal notranslate"><span class="pre">channels</span></code>. For a complete synthetic example that needs no external data, run the <a class="reference internal" href="../tutorials/quickstart.html"><span class="std std-doc">Quickstart</span></a>.</p>
 <section id="what-to-lock-in-first">
 <h2>What to lock in first<a class="headerlink" href="#what-to-lock-in-first" title="Link to this heading">#</a></h2>

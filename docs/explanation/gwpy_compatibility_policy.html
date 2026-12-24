@@ -453,7 +453,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/32017bdc71f364181f93c0aadc8f2a75791c1f35">32017bdc</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/889c28c9c3946533942e8c56256b30d04c716eb5">889c28c9</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -527,16 +527,30 @@ sample-selection domain. Every safety exception must have all of the following:<
 <li><p>Scope narrower than the whole public API, with parent errors and all other
 results preserved.</p></li>
 </ol>
-<p>The only approved exception is
-<code class="docutils literal notranslate"><span class="pre">non_intersecting_window_safety</span></code>. It applies after a successful parent HDF5
-<code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.read()</span></code> call when an explicit read window is mathematically
-completely disjoint from a returned series and GWpy selected only samples
-outside the requested sample-selection domain. GWexpy returns a zero-length
-entry for that disjoint key. It does not reinterpret parent errors, modify a
-partial overlap, override <code class="docutils literal notranslate"><span class="pre">pad=</span></code>, remove collection keys, or change any other
-result.</p>
+<p>Two exceptions are approved.</p>
+<p>The first is <code class="docutils literal notranslate"><span class="pre">non_intersecting_window_safety</span></code>. It applies after a successful
+parent HDF5 <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.read()</span></code> call when an explicit read window is
+mathematically completely disjoint from a returned series and GWpy selected only
+samples outside the requested sample-selection domain. GWexpy returns a
+zero-length entry for that disjoint key. It does not reinterpret parent errors,
+modify a partial overlap, override <code class="docutils literal notranslate"><span class="pre">pad=</span></code>, remove collection keys, or change any
+other result.</p>
+<p>The second is <code class="docutils literal notranslate"><span class="pre">gwf_framel_array_layout_safety</span></code>. It applies when a GWexpy
+<code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> or <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict</span></code> is written to GWF with the FrameL backend.
+python-framel copies the memory of an array as it is, so for a strided,
+reversed, or non-native-endian array GWpy stores other values without an error,
+or raises for strided complex data. GWexpy passes the backend a contiguous,
+native-endian copy of such an array. For a dtype that FrameL cannot store, where
+GWpy raises or aborts the process, GWexpy raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> before the file is
+opened. It also raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> in the rare case where such a channel follows
+one whose kind FrameL does not store, with no stored channel in between, and
+GWpy, without an error, writes the values of the earlier channel under the name
+of the later one. It does not
+change the data written for a contiguous native-endian array, the caller’s
+series, other backends or formats, <code class="docutils literal notranslate"><span class="pre">StateVector</span></code> writes, or calls on GWpy
+objects.</p>
 <p>An unexplained divergence, an unmarked divergence, or a proposed extension of
-this exception beyond that subcase remains a release blocker.</p>
+either exception beyond its subcase remains a release blocker.</p>
 </section>
 <section id="where-extension-is-allowed">
 <h2>Where extension is allowed<a class="headerlink" href="#where-extension-is-allowed" title="Link to this heading">#</a></h2>

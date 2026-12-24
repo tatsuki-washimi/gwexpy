@@ -454,7 +454,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/32017bdc71f364181f93c0aadc8f2a75791c1f35">32017bdc</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/889c28c9c3946533942e8c56256b30d04c716eb5">889c28c9</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -513,8 +513,10 @@
 <li><p>変更前後の挙動を特定するrelease-note disclosure。</p></li>
 <li><p>public API 全体より狭いscopeであり、親のerrorとその他すべての結果を維持すること。</p></li>
 </ol>
-<p>承認済みの例外は <code class="docutils literal notranslate"><span class="pre">non_intersecting_window_safety</span></code> だけです。これは、親の HDF5 <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.read()</span></code> が成功した後、明示的なread windowと返却seriesが数学的に完全非交差であり、GWpy が要求されたsample-selection domainの外側にあるsampleだけを選択した場合に適用します。GWexpy はその非交差keyにzero-length entryを返します。親のerrorを再解釈せず、部分交差を変更せず、<code class="docutils literal notranslate"><span class="pre">pad=</span></code>を上書きせず、collection keyを削除せず、その他の結果も変更しません。</p>
-<p>説明のない差異、markerのない差異、またはこの例外を当該subcaseより広げる提案は、引き続きrelease blockerです。</p>
+<p>承認済みの例外は 2 件です。</p>
+<p>1 件目は <code class="docutils literal notranslate"><span class="pre">non_intersecting_window_safety</span></code> です。これは、親の HDF5 <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.read()</span></code> が成功した後、明示的なread windowと返却seriesが数学的に完全非交差であり、GWpy が要求されたsample-selection domainの外側にあるsampleだけを選択した場合に適用します。GWexpy はその非交差keyにzero-length entryを返します。親のerrorを再解釈せず、部分交差を変更せず、<code class="docutils literal notranslate"><span class="pre">pad=</span></code>を上書きせず、collection keyを削除せず、その他の結果も変更しません。</p>
+<p>2 件目は <code class="docutils literal notranslate"><span class="pre">gwf_framel_array_layout_safety</span></code> です。これは、GWexpy の <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> または <code class="docutils literal notranslate"><span class="pre">TimeSeriesDict</span></code> を FrameL バックエンドで GWF に書く場合に適用します。python-framel は配列のメモリをそのまま複製するため、飛び飛び・逆順・非 native バイト順の配列では、GWpy は例外なしに違う値を保存するか、飛び飛びの複素数データでは例外を送出します。GWexpy はそのような配列について、連続で native バイト順のコピーをバックエンドに渡します。FrameL が保存できない dtype（GWpy では例外になるかプロセスが異常終了する型）では、GWexpy はファイルを開く前に <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> を送出します。まれに、FrameL が保存しない種類のチャンネルの後に、保存されるチャンネルを間に挟まずにそのようなチャンネルが続くと、GWpy は例外なしに、前のチャンネルの値を後のチャンネルの名前で書きます。この場合も GWexpy は <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> を送出します。連続で native バイト順の配列に対して書かれるデータ、呼び出し側の系列、ほかのバックエンドや形式、<code class="docutils literal notranslate"><span class="pre">StateVector</span></code> の書き込み、GWpy のオブジェクトに対する呼び出しは変更しません。</p>
+<p>説明のない差異、markerのない差異、またはいずれかの例外を当該subcaseより広げる提案は、引き続きrelease blockerです。</p>
 </section>
 <section id="where-extension-is-allowed">
 <h2>拡張が許される範囲<a class="headerlink" href="#where-extension-is-allowed" title="Link to this heading">#</a></h2>
