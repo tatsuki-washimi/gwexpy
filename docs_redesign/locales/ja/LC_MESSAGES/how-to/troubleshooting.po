@@ -75,6 +75,14 @@ msgid ""
 "Plots with a GPS time axis are very slow in Jupyter or IPython: check issue 6 below."
 msgstr "Jupyter や IPython で GPS 時刻軸の図が非常に遅い場合: 下の項目 6 を確認してください。"
 
+#: ../../how-to/troubleshooting.md:13
+msgid "Reading a GWF file with `start` / `end` raises \"does not cover requested interval\" although the data is there: check issue 7 below."
+msgstr "GWF ファイルを `start` / `end` 指定で読むと、データがあるのに \"does not cover requested interval\" になる: 下の項目 7 を確認する"
+
+#: ../../how-to/troubleshooting.md:14
+msgid "`TimeSeriesMatrix.read` with `start` / `end` returns the whole HDF5 file: check issue 8 below."
+msgstr "`start` / `end` を指定した `TimeSeriesMatrix.read` が HDF5 ファイル全体を返す: 下の項目 8 を確認する"
+
 #: ../gwexpy-pr487-docs-update/docs_redesign/how-to/troubleshooting.md:13
 #: f1317452335440d98564406cbdca5d99
 msgid "Installation Issues"
@@ -224,6 +232,62 @@ msgid ""
 "With redirection off, the place where LAL error messages appear may change (Python "
 "exceptions are unaffected)."
 msgstr "無効にすると、LAL のエラーメッセージの表示先が変わることがあります（Python の例外には影響しません）。"
+
+#: ../../how-to/troubleshooting.md:88
+msgid "Data Reading Issues"
+msgstr "データ読み込み関連"
+
+#: ../../how-to/troubleshooting.md:90
+msgid "7. Reading a GWF interval raises \"does not cover requested interval\""
+msgstr "7. GWF を区間指定で読むと \"does not cover requested interval\" になる"
+
+#: ../../how-to/troubleshooting.md:91
+msgid "`TimeSeries.read(..., start=..., end=...)` can raise this error for a GWF file even though the file holds the data:"
+msgstr "ファイルにデータがあっても、GWF ファイルの `TimeSeries.read(..., start=..., end=...)` がこの例外になることがあります。"
+
+#: ../../how-to/troubleshooting.md:100
+msgid "GWexpy raises it when the samples read fall short of the requested interval, even by a fraction of a sample. This happens when `end` is not on a sample time (for example, an event time ± 1 s), and can also happen for ends on a sample time because of rounding in GPS times."
+msgstr "GWexpy は、読み出した標本が要求した区間にわずかでも（1 標本未満でも）足りないと、この例外を出します。`end` が標本点に乗らないとき（例: イベント時刻 ±1 秒）に起きます。端が標本点に乗っていても、GPS 時刻の丸めの差で起きることがあります。"
+
+#: ../../how-to/troubleshooting.md:102
+msgid "**Solution:** Read a wider interval that starts and ends on integer GPS seconds, then cut it. The file must start on an integer GPS second, and the widened interval must lie inside the file. Do not use `gap=\"ignore\"` to silence the error, because it also hides data that is really missing."
+msgstr "**解決策:** 整数の GPS 秒で始まり、整数の GPS 秒で終わる広めの区間を読んでから、切り出してください。ファイルが整数の GPS 秒から始まり、広げた区間がファイル内に収まることが前提です。例外を消すために `gap=\"ignore\"` を使わないでください。本当にデータが欠けている場合も分からなくなります。"
+
+#: ../../how-to/troubleshooting.md:105
+msgid "To cut around a time:"
+msgstr "ある時刻の前後を切り出す場合:"
+
+#: ../../how-to/troubleshooting.md:117
+msgid "The ends follow `crop`, so both can be one sample early: the first sample can be just before `t - 1`, and the last sample before `t + 1` can be left out."
+msgstr "両端は `crop` の結果に従うため、どちらも 1 標本早くなることがあります。先頭の標本が `t - 1` の少し前になり、`t + 1` の直前の標本が含まれないことがあります。"
+
+#: ../../how-to/troubleshooting.md:119
+msgid "To take samples by their number, read the whole file and slice it if it fits in memory:"
+msgstr "標本を番号で取り出す場合、ファイルがメモリに載るなら、全体を読んで添字で切ります。"
+
+#: ../../how-to/troubleshooting.md:128
+msgid "For a large file, read whole seconds and then slice:"
+msgstr "大きいファイルでは、整数秒で読んでから添字で切ります。"
+
+#: ../../how-to/troubleshooting.md:148
+msgid "With HDF5 files, the same error can appear at sample rates such as 100 or 1000 Hz. The code above also works for them; change the file name."
+msgstr "HDF5 ファイルでも、100 Hz や 1000 Hz などのサンプルレートでは同じ例外が出ることがあります。上のコードはファイル名を変えれば HDF5 にも使えます。"
+
+#: ../../how-to/troubleshooting.md:150
+msgid "8. `TimeSeriesMatrix.read` ignores `start` / `end` for HDF5 files"
+msgstr "8. `TimeSeriesMatrix.read` が HDF5 ファイルの `start` / `end` を無視する"
+
+#: ../../how-to/troubleshooting.md:151
+msgid "For an HDF5 file written by `TimeSeriesMatrix.write`, `TimeSeriesMatrix.read(..., start=..., end=...)` returns the whole matrix without an error or a warning, because the HDF5 matrix reader does not use these arguments."
+msgstr "`TimeSeriesMatrix.write` で書き出した HDF5 ファイルでは、`TimeSeriesMatrix.read(..., start=..., end=...)` は例外も警告も出さずに行列全体を返します。HDF5 の行列読み込みは、これらの引数を使わないためです。"
+
+#: ../../how-to/troubleshooting.md:153
+msgid "**Solution:** Read the whole matrix and take the values by sample index:"
+msgstr "**解決策:** 行列全体を読んでから、値を添字で取り出してください。"
+
+#: ../../how-to/troubleshooting.md:178
+msgid "`i0` and `i1` are the samples nearest to `start` and `end`, and sample `i1` is not included. Give `rate` yourself: at GPS times, `full.sample_rate` and the time axis of a matrix slice can be inexact at rates such as 1000 Hz."
+msgstr "`i0` と `i1` は `start` と `end` に最も近い標本の番号です。`i1` 番目の標本は含まれません。`rate` は自分で指定してください。GPS 時刻では、1000 Hz などのサンプルレートで、`full.sample_rate` や行列を切り出した結果の時間軸が正確でないことがあります。"
 
 #: ../gwexpy-pr487-docs-update/docs_redesign/how-to/troubleshooting.md:74
 #: f915c6036cb444b98af58b366e5db023

@@ -5,7 +5,7 @@ This module provides tools for generating and modeling noise spectra.
 Submodules
 ----------
 asd : Functions that return FrequencySeries (ASD)
-wave : Functions that return time-series waveforms (ndarray)
+wave : Functions that return time-series waveforms (TimeSeries)
 
 Examples
 --------
