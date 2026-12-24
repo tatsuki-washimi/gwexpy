@@ -14,6 +14,7 @@ with ``asfreq``. :func:`count_doubtful` then counts the rows to warn about.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from fractions import Fraction
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
@@ -26,6 +27,9 @@ if TYPE_CHECKING:
     from .timeseries import TimeSeries
 
 _METHODS = (None, "pad", "ffill", "bfill", "backfill", "nearest")
+# Rounding noise a part inherits from a longer series can exceed the float
+# resolution of its own times. Used to count doubtful rows only, never to place.
+_WARNING_RESOLUTION = 1e-10  # [s]
 
 
 class Axis(NamedTuple):
@@ -48,7 +52,7 @@ class Placement(NamedTuple):
 
 def time_resolution(*times: float) -> float:
     """Separation [s] below which instants near ``times`` are one instant."""
-    return max(1e-9, 2 * float(np.spacing(max(abs(t) for t in times))))
+    return 2 * float(np.spacing(max(abs(t) for t in times)))
 
 
 def regular_axis(ts: Any, start: float) -> Axis | None:
@@ -84,23 +88,36 @@ def _follows_axis(ts: TimeSeries, axis: Axis, resolution: float) -> bool:
     )
 
 
-def _starts_on_drifted_stamp(
-    ts: TimeSeries, axis: Axis, other: TimeSeries, other_axis: Axis, resolution: float
+def _a_start_is_a_drifted_stamp(
+    series_list: Sequence[TimeSeries], axes: Sequence[Axis], resolution: float
 ) -> bool:
-    """Whether the start of ``ts`` can be read as two different samples.
+    """Whether the start of some series can be read as two different samples.
 
-    True if it equals a ``.times`` value of ``other`` whose time by ``t0`` and
-    ``dt`` is something else, as for a slice of ``other`` taken after ``.times``
-    was read.
+    True if it equals a ``.times`` value of a series whose time by ``t0`` and
+    ``dt`` is something else, as for a slice of that series taken after
+    ``.times`` was read.
     """
-    if ts.times.unit != other.times.unit:
-        return False
-    stamps = other.times.value
-    first = ts.times.value[0]
-    j = int(np.searchsorted(stamps, first))
-    if j >= len(stamps) or stamps[j] != first:
-        return False
-    return abs(axis.start - (other_axis.start + j * other_axis.dt)) > resolution
+    starts: dict[Any, list[tuple[float, float]]] = {}
+    for ts, axis in zip(series_list, axes):
+        starts.setdefault(ts.times.unit, []).append((ts.times.value[0], axis.start))
+    firsts = {unit: np.array(pairs).T for unit, pairs in starts.items()}
+
+    seen = set()
+    for ts, axis in zip(series_list, axes):
+        stamps = ts.times.value
+        key = (ts.times.unit, axis, stamps.tobytes())
+        if key in seen:  # equal axes and stamps give the same answer
+            continue
+        seen.add(key)
+        first, start = firsts[ts.times.unit]
+        number = np.searchsorted(stamps, first)
+        hit = number < len(stamps)
+        hit[hit] = stamps[number[hit]] == first[hit]
+        if np.any(
+            np.abs(start[hit] - (axis.start + number[hit] * axis.dt)) > resolution
+        ):
+            return True
+    return False
 
 
 def _rows(
@@ -171,10 +188,6 @@ def plan_placements(
             or row % step
             or abs(axis.start - grid_t0 - start * tick) > resolution
             or not _follows_axis(ts, axis, resolution)
-            or any(
-                _starts_on_drifted_stamp(ts, axis, other, other_axis, resolution)
-                for other, other_axis in zip(series_list, regular)
-            )
         ):
             return None
         chooses = method == "nearest" or (method is None and tolerance is not None)
@@ -197,6 +210,8 @@ def plan_placements(
                 return None
             place = place._replace(limit=seconds / tick)
         placements.append(place)
+    if _a_start_is_a_drifted_stamp(series_list, regular, resolution):
+        return None
     return placements
 
 
@@ -223,25 +238,70 @@ def _same(a: npt.NDArray[Any], b: Any) -> npt.NDArray[np.bool_]:
     return (a == b) | (np.isnan(a) & np.isnan(b))
 
 
+def _dt_read_from_stamps(axis: Axis) -> bool:
+    """Whether ``dt`` looks like a difference of two rounded ``.times`` values.
+
+    Such a ``dt`` is a whole number of float steps at the start of the series,
+    and no longer one sample of a whole number of Hz. It is what a part taken
+    after ``.times`` was read, or a series made from ``times=``, carries.
+    """
+    step = np.spacing(abs(axis.start) or abs(axis.size * axis.dt))
+    rate = 1 / axis.dt
+    return bool(
+        step > np.spacing(axis.dt)
+        and float(axis.dt / step).is_integer()
+        and abs(rate - round(rate)) > 1e-9 * rate
+    )
+
+
 def count_doubtful(
+    values: npt.NDArray[Any],
+    series_list: Sequence[TimeSeries],
+    axes: Sequence[Axis | None],
+    grid_t0: float,
+    grid_dt: float,
+    fill_value: Any,
+) -> dict[str, int]:
+    """Estimate, for each regular series, the values it is missing.
+
+    Judged by the ``t0`` and ``dt`` each series stores. Returns ``{name: count}``
+    for the series with a count above zero.
+    """
+    stamped = any(axis is not None and _dt_read_from_stamps(axis) for axis in axes)
+    counts = {}
+    for i, (ts, axis) in enumerate(zip(series_list, axes)):
+        if axis is None:
+            continue
+        count = _count_column(
+            values[:, i], ts, axis, grid_t0, grid_dt, fill_value, stamped
+        )
+        if count:
+            counts[str(ts.name) if ts.name is not None else f"#{i}"] = count
+    return counts
+
+
+def _count_column(
     column: npt.NDArray[Any],
     ts: TimeSeries,
     axis: Axis,
     grid_t0: float,
     grid_dt: float,
     fill_value: Any,
+    stamped: bool,
 ) -> int:
     """Count the rows of ``column`` that miss a sample or hold another one.
 
-    Judged by ``t0`` and ``dt`` of ``ts``. A row at the time of a sample must
-    hold that sample. If the output ``dt`` is a multiple of ``dt``, no row
-    between the first and last sample may be empty either (the series is offset
-    from the rows), unless a neighbouring sample is empty itself. Rows empty
-    only because of a rate ratio are not counted.
+    A row at the time of a sample must hold that sample. If the output ``dt`` is
+    a multiple of ``dt``, no row between the first and last sample may be empty
+    either (the series is offset from the rows). Otherwise rows between samples
+    are empty anyway; only if some series has a ``dt`` read from time stamps,
+    so that rows can pass just beside the samples, a series filling less than
+    half the rows its rate ratio gives is counted. A row is not counted as
+    empty if a neighbouring sample is empty itself.
     """
     since_start = grid_t0 - axis.start + np.arange(len(column)) * grid_dt
     end = axis.start + axis.size * axis.dt
-    resolution = time_resolution(grid_t0, axis.start, end)
+    resolution = max(_WARNING_RESOLUTION, time_resolution(grid_t0, axis.start, end))
     nearest = np.clip(np.rint(since_start / axis.dt), 0, axis.size - 1).astype(int)
     at_sample = np.abs(since_start - nearest * axis.dt) <= resolution
     last = (axis.size - 1) * axis.dt
@@ -251,7 +311,7 @@ def count_doubtful(
     # the epoch and off by up to one step per sample; others are compared as is.
     ratio = grid_dt / axis.dt
     mismatch = abs(ratio - round(ratio)) * axis.dt
-    float_step = np.spacing(abs(end))
+    float_step = np.spacing(max(abs(axis.start), abs(end)))
     read_back = any(float(dt / float_step).is_integer() for dt in (grid_dt, axis.dt))
     exact = mismatch <= 4 * np.spacing(grid_dt)
     divides = exact or (read_back and mismatch <= round(ratio) * float_step)
@@ -265,7 +325,13 @@ def count_doubtful(
     )
     lost = _same(column, fill) & ~_same(before, fill) & ~_same(after, fill)
     doubtful = lost & (inside if divides else at_sample)
-    # With drifted rows, a value matched by time stamp is left alone.
-    if exact or not divides:
-        doubtful |= at_sample & ~_same(column, data[nearest])
-    return int(np.count_nonzero(doubtful))
+    doubtful |= at_sample & ~_same(column, data[nearest])
+    count = int(np.count_nonzero(doubtful))
+
+    if stamped and not divides:
+        rows = int(np.count_nonzero(inside))
+        expected = rows // Fraction(ratio).limit_denominator(1000).denominator
+        filled = rows - int(np.count_nonzero(lost & inside))
+        if expected >= 2 and filled < expected / 2:
+            count = max(count, expected - filled)
+    return count

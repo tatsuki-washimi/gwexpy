@@ -513,6 +513,174 @@ def test_limit_is_not_an_argument():
         align_timeseries_collection([_series(0.0, 3, 10)], limit=1)
 
 
+def _read_slice(t0, n, fs, *, pre, **kwargs):
+    """Slice ``pre:pre + n`` of a longer series whose ``.times`` were read."""
+    data = np.concatenate([np.zeros(pre), np.arange(1.0, n + 1), np.zeros(3)])
+    parent = TimeSeries(data, t0=t0, sample_rate=fs, **kwargs)
+    parent.times
+    return parent[pre : pre + n]
+
+
+def test_unaligned_series_that_loses_almost_every_sample_warns():
+    """500 Hz series against rows of a 200 Hz slice with a ``dt`` read from stamps."""
+    t0 = 1187008882.0
+    a = _series(t0, 1000, 500)
+    b = _read_slice(t0 - 100 / 200, 400, 200, pre=100)
+
+    values, messages = _assert_by_stamps([a, b])
+
+    assert np.isnan(values[:, 0]).sum() >= 199
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_empty_rows_explained_by_nan_samples_do_not_warn():
+    t0 = 1187008882.0
+    a = TimeSeries(np.full(1000, np.nan), t0=t0, sample_rate=500)
+    b = _read_slice(t0 - 100 / 200, 400, 200, pre=100)
+
+    _, messages = _assert_by_stamps([a, b])
+
+    assert messages == []
+
+
+def test_bfill_neighbours_of_times_arrays_warn():
+    """``times=`` series: rows at sample times take the next sample."""
+    epoch = 123456789 / 1000
+
+    def from_times(offset, n, dt):
+        t0 = epoch + offset
+        return TimeSeries(np.arange(float(n)), times=t0 + np.arange(n) * dt)
+
+    a = from_times(-0.99, 220, 0.01)
+    b = from_times(-0.14, 14, 0.1)
+    c = _series(epoch + 0.2, 260, 100)
+
+    values, messages = _assert_by_stamps([a, b, c], method="bfill")
+
+    assert (values.real[1:, 2] != np.arange(10, 10 * len(values), 10)).any()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_ffill_neighbours_of_a_read_back_dt_warn_at_small_times():
+    """``dt`` off by one float step at ``t0`` near 1 s: ``ffill`` lags a sample."""
+    a = _read_slice(1 + 1 / 100 - 158 / 1000, 32, 1000, pre=158)
+    pre = np.zeros(367)
+    b = TimeSeries(
+        np.concatenate([pre, np.arange(1.0, 10), np.zeros(3)]),
+        t0=1 + 3 / 1000 - 367 * 3 / 1000,
+        sample_rate=1000 / 3,
+    )[367:376]
+
+    values, messages = _assert_by_stamps([a, b], how="union", method="ffill")
+
+    assert not np.isnan(values[3:7, 0]).any()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+@pytest.mark.parametrize("delta", [5e-10, 9e-10])
+@pytest.mark.parametrize("method", ["pad", "bfill", "nearest"])
+@pytest.mark.parametrize("t0", [0.0, 1.0, 1000.0])
+def test_offset_above_float_resolution_is_not_taken_as_one_instant(t0, method, delta):
+    """Offsets under 1 ns are real at small times: the previous values are kept."""
+    a = _series(t0, 40, 1000)
+    b = _series(t0 + delta, 40, 1000)
+
+    values, messages = _assert_by_stamps([a, b], how="union", method=method)
+
+    # ``bfill`` takes neighbours in ``a`` at t0 = 1 and 1000: warned only then.
+    wrong = not np.array_equal(values[:40, 0].real, np.arange(40))
+    assert bool(messages) == wrong
+
+
+def test_rounding_noise_of_a_longer_parent_still_warns():
+    """A slice keeps the rounding of its parent's ``t0``, far above 2 ULP here.
+
+    ``bfill`` then takes the next sample, so the warning must not be lost.
+    """
+    pre = 100_000
+    a = TimeSeries(
+        np.r_[np.zeros(pre), np.arange(4.0), 0.0],
+        t0=12 - pre / 300,
+        sample_rate=300,
+    )[pre : pre + 4]
+    assert a.t0.value != 12
+    b = _series(12.0, 4, 300)
+
+    values, messages = _assert_by_stamps([a, b], method="bfill")
+
+    assert not np.array_equal(values[:, 0], values[:, 1])
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+@pytest.mark.parametrize("fs", [1000, 1024])
+def test_series_ending_at_zero_raises_no_runtime_warning(fs):
+    a = _series(-1.0, fs, fs)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        values, _, _ = align_timeseries_collection([a, a.copy()])
+
+    np.testing.assert_array_equal(values[:, 0], np.arange(fs))
+
+
+@pytest.mark.parametrize("rates", [(1000, 400, 100), (1000, 500, 1000 / 3)])
+@pytest.mark.parametrize("t0", [0.0, GPS])
+def test_rates_that_are_not_integer_multiples_keep_time_stamp_matching(t0, rates):
+    """1000 is not a multiple of 400 Hz; 500 is not one of 1000/3 Hz."""
+    series = [_series(t0, int(2 * fs), fs) for fs in rates]
+
+    _assert_by_stamps(series)
+    _assert_by_stamps(series, how="union", method="pad")
+
+
+@pytest.mark.parametrize("accept", [{"method": "nearest"}, {"tolerance": 5e-4}])
+def test_advice_in_the_warning_removes_it(accept):
+    """Offset by 0.3 samples: resampling would not help, these options do."""
+    a = _series(GPS, 4000, 1000)
+    b = _series(GPS + 0.3e-3, 4000, 1000)
+
+    _, _, messages = _align([a, b])
+    values, _, accepted = _align([a, b], **accept)
+
+    assert len(messages) == 1
+    assert "method='nearest'" in messages[0] and "tolerance=" in messages[0]
+    assert "resample" not in messages[0]
+    # The last row can lie past the last sample of ``a``.
+    assert not np.isnan(values[:-1]).any() and accepted == []
+
+
+@pytest.mark.parametrize(
+    "rebuild",
+    [
+        lambda x: x[13795:].copy(),
+        lambda x: x[13795:][0:],
+        lambda x: x[13795:].impute(),
+        lambda x: x[13795:].standardize(),
+    ],
+    ids=["copy", "slice_all", "impute", "standardize"],
+)
+def test_series_rebuilt_after_times_is_not_repaired_but_warns(rebuild):
+    """Known limitation: the drifted t0/dt is inherited."""
+    a = _series(GPS, 20000, 1000)
+    a.times
+
+    values, messages = _assert_by_stamps([_series(GPS, 20000, 1000), rebuild(a)])
+
+    assert np.isnan(values).any()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_drifted_start_is_found_among_many_series():
+    """The check for drifted starts looks at each distinct time axis once."""
+    a = _series(GPS, 20000, 1000)
+    b = TimeSeries([0.0], t0=GPS + 13795 / 1000, sample_rate=1000)
+
+    values, messages = _assert_by_stamps([a, a.copy(), b, b.copy(), a.copy()])
+
+    np.testing.assert_array_equal(values.real, [[13796.0, 13796.0, 0.0, 0.0, 13796.0]])
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
 def test_to_matrix_result_keeps_times_and_names():
     a = _series(GPS, 100, 100, name="a")
     b = _series(GPS, 100, 100, name="b")

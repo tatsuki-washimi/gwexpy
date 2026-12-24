@@ -616,16 +616,9 @@ def _align_series_to_grid(
 
     # An array-valued ``fill_value`` is left to ``asfreq`` unchecked.
     if np.ndim(fill_value) == 0:
-        doubtful = {
-            str(ts.name) if ts.name is not None else f"#{i}": count
-            for i, (ts, axis) in enumerate(zip(series_list, axes))
-            if axis is not None
-            and (
-                count := count_doubtful(
-                    values[:, i], ts, axis, common_t0, target_dt_s, fill_value
-                )
-            )
-        }
+        doubtful = count_doubtful(
+            values, series_list, axes, common_t0, target_dt_s, fill_value
+        )
         if doubtful:
             _warn_doubtful_values(doubtful)
 
@@ -639,11 +632,10 @@ def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
         f"{len(doubtful)} series ({names}) may be missing or taken from another "
         "sample. Samples are placed by number only if t0 and dt put every series "
         "on one sample grid; otherwise time stamps are compared. If a series was "
-        "cropped or sliced after its .times had been read, cut it from the "
-        "original by sample number instead: TimeSeries(x.value[i:i+n], "
-        "t0=x.t0.value + i / rate, sample_rate=rate). Otherwise resample the "
-        "series to one grid, or pass method='nearest' or tolerance= to accept "
-        "offsets.",
+        "sliced, cropped or copied after its .times had been read, cut it from "
+        "the original by sample number instead: TimeSeries(x.value[i:i+n], "
+        "t0=x.t0.value + i / rate, sample_rate=rate). If the series are offset "
+        "from each other, method='nearest' or tolerance= accepts the offset.",
         UserWarning,
         stacklevel=4,
     )
