@@ -1,0 +1,551 @@
+"""Alignment of regularly sampled series in ``to_matrix()``.
+
+Series whose ``t0`` and ``dt`` put every sample on one grid are placed by sample
+number. Any other call matches time stamps with ``asfreq`` as before, and warns
+when values may be missing or come from another sample.
+"""
+
+from __future__ import annotations
+
+import warnings
+
+import numpy as np
+import pytest
+
+from gwexpy.timeseries import (
+    TimeSeries,
+    TimeSeriesDict,
+    TimeSeriesList,
+    TimeSeriesMatrix,
+)
+from gwexpy.timeseries.preprocess import align_timeseries_collection
+
+GPS = 1126259446.0
+WARNING = "may be missing or taken from another sample"
+
+
+def _series(t0, n, fs, *, start=0, **kwargs):
+    """Series whose values are sample numbers ``start .. start + n - 1``."""
+    return TimeSeries(
+        np.arange(start, start + n, dtype=float), t0=t0, sample_rate=fs, **kwargs
+    )
+
+
+def _align(series, **kwargs):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        values, times, _ = align_timeseries_collection(series, **kwargs)
+    messages = [str(w.message) for w in caught if "align_timeseries" in str(w.message)]
+    return values, times, messages
+
+
+def _by_stamps(series, times, *, method=None, tolerance=None, fill_value=np.nan):
+    """Time-stamp matching of every series with ``asfreq`` (the unchanged path)."""
+    t0 = times[0]
+    dt = max(
+        s.dt if s.is_regular else (s.times[-1] - s.times[0]) / (len(s) - 1)
+        for s in series
+    )
+    out = np.full((len(times), len(series)), fill_value, dtype=complex)
+    for i, s in enumerate(series):
+        got = s.asfreq(
+            dt,
+            method=method,
+            fill_value=fill_value,
+            origin=t0,
+            tolerance=tolerance,
+            align="floor",
+        )
+        offset = int(np.floor((got.t0.value - t0.value) / dt.value + 0.5))
+        lo, hi = max(0, offset), min(len(times), offset + len(got))
+        if hi > lo:
+            out[lo:hi, i] = got.value[lo - offset : hi - offset]
+    return out
+
+
+def _assert_by_stamps(series, **kwargs):
+    values, times, messages = _align(series, **kwargs)
+    kwargs.pop("how", None)
+    np.testing.assert_array_equal(values, _by_stamps(series, times, **kwargs))
+    return values, messages
+
+
+@pytest.mark.parametrize("t0", [0.0, 100.0, 1e9, GPS, 1400000000.1])
+@pytest.mark.parametrize("fs", [10, 100, 200, 1000, 10000, 1024])
+def test_identical_grids_give_every_sample_once(t0, fs):
+    n = 1203
+    values, times, messages = _align([_series(t0, n, fs), _series(t0, n, fs)])
+
+    assert len(times) == n
+    np.testing.assert_array_equal(values, np.c_[np.arange(n), np.arange(n)])
+    assert messages == []
+
+
+@pytest.mark.parametrize("t0", [0.0, GPS])
+@pytest.mark.parametrize("fs", [200, 1000])
+def test_integer_sample_offset(t0, fs):
+    a = _series(t0, 4000, fs)
+    b = _series(t0 + 5 / fs, 4000, fs)
+
+    values, _, messages = _align([a, b])
+    np.testing.assert_array_equal(values[:, 0], np.arange(5, 4000))
+    np.testing.assert_array_equal(values[:, 1], np.arange(3995))
+    assert messages == []
+
+    values, _, messages = _align([a, b], how="union")
+    np.testing.assert_array_equal(values[:, 0], np.r_[np.arange(4000), [np.nan] * 5])
+    np.testing.assert_array_equal(values[:, 1], np.r_[[np.nan] * 5, np.arange(4000)])
+    assert messages == []
+
+
+@pytest.mark.parametrize("t0", [0.0, GPS])
+def test_integer_rate_ratio(t0):
+    a = _series(t0, 4000, 1000)
+    b = _series(t0, 400, 100)
+
+    values, _, messages = _align([a, b])
+
+    np.testing.assert_array_equal(values[:, 0], np.arange(0, 4000, 10))
+    np.testing.assert_array_equal(values[:, 1], np.arange(400))
+    assert messages == []
+
+
+def test_rates_that_all_divide_the_coarsest():
+    """1000, 500 and 100 Hz; series starting at different samples."""
+    a = _series(GPS, 4000, 1000)
+    b = _series(GPS + 0.01, 2000, 500)
+    c = _series(GPS + 0.02, 400, 100)
+
+    values, _, messages = _align([a, b, c])
+
+    rows = np.arange(len(values))
+    np.testing.assert_array_equal(values[:, 0], 20 + 10 * rows)
+    np.testing.assert_array_equal(values[:, 1], 5 + 5 * rows)
+    np.testing.assert_array_equal(values[:, 2], rows)
+    assert messages == []
+
+
+@pytest.mark.parametrize("t0", [0.0, GPS])
+@pytest.mark.parametrize("offset", [0.5e-3, 2e-6])
+def test_offset_off_the_grid_keeps_time_stamp_matching_and_warns(t0, offset):
+    a = _series(t0, 2000, 1000)
+    b = _series(t0 + offset, 2000, 1000)
+
+    values, messages = _assert_by_stamps([a, b], how="union")
+
+    if t0 == 0.0:
+        assert np.isnan(values[:, 1]).all()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+@pytest.mark.parametrize("t0", [0.0, GPS])
+@pytest.mark.parametrize("method", [None, "pad", "nearest"])
+def test_offset_beyond_tolerance_leaves_rows_empty_and_warns(t0, method):
+    a = _series(t0, 2000, 1000)
+    b = _series(t0 + 0.4e-3, 2000, 1000)
+
+    values, messages = _assert_by_stamps(
+        [a, b], how="union", method=method, tolerance=1e-4
+    )
+
+    assert np.isnan(values[5:-5, 1]).all()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_distance_just_beyond_tolerance_is_not_counted_as_missing():
+    """Row 10 is 1.00001e-7 s from its sample: ``asfreq`` rightly leaves it empty."""
+    a = _series(0.0, 400, 999.99)
+    b = _series(0.0, 227, 1000)
+
+    values, messages = _assert_by_stamps([a, b], tolerance=1e-7)
+
+    assert np.isnan(values[10:, 1]).all() and not np.isnan(values[:10, 1]).any()
+    assert messages == []
+
+
+@pytest.mark.parametrize("kwargs", [{}, {"tolerance": 1e-7}])
+@pytest.mark.parametrize("t0", [5e8, 2e9])
+def test_close_but_different_rates_do_not_warn_at_late_epochs(t0, kwargs):
+    """999.99 Hz is not 1000 Hz, though the ``dt`` differ by under one float step.
+
+    ``b`` starts late enough that no row is within the time resolution of it.
+    """
+    a = _series(t0, 1, 999.99)
+    b = _series(t0 + 0.129, 173, 1000)
+
+    _, messages = _assert_by_stamps([a, b], how="union", **kwargs)
+
+    assert messages == []
+
+
+def test_drifted_fine_series_that_loses_every_row_warns():
+    """The slice keeps a ``dt`` read from stamps, so no row meets its samples."""
+    parent = _series(5e8, 3000, 10)
+    parent.times
+    cropped = parent[1712:2228]
+    one_hertz = _series(5e8 + 161.2, 62, 1)  # starts earlier: sets the rows
+
+    values, messages = _assert_by_stamps([one_hertz, cropped], how="union")
+
+    np.testing.assert_array_equal(values[:, 0], np.arange(62))
+    assert np.isnan(values[:, 1]).all()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_non_integer_rate_ratio_is_left_alone_without_warning():
+    a = _series(0.0, 3000, 1000)
+    b = _series(0.0, 900, 300)
+
+    values, messages = _assert_by_stamps([a, b])
+
+    np.testing.assert_array_equal(values[::3, 0].real, np.arange(0, 3000, 10))
+    assert np.isnan(values[1::3, 0]).all()
+    assert messages == []
+
+
+def test_non_integer_rate_ratio_at_gps_time_warns_about_drift():
+    a = _series(GPS, 30000, 1000)
+    b = _series(GPS, 9000, 300)
+
+    _, messages = _assert_by_stamps([a, b])
+
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+@pytest.mark.parametrize("fs, n", [(10, 3), (10, 6), (100, 7), (1000, 12)])
+def test_grid_has_no_extra_row(fs, n):
+    a = _series(0.0, n, fs)
+    longer = _series(0.0, n + 2, fs)
+
+    assert len(_align([a, a])[1]) == n
+    assert len(_align([a, a], how="union", method="pad")[1]) == n
+    values, times, messages = _align([a, longer])
+    assert len(times) == n and messages == []
+    np.testing.assert_array_equal(values[:, 1], np.arange(n))
+    assert len(_align([a, longer], how="union")[1]) == n + 2
+
+
+def test_grid_has_no_extra_row_across_a_power_of_two():
+    t0 = 2.0**30 - 0.3
+    a = _series(t0, 1024, 256)
+
+    values, times, _ = _align([a, a])
+
+    assert len(times) == 1024
+    np.testing.assert_array_equal(values[:, 0], np.arange(1024))
+
+
+@pytest.mark.parametrize("method", ["pad", "ffill", "bfill", "backfill", "nearest"])
+@pytest.mark.parametrize("fs", [200, 1000])
+def test_fill_methods_at_gps_time(method, fs):
+    a = _series(GPS, 4000, fs)
+    b = _series(GPS + 3 / fs, 4000, fs)
+
+    values, _, messages = _align([a, b], method=method)
+
+    np.testing.assert_array_equal(values[:, 0], np.arange(3, 4000))
+    np.testing.assert_array_equal(values[:, 1], np.arange(3997))
+    assert messages == []
+
+
+@pytest.mark.parametrize("t0", [0.0, GPS])
+@pytest.mark.parametrize("ignore_nan", [False, True])
+@pytest.mark.parametrize("statistic", ["mean", "std", "rms", "min", "max"])
+@pytest.mark.parametrize("container", [TimeSeriesDict, TimeSeriesList])
+def test_collection_statistics(t0, ignore_nan, statistic, container):
+    n = 4000
+    a = _series(t0, n, 1000, name="a")
+    b = _series(t0 + 5 / 1000, n, 1000, start=7, name="b")
+    data = (
+        container({"a": a, "b": b}) if container is TimeSeriesDict else container(a, b)
+    )
+    truth = np.stack([np.arange(5.0, n), np.arange(7.0, n + 2)])
+    expected = {
+        "mean": truth.mean(axis=1),
+        "std": truth.std(axis=1),
+        "rms": np.sqrt((truth**2).mean(axis=1)),
+        "min": truth.min(axis=1),
+        "max": truth.max(axis=1),
+    }[statistic]
+
+    result = getattr(data, statistic)(ignore_nan=ignore_nan)
+
+    np.testing.assert_allclose(np.ravel(result), expected, rtol=1e-12)
+
+
+def test_fill_value_does_not_replace_samples():
+    a = _series(GPS, 4000, 1000, name="a")
+
+    mean = TimeSeriesDict(a=a, b=a.copy()).to_matrix(fill_value=0).mean(ignore_nan=True)
+
+    np.testing.assert_allclose(np.ravel(mean), 1999.5)
+
+
+def test_long_series_never_take_another_sample():
+    n = 100_000
+    values, _, messages = _align([_series(GPS, n, 1000), _series(GPS, n, 1000)])
+
+    np.testing.assert_array_equal(values, np.c_[np.arange(n), np.arange(n)])
+    assert messages == []
+
+
+@pytest.mark.parametrize("dtype", [np.int32, np.float32, np.complex128, bool])
+def test_dtypes_units_and_nan_samples(dtype):
+    data = (np.arange(100) % 7).astype(dtype)
+    a = TimeSeries(data, t0=GPS, sample_rate=1000, unit="V", name="a")
+    b = TimeSeries(np.arange(100.0), t0=GPS, sample_rate=1000, unit="m", name="b")
+    b.value[10] = np.nan
+
+    values, _, messages = _align([a, b])
+
+    assert values.dtype == (np.complex128 if dtype is np.complex128 else np.float64)
+    np.testing.assert_array_equal(values[:, 0], data)
+    np.testing.assert_array_equal(values[:, 1].real, b.value)
+    assert messages == []
+
+
+def test_integer_fill_value_outside_a_series():
+    a = TimeSeries(np.arange(5, dtype=np.int16), t0=GPS, sample_rate=100)
+    b = TimeSeries(np.arange(8, dtype=np.int16), t0=GPS, sample_rate=100)
+
+    values, _, _ = _align([a, b], how="union", fill_value=-1)
+
+    np.testing.assert_array_equal(values[:, 0], [0, 1, 2, 3, 4, -1, -1, -1])
+    with pytest.raises(ValueError, match="cannot be represented"):
+        _align([a, b], how="union", fill_value=100000)
+
+
+@pytest.mark.parametrize("kwargs", [{}, {"method": "nearest"}, {"tolerance": 2e-9}])
+def test_irregular_series_keep_time_stamp_matching(kwargs):
+    times = np.array([0.0, 0.001, 0.0025, 0.003])
+    a = TimeSeries(np.arange(4.0), times=times)
+    b = _series(0.0, 4, 1000)
+
+    _assert_by_stamps([a, b], **kwargs)
+
+
+def test_jittered_times_array_is_not_taken_as_a_regular_grid():
+    """gwpy calls stamps with ns jitter regular; their values still decide."""
+    times = np.arange(100) / 1000
+    times[50] += 3e-9
+    a = TimeSeries(np.arange(100.0), times=times)
+    b = _series(0.0, 100, 1000)
+
+    values, _ = _assert_by_stamps([a, b])
+
+    assert np.isnan(values[50, 0])
+
+
+@pytest.mark.parametrize("tolerance", [0, 1e-12])
+def test_tolerance_below_the_time_resolution_is_left_to_asfreq(tolerance):
+    a = _series(GPS, 2000, 1000)
+
+    _assert_by_stamps([a, a.copy()], tolerance=tolerance)
+
+
+@pytest.mark.parametrize("kwargs", [{"method": "nearest"}, {"tolerance": 0.001}])
+def test_exact_ties_are_left_to_asfreq(kwargs):
+    """A coarse series half way between rows has two equally near samples."""
+    a = _series(GPS, 400, 1000)
+    b = _series(GPS + 0.001, 200, 500)
+
+    _assert_by_stamps([a, b], how="union", **kwargs)
+
+
+def test_series_cropped_after_times_is_not_repaired_but_warns():
+    """Known limitation: ``.times`` leaves a drifted t0/dt on the slice."""
+    a = _series(GPS, 20000, 1000)
+    a.times
+    cropped = a[13795:]
+    fresh = _series(GPS, 20000, 1000)
+
+    values, messages = _assert_by_stamps([fresh, cropped])
+
+    assert np.isnan(values).any()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_cropped_series_that_matches_stamp_for_stamp_does_not_warn():
+    """At 200 Hz the drifted slice sets the output ``dt``; every row agrees."""
+    a = _series(GPS, 20000, 200)
+    a.times
+    cropped = a[13795:]
+
+    values, messages = _assert_by_stamps([_series(GPS, 20000, 200), cropped])
+
+    np.testing.assert_array_equal(values.real[:, 0], np.arange(13795, 20000))
+    np.testing.assert_array_equal(values.real[:, 1], values.real[:, 0])
+    assert messages == []
+
+
+def test_start_that_is_also_a_drifted_stamp_of_another_series_warns():
+    """``GPS + 13795 / 1000`` equals ``a.times[13796]``, as after ``a[13796:13797]``.
+
+    The metadata cannot tell which was meant, so the previous result (13796,
+    not the 13795 of the nominal time) is kept, with a warning.
+    """
+    a = _series(GPS, 20000, 1000)
+    b = TimeSeries([0.0], t0=GPS + 13795 / 1000, sample_rate=1000)
+    assert b.t0.value == a.times.value[13796]
+
+    values, messages = _assert_by_stamps([a, b])
+
+    np.testing.assert_array_equal(values.real, [[13796.0, 0.0]])
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_single_sample_series_on_the_grid():
+    a = _series(GPS, 20000, 1000)
+    b = TimeSeries([0.0], t0=GPS + 5000 / 1000, sample_rate=1000)
+
+    values, _, messages = _align([a, b])
+
+    np.testing.assert_array_equal(values, [[5000.0, 0.0]])
+    assert messages == []
+
+
+def test_tolerance_equal_to_the_distance_keeps_the_row():
+    """Review counterexample 1: a row at exactly ``tolerance`` must not be lost."""
+    base = 1.4e9
+    c = _series(base + 0.001, 40, 500)
+    b = _series(base + 0.002, 60, 1000)
+    a = _series(base + 0.004, 4, 1000)
+
+    values, _, _ = _align([c, b, a], how="union", tolerance=0.001)
+
+    assert values[1, 2] == 0.0
+
+
+@pytest.mark.parametrize("fill_value", [np.nan, 0.0])
+@pytest.mark.parametrize("method", [None, "bfill", "nearest"])
+@pytest.mark.parametrize("t0", [5e8, 1262304018.4])
+def test_row_exactly_at_tolerance_before_a_series_is_left_to_asfreq(
+    t0, method, fill_value
+):
+    """The row before ``b`` is exactly ``tolerance`` from its first sample.
+
+    Float rounding decides whether ``asfreq`` fills it, so the call keeps the
+    previous result.
+    """
+    a = _series(t0, 400, 1000)
+    b = _series(t0 + 0.045, 100, 500)
+
+    _assert_by_stamps(
+        [a, b], how="union", method=method, tolerance=0.001, fill_value=fill_value
+    )
+
+
+@pytest.mark.parametrize("method", [None, "pad", "nearest"])
+def test_tolerance_away_from_every_row_is_still_placed_by_number(method):
+    a = _series(GPS, 400, 1000)
+    b = _series(GPS + 0.005, 400, 1000)
+
+    values, _, messages = _align([a, b], method=method, tolerance=1.5e-3)
+
+    np.testing.assert_array_equal(values, np.c_[np.arange(5, 400), np.arange(395)])
+    assert messages == []
+
+
+def test_value_of_another_sample_at_its_own_time_warns():
+    """Time-stamp matching with ``bfill`` takes the next sample at GPS times.
+
+    No row is empty: every row of ``a`` holds a value, mostly the wrong one.
+    """
+    a = _series(GPS, 4000, 1000)
+    b = _series(GPS + 0.5e-3, 4000, 1000)
+
+    values, messages = _assert_by_stamps([a, b], method="bfill", how="union")
+
+    assert (values[:3999, 0].real == np.arange(1, 4000)).mean() > 0.9
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+@pytest.mark.parametrize("method", ["pad", "bfill", "nearest"])
+def test_nan_sample_carried_to_an_offset_row_does_not_warn(method):
+    """The row is empty because the sample ``method`` takes is NaN itself."""
+    a = _series(0.0, 50, 100)
+    b = _series(0.0005, 50, 100)
+    b.value[10:12] = np.nan
+
+    values, messages = _assert_by_stamps([a, b], how="union", method=method)
+
+    assert np.isnan(values[:, 1]).any()
+    assert messages == []
+
+
+def test_parent_and_slices_with_cached_times_keep_their_column():
+    """Review counterexample 2: a whole column must not disappear."""
+    m = 13796
+    pa = _series(-m * 0.05, m + 400, 20)
+    pb = _series(-m * 0.1, m + 200, 10)
+    pa.times
+    pb.times
+    a, b = pa[m : m + 400], pb[m : m + 200]
+
+    values, _ = _assert_by_stamps([pa, a, b])
+
+    np.testing.assert_array_equal(values[:, 2].real, np.arange(m, m + 200))
+
+
+def test_coarse_series_off_the_output_rows():
+    """Review counterexample 3: the fine series is right, the coarse one empty."""
+    a = _series(GPS + 0.001, 3999, 1000)
+    b = _series(GPS, 2000, 500)
+
+    values, _, messages = _align([a, b])
+
+    np.testing.assert_array_equal(values[:, 0], np.arange(0, 3999, 2)[: len(values)])
+    assert np.isnan(values[:, 1]).all()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_slice_at_non_integer_ratio_is_unchanged():
+    """Review counterexample 4."""
+    a = _series(GPS, 15000, 1000)
+    parent = _series(GPS, 4500, 300)
+    parent.times
+
+    _assert_by_stamps([a, parent[0:]], method="pad")
+
+
+def test_limit_is_not_an_argument():
+    with pytest.raises(TypeError, match="limit"):
+        align_timeseries_collection([_series(0.0, 3, 10)], limit=1)
+
+
+def test_to_matrix_result_keeps_times_and_names():
+    a = _series(GPS, 100, 100, name="a")
+    b = _series(GPS, 100, 100, name="b")
+
+    matrix = TimeSeriesDict(a=a, b=b).to_matrix()
+
+    np.testing.assert_array_equal(matrix.times.value, GPS + np.arange(100) * 0.01)
+    assert matrix.value.shape == (2, 1, 100)
+
+
+def test_zarr_matrix_read_with_different_lengths(tmp_path):
+    pytest.importorskip("zarr")
+    path = tmp_path / "lengths.zarr"
+    TimeSeriesDict(
+        a=_series(GPS, 4000, 1000, name="a"),
+        b=_series(GPS, 3000, 1000, name="b"),
+    ).write(path, format="zarr")
+
+    matrix = TimeSeriesMatrix.read(path, format="zarr")
+
+    np.testing.assert_array_equal(matrix.value[0, 0], np.arange(3000))
+    np.testing.assert_array_equal(matrix.value[1, 0], np.arange(3000))
+
+
+def test_miniseed_100hz_matrix(tmp_path):
+    pytest.importorskip("obspy")
+    path = tmp_path / "pair.mseed"
+    TimeSeriesDict(
+        a=_series(GPS, 500, 100, name="a"),
+        b=_series(GPS, 500, 100, name="b"),
+    ).write(path, format="mseed")
+
+    matrix = TimeSeriesMatrix.read(path, format="mseed")
+
+    assert matrix.value.shape == (2, 1, 500)
+    assert not np.isnan(matrix.value).any()
