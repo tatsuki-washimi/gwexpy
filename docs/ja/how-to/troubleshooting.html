@@ -578,7 +578,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/32017bdc71f364181f93c0aadc8f2a75791c1f35">32017bdc</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -601,6 +601,8 @@
 <li><p><a class="reference internal" href="../tutorials/quickstart.html"><span class="std std-doc">クイックスタート</span></a> の最初の例で import や描画がうまくいかない場合: 下の該当する項目を確認してから、もう一度試してください。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pip</span></code> と Conda の変更を繰り返して環境が混在・破損したと感じる場合: <a class="reference internal" href="../tutorials/installation.html#conda-environment-recommended-gw-analysis"><span class="std std-ref">インストールガイド</span></a> から専用の Conda 環境を作り直してください。</p></li>
 <li><p>Jupyter や IPython で GPS 時刻軸の図が非常に遅い場合: 下の項目 6 を確認してください。</p></li>
+<li><p>GWF ファイルを <code class="docutils literal notranslate"><span class="pre">start</span></code> / <code class="docutils literal notranslate"><span class="pre">end</span></code> 指定で読むと、データがあるのに &quot;does not cover requested interval&quot; になる: 下の項目 7 を確認する</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code> / <code class="docutils literal notranslate"><span class="pre">end</span></code> を指定した <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.read</span></code> が HDF5 ファイル全体を返す: 下の項目 8 を確認する</p></li>
 </ul>
 </section>
 <section id="installation-issues">
@@ -664,6 +666,91 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot
 </pre></div>
 </div>
 <p>無効にすると、LAL のエラーメッセージの表示先が変わることがあります（Python の例外には影響しません）。</p>
+</section>
+</section>
+<section id="data-reading-issues">
+<h2>データ読み込み関連<a class="headerlink" href="#data-reading-issues" title="Link to this heading">#</a></h2>
+<section id="reading-a-gwf-interval-raises-does-not-cover-requested-interval">
+<span id="7-reading-a-gwf-interval-raises-does-not-cover-requested-interval"></span><h3>7. Reading a GWF interval raises &quot;does not cover requested interval&quot;<a class="headerlink" href="#reading-a-gwf-interval-raises-does-not-cover-requested-interval" title="Link to this heading">#</a></h3>
+<p>ファイルにデータがあっても、GWF ファイルの <code class="docutils literal notranslate"><span class="pre">TimeSeries.read(...,</span> <span class="pre">start=...,</span> <span class="pre">end=...)</span></code> がこの例外になることがあります。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># end is not on a sample time (256 Hz)
+ValueError: TimeSeries with span [1400000015.3984375 ... 1400000017.3984375) does not cover requested interval [1400000015.4 ... 1400000017.4)
+# both ends are on a sample time (256 Hz)
+ValueError: TimeSeries with span [1400000000.0039062 ... 1400000001.0039062) does not cover requested interval [1400000000.0039062 ... 1400000001.0039062)
+</pre></div>
+</div>
+<p>GWexpy は、読み出した標本が要求した区間にわずかでも（1 標本未満でも）足りないと、この例外を出します。<code class="docutils literal notranslate"><span class="pre">end</span></code> が標本点に乗らないとき（例: イベント時刻 ±1 秒）に起きます。端が標本点に乗っていても、GPS 時刻の丸めの差で起きることがあります。</p>
+<p><strong>解決策:</strong> 整数の GPS 秒で始まり、整数の GPS 秒で終わる広めの区間を読んでから、切り出してください。ファイルが整数の GPS 秒から始まり、広げた区間がファイル内に収まることが前提です。例外を消すために <code class="docutils literal notranslate"><span class="pre">gap=&quot;ignore&quot;</span></code> を使わないでください。本当にデータが欠けている場合も分からなくなります。</p>
+<p>ある時刻の前後を切り出す場合:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="c1"># t: event time (GPS seconds)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">read</span><span class="p">(</span>
+    <span class="s2">&quot;data.gwf&quot;</span><span class="p">,</span> <span class="s2">&quot;K1:A&quot;</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="n">end</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">crop</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>両端は <code class="docutils literal notranslate"><span class="pre">crop</span></code> の結果に従うため、どちらも 1 標本早くなることがあります。先頭の標本が <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">-</span> <span class="pre">1</span></code> の少し前になり、<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">+</span> <span class="pre">1</span></code> の直前の標本が含まれないことがあります。</p>
+<p>標本を番号で取り出す場合、ファイルがメモリに載るなら、全体を読んで添字で切ります。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="c1"># take n samples starting at sample k (the first sample in the file is 0)</span>
+<span class="n">full</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data.gwf&quot;</span><span class="p">,</span> <span class="s2">&quot;K1:A&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="n">k</span> <span class="o">+</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">full</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the requested samples are not inside the file&quot;</span><span class="p">)</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">full</span><span class="p">[</span><span class="n">k</span> <span class="p">:</span> <span class="n">k</span> <span class="o">+</span> <span class="n">n</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>大きいファイルでは、整数秒で読んでから添字で切ります。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+<span class="c1"># t0: GPS time of the first sample in the file (integer), rate: sample rate in Hz</span>
+<span class="c1"># k, n: take n samples starting at sample k (the first sample in the file is 0)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">read</span><span class="p">(</span>
+    <span class="s2">&quot;data.gwf&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;K1:A&quot;</span><span class="p">,</span>
+    <span class="n">start</span><span class="o">=</span><span class="n">t0</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">k</span> <span class="o">/</span> <span class="n">rate</span><span class="p">),</span>
+    <span class="n">end</span><span class="o">=</span><span class="n">t0</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">k</span> <span class="o">+</span> <span class="n">n</span><span class="p">)</span> <span class="o">/</span> <span class="n">rate</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">i</span> <span class="o">=</span> <span class="n">k</span> <span class="o">-</span> <span class="nb">round</span><span class="p">((</span><span class="n">x</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span> <span class="o">*</span> <span class="n">rate</span><span class="p">)</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">n</span><span class="p">]</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the requested samples are not inside the file&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>HDF5 ファイルでも、100 Hz や 1000 Hz などのサンプルレートでは同じ例外が出ることがあります。上のコードはファイル名を変えれば HDF5 にも使えます。</p>
+</section>
+<section id="timeseriesmatrix-read-ignores-start-end-for-hdf5-files">
+<span id="8-timeseriesmatrixread-ignores-start--end-for-hdf5-files"></span><h3>8. <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.read</span></code> ignores <code class="docutils literal notranslate"><span class="pre">start</span></code> / <code class="docutils literal notranslate"><span class="pre">end</span></code> for HDF5 files<a class="headerlink" href="#timeseriesmatrix-read-ignores-start-end-for-hdf5-files" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.write</span></code> で書き出した HDF5 ファイルでは、<code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.read(...,</span> <span class="pre">start=...,</span> <span class="pre">end=...)</span></code> は例外も警告も出さずに行列全体を返します。HDF5 の行列読み込みは、これらの引数を使わないためです。</p>
+<p><strong>解決策:</strong> 行列全体を読んでから、値を添字で取り出してください。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span><span class="p">,</span> <span class="n">TimeSeriesMatrix</span>
+
+<span class="c1"># start, end: GPS times of the interval you want, rate: sample rate in Hz</span>
+<span class="n">full</span> <span class="o">=</span> <span class="n">TimeSeriesMatrix</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;matrix.h5&quot;</span><span class="p">)</span>
+<span class="n">i0</span> <span class="o">=</span> <span class="nb">round</span><span class="p">((</span><span class="n">start</span> <span class="o">-</span> <span class="n">full</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">*</span> <span class="n">rate</span><span class="p">)</span>
+<span class="n">i1</span> <span class="o">=</span> <span class="nb">round</span><span class="p">((</span><span class="n">end</span> <span class="o">-</span> <span class="n">full</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">*</span> <span class="n">rate</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">i0</span> <span class="o">&lt;=</span> <span class="n">i1</span> <span class="o">&lt;=</span> <span class="n">full</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the requested interval is not inside the file&quot;</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">value</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">i0</span><span class="p">:</span><span class="n">i1</span><span class="p">]</span>  <span class="c1"># (rows, columns, samples)</span>
+
+<span class="c1"># one element as a TimeSeries with its time axis</span>
+<span class="n">meta</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span>
+    <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="n">t0</span><span class="o">=</span><span class="n">full</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span> <span class="o">+</span> <span class="n">i0</span> <span class="o">/</span> <span class="n">rate</span><span class="p">,</span>
+    <span class="n">sample_rate</span><span class="o">=</span><span class="n">rate</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+    <span class="n">channel</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">channel</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">i0</span></code> と <code class="docutils literal notranslate"><span class="pre">i1</span></code> は <code class="docutils literal notranslate"><span class="pre">start</span></code> と <code class="docutils literal notranslate"><span class="pre">end</span></code> に最も近い標本の番号です。<code class="docutils literal notranslate"><span class="pre">i1</span></code> 番目の標本は含まれません。<code class="docutils literal notranslate"><span class="pre">rate</span></code> は自分で指定してください。GPS 時刻では、1000 Hz などのサンプルレートで、<code class="docutils literal notranslate"><span class="pre">full.sample_rate</span></code> や行列を切り出した結果の時間軸が正確でないことがあります。</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -737,6 +824,11 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plots-not-displaying-tcl-asyncdelete-error">4. Plots not displaying / <code class="docutils literal notranslate"><span class="pre">Tcl_AsyncDelete</span></code> error</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#map-geomap-not-displaying">5. Map (<code class="docutils literal notranslate"><span class="pre">GeoMap</span></code>) not displaying</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plots-with-a-gps-time-axis-are-very-slow-in-jupyter-or-ipython">6. Plots with a GPS time axis are very slow in Jupyter or IPython</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-reading-issues">データ読み込み関連</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-a-gwf-interval-raises-does-not-cover-requested-interval">7. Reading a GWF interval raises "does not cover requested interval"</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#timeseriesmatrix-read-ignores-start-end-for-hdf5-files">8. <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.read</span></code> ignores <code class="docutils literal notranslate"><span class="pre">start</span></code> / <code class="docutils literal notranslate"><span class="pre">end</span></code> for HDF5 files</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-not-working">解決しない場合</a></li>

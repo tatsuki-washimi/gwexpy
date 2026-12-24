@@ -158,7 +158,7 @@ Uses an amplitude-preserving convention rather than density, allowing direct rea
 
 **Source reference**: {ref}`S5 <validated-en-source-references>`
 
-**Mathematical definition**: the exact normalization formula, units, DC and Nyquist handling, phase convention and inverse are derived in [Fourier Transform and Spectral Conventions](spectral_conventions.md#spectral-conventions-en-transient).
+**Mathematical definition**: the exact normalization formula, units, DC and Nyquist handling, phase convention and inverse are derived in [Fourier Transform and Spectral Conventions](#spectral-conventions-en-transient).
 
 **Related tutorial**
 - [Signal Extraction tutorial](../how-to/case-studies/case_signal_extraction)

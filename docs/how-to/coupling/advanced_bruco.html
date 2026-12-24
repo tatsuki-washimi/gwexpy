@@ -582,7 +582,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/32017bdc71f364181f93c0aadc8f2a75791c1f35">32017bdc</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -1100,6 +1100,8 @@ BNS range (after):  186.24 Mpc
     <span class="n">ts_prod</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">ts_prod</span><span class="p">,</span>
 <span class="p">}</span>
 
+<span class="c1"># Give multiple witnesses the same unit and scale before building the matrices (e.g. .to(&quot;V&quot;)).</span>
+<span class="c1"># Mixing V and mV gives a wrong result without any warning.</span>
 <span class="n">culprit_channels</span> <span class="o">=</span> <span class="p">[</span><span class="n">dominant_label</span><span class="p">]</span>
 <span class="n">witnesses</span> <span class="o">=</span> <span class="n">TimeSeriesDict</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">virtual_channels</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">culprit_channels</span><span class="p">})</span>
 
