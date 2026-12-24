@@ -18,6 +18,7 @@ from gwexpy.timeseries import (
     TimeSeriesList,
     TimeSeriesMatrix,
 )
+from gwexpy.timeseries._sample_grid import _dt_read_from_stamps, regular_axis
 from gwexpy.timeseries.preprocess import align_timeseries_collection
 
 GPS = 1126259446.0
@@ -679,6 +680,72 @@ def test_drifted_start_is_found_among_many_series():
 
     np.testing.assert_array_equal(values.real, [[13796.0, 13796.0, 0.0, 0.0, 13796.0]])
     assert len(messages) == 1 and WARNING in messages[0]
+
+
+def test_right_result_with_a_half_filled_column_does_not_warn():
+    """Fewer rows than the rate ratio gives, but not fewer than half of them."""
+    epoch = 2_200_000_000.0
+    a = _read_slice(epoch - 137 / 25, 152, 25, pre=137).copy()
+    gaps = [3, 9, 17, 30, 39, 59, 79, 88, 103, 111, 118, 119, 124, 129, 133, 135]
+    a.value[gaps + [145, 146]] = np.nan
+    b = TimeSeries(np.arange(19.0), times=epoch + 0.125 + np.arange(19) * 0.5)
+
+    _, messages = _assert_by_stamps([a, b])
+
+    assert messages == []
+
+
+def test_dt_is_taken_as_read_from_stamps_only_if_rounded():
+    def read_from_stamps(series):
+        return _dt_read_from_stamps(regular_axis(series, series.t0.value))
+
+    assert read_from_stamps(_read_slice(GPS, 4, 1000, pre=10))
+    assert not read_from_stamps(_series(GPS, 4, 1000))
+    # A whole number of float steps, but exactly one sample of 1024 Hz.
+    assert not read_from_stamps(_series(GPS, 4, 1024))
+    # Times of the size of ``dt`` round nothing.
+    assert not read_from_stamps(_series(0.0, 1, 1000 / 3))
+
+
+def test_times_too_coarse_for_the_sample_interval_keep_time_stamp_matching():
+    """1 MHz at 1.2e9 s: the float step is half a sample."""
+    a = _series(1.2e9, 50, 1_000_000)
+    b = _series(1.2e9 + 5e-6, 50, 1_000_000)
+
+    _assert_by_stamps([a, b])
+
+
+def test_row_inside_the_span_is_kept_when_times_are_too_coarse_to_trim():
+    a = _series(1.2e9, 40, 1_000_000)
+    b = _series(1.2e9, 9, 4_000_000)
+
+    _, times, _ = _align([a, b])
+
+    assert len(times) == 3
+
+
+def test_grid_with_an_irregular_series_is_unchanged():
+    a = _series(0.0, 3, 10)
+    stamps = np.array([0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.41])
+    b = TimeSeries(np.arange(9.0), times=stamps)
+
+    _, times, _ = _align([a, b])
+
+    assert len(times) == 4
+
+
+@pytest.mark.parametrize(
+    "kwargs, match",
+    [
+        ({"method": "interpolate"}, "does not interpolate"),
+        ({"tolerance": np.array([0.001, 0.002])}, "broadcast"),
+    ],
+)
+def test_invalid_arguments_are_still_rejected_by_asfreq(kwargs, match):
+    a = _series(GPS, 100, 100)
+
+    with pytest.raises(ValueError, match=match):
+        _align([a, a.copy()], **kwargs)
 
 
 def test_to_matrix_result_keeps_times_and_names():
