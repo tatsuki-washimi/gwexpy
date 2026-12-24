@@ -152,22 +152,28 @@ def _has_undefined_dt(ts: Any) -> bool:
     """Whether the standard ``dt`` cannot be derived from the time axis of ``ts``.
 
     True only for a time series that takes ``dt``, ``dx`` and ``xindex`` from
-    GWpy or GWexpy unchanged, stores no ``dt``, and has a time index with a
-    single point or uneven spacing. Anything else is a different error.
+    GWpy or GWexpy unchanged, stores no ``dt``, and has a finite time index of
+    its own length with a single point or uneven spacing. Anything else is a
+    different error.
     """
-    if not isinstance(ts, TimeSeriesBase) or hasattr(ts, "_dx"):
+    if not isinstance(ts, TimeSeriesBase):
         return False
     from .timeseries import TimeSeries
 
-    standard = all(
-        getattr_static(type(ts), name, None)
-        in (getattr_static(TimeSeriesBase, name), getattr_static(TimeSeries, name))
-        for name in ("dt", "dx", "xindex")
-    )
-    xindex = getattr(ts, "_xindex", None)
-    if not standard or not isinstance(xindex, Index):
+    for name in ("dt", "dx", "xindex"):
+        member = getattr_static(type(ts), name, None)
+        if member is not getattr_static(
+            TimeSeriesBase, name
+        ) and member is not getattr_static(TimeSeries, name):
+            return False
+    # Read the stored values only: a property of a subclass could raise here.
+    stored = vars(ts)
+    xindex = stored.get("_xindex")
+    if "_dx" in stored or not isinstance(xindex, Index):
         return False
     try:
+        if xindex.shape != ts.shape[:1] or not np.isfinite(xindex.value).all():
+            return False
         return not xindex.regular
     except (AttributeError, IndexError, TypeError, ValueError):
         # The index itself is broken: the caller re-raises its first error.

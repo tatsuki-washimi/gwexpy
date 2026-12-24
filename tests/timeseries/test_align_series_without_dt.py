@@ -112,6 +112,52 @@ def test_a_broken_time_index_keeps_its_attribute_error(cls):
         align_timeseries_collection([series])
 
 
+@pytest.mark.parametrize(
+    "xindex",
+    [
+        Index([np.nan], unit="s"),
+        Index([np.inf], unit="s"),
+        Index(TIMES, unit="s"),
+        Index([[T0]], unit="s"),
+    ],
+    ids=["nan", "inf", "wrong-length", "two-dimensional"],
+)
+@pytest.mark.parametrize("cls", [TimeSeries, GWpyTimeSeries])
+def test_an_index_that_does_not_fit_the_series_keeps_its_attribute_error(cls, xindex):
+    series = cls([1.0], times=np.array([T0]), name="x")
+    series._xindex = xindex
+
+    with pytest.raises(AttributeError, match="no 'dt' member"):
+        align_timeseries_collection([series])
+
+
+def test_judging_does_not_read_the_axis_of_a_subclass_that_overrides_dt():
+    # A GWexpy series reads its axis for ``is_regular``, before ``dt``.
+    built = False
+
+    def read(self):
+        if built:
+            raise RuntimeError("time axis is not available")
+        try:
+            return self.__dict__["_xindex"]
+        except KeyError:
+            raise AttributeError("_xindex") from None
+
+    def write(self, value):
+        self.__dict__["_xindex"] = value
+
+    members = {
+        "_xindex": property(read, write),
+        "dt": property(_raise_attribute_error),
+    }
+    cls = type("Guarded", (GWpyTimeSeries,), members)
+    series = cls([1.0], times=np.array([T0]), name="x")
+    built = True
+
+    with pytest.raises(AttributeError, match="no 'dt' member"):
+        align_timeseries_collection([series])
+
+
 def test_a_failure_while_judging_does_not_hide_the_first_error(monkeypatch):
     series = _without_dt(times=TIMES[:1])
     monkeypatch.setattr(Index, "regular", property(_raise_attribute_error))
