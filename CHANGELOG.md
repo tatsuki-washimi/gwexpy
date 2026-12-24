@@ -12,6 +12,9 @@
   the process that wrote it. Write such files again from the source data, and do
   not share the old ones. This was observed with synthetic data; we know of no
   case where information was exposed through an actual file.
+  `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own
+  classes can still put unrelated memory into a file when the array is
+  reversed; convert it first with `.astype(sv.dtype.newbyteorder("="))`.
 
 ### Changed
 
@@ -34,8 +37,9 @@
   not installed. For dtypes that FrameL cannot store, such as `bool` or `int8`,
   a `TypeError` that names a type to convert to is now raised before the file is
   opened, instead of `UnboundLocalError` or an aborted process. As in GWpy, a
-  channel whose `type` is not `proc`, `adc`, or `sim` is not written and raises
-  no error. A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is
+  channel whose kind (the `type=` argument or, without it, the channel's
+  `_ctype`) is not `proc`, `adc`, or `sim` is not written and raises no error.
+  A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is
   written but cannot be read back, as before. **Check GWF files that you wrote
   from such arrays:** compare them with the source data, or write them again
   (for reversed arrays, see "Security" above). GWpy's classes still behave as

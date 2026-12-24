@@ -75,8 +75,9 @@ def _uses_framel(fmt: str, options: dict[str, Any]) -> bool:
 
 def _is_stored(series: Any, type_: Any) -> bool:
     """Whether GWpy's FrameL writer stores ``series`` as a channel at all."""
-    # The same lookup as GWpy's writer makes. FrameL leaves out any other kind
-    # without reading the array, and returns without an error.
+    # The same lookup as GWpy's writer makes. python-framel copies the array
+    # before it looks at the kind, but attaches it only for these kinds;
+    # otherwise nothing is written and no error is raised.
     kind = type_ or getattr(series.channel, "_ctype", "proc") or "proc"
     return isinstance(kind, str) and kind.upper() in _FRAMEL_KINDS
 
