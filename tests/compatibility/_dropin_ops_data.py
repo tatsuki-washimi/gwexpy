@@ -145,7 +145,9 @@ def _statevector(ns, ctx):
         [0, 1, 3, 3, 2, 0], t0=GPS, dt=1, bits=["a", "b"], name="X1:STATE"
     )
     flags = data.to_dqflags()
-    return [data, data.boolean.value, flags, data.crop(GPS + 1, GPS + 4)]
+    cropped = data.crop(GPS + 1, GPS + 4)
+    names = [str(bit) for bit in cropped.bits]
+    return [data, data.boolean.value, flags, cropped, names]
 
 
 # -- segments -----------------------------------------------------------------
