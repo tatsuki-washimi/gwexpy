@@ -65,9 +65,12 @@ reversed, or non-native-endian array GWpy stores other values without an error,
 or raises for strided complex data. GWexpy passes the backend a contiguous,
 native-endian copy of such an array. For a dtype that FrameL cannot store, where
 GWpy raises or aborts the process, GWexpy raises `TypeError` before the file is
-opened. It does not change the data written for a contiguous native-endian
-array, the caller's series, other backends or formats, `StateVector` writes, or
-calls on GWpy objects.
+opened. It also raises `TypeError` in the rare case where such a channel follows
+one whose kind FrameL does not store, and GWpy, without an error, writes the
+values of the earlier channel under the name of the later one. It does not
+change the data written for a contiguous native-endian array, the caller's
+series, other backends or formats, `StateVector` writes, or calls on GWpy
+objects.
 
 An unexplained divergence, an unmarked divergence, or a proposed extension of
 either exception beyond its subcase remains a release blocker.

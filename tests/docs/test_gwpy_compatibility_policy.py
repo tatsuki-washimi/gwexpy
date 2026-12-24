@@ -168,6 +168,7 @@ def test_canonical_policy_narrowly_gates_the_gwf_array_layout_exception() -> Non
         "with the FrameL backend",
         "strided, reversed, or non-native-endian",
         "raises `TypeError` before the file is opened",
+        "values of the earlier channel under the name of the later one",
         "does not change the data written for a contiguous native-endian array",
         "other backends or formats",
         "`StateVector` writes",

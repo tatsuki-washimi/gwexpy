@@ -395,6 +395,19 @@ def test_dict_with_a_channel_that_is_not_stored(tmp_path):
     _assert_not_stored(path, "X1:B")
 
 
+@pytest.mark.parametrize("dtype", ["bool", "int8", "float16"])
+def test_unsupported_dtype_after_a_channel_that_is_not_stored(
+    tmp_path, writer_must_not_run, dtype
+):
+    """GWpy writes the values of the first channel under the second name."""
+    skipped = _series(_ramp())
+    skipped.channel._ctype = "foo"
+    group = TimeSeriesDict({"X1:A": skipped, "X1:B": _series(_ramp(dtype), "X1:B")})
+
+    with pytest.raises(TypeError, match=dtype):
+        group.write(tmp_path / "out.gwf", format="gwf")
+
+
 @pytest.mark.parametrize("kind", ["", "proc", "Proc", "adc", "ADC", "sim"])
 def test_stored_types_are_checked_in_any_case(tmp_path, writer_must_not_run, kind):
     with pytest.raises(TypeError, match="bool"):
