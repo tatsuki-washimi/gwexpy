@@ -36,7 +36,10 @@
   big-endian values). FrameL is the backend used by default when frameCPP is
   not installed. For dtypes that FrameL cannot store, such as `bool` or `int8`,
   a `TypeError` that names a type to convert to is now raised before the file is
-  opened, instead of `UnboundLocalError` or an aborted process. As in GWpy, a
+  opened. Previously a first channel of such a dtype raised `UnboundLocalError`.
+  A later one aborted the process and could leave a file with the values of
+  another channel under its name; right after a channel that is not written, it
+  stored the values of that channel without an error. As in GWpy, a
   channel whose kind (the `type=` argument or, without it, the channel's
   `_ctype`) is not `proc`, `adc`, or `sim` is not written and raises no error.
   A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is

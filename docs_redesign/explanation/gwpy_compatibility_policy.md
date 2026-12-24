@@ -66,8 +66,9 @@ or raises for strided complex data. GWexpy passes the backend a contiguous,
 native-endian copy of such an array. For a dtype that FrameL cannot store, where
 GWpy raises or aborts the process, GWexpy raises `TypeError` before the file is
 opened. It also raises `TypeError` in the rare case where such a channel follows
-one whose kind FrameL does not store, and GWpy, without an error, writes the
-values of the earlier channel under the name of the later one. It does not
+one whose kind FrameL does not store, with no stored channel in between, and
+GWpy, without an error, writes the values of the earlier channel under the name
+of the later one. It does not
 change the data written for a contiguous native-endian array, the caller's
 series, other backends or formats, `StateVector` writes, or calls on GWpy
 objects.
