@@ -21,6 +21,7 @@ except ImportError:
 import numpy as np
 import numpy.typing as npt
 from astropy import units as u
+from gwpy.timeseries.core import TimeSeriesBase
 
 from gwexpy.numerics import SAFE_FLOOR_STRAIN
 from gwexpy.numerics.scaling import _resolve_epsilon
@@ -145,6 +146,18 @@ def _validate_alignment_input(
         raise ValueError("No timeseries provided to align.")
 
 
+def _has_undefined_dt(ts: Any) -> bool:
+    """Whether ``ts`` is a time series whose time axis defines no ``dt``.
+
+    As in GWpy's ``Series.dx``: no ``dt`` is stored, and the time index has a
+    single point or is not evenly spaced.
+    """
+    if not isinstance(ts, TimeSeriesBase) or hasattr(ts, "_dx"):
+        return False
+    xindex = getattr(ts, "_xindex", None)
+    return xindex is not None and not xindex.regular
+
+
 def _detect_time_units(
     series_list: TimeSeriesSequence,
 ) -> tuple[list[u.Quantity], bool]:
@@ -181,15 +194,31 @@ def _detect_time_units(
                 # fallback if 1 point
                 dt_q = u.Quantity(1.0, ts.times.unit or u.s)
         else:
-            if ts.dt is None:
+            try:
+                dt = ts.dt
+            except AttributeError as exc:
+                if not _has_undefined_dt(ts):
+                    raise
+                # ``is_regular`` is looser than what ``dt`` needs.
+                raise ValueError(
+                    f"align_timeseries_collection: series {ts.name!r} has no dt: "
+                    "its times (a single one, or unevenly spaced at float "
+                    "precision) do not define one. If they are meant to be "
+                    "evenly spaced, rebuild it with TimeSeries(x.value, "
+                    "t0=x.t0.to_value('s') - ref, sample_rate=rate_in_Hz, "
+                    "name=x.name, unit=x.unit), counting the t0 of every series "
+                    "from a common reference time ref: at GPS times, matching "
+                    "time stamps can otherwise miss samples without a warning."
+                ) from exc
+            if dt is None:
                 raise ValueError(
                     "align_timeseries_collection requires dt for all series"
                 )
             # Ensure dt is a Quantity
             dt_q = (
-                ts.dt
-                if isinstance(ts.dt, u.Quantity)
-                else u.Quantity(ts.dt, u.dimensionless_unscaled)
+                dt
+                if isinstance(dt, u.Quantity)
+                else u.Quantity(dt, u.dimensionless_unscaled)
             )
 
         dt_vals = np.asanyarray(dt_q.value)
@@ -629,6 +658,9 @@ def align_timeseries_collection(
 
     Notes
     -----
+    - A ``ValueError`` is raised for a series that counts as regular but has no
+      ``dt``: a ``times=`` array of one sample, or one unevenly spaced at float
+      precision (an interval of 1/3 s at GPS times, for example).
     - ``how="intersection"`` computes the semi-open intersection of spans and
       raises ``ValueError`` if the intersection is empty.
     - ``how="union"`` spans the semi-open union of all series and uses

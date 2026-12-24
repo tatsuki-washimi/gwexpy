@@ -52,6 +52,12 @@
 
 ### Fixed
 
+- **Behavior change:** `align_timeseries_collection` (and so `to_matrix()`) now
+  raises `ValueError`, naming the series, instead of `AttributeError` for a time
+  series that counts as regular but has no `dt` (a `times=` array of one sample,
+  or with an interval of 1/3 s at GPS times, for example). Change
+  `except AttributeError` around these calls to `except ValueError`. Other
+  `AttributeError`s are raised as before.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.
