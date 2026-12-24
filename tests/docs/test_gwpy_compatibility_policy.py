@@ -290,6 +290,8 @@ def test_agent_and_contributor_rules_make_divergence_a_blocker() -> None:
         assert ".agent/AGENTS.md" in guidance
         assert "BLOCK" in guidance
         assert SAFETY_EXCEPTION in guidance
+        assert GWF_SAFETY_EXCEPTION in guidance
+    assert GWF_SAFETY_EXCEPTION in agents
 
 
 def test_policy_and_new_navigation_have_japanese_translations() -> None:

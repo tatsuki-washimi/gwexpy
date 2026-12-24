@@ -1,6 +1,6 @@
 # GWexpy AI Agent Guidelines
 
-Last-updated: 2026-09-25
+Last-updated: 2026-12-24
 
 **Summary.**  
 This repository is optimized for collaboration with AI Coding Agents (Claude, Codex, Antigravity, Cursor, GitHub Copilot Workspace, etc.). Agents **must** read and follow these guidelines before performing any code changes, tests, or documentation updates.
@@ -45,10 +45,11 @@ Before any code changes or runs, ensure ALL items below are satisfied:
   intentional divergence from these guarantees requires an explicit opt-in
   through a GWexpy-specific API or option. The only alternative is a named,
   human-approved safety exception satisfying every canonical evidence,
-  approval, scope, and disclosure gate. The approved
-  `non_intersecting_window_safety` exception is
-  limited to its documented completely disjoint HDF5 read-window subcase. See
-  the canonical
+  approval, scope, and disclosure gate. Two exceptions are approved:
+  `non_intersecting_window_safety`, limited to its documented completely
+  disjoint HDF5 read-window subcase, and `gwf_framel_array_layout_safety`,
+  limited to GWF output with the FrameL backend of arrays that GWpy stores with
+  other values or cannot store. See the canonical
   [GWpy compatibility policy](../docs_redesign/explanation/gwpy_compatibility_policy.md).
   Apply this checklist before changing or reviewing a corresponding API:
   1. Is this an existing GWpy API?
@@ -56,7 +57,7 @@ Before any code changes or runs, ensure ALL items below are satisfied:
   3. Compare GWpy and GWexpy defaults: values, shape and selected samples,
      axes including `t0` and `dt`, and successful completion versus exception.
   4. If any required result differs, **BLOCK** the change unless the user chose
-     an explicit GWexpy-only opt-in or the named, human-approved safety
+     an explicit GWexpy-only opt-in or a named, human-approved safety
      exception satisfies every canonical gate.
   5. For internal changes, attach performance/resource non-regression evidence
      proportionate to the affected path; measurement is required for
@@ -171,6 +172,8 @@ failed or skipped check passed. Investigate required CI failures before merge.
 
 ### Guideline changelog
 
+- **2026-12-24**: Listed the second human-approved safety exception,
+  `gwf_framel_array_layout_safety`.
 - **2026-09-25**: Made local PR verification proportional to changed files,
   corrected the declared install extras and Sphinx build command, and required
   baseline failures to be reported separately from new regressions.

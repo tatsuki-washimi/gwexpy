@@ -58,6 +58,27 @@ msgstr "**Pickle** (:term:`Pickle`) は便利ですが、信頼できないソ�
 msgid "For data sharing and long-term storage, prefer structured formats such as **HDF5**, **GWF**, or **Zarr**."
 msgstr "共同研究者との共有や長期保存には、**HDF5**、**GWF**、**Zarr** のような構造化された形式を優先してください。"
 
+msgid "**Data Warning: GWF Files That Earlier Releases Wrote with FrameL**"
+msgstr "**データの警告: 以前のリリースが FrameL で書いた GWF ファイル**"
+
+msgid "FrameL is the backend used by default when frameCPP is not installed. With it, earlier releases stored other values, without an error, for these arrays:"
+msgstr "frameCPP がインストールされていない場合、既定のバックエンドは FrameL です。以前のリリースは FrameL での書き込みで、次の配列をエラーを出さずに違う値で保存していました。"
+
+msgid "reversed arrays: the output of `filter()`, `bandpass()`, `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings, and of `resample(..., ftype=\"iir\")`"
+msgstr "逆順の配列: `filter()`、`bandpass()`、`lowpass()`、`highpass()`、`notch()`、`zpk()` の既定の設定での出力と、`resample(..., ftype=\"iir\")` の出力"
+
+msgid "strided arrays, such as `ts[::2]` and `.real` / `.imag` of complex series"
+msgstr "飛び飛びの配列: `ts[::2]`、複素数の系列の `.real` / `.imag` など"
+
+msgid "non-native-endian arrays, for example data from FITS files, or from HDF5 or netCDF files that store big-endian values"
+msgstr "非 native バイト順の配列: FITS ファイルのデータや、big-endian で値を保存している HDF5・netCDF ファイルのデータなど"
+
+msgid "**A file written from a reversed array has only its first sample in place; the rest was read from memory outside the array, so the file can contain unrelated data from the memory of the process that wrote it. Write such files again from the source data, and do not share the old ones.** This was observed with synthetic data; we know of no case where information was exposed through an actual file."
+msgstr "**逆順の配列から書いたファイルは、系列の値が正しい位置にあるのは先頭の1点だけで、残りは配列の外のメモリから読まれています。書き込んだプロセスの無関係なデータが含まれている可能性があるため、元のデータから書き直し、古いファイルは共有しないでください。** これは合成データで確認した動作です。実際のファイルから情報が漏れた事例は確認していません。"
+
+msgid "Compare files written from the other arrays with the source data. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes still behave as earlier releases did."
+msgstr "その他の配列から書いたファイルは、元のデータと比べて確かめてください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは、今も以前のリリースと同じ動作です。"
+
 #: ../../reference/io_capabilities.md:28
 #: 5bd19e694ae94b73b3f10ebb062559ca
 msgid "First: Decision Rules"
@@ -929,8 +950,8 @@ msgstr "**GWF** は `TimeSeries` と `TimeSeriesDict` で `.gwf` ファイルの
 
 #: ../../reference/io_capabilities.md:176
 #: fa6bd93541d64728a120e6a901cb05f0
-msgid "**GWF writes with FrameL:** `TimeSeries.write()` and `TimeSeriesDict.write()` store the values of strided, reversed, and non-native-endian arrays by handing FrameL a contiguous, native-endian copy; the data in memory is not changed. Dtypes that FrameL cannot store, such as `bool`, `int8`, or `float16`, raise `TypeError` before the file is opened; convert them with `.astype()` first. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes are not covered: pass them `sv.astype(sv.dtype.newbyteorder(\"=\"))`, which is contiguous and native-endian. Files that earlier releases wrote with FrameL from such arrays hold other values; compare them with the source data."
-msgstr "**FrameL での GWF 書き込み:** `TimeSeries.write()` と `TimeSeriesDict.write()` は、飛び飛び・逆順・非 native バイト順の配列を、連続で native バイト順のコピーにして FrameL に渡すため、系列の値のとおりに保存します。メモリ上のデータは変えません。FrameL が保存できない dtype（`bool`、`int8`、`float16` など）は、ファイルを開く前に `TypeError` になります。先に `.astype()` で変換してください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは対象外です。連続かつ native バイト順になる `sv.astype(sv.dtype.newbyteorder(\"=\"))` を渡してください。以前のリリースでこのような配列から FrameL で書いたファイルは違う値を含むため、元のデータと比べて確かめてください。"
+msgid "**GWF writes with FrameL:** `TimeSeries.write()` and `TimeSeriesDict.write()` store the values of strided, reversed, and non-native-endian arrays by handing FrameL a contiguous, native-endian copy; the data in memory is not changed. Dtypes that FrameL cannot store, such as `bool`, `int8`, or `float16`, raise `TypeError` before the file is opened; convert them with `.astype()` first. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes are not covered: pass them `sv.astype(sv.dtype.newbyteorder(\"=\"))`, which is contiguous and native-endian. A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is written but cannot be read back, as before. As in GWpy, a channel whose `type` is not `proc`, `adc`, or `sim` (in any letter case) is not written, and no error is raised. For files that earlier releases wrote, see the warning at the top of this page."
+msgstr "**FrameL での GWF 書き込み:** `TimeSeries.write()` と `TimeSeriesDict.write()` は、飛び飛び・逆順・非 native バイト順の配列を、連続で native バイト順のコピーにして FrameL に渡すため、系列の値のとおりに保存します。メモリ上のデータは変えません。FrameL が保存できない dtype（`bool`、`int8`、`float16` など）は、ファイルを開く前に `TypeError` になります。先に `.astype()` で変換してください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは対象外です。連続かつ native バイト順になる `sv.astype(sv.dtype.newbyteorder(\"=\"))` を渡してください。時間軸を反転した系列（`ts[::-1]`、負の `dt`）は、書けますが読み戻せません（以前と同じです）。GWpy と同じく、`type` が `proc`、`adc`、`sim`（大文字・小文字は問いません）のどれでもないチャンネルは書き込まれず、エラーにもなりません。以前のリリースで書いたファイルについては、このページ冒頭の警告を参照してください。"
 
 msgid "**DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)`. See [Fourier Transform and Spectral Conventions](#spectral-conventions-en-tools) for why DiagGui/DTT labels its ASD display \"Power Spectrum\"."
 msgstr "**DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)` に揃えます。DiagGui/DTT が ASD 表示を \"Power Spectrum\" と呼ぶ理由については [フーリエ変換とスペクトルの規約](#spectral-conventions-en-tools)を参照してください。"
