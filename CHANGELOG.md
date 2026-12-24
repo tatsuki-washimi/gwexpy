@@ -32,8 +32,9 @@
     values that `method` or `tolerance` fill in between samples.
   - A call with a series whose `dt` looks read from `.times` (a whole number of
     float steps at the start of the series, neither a multiple of 1/1024 s nor
-    one sample of a whole number of Hz) is matched by time stamp as before, with
-    the same values and number of rows.
+    one sample of a whole number of Hz; some exact binary rates, such as
+    2048/3 Hz, look so too) is matched by time stamp as before, with the same
+    values and number of rows.
   - In other calls the grid can be one row shorter: a last row added only by
     floating-point round-off (at `t0=0` too), at the excluded end time, is gone.
     This removes the extra all-NaN last row of `to_matrix()` for series on one

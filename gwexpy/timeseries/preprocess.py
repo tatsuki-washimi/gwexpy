@@ -679,7 +679,7 @@ def align_timeseries_collection(
     "nearest"`` or ``tolerance``) or exactly ``tolerance`` from one, or if some
     ``dt`` looks read from ``.times``: a whole number of float steps at the start
     of its series, neither a multiple of 1/1024 s nor one sample of a whole
-    number of Hz.
+    number of Hz (some exact binary rates, such as 2048/3 Hz, look so too).
 
     Parameters
     ----------
