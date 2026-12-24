@@ -636,17 +636,11 @@ def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
     warnings.warn(
         f"align_timeseries_collection: {sum(doubtful.values())} value(s) of "
         f"{len(doubtful)} series ({names}) may be missing or taken from another "
-        "sample. Samples are placed by number only if t0 and dt put every series "
-        "on one sample grid and no dt looks read from .times; otherwise time "
-        "stamps are compared. If a series was "
-        "sliced, cropped or copied after its .times had been read, cut it from "
-        "the original by sample number instead: TimeSeries(x.value[i:i+n], "
-        "t0=x.t0.value + i / rate, sample_rate=rate). Series read from CSV or "
-        "TXT at GPS times carry a rounded dt too: rebuild each with "
-        "TimeSeries(x.value, t0=x.t0.value, sample_rate=rate). method='nearest' or "
+        "sample. Cut a series built after .times was read from the original by "
+        "sample number, and rebuild one read from CSV or TXT with sample_rate; "
+        "see the Notes of align_timeseries_collection. method='nearest' or "
         "tolerance= is for series that really start at offset times: it does not "
-        "repair times rounded by .times (after a crop, for example), but it "
-        "removes this warning.",
+        "repair times rounded by .times, but it removes this warning.",
         UserWarning,
         stacklevel=4,
     )
@@ -665,21 +659,31 @@ def align_timeseries_collection(
     All time spans are treated as semi-open intervals [start, end) (end exclusive).
     The common time grid is ``start + k * dt`` for ``k = 0..n_samples-1``, with
     the coarsest ``dt`` of the series and ``n_samples = ceil((end - start) / dt)``.
-    If all series are regular and no ``dt`` looks read from ``.times`` (see
-    below), a last point that exists only because ``end - start`` was rounded up
-    in floating point is left out.
+    A last point that exists only because ``end - start`` was rounded up in
+    floating point is left out if all series are regular, no ``dt`` looks read
+    from ``.times`` (see below) and the float resolution is at most 1/8 of the
+    output ``dt``. Otherwise it can remain (at MHz rates at GPS times, for
+    example).
 
     Series are placed by sample number when ``t0`` and ``dt`` put all of them on
     one sample grid: every ``dt`` is a multiple of the finest and divides the
     output ``dt``, and every ``t0`` is a whole number of finest ``dt`` from
-    ``start``, within the float resolution of the times. Otherwise every series
-    is matched by time stamp with ``TimeSeries.asfreq``. That is also done if a
+    ``start``. This is judged from the stored float64 start times: a remainder
+    up to the float resolution (2 ULP: about 0.5 µs at current GPS times, 1 µs
+    after 2048) counts as zero. Nominal times, before they were rounded to
+    float64, can differ by more (0.71 µs has been measured at GPS 1.3e9); a
+    sample can then fill a row that time-stamp matching leaves empty, without a
+    warning.
+    Otherwise every series is matched by time stamp with ``TimeSeries.asfreq``.
+    That is also done if the float resolution exceeds 1/8 of the finest ``dt``
+    (above about 260 kHz at current GPS times), if a
     series is irregular, if a ``t0`` equals a drifted time stamp of another
     sample, if a row is exactly half way between two samples (``method=
     "nearest"`` or ``tolerance``) or exactly ``tolerance`` from one, or if some
     ``dt`` looks read from ``.times``: a whole number of float steps at the start
     of its series, neither a multiple of 1/1024 s nor one sample of a whole
-    number of Hz (some exact binary rates, such as 2048/3 Hz, look so too).
+    number of Hz (some rates whose sample interval is exact in binary, such as
+    2048/3 Hz with 3/2048 s, look so too).
 
     Parameters
     ----------
@@ -741,10 +745,13 @@ def align_timeseries_collection(
       ``dt`` too (at 10, 100 or 1000 Hz, for example), so files that start at
       different times can leave a column all NaN. Rebuild each with
       ``TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name,
-      unit=x.unit)``.
+      unit=x.unit)``; pass ``channel=x.channel`` and any other metadata you have
+      set yourself.
     - Known limitation: in rare cases, the last point left out as round-off had
-      a sample: one within about 0.5 µs before the end time at current GPS times
-      (1 µs after 2048).
+      a sample. A sample within the float resolution (about 0.5 µs at current
+      GPS times, 1 µs after 2048) before the end time counts as at the end,
+      which is excluded: the result is one row shorter, and no value moves to
+      another row.
 
     """
     # 1. Validate input

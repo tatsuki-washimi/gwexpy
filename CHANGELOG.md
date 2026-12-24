@@ -24,24 +24,32 @@
   got the value of another sample, without a warning.
   - On one sample grid, every `dt` is a multiple of the smallest one and divides
     the coarsest one, and every `t0` is a whole number of the smallest `dt` from
-    the first grid time. Times that differ by no more than the float resolution
-    are one instant (about 0.5 µs at current GPS times (1 µs after 2048)).
+    the first grid time. This is judged from the stored float64 start times: a
+    remainder up to the float resolution (2 ULP: about 0.5 µs at current GPS
+    times, 1 µs after 2048) counts as zero. Nominal times, before they were
+    rounded to float64, can differ by more (0.71 µs has been measured at GPS
+    1.3e9); a sample can then fill a row that was empty before, without a
+    warning. Where the float resolution exceeds 1/8 of the smallest `dt` (above
+    about 260 kHz at current GPS times), time stamps are matched as before.
   - Any other call returns the same values as before. A new `UserWarning`
     estimates how many values are missing or taken from another sample. It does
     not catch every case (see the known limitation), and it does not check the
     values that `method` or `tolerance` fill in between samples.
   - A call with a series whose `dt` looks read from `.times` (a whole number of
     float steps at the start of the series, neither a multiple of 1/1024 s nor
-    one sample of a whole number of Hz; some exact binary rates, such as
-    2048/3 Hz, look so too) is matched by time stamp as before, with the same
-    values and number of rows.
-  - In other calls the grid can be one row shorter: a last row added only by
-    floating-point round-off (at `t0=0` too), at the excluded end time, is gone.
-    This removes the extra all-NaN last row of `to_matrix()` for series on one
-    grid (100 Hz data at `t0=0`, for example), which made `mean`, `std` or a
-    full-length `psd` NaN.
-    In rare cases that row had a sample within about 0.5 µs before the end time
-    at current GPS times (1 µs after 2048).
+    one sample of a whole number of Hz; some rates whose sample interval is
+    exact in binary, such as 2048/3 Hz with 3/2048 s, look so too) is matched by
+    time stamp as before, with the same values and number of rows.
+  - The grid can be one row shorter: a last row added only by floating-point
+    round-off, at the excluded end time, is left out if all series are regular,
+    no `dt` looks read from `.times` and the float resolution is at most 1/8 of
+    the output `dt`. Otherwise it can remain (at MHz rates at GPS times, or with
+    a `dt` computed from time stamps, for example). For two series of 1004
+    samples at 100 Hz with `t0=0`, this row made `mean`, `std` and a full-length
+    `psd` of `to_matrix()` NaN.
+    In rare cases that row had a sample: one within the float resolution before
+    the end time counts as at the end, so the result is one row shorter and no
+    value moves to another row.
   - Recompute results obtained from affected data, in particular with
     `ignore_nan=True`, `fill_value=` or `method=`.
   - **Known limitation:** a series built again after `.times` was read (a slice,
@@ -58,7 +66,8 @@
     Series read from CSV or TXT at GPS times carry a rounded `dt` too (at 10,
     100 or 1000 Hz, for example): files that start at different times can leave
     a column all NaN. Rebuild each with
-    `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`.
+    `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`;
+    pass `channel=x.channel` and any other metadata you have set yourself.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.
