@@ -2,35 +2,206 @@
 
 from __future__ import annotations
 
-from typing import Any, TypeAlias
+from typing import Any, NamedTuple, TypeAlias
 
 import numpy as np
 import numpy.typing as npt
+from gwpy.types import Index
 from scipy.signal import lfilter, sosfilt
 
 from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
 from gwexpy.timeseries import TimeSeries
 from gwexpy.timeseries._epoch import _integral_dt_gps_ns
 
-_FilterState: TypeAlias = tuple[
-    int, int, bool, float | None, float | None, tuple[int, Any, Any]
-]
 _FilterArray: TypeAlias = npt.NDArray[Any]
+
+# Float64 times are compared with a tolerance only if one sample spans at least
+# this many ulps.  A 0.3-sample shift is then 9.6 ulps, well outside the
+# tolerance even after the rounding of both compared values.
+_MIN_ULPS_PER_SAMPLE = 32
+_TOLERANCE_ULPS = 4
+_DT_RTOL = 1e-9
+
+
+class _StreamState(NamedTuple):
+    """What the next chunk is checked against."""
+
+    count: int  # samples processed since the first chunk
+    start: float  # t0 of the first chunk, in seconds
+    dt: float  # sample interval of the first chunk, in seconds
+    start_ns: int
+    dt_ns: int | None  # None unless dt is a whole number of nanoseconds
+    exact: bool  # the first chunk carried t0_ns
+    tail: float  # last coordinate of the previous chunk
+    metadata: tuple[Any, Any, Any]  # unit, channel, name
+
+
+class _ChunkTime(NamedTuple):
+    """Verified time information of one chunk."""
+
+    start: float
+    dt: float
+    start_ns: int
+    dt_ns: int | None
+    exact: bool
+    tolerance: float | None  # None when float64 times must match exactly
+    first: float  # first coordinate
+    last: float  # last coordinate
+
+
+def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _ChunkTime:
+    """Verify the time axis of ``chunk`` without generating one on it."""
+    n = len(chunk)
+    try:
+        start_ns = chunk.t0_gps_ns
+        start = float(chunk.t0.to_value("s"))
+        dt = float(chunk.dt.to_value("s"))
+        stored = getattr(chunk, "_xindex", None)
+        axis = None if stored is None else np.asarray(stored.to_value("s"), float)
+    except (AttributeError, TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("chunk time axis cannot be verified") from exc
+    if not (np.isfinite(start) and np.isfinite(dt) and dt > 0):
+        raise ValueError("chunk time axis cannot be verified")
+    try:
+        dt_ns: int | None = _integral_dt_gps_ns(chunk.dt)
+    except (TypeError, ValueError):
+        dt_ns = None
+    if dt_ns is not None and dt_ns <= 0:
+        dt_ns = None
+
+    ulp = float(np.spacing(max(abs(start), abs(start + n * dt), 1.0)))
+    tolerance = _TOLERANCE_ULPS * ulp if dt >= _MIN_ULPS_PER_SAMPLE * ulp else None
+    if tolerance is None:
+        if dt_ns is None:
+            raise ValueError(
+                "float64 time cannot resolve this sample interval, so it must be "
+                "a positive integer number of nanoseconds"
+            )
+        if axis is None:
+            # What ``chunk.times`` would return, without caching it on the chunk.
+            generated = Index.define(chunk.x0, chunk.dx, n)
+            axis = np.asarray(generated.to_value("s"), float)
+
+    if axis is not None:
+        if (
+            axis.shape != (n,)
+            or not np.all(np.isfinite(axis))
+            or np.any(np.diff(axis) <= 0)
+        ):
+            raise ValueError("chunk has an irregular or inconsistent time axis")
+        index = np.arange(n)
+        if tolerance is None:
+            assert dt_ns is not None
+            expected = start_ns / 1_000_000_000 + index * (dt_ns / 1e9)
+            limit = np.spacing(np.maximum(np.abs(expected), 1.0))
+            regular = bool(np.all(np.abs(axis - expected) <= limit))
+        else:
+            if previous is not None:
+                step = previous.dt
+            else:
+                step = dt if dt_ns is None else dt_ns / 1e9
+            regular = bool(np.all(np.abs(axis - (start + index * step)) <= tolerance))
+            if not regular:
+                # GWpy generates ``times`` with ``numpy.arange``, whose step is
+                # ``(t0 + dt) - t0`` and therefore drifts away from ``index * dt``.
+                generated = Index.define(chunk.x0, chunk.dx, n)
+                difference = axis - np.asarray(generated.to_value("s"), float)
+                regular = bool(np.all(np.abs(difference) <= tolerance))
+        if not regular:
+            raise ValueError("chunk has an irregular or inconsistent time axis")
+
+    return _ChunkTime(
+        start=start,
+        dt=dt,
+        start_ns=start_ns,
+        dt_ns=dt_ns,
+        exact=hasattr(chunk, "_gwex_t0_gps_ns"),
+        tolerance=tolerance,
+        first=start if axis is None else float(axis[0]),
+        last=start + (n - 1) * dt if axis is None else float(axis[-1]),
+    )
+
+
+def _is_contiguous(previous: _StreamState, time: _ChunkTime) -> bool:
+    """Whether a chunk starts where the processed samples end.
+
+    The expected start is computed from the first chunk and the number of
+    samples processed, never from the rounded coordinates of the previous chunk.
+    """
+    expected_ns = None
+    if previous.exact and previous.dt_ns is not None:
+        expected_ns = previous.start_ns + previous.count * previous.dt_ns
+        if time.exact and time.dt_ns is not None:
+            return time.start_ns == expected_ns
+
+    if time.tolerance is not None:
+        expected = (
+            previous.start + previous.count * previous.dt
+            if expected_ns is None
+            else expected_ns / 1_000_000_000
+        )
+        return abs(time.start - expected) <= time.tolerance
+
+    # Float64 cannot tell close times apart here: require exact equality and
+    # reject samples whose adjacent ticks collapse to one float.
+    assert previous.dt_ns is not None
+    if expected_ns is not None:
+        return bool(
+            np.spacing(abs(time.start)) < previous.dt_ns / 1e9
+            and time.start == expected_ns / 1_000_000_000
+        )
+    sample_rate = 1_000_000_000 / previous.dt_ns
+    expected = previous.start + previous.count / sample_rate
+    previous_time = previous.start + (previous.count - 1) / sample_rate
+    return bool(
+        time.first > previous.tail
+        and time.first > previous_time
+        and time.start == expected
+        and time.first == expected
+    )
 
 
 class StreamingFilter:
     """Apply a causal FIR or SOS filter to contiguous ``TimeSeries`` chunks.
 
-    Chunks must have absolute regular time and a whole-nanosecond cadence.
-    Exact GPS nanosecond epochs are compared as integers. Float GPS epochs
-    must match the rounded grid point and distinguish adjacent samples.
-    Filter state advances only after validation and processing succeed.
-    Call :meth:`reset` to start a new stream.
+    This class is not part of the public API and may change without notice.
+
+    Coefficients must be real.  The filter state starts at zero; an initial
+    state cannot be supplied.  The state advances only after a chunk has been
+    validated and filtered.  Call :meth:`reset` to start a new stream.
+
+    Chunks must have an absolute epoch and no uncertainty.  Every chunk must
+    have the unit, channel, name and ``dt`` (relative tolerance 1e-9) of the
+    first one and start where the processed samples end.  The time of a chunk
+    is its ``t0`` and ``dt``; ``chunk.times`` is not generated on the input.
+
+    * If float64 resolves a sample interval to at least 32 ulp (sample rates up
+      to 131072 Hz for GPS times between 2**30 and 2**31 s), ``t0`` must be
+      within 4 ulp (about 1 microsecond there) of
+      ``first t0 + processed samples * dt``.  An already stored time axis must
+      agree within 4 ulp with ``t0 + i * dt`` or with the axis that GWpy
+      generates from ``t0`` and ``dt``.
+    * Otherwise ``dt`` must be a whole number of nanoseconds and times must
+      match exactly.
+    * If the first chunk and the next one both carry ``t0_ns`` and ``dt`` is a
+      whole number of nanoseconds, their integer epochs must match exactly.
+
+    Some contiguous input is still rejected:
+
+    * chunks built with ``times=`` at GPS epochs when ``dt`` is not exact in
+      float64 (for example 100 or 1000 Hz);
+    * at GPS epochs and such rates, a one-sample slice of a series whose
+      ``times`` had been read, and a mixture of slices taken before and after
+      reading ``times``;
+    * start times accumulated by repeated floating-point addition, once their
+      error exceeds the tolerance.
     """
 
     def __init__(self, coefficients: Any, *, kind: str = "sos") -> None:
         if kind not in {"sos", "fir"}:
             raise ValueError("kind must be 'sos' or 'fir'")
+        if np.iscomplexobj(coefficients):
+            raise ValueError("coefficients must be real")
         coeff = np.asarray(coefficients, dtype=float)
         if kind == "sos":
             if coeff.ndim != 2 or coeff.shape[1] != 6:
@@ -53,7 +224,7 @@ class StreamingFilter:
             if self._kind == "sos"
             else np.zeros(max(0, len(self._coefficients) - 1))
         )
-        self._next: _FilterState | None = None
+        self._next: _StreamState | None = None
 
     def process(self, chunk: TimeSeries) -> TimeSeries:
         """Filter one contiguous chunk, preserving its physical coordinates."""
@@ -66,71 +237,22 @@ class StreamingFilter:
         data = np.asarray(chunk.value)
         if not data.size or not np.all(np.isfinite(data)):
             raise ValueError("chunk must contain finite observed samples")
-        try:
-            start_ns = chunk.t0_gps_ns
-            dt = chunk.dt
-            axis = np.asarray(chunk.times.to_value("s"), dtype=np.float64)
-        except (AttributeError, TypeError, ValueError, OverflowError) as exc:
-            raise ValueError("chunk time axis cannot be verified") from exc
-        try:
-            step = _integral_dt_gps_ns(dt)
-        except (TypeError, ValueError) as exc:
-            raise ValueError(
-                "chunk cadence must be a positive integer number of nanoseconds"
-            ) from exc
-        if step <= 0:
-            raise ValueError(
-                "chunk cadence must be a positive integer number of nanoseconds"
-            )
-        origin = start_ns / 1_000_000_000
-        expected = origin + np.arange(len(chunk)) * (step / 1e9)
-        tolerance = np.spacing(np.maximum(np.abs(expected), 1.0))
-        if (
-            axis.shape != expected.shape
-            or not np.all(np.isfinite(axis))
-            or np.any(np.diff(axis) <= 0)
-            or np.any(np.abs(axis - expected) > tolerance)
-        ):
-            raise ValueError("chunk has an irregular or inconsistent time axis")
-        metadata = (step, chunk.unit, chunk.channel)
-        is_exact = hasattr(chunk, "_gwex_t0_gps_ns")
-        origin_ns, count, origin_exact = start_ns, 0, is_exact
-        float_origin = None if is_exact else float(chunk.t0.to_value("s"))
-        observed_tail = None if is_exact else float(axis[-1])
-        if self._next is not None:
-            (
-                origin_ns,
-                count,
-                origin_exact,
-                float_origin,
-                observed_tail,
-                previous_metadata,
-            ) = self._next
-            if metadata != previous_metadata:
-                raise ValueError("chunk sampling, unit, or channel metadata changed")
-            expected_ns = origin_ns + count * step
-            if origin_exact and hasattr(chunk, "_gwex_t0_gps_ns"):
-                consecutive = start_ns == expected_ns
-            elif origin_exact:
-                expected_gps = chunk.t0.to_value("s")
-                consecutive = (
-                    np.spacing(abs(expected_gps)) < step / 1e9
-                    and expected_gps == expected_ns / 1_000_000_000
+
+        previous = self._next
+        time = _read_chunk_time(chunk, previous)
+        metadata = (chunk.unit, chunk.channel, chunk.name)
+        if previous is not None:
+            if (
+                metadata != previous.metadata
+                or abs(time.dt - previous.dt) > _DT_RTOL * previous.dt
+                or (time.tolerance is None and time.dt_ns != previous.dt_ns)
+            ):
+                raise ValueError(
+                    "chunk sampling, unit, channel, or name metadata changed"
                 )
-            else:
-                assert float_origin is not None
-                sample_rate = 1_000_000_000 / step
-                expected_gps = float_origin + count / sample_rate
-                previous_gps = float_origin + (count - 1) / sample_rate
-                consecutive = (
-                    observed_tail is not None
-                    and axis[0] > observed_tail
-                    and axis[0] > previous_gps
-                    and chunk.t0.to_value("s") == expected_gps
-                    and axis[0] == expected_gps
-                )
-            if not consecutive:
+            if not _is_contiguous(previous, time):
                 raise ValueError("chunk is not contiguous with prior input")
+
         if self._kind == "sos":
             result, zi = sosfilt(self._coefficients, data, zi=self._zi)
         else:
@@ -139,13 +261,22 @@ class StreamingFilter:
             raise ValueError("filter produced non-finite output or state")
         output = chunk.astype(result.dtype, copy=True)
         output.value[...] = result
+
         self._zi = zi
-        self._next = (
-            origin_ns,
-            count + len(chunk),
-            origin_exact,
-            float_origin,
-            float(axis[-1]) if not origin_exact else None,
-            metadata,
-        )
+        if previous is None:
+            step = time.dt if time.dt_ns is None else time.dt_ns / 1e9
+            self._next = _StreamState(
+                count=len(chunk),
+                start=time.start,
+                dt=step,
+                start_ns=time.start_ns,
+                dt_ns=time.dt_ns,
+                exact=time.exact,
+                tail=time.last,
+                metadata=metadata,
+            )
+        else:
+            self._next = previous._replace(
+                count=previous.count + len(chunk), tail=time.last
+            )
         return output
