@@ -578,7 +578,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -618,7 +618,7 @@
 </section>
 <section id="lorentzian-peak-parameters">
 <span id="1-lorentzian-peak-parameters"></span><h2>1. Lorentzian Peak Parameters<a class="headerlink" href="#lorentzian-peak-parameters" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">gwexpy.noise.peaks.lorentzian_line()</span></code> の <code class="docutils literal notranslate"><span class="pre">fwhm</span></code>（半値全幅, Full Width at Half Maximum）パラメータは、内部の数学的実装や一般的なスペクトルモデリングの慣習に合わせて <code class="docutils literal notranslate"><span class="pre">gamma</span></code>（半値半幅, Half Width at Half Maximum）に改名されました。</p>
+<p><code class="docutils literal notranslate"><span class="pre">gwexpy.noise.peaks.lorentzian_line()</span></code> の <code class="docutils literal notranslate"><span class="pre">fwhm</span></code>（半値全幅, Full Width at Half Maximum）パラメータは、内部の数学的実装や一般的なスペクトルモデリングの慣習に合わせて <code class="docutils literal notranslate"><span class="pre">gamma</span></code> に改名されました。<code class="docutils literal notranslate"><span class="pre">gamma</span></code> は半電力の半幅です。<code class="docutils literal notranslate"><span class="pre">f0</span> <span class="pre">±</span> <span class="pre">gamma</span></code> で ASD はピークの 1/√2、PSD はピークの半分になります。</p>
 <section id="how-to-migrate">
 <h3>移行方法<a class="headerlink" href="#how-to-migrate" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">fwhm</span></code> を使用していた場合は、値を 2 で割って <code class="docutils literal notranslate"><span class="pre">gamma</span></code> として渡すだけです。</p>

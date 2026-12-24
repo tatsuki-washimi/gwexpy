@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -668,7 +668,7 @@ public contract for what conversion checks and metadata guarantees are applied.<
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TimeSeriesDict.to_matrix()</span></code> and <code class="docutils literal notranslate"><span class="pre">TimeSeriesList.to_matrix()</span></code></p></td>
-<td><p>Aligns onto a common time grid through <code class="docutils literal notranslate"><span class="pre">align_timeseries_collection()</span></code>; exact axis equality is not required when alignment succeeds.</p></td>
+<td><p>Aligns onto a common time grid through <code class="docutils literal notranslate"><span class="pre">align_timeseries_collection()</span></code>; exact axis equality is not required when alignment succeeds. NaN or wrong values can appear even for identical time axes (floating-point grid matching).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">align=&quot;intersection&quot;</span></code> default; forwards alignment kwargs (including <code class="docutils literal notranslate"><span class="pre">method</span></code> and <code class="docutils literal notranslate"><span class="pre">tolerance</span></code>) to the alignment helper.</p></td>
 <td><p>Source <code class="docutils literal notranslate"><span class="pre">TimeSeries.unit</span></code> is not carried into per-cell matrix metadata by this conversion path; reconstructed elements are dimensionless unless metadata is set separately.</p></td>
 <td><p>Dict keys are written into element names; generated row keys (<code class="docutils literal notranslate"><span class="pre">row0</span></code>, <code class="docutils literal notranslate"><span class="pre">row1</span></code>, …) are used for round-trip dict keys.</p></td>

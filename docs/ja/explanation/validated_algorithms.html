@@ -457,7 +457,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -493,6 +493,44 @@
 <li><p><strong>許容誤差</strong>：数値許容誤差はアルゴリズムとテストごとに異なります。利用可能な場合、該当するテストまたは監査項目に比較内容と合格条件を示します。</p></li>
 <li><p><strong>不変性</strong>：スケール不変性の確認は、その確認を根拠として明示したアルゴリズムだけに適用されます。パッケージ全体の保証ではありません。</p></li>
 </ul>
+<section id="validated-en-fit-series">
+<span id="conditions-for-fit-series"></span><span id="conditions-for-fit_series"></span><h3><code class="docutils literal notranslate"><span class="pre">fit_series()</span></code> の条件<a class="headerlink" href="#validated-en-fit-series" title="Link to this heading">#</a></h3>
+<p>次の場合は、例外も警告もないまま当てはめが誤ることがあり、<code class="docutils literal notranslate"><span class="pre">minuit.valid</span></code> が <code class="docutils literal notranslate"><span class="pre">True</span></code> のままのこともあります。横軸を <code class="docutils literal notranslate"><span class="pre">t0</span></code> からの時間にした場合、<code class="docutils literal notranslate"><span class="pre">cov</span></code> を渡した直線モデルは、倍率 1000、1e-3、1e-21 では <code class="docutils literal notranslate"><span class="pre">p0</span></code> の有無によらず整合しました。</p>
+<ul class="simple">
+<li><p><strong>非線形モデルで <code class="docutils literal notranslate"><span class="pre">p0</span></code> を省く</strong>：当てはめが誤ることがあります。<code class="docutils literal notranslate"><span class="pre">p0</span></code> はデータと同じ大きさで与えてください。そのように与えたガウス形と指数のモデルは、倍率 1000、1e-3、1e-21 で最良値が整合しました。</p></li>
+<li><p><strong>strain のような非常に小さいデータ</strong>：非線形モデルの <code class="docutils literal notranslate"><span class="pre">errors</span></code> は、<code class="docutils literal notranslate"><span class="pre">p0</span></code> を与えても誤ることがあります。ガウス形と指数のモデルで、大きさ 1 程度のデータに倍率を掛けた確認では、倍率 1e-11 までは倍率を掛けない当てはめと 0.3% 以内で一致しました。確かめた非線形モデル全体では、1e-12 で約 3% の差が出て、1e-13 で 70%、1e-14 で 10 倍を超えてずれる例がありました。ずれ始める倍率はモデルとデータで変わります。当てはめる前にデータを割ってください（下を参照）。</p></li>
+<li><p><strong>PSD の大きさのデータ（1e-35 以下）</strong>：最良値も誤ることがあります。同じようにデータを割ってください。</p></li>
+<li><p><strong>値より極端に広い <code class="docutils literal notranslate"><span class="pre">limits</span></code></strong>（ガウス形の振幅 1e-6 に範囲 0〜100 を与えた例）：<code class="docutils literal notranslate"><span class="pre">p0</span></code> と <code class="docutils literal notranslate"><span class="pre">sigma</span></code> をデータと同じ大きさで与えても、値と誤差が誤ることがあります。<code class="docutils literal notranslate"><span class="pre">limits</span></code> はデータの大きさに合わせてください。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">sigma</span></code> も <code class="docutils literal notranslate"><span class="pre">cov</span></code> も渡さず、雑音が小さい</strong>：収束する前に最小化が終わることがあります（振幅 1 のガウス形では、雑音 1e-3 以下で起きました）。雑音の標準偏差を <code class="docutils literal notranslate"><span class="pre">sigma=</span></code> に渡してください。</p></li>
+<li><p><strong>横軸が GPS 時刻</strong>（直線モデルを含む）：振幅が 1 でも、<code class="docutils literal notranslate"><span class="pre">cov</span></code> を渡していても、値と誤差が誤ることがあります（<code class="docutils literal notranslate"><span class="pre">t0</span></code> = 1.4e9 では、ガウス形の中心の誤差が約 500 倍になりました）。<code class="docutils literal notranslate"><span class="pre">t0</span></code> からの時間に対して当てはめてください。ピークの場合は中心に <code class="docutils literal notranslate"><span class="pre">t0</span></code> を足します。直線の切片は <code class="docutils literal notranslate"><span class="pre">t0</span></code> での値になります。</p></li>
+</ul>
+<p>データを割る場合は、データと <code class="docutils literal notranslate"><span class="pre">sigma</span></code> をデータの大きさで割り（<code class="docutils literal notranslate"><span class="pre">cov</span></code> はその 2 乗で割ります）、データに比例するパラメータ（振幅、オフセット、直線の傾きと切片、多項式の係数など）の <code class="docutils literal notranslate"><span class="pre">p0</span></code> と <code class="docutils literal notranslate"><span class="pre">limits</span></code> も割ります。当てはめ後に、同じパラメータの値と誤差にデータの大きさを掛けます。中心時刻、幅、時定数のように、データに比例しないパラメータはそのままにします。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.fitting</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_series</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gauss</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">A</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">t</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">elapsed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.1</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">gauss</span><span class="p">(</span><span class="n">elapsed</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="mi">1_400_000_000</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># Fit against the time from the start of the data, then add t0 back to the center</span>
+<span class="n">shifted</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dt</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">fit_series</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">gauss</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">p0</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;A&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span> <span class="s2">&quot;mu&quot;</span><span class="p">:</span> <span class="mf">4.8</span><span class="p">,</span> <span class="s2">&quot;sigma&quot;</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">})</span>
+
+<span class="n">center</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span> <span class="o">+</span> <span class="n">result</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;mu&quot;</span><span class="p">]</span>  <span class="c1"># GPS time</span>
+<span class="n">center_error</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s2">&quot;mu&quot;</span><span class="p">]</span>  <span class="c1"># unchanged by the shift</span>
+
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">center</span> <span class="o">-</span> <span class="mf">1_400_000_005.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">center_error</span>
+<span class="k">assert</span> <span class="mf">0.001</span> <span class="o">&lt;</span> <span class="n">center_error</span> <span class="o">&lt;</span> <span class="mf">0.1</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="validated-en-objective-evidence">
 <span id="objective-evidence"></span><h2>客観的証拠 (Objective Evidence)<a class="headerlink" href="#validated-en-objective-evidence" title="Link to this heading">#</a></h2>
@@ -604,7 +642,7 @@
 <td class="text-left"><p><a class="reference internal" href="../how-to/case-studies/case_bootstrap_gls_fitting.html"><span class="doc std std-doc">ブートストラップガイド</span></a></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>適応ホワイトニング</strong></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">whiten()</span></code> / <code class="docutils literal notranslate"><span class="pre">WhiteningModel</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels()</span></code>、<code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>、<code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code>、<code class="docutils literal notranslate"><span class="pre">WhiteningModel</span></code></p></td>
 <td class="text-left"><p><a class="reference internal" href="../reference/api/preprocessing.html"><span class="doc std std-doc">前処理 API</span></a></p></td>
 <td class="text-left"><p><span class="xref std std-ref">客観的証拠</span></p></td>
 <td class="text-left"><p><a class="reference internal" href="../how-to/case-studies/case_ml_preprocessing.html"><span class="doc std std-doc">ML 前処理ケーススタディ</span></a></p></td>
@@ -720,6 +758,7 @@
 <ul class="simple">
 <li><p>時刻系は <strong>GPS 時刻（閏秒なし）</strong> であること。</p></li>
 <li><p>UTC 等の閏秒が存在する時刻系でそのまま使用すると、将来予測時に 1 秒のズレが生じます。</p></li>
+<li><p>ここで扱うのは時刻だけです。予測値と区間は入力データの大きさに依存するため、当てはめる前にデータを正規化してください。</p></li>
 </ul>
 <p><strong>参照元</strong>: <span class="xref std std-ref">S3</span></p>
 <p><strong>関連チュートリアル</strong></p>
@@ -766,11 +805,11 @@
 <section id="validated-en-adaptive-whitening">
 <span id="adaptive-whitening"></span><span id="6-adaptive-whitening"></span><h3>6. Adaptive Whitening<a class="headerlink" href="#validated-en-adaptive-whitening" title="Link to this heading">#</a></h3>
 <p><strong>対象</strong>: <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels(eps=&quot;auto&quot;)</span></code>、<code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>、<code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code>、<code class="docutils literal notranslate"><span class="pre">WhiteningModel</span></code></p>
-<p>適応ホワイトニングでは、自動的に決まる安定化パラメータを用いて、非常に小さい PSD ビンや局所的な数値アンダーフローがあっても正規化が破綻しにくいようにしています。</p>
+<p>適応ホワイトニングでは、入力の分散に合わせて <code class="docutils literal notranslate"><span class="pre">eps</span></code> を決め、共分散の固有値が非常に小さい場合でも PCA/ZCA のチャンネル間ホワイトニングが破綻しにくいようにしています。<code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> は <code class="docutils literal notranslate"><span class="pre">eps</span></code> を持たない ASD ベースの別のメソッドです。</p>
 <p><strong>前提条件・仮定</strong>:</p>
 <ul class="simple">
-<li><p>ホワイトニングに用いる FFT セグメントの範囲では、データが局所的に準定常とみなせること。</p></li>
-<li><p>適応 <code class="docutils literal notranslate"><span class="pre">eps</span></code> は小さい分母を安定化するためのものであり、明らかに非定常なバーストや不適切な窓長設定まで補償するものではありません。</p></li>
+<li><p>共分散は入力全体から 1 つ推定するため、その区間でデータが定常とみなせること。</p></li>
+<li><p>適応 <code class="docutils literal notranslate"><span class="pre">eps</span></code> は小さい固有値を安定化するためのものであり、明らかに非定常なバーストまで補償するものではありません。</p></li>
 </ul>
 <p><strong>参照元</strong>: <span class="xref std std-ref">S4</span></p>
 <p><strong>関連チュートリアル</strong></p>
@@ -866,7 +905,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-algorithms-validation-criteria">検証の基準と計算精度 (Validation &amp; Precision)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-algorithms-validation-criteria">検証の基準と計算精度 (Validation &amp; Precision)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-en-fit-series"><code class="docutils literal notranslate"><span class="pre">fit_series()</span></code> の条件</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-en-objective-evidence">客観的証拠 (Objective Evidence)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-en-source-references">参照元一覧 (Source References)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-algorithms-summary-table">検証済みアルゴリズム要約表</a></li>

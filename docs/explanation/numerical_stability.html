@@ -454,7 +454,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -479,6 +479,7 @@ Refer to this detailed guide when:</p>
 </ul>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> provides selected stabilization utilities for operations such as whitening and logarithmic conversion. Their behavior and limits depend on the API used.</p>
+<p>ARIMA fitting (<code class="docutils literal notranslate"><span class="pre">fit_arima()</span></code>, <code class="docutils literal notranslate"><span class="pre">arima()</span></code>, <code class="docutils literal notranslate"><span class="pre">ar()</span></code>, <code class="docutils literal notranslate"><span class="pre">ma()</span></code>, <code class="docutils literal notranslate"><span class="pre">arma()</span></code>) depends on the data amplitude. When the residual standard deviation is far from 1, results can be wrong without a warning, so normalize the data before fitting. The <code class="docutils literal notranslate"><span class="pre">fit_arima</span></code> API documentation describes the limitation.</p>
 <section id="numerical-stability-en-tldr">
 <span id="tl-dr"></span><span id="tldr"></span><h2>TL;DR<a class="headerlink" href="#numerical-stability-en-tldr" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -552,8 +553,8 @@ Refer to this detailed guide when:</p>
 <section id="adaptive-whitening">
 <span id="1-adaptive-whitening"></span><h3>1. Adaptive Whitening<a class="headerlink" href="#adaptive-whitening" title="Link to this heading">#</a></h3>
 <p><strong>Goal:</strong> Avoid signal loss caused by a fixed <code class="docutils literal notranslate"><span class="pre">eps</span></code>.
-<strong>Input:</strong> A <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> containing very small amplitudes.
-<strong>Output:</strong> A whitened series with automatic scaling.</p>
+<strong>Input:</strong> A <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix</span></code> containing very small amplitudes.
+<strong>Output:</strong> A whitened matrix with automatic scaling.</p>
 <p>Standard whitening often uses a fixed normalization parameter (<code class="docutils literal notranslate"><span class="pre">eps</span></code>) to prevent division by zero. If this value is too large, micro-signals are lost.</p>
 <section id="bad-example-fixed-eps-causing-signal-loss">
 <h4>❌ Bad Example: Fixed eps causing signal loss<a class="headerlink" href="#bad-example-fixed-eps-causing-signal-loss" title="Link to this heading">#</a></h4>
@@ -564,12 +565,57 @@ Refer to this detailed guide when:</p>
 </section>
 <section id="good-example-gwexpy-s-eps-auto">
 <h4>✅ Good Example: GWexpy’s <code class="docutils literal notranslate"><span class="pre">eps=&quot;auto&quot;</span></code><a class="headerlink" href="#good-example-gwexpy-s-eps-auto" title="Link to this heading">#</a></h4>
-<p><code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> dynamically scales <code class="docutils literal notranslate"><span class="pre">eps</span></code> relative to the data range and uses a <code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR</span></code> (1e-50) for singularities. The adaptive <code class="docutils literal notranslate"><span class="pre">eps</span></code> is available on the channel-whitening entry points: <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels()</span></code>, the functional <code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>, and <code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> dynamically scales <code class="docutils literal notranslate"><span class="pre">eps</span></code> relative to the input variance and uses a <code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR</span></code> (1e-50) for singularities. The adaptive <code class="docutils literal notranslate"><span class="pre">eps</span></code> is available on the channel-whitening entry points: <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels()</span></code>, the functional <code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>, and <code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeriesMatrix</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">tsm</span> <span class="o">=</span> <span class="n">TimeSeriesMatrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-21</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
 <span class="n">whitened</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">tsm</span><span class="o">.</span><span class="n">whiten_channels</span><span class="p">(</span><span class="n">eps</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>  <span class="c1"># adaptive eps (returns matrix + model)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">eps=&quot;auto&quot;</span></code> is a single value for all channels, set from the variance of the whole matrix. When channel amplitudes differ by orders of magnitude, the small channels are not whitened. Standardize each channel first:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4096</span><span class="p">)</span>
+<span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*=</span> <span class="mf">1e-18</span>
+<span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*=</span> <span class="mf">1e-24</span>
+<span class="n">mixed</span> <span class="o">=</span> <span class="n">TimeSeriesMatrix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">whitened_mixed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">mixed</span><span class="o">.</span><span class="n">standardize</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;time&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">whiten_channels</span><span class="p">(</span><span class="n">eps</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="timeseries-whiten-has-no-eps">
+<h4><code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> has no <code class="docutils literal notranslate"><span class="pre">eps</span></code><a class="headerlink" href="#timeseries-whiten-has-no-eps" title="Link to this heading">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> is the ASD-based filter inherited from GWpy. It is a different method from the channel-whitening APIs above and has no <code class="docutils literal notranslate"><span class="pre">eps</span></code> parameter. Extra keyword arguments are only passed to the ASD estimation.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Call</p></th>
+<th class="head text-left"><p>ASD used</p></th>
+<th class="head text-left"><p>Effect of <code class="docutils literal notranslate"><span class="pre">eps=&quot;auto&quot;</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Without <code class="docutils literal notranslate"><span class="pre">asd</span></code></p></td>
+<td class="text-left"><p>Estimated from the data using <code class="docutils literal notranslate"><span class="pre">fftlength</span></code>, <code class="docutils literal notranslate"><span class="pre">overlap</span></code>, <code class="docutils literal notranslate"><span class="pre">method</span></code>, and <code class="docutils literal notranslate"><span class="pre">window</span></code></p></td>
+<td class="text-left"><p>Raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>With <code class="docutils literal notranslate"><span class="pre">asd=...</span></code></p></td>
+<td class="text-left"><p>The supplied ASD; <code class="docutils literal notranslate"><span class="pre">fftlength</span></code>, <code class="docutils literal notranslate"><span class="pre">overlap</span></code>, and <code class="docutils literal notranslate"><span class="pre">method</span></code> have no effect</p></td>
+<td class="text-left"><p>No effect (silently ignored)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Neither call guards against a zero ASD. A zero bin in a supplied ASD, or all-zero input when the ASD is estimated, gives non-finite output with a <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code> (bins below <code class="docutils literal notranslate"><span class="pre">highpass</span></code> may leave the output finite). Check the result with <code class="docutils literal notranslate"><span class="pre">np.isfinite()</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-21</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+
+<span class="c1"># ASD estimated from the data</span>
+<span class="n">whitened</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">whiten</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">fduration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># ASD supplied by the caller</span>
+<span class="n">asd</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">asd</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;median&quot;</span><span class="p">)</span>
+<span class="n">whitened_with_asd</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">whiten</span><span class="p">(</span><span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span> <span class="n">fduration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -578,20 +624,25 @@ Refer to this detailed guide when:</p>
 <span id="2-safe-logarithmic-scaling-safe-log"></span><h3>2. Safe Logarithmic Scaling (Safe Log)<a class="headerlink" href="#safe-logarithmic-scaling-safe-log" title="Link to this heading">#</a></h3>
 <p><strong>Goal:</strong> Prevent <code class="docutils literal notranslate"><span class="pre">-inf</span></code> values and broken plots when zeros are present.
 <strong>Input:</strong> ASD/PSD-like data with zeros or very quiet regions.
-<strong>Output:</strong> A stable visualization with a dynamic floor.</p>
+<strong>Output:</strong> An array of decibel values with a dynamic floor. <code class="docutils literal notranslate"><span class="pre">plot()</span></code> does not apply this conversion automatically.</p>
 <p>Prevents <code class="docutils literal notranslate"><span class="pre">-inf</span></code> values when visualizing spectrograms or PSDs containing zeros or quiet regions.</p>
 <section id="bad-example-numerical-errors-via-manual-conversion">
 <h4>❌ Bad Example: Numerical errors via manual conversion<a class="headerlink" href="#bad-example-numerical-errors-via-manual-conversion" title="Link to this heading">#</a></h4>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">asd_db</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">asd</span><span class="p">)</span>  <span class="c1"># Zeros become -inf, breaking the plot</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">psd_db</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">psd</span><span class="p">)</span>  <span class="c1"># Zeros become -inf, breaking the plot</span>
 </pre></div>
 </div>
 </section>
 <section id="good-example-explicit-safe-log-conversion">
 <h4>✅ Good Example: Explicit safe-log conversion<a class="headerlink" href="#good-example-explicit-safe-log-conversion" title="Link to this heading">#</a></h4>
-<p><code class="docutils literal notranslate"><span class="pre">safe_log_scale()</span></code> calculates a floor from the finite data maximum and the requested dynamic range, then returns decibels.</p>
+<p><code class="docutils literal notranslate"><span class="pre">safe_log_scale()</span></code> returns <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">*</span> <span class="pre">log10</span></code>, so pass a power quantity such as a PSD. An ASD has to be squared first.</p>
+<p>Values are floored at <code class="docutils literal notranslate"><span class="pre">max(SAFE_FLOOR,</span> <span class="pre">maximum</span> <span class="pre">*</span> <span class="pre">10**(-dynamic_range_db</span> <span class="pre">/</span> <span class="pre">10))</span></code>, where <code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR</span></code> is 1e-50. Divide data near that value, such as a strain PSD, by a reference first.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.numerics</span><span class="w"> </span><span class="kn">import</span> <span class="n">safe_log_scale</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="n">asd_db</span> <span class="o">=</span> <span class="n">safe_log_scale</span><span class="p">(</span><span class="n">asd</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">dynamic_range_db</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-21</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+<span class="n">psd</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">psd_db</span> <span class="o">=</span> <span class="n">safe_log_scale</span><span class="p">(</span><span class="n">psd</span><span class="o">.</span><span class="n">value</span> <span class="o">/</span> <span class="n">psd</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">dynamic_range_db</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>  <span class="c1"># dB re max</span>
 </pre></div>
 </div>
 <hr class="docutils" />
@@ -672,6 +723,7 @@ Refer to this detailed guide when:</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#adaptive-whitening">1. Adaptive Whitening</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#bad-example-fixed-eps-causing-signal-loss">❌ Bad Example: Fixed eps causing signal loss</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#good-example-gwexpy-s-eps-auto">✅ Good Example: GWexpy’s <code class="docutils literal notranslate"><span class="pre">eps="auto"</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#timeseries-whiten-has-no-eps"><code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> has no <code class="docutils literal notranslate"><span class="pre">eps</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#safe-logarithmic-scaling-safe-log">2. Safe Logarithmic Scaling (Safe Log)</a><ul class="nav section-nav flex-column">

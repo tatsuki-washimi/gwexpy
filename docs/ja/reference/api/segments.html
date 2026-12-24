@@ -565,7 +565,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -580,6 +580,7 @@
   <section id="segments">
 <h1>Segments<a class="headerlink" href="#segments" title="Link to this heading">#</a></h1>
 <p>Classes and utilities for managing time segments (data quality flags, active/inactive intervals).</p>
+<p><code class="docutils literal notranslate"><span class="pre">StateVector.to_dqflags()</span></code> はリストではなく、ビット名をキーとする <code class="docutils literal notranslate"><span class="pre">DataQualityDict</span></code> を返します。各 <code class="docutils literal notranslate"><span class="pre">DataQualityFlag</span></code> の <code class="docutils literal notranslate"><span class="pre">active</span></code> は、真の標本が続く区間を半開区間の GPS セグメント <code class="docutils literal notranslate"><span class="pre">[start,</span> <span class="pre">end)</span></code> で持ち、<code class="docutils literal notranslate"><span class="pre">known</span></code> は StateVector の全期間です。<code class="docutils literal notranslate"><span class="pre">bits</span></code> が既定の場合、名前が <code class="docutils literal notranslate"><span class="pre">None</span></code> のビットは含まれません。</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="gwexpy.segments.DataQualityFlag.html#gwexpy.segments.DataQualityFlag" title="gwexpy.segments.DataQualityFlag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataQualityFlag</span></code></a>([name, active, known, ...])</p></td>
@@ -1605,6 +1606,10 @@ amount.</p>
 </div>
 </dd></dl>
 
+<section id="reading-selected-flags-from-ligo-lw-xml">
+<h2>LIGO_LW XML から一部のフラグを読む<a class="headerlink" href="#reading-selected-flags-from-ligo-lw-xml" title="Link to this heading">#</a></h2>
+<p>一部のフラグだけを読むには、名前を第2位置引数で渡します: <code class="docutils literal notranslate"><span class="pre">DataQualityDict.read(path,</span> <span class="pre">[&quot;H1:A:1&quot;],</span> <span class="pre">format=&quot;ligolw&quot;)</span></code>。キーワード <code class="docutils literal notranslate"><span class="pre">names=</span></code> は結果を絞り込まず、ファイル内のすべてのフラグが返ります。</p>
+</section>
 <section id="related-notebooks">
 <h2>関連ノートブック<a class="headerlink" href="#related-notebooks" title="Link to this heading">#</a></h2>
 <p>API の使用例を、次のノートブックで確認できます。</p>
@@ -1663,6 +1668,7 @@ amount.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-selected-flags-from-ligo-lw-xml">LIGO_LW XML から一部のフラグを読む</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#related-notebooks">関連ノートブック</a></li>
 </ul>
   </nav></div>

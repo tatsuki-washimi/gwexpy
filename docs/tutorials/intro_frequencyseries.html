@@ -461,7 +461,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -647,10 +647,10 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </section>
 <section id="peak-detection">
 <h3>Peak Detection<a class="headerlink" href="#peak-detection" title="Link to this heading">#</a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">find_peaks()</span></code> method wraps <code class="docutils literal notranslate"><span class="pre">scipy.signal.find_peaks</span></code>, making it easy to extract peaks above a specific threshold.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">find_peaks()</span></code> method wraps <code class="docutils literal notranslate"><span class="pre">scipy.signal.find_peaks</span></code> and, by default, searches the absolute amplitude. Use <code class="docutils literal notranslate"><span class="pre">height</span></code> to set a minimum amplitude. <code class="docutils literal notranslate"><span class="pre">threshold</span></code> is instead the minimum vertical difference between a peak and each of its two neighboring samples, so the <code class="docutils literal notranslate"><span class="pre">threshold=0.2</span></code> example below does not mean “amplitude of at least 0.2”.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Find peaks with amplitude &gt;= 0.2</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Find peaks at least 0.2 above each neighboring sample</span>
 <span class="n">peaks</span><span class="p">,</span> <span class="n">props</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">find_peaks</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
 
 <span class="n">plot</span> <span class="o">=</span> <span class="n">Plot</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span>
@@ -726,7 +726,7 @@ This feature makes it easy to convert between displacement, velocity, and accele
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/c4386d251df3713d8671a1054d8c56d86f828d413c7dca076559abf78445736e.png" src="../_images/c4386d251df3713d8671a1054d8c56d86f828d413c7dca076559abf78445736e.png" />
+<img alt="../_images/ceedcd97c070f36adf9c180b900d000445f63005849b31e8d5bd4920365811d3.png" src="../_images/ceedcd97c070f36adf9c180b900d000445f63005849b31e8d5bd4920365811d3.png" />
 </div>
 </div>
 </section>

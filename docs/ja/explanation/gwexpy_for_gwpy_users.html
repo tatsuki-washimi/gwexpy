@@ -454,7 +454,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -563,8 +563,8 @@
 <section id="recipe-2-pull-external-function-calls-back-onto-the-data-object">
 <h2>差分レシピ 2: 外部関数呼び出しをオブジェクトメソッドへ寄せる<a class="headerlink" href="#recipe-2-pull-external-function-calls-back-onto-the-data-object" title="Link to this heading">#</a></h2>
 <p>GWpy ベースのコードでは、「配列を取り出してから SciPy や Statsmodels を直接呼ぶ」という流れが自然なパターンになりがちです。GWexpy では、そのワークフローの一部がデータオブジェクト自身のメソッドとして提供されます。</p>
-<section id="id1">
-<span id="gwpy-style-1"></span><h3>GWpy 流<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<section id="gwpy-scipy-style">
+<span id="gwpy--scipy-style"></span><h3>GWpy + SciPy 流<a class="headerlink" href="#gwpy-scipy-style" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_peaks</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.frequencyseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrequencySeries</span>
@@ -574,12 +574,12 @@
 </pre></div>
 </div>
 </section>
-<section id="id2">
-<span id="gwexpy-style-1"></span><h3>GWexpy 流<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<section id="id1">
+<span id="gwexpy-style-1"></span><h3>GWexpy 流<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.frequencyseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrequencySeries</span>
 
 <span class="n">spec</span> <span class="o">=</span> <span class="n">FrequencySeries</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
-<span class="n">peaks</span><span class="p">,</span> <span class="n">props</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">find_peaks</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">peaks</span><span class="p">,</span> <span class="n">props</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">find_peaks</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>同じ方向の差分として、<code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> では次のような API も追加されています。</p>
@@ -601,8 +601,8 @@
 <section id="recipe-3-single-channel-code-often-does-not-need-a-full-rewrite">
 <h2>差分レシピ 3: 単一チャネルコードは大きく変えなくてよい<a class="headerlink" href="#recipe-3-single-channel-code-often-does-not-need-a-full-rewrite" title="Link to this heading">#</a></h2>
 <p>GWpy の基本クラスをすでに知っているなら、最初からすべてを設計し直す必要はありません。多くの場合、現実的な移行手順は「まず import を変え、その後 GWexpy 固有の API を役立つ箇所だけ採用する」というものです。</p>
-<section id="id3">
-<span id="gwpy-style-2"></span><h3>GWpy 流<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id2">
+<span id="gwpy-style-1"></span><h3>GWpy 流<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 
 <span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data.gwf&quot;</span><span class="p">,</span> <span class="s2">&quot;H1:STRAIN&quot;</span><span class="p">)</span>
@@ -611,8 +611,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id4">
-<span id="gwexpy-style-2"></span><h3>GWexpy 流<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="id3">
+<span id="gwexpy-style-2"></span><h3>GWexpy 流<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 
 <span class="n">ts</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data.gwf&quot;</span><span class="p">,</span> <span class="s2">&quot;H1:STRAIN&quot;</span><span class="p">)</span>
@@ -636,8 +636,8 @@
 <section id="recipe-4-group-scalarfield-objects-with-fieldlist-fielddict">
 <span id="recipe-4-group-scalarfield-objects-with-fieldlist--fielddict"></span><h2>差分レシピ 4: <code class="docutils literal notranslate"><span class="pre">ScalarField</span></code> を <code class="docutils literal notranslate"><span class="pre">FieldList</span></code> / <code class="docutils literal notranslate"><span class="pre">FieldDict</span></code> でまとめる<a class="headerlink" href="#recipe-4-group-scalarfield-objects-with-fieldlist-fielddict" title="Link to this heading">#</a></h2>
 <p>GWpy の標準的な移行対象は <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code> 系が中心で、空間軸を持つフィールドコンテナや、そのコレクションに対応する標準クラスはありません。 GWexpy では、単一のフィールドを <code class="docutils literal notranslate"><span class="pre">ScalarField</span></code> で保持し、複数のフィールドを <code class="docutils literal notranslate"><span class="pre">FieldList</span></code> / <code class="docutils literal notranslate"><span class="pre">FieldDict</span></code> で一括管理できます。</p>
-<section id="id5">
-<span id="gwpy-style-3"></span><h3>GWpy 流<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<section id="id4">
+<span id="gwpy-style-2"></span><h3>GWpy 流<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">field_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -649,8 +649,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id6">
-<span id="gwexpy-style-3"></span><h3>GWexpy 流<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="id5">
+<span id="gwexpy-style-3"></span><h3>GWexpy 流<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScalarField</span><span class="p">,</span> <span class="n">FieldDict</span>
 
@@ -683,8 +683,8 @@
 <section id="recipe-5-read-pickle-sharing-in-terms-of-compatibility">
 <h2>差分レシピ 5: Pickle 共有時の互換性を見る<a class="headerlink" href="#recipe-5-read-pickle-sharing-in-terms-of-compatibility" title="Link to this heading">#</a></h2>
 <p>GWexpy は、受け取り手が GWexpy をインストールしていない場合も含め、結果の共有を念頭に設計されています。ここで重要なのは一般的な Pickle の安全性の話ではなく、GWpy ユーザーが運用上何を期待できるかという点です。</p>
-<section id="id7">
-<span id="gwpy-style-4"></span><h3>GWpy 流<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<section id="id6">
+<span id="gwpy-style-3"></span><h3>GWpy 流<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 
@@ -697,8 +697,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id8">
-<span id="gwexpy-style-4"></span><h3>GWexpy 流<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<section id="id7">
+<span id="gwexpy-style-4"></span><h3>GWexpy 流<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 
@@ -724,8 +724,8 @@
 <section id="recipe-6-bridge-to-python-control">
 <h2>差分レシピ 6: python-control との橋渡し<a class="headerlink" href="#recipe-6-bridge-to-python-control" title="Link to this heading">#</a></h2>
 <p>GWpy ベースのコードでは、<code class="docutils literal notranslate"><span class="pre">control.bode()</span></code> などの関数を使うために、<code class="docutils literal notranslate"><span class="pre">FrequencySeries</span></code> の値を numpy 配列として手動で取り出し、<code class="docutils literal notranslate"><span class="pre">control.frd()</span></code> に渡す必要があります。GWexpy では <code class="docutils literal notranslate"><span class="pre">to_control_frd()</span></code> が 1 回の呼び出しで変換を処理し、その定型コードを不要にします。</p>
-<section id="id9">
-<span id="gwpy-style-5"></span><h3>GWpy 流<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<section id="id8">
+<span id="gwpy-style-4"></span><h3>GWpy 流<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">control</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwpy.frequencyseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrequencySeries</span>
@@ -741,8 +741,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id10">
-<span id="gwexpy-style-5"></span><h3>GWexpy 流<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
+<section id="id9">
+<span id="gwexpy-style-5"></span><h3>GWexpy 流<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">control</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.frequencyseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrequencySeries</span>
 
@@ -853,28 +853,28 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recipe-2-pull-external-function-calls-back-onto-the-data-object">差分レシピ 2: 外部関数呼び出しをオブジェクトメソッドへ寄せる</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">GWpy 流</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">GWexpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gwpy-scipy-style">GWpy + SciPy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">GWexpy 流</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recipe-3-single-channel-code-often-does-not-need-a-full-rewrite">差分レシピ 3: 単一チャネルコードは大きく変えなくてよい</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">GWpy 流</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">GWexpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">GWpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">GWexpy 流</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recipe-4-group-scalarfield-objects-with-fieldlist-fielddict">差分レシピ 4: <code class="docutils literal notranslate"><span class="pre">ScalarField</span></code> を <code class="docutils literal notranslate"><span class="pre">FieldList</span></code> / <code class="docutils literal notranslate"><span class="pre">FieldDict</span></code> でまとめる</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">GWpy 流</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">GWexpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">GWpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">GWexpy 流</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recipe-5-read-pickle-sharing-in-terms-of-compatibility">差分レシピ 5: Pickle 共有時の互換性を見る</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">GWpy 流</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">GWexpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">GWpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">GWexpy 流</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recipe-6-bridge-to-python-control">差分レシピ 6: python-control との橋渡し</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">GWpy 流</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">GWexpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">GWpy 流</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">GWexpy 流</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-gwexpy-sits-relative-to-other-gwpy-adjacent-packages">GWpy 周辺の他パッケージとの位置関係</a></li>

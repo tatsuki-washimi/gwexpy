@@ -455,7 +455,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../about/documentation_version.html">版情報</a>
   · <a href="../about/known_limitations.html">既知の制限</a>
@@ -479,6 +479,7 @@
 </ul>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> は、ホワイトニング や対数変換などの操作向けに、限定された安定化ユーティリティを提供します。動作と限界は使用する API に依存します。</p>
+<p>ARIMA の当てはめ（<code class="docutils literal notranslate"><span class="pre">fit_arima()</span></code>、<code class="docutils literal notranslate"><span class="pre">arima()</span></code>、<code class="docutils literal notranslate"><span class="pre">ar()</span></code>、<code class="docutils literal notranslate"><span class="pre">ma()</span></code>、<code class="docutils literal notranslate"><span class="pre">arma()</span></code>）はデータの大きさに依存します。残差の標準偏差が 1 から離れると、警告なしに誤った結果になることがあるため、当てはめる前にデータを正規化してください。制限の内容は <code class="docutils literal notranslate"><span class="pre">fit_arima</span></code> の API 文書に記載しています。</p>
 <section id="numerical-stability-en-tldr">
 <span id="tl-dr"></span><span id="tldr"></span><h2>まず結論だけ知りたい方へ<a class="headerlink" href="#numerical-stability-en-tldr" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -551,7 +552,7 @@
 <span id="detailed-explanations-and-examples"></span><h2>各機能の解説とコード例<a class="headerlink" href="#numerical-stability-en-examples" title="Link to this heading">#</a></h2>
 <section id="adaptive-whitening">
 <span id="1-adaptive-whitening"></span><h3>1. Adaptive Whitening<a class="headerlink" href="#adaptive-whitening" title="Link to this heading">#</a></h3>
-<p><strong>目的:</strong> 固定 <code class="docutils literal notranslate"><span class="pre">eps</span></code> による信号消失を避ける。 <strong>入力:</strong> 極小信号を含む <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code>。 <strong>出力:</strong> 自動スケーリングされたホワイトニング結果。</p>
+<p><strong>目的:</strong> 固定 <code class="docutils literal notranslate"><span class="pre">eps</span></code> による信号消失を避ける。 <strong>入力:</strong> 極小信号を含む <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix</span></code>。 <strong>出力:</strong> 自動スケーリングされたホワイトニング済み行列。</p>
 <p>標準的なホワイトニングは、ゼロ除算を防ぐために固定の正規化パラメータ（<code class="docutils literal notranslate"><span class="pre">eps</span></code>）を使用しますが、これが大きすぎると微小な信号が埋もれます。</p>
 <section id="bad-example-fixed-eps-causing-signal-loss">
 <h4>❌ 悪い例: 固定 eps による信号消失<a class="headerlink" href="#bad-example-fixed-eps-causing-signal-loss" title="Link to this heading">#</a></h4>
@@ -562,7 +563,7 @@
 </section>
 <section id="good-example-gwexpy-s-eps-auto">
 <h4>✅ 良い例: GWexpy の <code class="docutils literal notranslate"><span class="pre">eps=&quot;auto&quot;</span></code><a class="headerlink" href="#good-example-gwexpy-s-eps-auto" title="Link to this heading">#</a></h4>
-<p><code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> は <code class="docutils literal notranslate"><span class="pre">eps</span></code> をデータのレンジに応じて動的にスケーリングし、特異点には <code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR</span></code>（1e-50）を使用します。適応的な <code class="docutils literal notranslate"><span class="pre">eps</span></code> は、チャンネル白色化のエントリポイントである <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels()</span></code>、関数版の <code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>、および <code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code> で利用できます。</p>
+<p><code class="docutils literal notranslate"><span class="pre">gwexpy</span></code> は <code class="docutils literal notranslate"><span class="pre">eps</span></code> を入力の分散に合わせて動的にスケーリングし、特異点には <code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR</span></code>（1e-50）を使用します。適応的な <code class="docutils literal notranslate"><span class="pre">eps</span></code> は、チャンネル白色化のエントリポイントである <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels()</span></code>、関数版の <code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>、および <code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code> で利用できます。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeriesMatrix</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -570,24 +571,74 @@
 <span class="n">whitened</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">tsm</span><span class="o">.</span><span class="n">whiten_channels</span><span class="p">(</span><span class="n">eps</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>  <span class="c1"># adaptive eps (returns matrix + model)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">eps=&quot;auto&quot;</span></code> は行列全体の分散から決まる 1 つの値で、全チャンネルに共通です。振幅が桁違いのチャンネルを混ぜると、小さいほうのチャンネルは白色化されません。先にチャンネルごとに標準化してください。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4096</span><span class="p">)</span>
+<span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*=</span> <span class="mf">1e-18</span>
+<span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*=</span> <span class="mf">1e-24</span>
+<span class="n">mixed</span> <span class="o">=</span> <span class="n">TimeSeriesMatrix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">whitened_mixed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">mixed</span><span class="o">.</span><span class="n">standardize</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;time&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">whiten_channels</span><span class="p">(</span><span class="n">eps</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="timeseries-whiten-has-no-eps">
+<h4><code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> に <code class="docutils literal notranslate"><span class="pre">eps</span></code> はありません<a class="headerlink" href="#timeseries-whiten-has-no-eps" title="Link to this heading">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> は GWpy から継承した ASD ベースのフィルタです。上記のチャンネル間ホワイトニング API とは別のメソッドで、<code class="docutils literal notranslate"><span class="pre">eps</span></code> 引数はありません。追加のキーワード引数は ASD の推定にだけ渡されます。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>呼び出し方</p></th>
+<th class="head text-left"><p>使われる ASD</p></th>
+<th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">eps=&quot;auto&quot;</span></code> を渡した場合</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">asd</span></code> を渡さない</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">fftlength</span></code>、<code class="docutils literal notranslate"><span class="pre">overlap</span></code>、<code class="docutils literal notranslate"><span class="pre">method</span></code>、<code class="docutils literal notranslate"><span class="pre">window</span></code> に従ってデータから推定</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">asd=...</span></code> を渡す</p></td>
+<td class="text-left"><p>渡した ASD。<code class="docutils literal notranslate"><span class="pre">fftlength</span></code>、<code class="docutils literal notranslate"><span class="pre">overlap</span></code>、<code class="docutils literal notranslate"><span class="pre">method</span></code> は効果なし</p></td>
+<td class="text-left"><p>効果なし（警告なく無視）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>どちらの場合も、ASD のゼロ値に対する保護はありません。渡した ASD にゼロのビンがある場合や、全区間ゼロのデータから ASD を推定する場合は、<code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code> とともに非有限値が出力されます（<code class="docutils literal notranslate"><span class="pre">highpass</span></code> より下のビンがゼロの場合は、出力が有限になることがあります）。結果は <code class="docutils literal notranslate"><span class="pre">np.isfinite()</span></code> で確認してください。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-21</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+
+<span class="c1"># ASD estimated from the data</span>
+<span class="n">whitened</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">whiten</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">fduration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># ASD supplied by the caller</span>
+<span class="n">asd</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">asd</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;median&quot;</span><span class="p">)</span>
+<span class="n">whitened_with_asd</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">whiten</span><span class="p">(</span><span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span> <span class="n">fduration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
 <section id="safe-logarithmic-scaling-safe-log">
 <span id="2-safe-logarithmic-scaling-safe-log"></span><h3>2. Safe Logarithmic Scaling (Safe Log)<a class="headerlink" href="#safe-logarithmic-scaling-safe-log" title="Link to this heading">#</a></h3>
-<p><strong>目的:</strong> ゼロが存在する場合の <code class="docutils literal notranslate"><span class="pre">-inf</span></code> 値と描画破綻を防ぐ。 <strong>入力:</strong> ゼロや静穏区間を含む ASD/PSD 系データ。 <strong>出力:</strong> 動的フロア付きの安定した可視化。</p>
+<p><strong>目的:</strong> ゼロが存在する場合の <code class="docutils literal notranslate"><span class="pre">-inf</span></code> 値と描画破綻を防ぐ。 <strong>入力:</strong> ゼロや静穏区間を含む ASD/PSD 系データ。 <strong>出力:</strong> 動的フロアを適用したデシベル値の配列。<code class="docutils literal notranslate"><span class="pre">plot()</span></code> はこの変換を自動では適用しません。</p>
 <p>スペクトログラムや、ゼロ・静穏区間を含む PSD を可視化する際の <code class="docutils literal notranslate"><span class="pre">-inf</span></code> の発生を防ぎます。</p>
 <section id="bad-example-numerical-errors-via-manual-conversion">
 <h4>❌ 悪い例: 手動変換による数値エラー<a class="headerlink" href="#bad-example-numerical-errors-via-manual-conversion" title="Link to this heading">#</a></h4>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">asd_db</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">asd</span><span class="p">)</span>  <span class="c1"># Zeros become -inf, breaking the plot</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">psd_db</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">psd</span><span class="p">)</span>  <span class="c1"># Zeros become -inf, breaking the plot</span>
 </pre></div>
 </div>
 </section>
 <section id="good-example-explicit-safe-log-conversion">
 <h4>✅ 良い例：明示的な安全対数変換<a class="headerlink" href="#good-example-explicit-safe-log-conversion" title="Link to this heading">#</a></h4>
-<p><code class="docutils literal notranslate"><span class="pre">safe_log_scale()</span></code> は、有限なデータ最大値と指定したダイナミックレンジから下限を計算し、デシベル値を返します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">safe_log_scale()</span></code> は <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">*</span> <span class="pre">log10</span></code> を返すため、PSD などのパワー量を渡します。ASD は先に 2 乗してください。</p>
+<p>値の下限は <code class="docutils literal notranslate"><span class="pre">max(SAFE_FLOOR,</span> <span class="pre">最大値</span> <span class="pre">*</span> <span class="pre">10**(-dynamic_range_db</span> <span class="pre">/</span> <span class="pre">10))</span></code> で、<code class="docutils literal notranslate"><span class="pre">SAFE_FLOOR</span></code> は 1e-50 です。strain の PSD のように値がこれに近いデータは、先に基準値で割ってください。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.numerics</span><span class="w"> </span><span class="kn">import</span> <span class="n">safe_log_scale</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="n">asd_db</span> <span class="o">=</span> <span class="n">safe_log_scale</span><span class="p">(</span><span class="n">asd</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">dynamic_range_db</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-21</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+<span class="n">psd</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">psd</span><span class="p">(</span><span class="n">fftlength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">psd_db</span> <span class="o">=</span> <span class="n">safe_log_scale</span><span class="p">(</span><span class="n">psd</span><span class="o">.</span><span class="n">value</span> <span class="o">/</span> <span class="n">psd</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">dynamic_range_db</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>  <span class="c1"># dB re max</span>
 </pre></div>
 </div>
 <hr class="docutils" />
@@ -668,6 +719,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#adaptive-whitening">1. Adaptive Whitening</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#bad-example-fixed-eps-causing-signal-loss">❌ 悪い例: 固定 eps による信号消失</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#good-example-gwexpy-s-eps-auto">✅ 良い例: GWexpy の <code class="docutils literal notranslate"><span class="pre">eps="auto"</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#timeseries-whiten-has-no-eps"><code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> に <code class="docutils literal notranslate"><span class="pre">eps</span></code> はありません</a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#safe-logarithmic-scaling-safe-log">2. Safe Logarithmic Scaling (Safe Log)</a><ul class="nav section-nav flex-column">

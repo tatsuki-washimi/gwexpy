@@ -577,7 +577,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -630,7 +630,7 @@ supported representation first.</p>
 </section>
 <section id="lorentzian-peak-parameters">
 <span id="1-lorentzian-peak-parameters"></span><h2>1. Lorentzian Peak Parameters<a class="headerlink" href="#lorentzian-peak-parameters" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">fwhm</span></code> (Full Width at Half Maximum) parameter in <code class="docutils literal notranslate"><span class="pre">gwexpy.noise.peaks.lorentzian_line()</span></code> has been renamed to <code class="docutils literal notranslate"><span class="pre">gamma</span></code> (Half Width at Half Maximum) to better align with the underlying mathematical implementation and typical spectral modeling conventions.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">fwhm</span></code> (Full Width at Half Maximum) parameter in <code class="docutils literal notranslate"><span class="pre">gwexpy.noise.peaks.lorentzian_line()</span></code> has been renamed to <code class="docutils literal notranslate"><span class="pre">gamma</span></code> to better align with the underlying mathematical implementation and typical spectral modeling conventions. <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is the half-width at half power: at <code class="docutils literal notranslate"><span class="pre">f0</span> <span class="pre">±</span> <span class="pre">gamma</span></code> the ASD is 1/√2 of its peak and the PSD is half of its peak.</p>
 <section id="how-to-migrate">
 <h3>How to Migrate<a class="headerlink" href="#how-to-migrate" title="Link to this heading">#</a></h3>
 <p>If you were using <code class="docutils literal notranslate"><span class="pre">fwhm</span></code>, simply divide your value by 2 and pass it as <code class="docutils literal notranslate"><span class="pre">gamma</span></code>.</p>

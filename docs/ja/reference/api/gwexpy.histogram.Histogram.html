@@ -568,7 +568,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -811,12 +811,19 @@ statistical consistency.</p>
 <dt class="sig sig-object py" id="gwexpy.histogram.Histogram.from_root">
 <em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#gwexpy.histogram.Histogram" title="gwexpy.histogram.histogram.Histogram"><span class="pre">Histogram</span></a></span></span><a class="headerlink" href="#gwexpy.histogram.Histogram.from_root" title="Link to this definition">#</a></dt>
 <dd><p>Create a Histogram from a ROOT TH1 object.</p>
+<p>Requires PyROOT; uproot is not sufficient. <code class="docutils literal notranslate"><span class="pre">sumw2</span></code> is the square of
+ROOT's <code class="docutils literal notranslate"><span class="pre">GetBinError</span></code>, so it may differ from the original variances
+by floating-point rounding, and ROOT's default errors are used if the
+TH1 has no explicit ones. No covariance matrix is restored.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gwexpy.histogram.Histogram.to_th1d">
 <span class="sig-name descname"><span class="pre">to_th1d</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="headerlink" href="#gwexpy.histogram.Histogram.to_th1d" title="Link to this definition">#</a></dt>
 <dd><p>Convert this Histogram to a ROOT TH1D.</p>
+<p>Requires PyROOT; uproot is not sufficient. Per-bin errors come from
+the diagonal of <code class="docutils literal notranslate"><span class="pre">cov</span></code> or from <code class="docutils literal notranslate"><span class="pre">sumw2</span></code>; off-diagonal covariance is
+not stored.</p>
 </dd></dl>
 
 <dl class="py method">

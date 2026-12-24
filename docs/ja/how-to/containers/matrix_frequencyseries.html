@@ -581,7 +581,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -933,6 +933,7 @@ case5 irregular frequencies [0. 1. 2. 4. 8.] Hz
 <li><p><code class="docutils literal notranslate"><span class="pre">fsm[i,</span> <span class="pre">j]</span></code> は <code class="docutils literal notranslate"><span class="pre">FrequencySeries</span></code> を返す</p></li>
 <li><p>スライスは <code class="docutils literal notranslate"><span class="pre">FrequencySeriesMatrix</span></code> を返す</p></li>
 <li><p>row/col ラベルでもアクセスできる</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fsm[0,</span> <span class="pre">0]</span></code> のように取り出した 1 要素は行列と同じ <code class="docutils literal notranslate"><span class="pre">Channel</span></code> オブジェクトを持つため、その <code class="docutils literal notranslate"><span class="pre">channel</span></code> の属性を書き換えると行列側も変わる。切り離すには <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">copy</span></code> し、<code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">fsm[0,</span> <span class="pre">0];</span> <span class="pre">s.channel</span> <span class="pre">=</span> <span class="pre">copy.deepcopy(s.channel)</span></code> のようにコピーを代入する</p></li>
 </ul>
 <div class="cell docutils container">
 <div class="cell_input docutils container">

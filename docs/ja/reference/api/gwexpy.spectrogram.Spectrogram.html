@@ -568,7 +568,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -604,12 +604,12 @@ supported pickle and HDF5 round-trips.</p>
 <li><p><strong>times</strong> (<em>array-like</em><em>, </em><em>optional</em>) -- Time values corresponding to each row. If provided, <cite>dt</cite> and
 <cite>t0</cite> are ignored.</p></li>
 <li><p><strong>dt</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- Time step between rows.</p></li>
-<li><p><strong>t0</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- Start time of the data.  Omitting <code class="docutils literal notranslate"><span class="pre">t0</span></code> and <code class="docutils literal notranslate"><span class="pre">epoch</span></code> (or passing
-<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code>) makes the spectrogram
-<code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span> <span class="pre">&quot;relative&quot;</span></code>: the time axis starts at <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">s</span></code>
-(or wherever it was cropped to) and no absolute GPS time is known.
-A finite value, including an explicit <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, is an absolute GPS
-time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code> raise <cite>ValueError</cite>.</p></li>
+<li><p><strong>t0</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- Start time of the data.  Omitting <code class="docutils literal notranslate"><span class="pre">t0</span></code> and <code class="docutils literal notranslate"><span class="pre">epoch</span></code> gives
+<code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span> <span class="pre">&quot;absolute&quot;</span></code>, or keeps the state of a
+<cite>Spectrogram</cite> passed as data.  <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code> gives
+<code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code>: no absolute GPS time is known.  A finite value,
+including an explicit <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, is an absolute GPS time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and
+<code class="docutils literal notranslate"><span class="pre">-Inf</span></code> raise <cite>ValueError</cite>.</p></li>
 <li><p><strong>frequencies</strong> (<em>array-like</em><em>, </em><em>optional</em>) -- Frequency values corresponding to each column. If provided,
 <cite>df</cite> and <cite>f0</cite> are ignored.</p></li>
 <li><p><strong>df</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- Frequency step between columns.</p></li>
@@ -1634,10 +1634,10 @@ Each TimeSeries has length <code class="docutils literal notranslate"><span clas
 <div class="admonition- admonition">
 <p class="admonition-title">メモ</p>
 <ul class="simple">
-<li><p>Each TimeSeries inherits <code class="docutils literal notranslate"><span class="pre">unit</span></code>, <code class="docutils literal notranslate"><span class="pre">epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">channel</span></code> from this
-Spectrogram.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code> is set to <code class="docutils literal notranslate"><span class="pre">&quot;{original_name}_f{freq}&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;f{freq}&quot;</span></code> if
-the Spectrogram has no name, where <code class="docutils literal notranslate"><span class="pre">freq</span></code> is the frequency value.</p></li>
+<li><p>Each TimeSeries inherits <code class="docutils literal notranslate"><span class="pre">unit</span></code>, <code class="docutils literal notranslate"><span class="pre">epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">channel</span></code>; <code class="docutils literal notranslate"><span class="pre">name</span></code> is
+<code class="docutils literal notranslate"><span class="pre">&quot;{original_name}_f{freq}&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;f{freq}&quot;</span></code> without a name.</p></li>
+<li><p>Building each column emits a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> (<code class="docutils literal notranslate"><span class="pre">xindex</span> <span class="pre">was</span> <span class="pre">given</span> <span class="pre">to</span>
+<span class="pre">TimeSeries(),</span> <span class="pre">x0</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">ignored</span></code>); values and time axis are kept.</p></li>
 </ul>
 </div>
 <p class="rubric">サンプル</p>

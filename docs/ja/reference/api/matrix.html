@@ -565,7 +565,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -619,12 +619,12 @@ relationship is best represented as a grid.</p>
 <li><p><strong>dt</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- The time step between samples.</p></li>
 <li><p><strong>t0</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- The start time of the data.</p></li>
 <li><p><strong>sample_rate</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- The sample rate of the data (1/dt).</p></li>
-<li><p><strong>epoch</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- The epoch of the data.  Omitting <code class="docutils literal notranslate"><span class="pre">t0</span></code>, <code class="docutils literal notranslate"><span class="pre">epoch</span></code> and <code class="docutils literal notranslate"><span class="pre">times</span></code> (or
-passing <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code>) makes the matrix
-<code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span> <span class="pre">&quot;relative&quot;</span></code>: the time axis starts at <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">s</span></code> and
-no absolute GPS time is known; <code class="docutils literal notranslate"><span class="pre">epoch</span> <span class="pre">==</span> <span class="pre">0.0</span></code> then does <strong>not</strong> mean
-GPS 0.  A finite value (including an explicit <code class="docutils literal notranslate"><span class="pre">0.0</span></code>) or an explicit
-<code class="docutils literal notranslate"><span class="pre">times</span></code> axis is an absolute GPS time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code> raise
+<li><p><strong>epoch</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- The epoch of the data.  Omitting <code class="docutils literal notranslate"><span class="pre">t0</span></code> and <code class="docutils literal notranslate"><span class="pre">epoch</span></code> (also when only
+<code class="docutils literal notranslate"><span class="pre">times</span></code> is given) makes <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;absolute&quot;</span></code>, or keeps
+the state of a matrix passed as data.  <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code> makes it
+<code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code>: no absolute GPS time is known, and <code class="docutils literal notranslate"><span class="pre">epoch</span> <span class="pre">==</span> <span class="pre">0.0</span></code>
+then does <strong>not</strong> mean GPS 0.  A finite value (including an explicit
+<code class="docutils literal notranslate"><span class="pre">0.0</span></code>) is an absolute GPS time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code> raise
 <cite>ValueError</cite>.</p></li>
 <li><p><strong>**kwargs</strong> -- Additional keyword arguments:
 - <cite>channel_names</cite>: list of strings for channel labels.
@@ -638,6 +638,12 @@ GPS 0.  A finite value (including an explicit <code class="docutils literal notr
 <p><cite>TimeSeriesMatrix</cite> supports element-wise signal processing (e.g.,
 <cite>detrend</cite>, <cite>filter</cite>, <cite>resample</cite>) and bivariate spectral methods
 (e.g., <cite>csd</cite>, <cite>coherence</cite>) between matrices.</p>
+<p><cite>resample</cite> (both a sample rate and a time-bin width) and <cite>lock_in</cite> rebuild
+the matrix from the per-element results.  Row and column keys are
+regenerated (<code class="docutils literal notranslate"><span class="pre">row0</span></code>, ..., <code class="docutils literal notranslate"><span class="pre">col0</span></code>, ...), row and column metadata are
+reset, and the matrix <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">attrs</span></code> are empty.  <cite>lock_in</cite> also
+does not carry over <code class="docutils literal notranslate"><span class="pre">epoch</span></code>: its outputs have <code class="docutils literal notranslate"><span class="pre">epoch</span></code> 0, while <code class="docutils literal notranslate"><span class="pre">t0</span></code>
+and the time axis match <code class="docutils literal notranslate"><span class="pre">TimeSeries.lock_in</span></code> on each cell.</p>
 <p>Key methods:</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -709,6 +715,9 @@ GPS 0.  A finite value (including an explicit <code class="docutils literal notr
 <dt class="sig sig-object py">
 <em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Read a <cite>TimeSeriesMatrix</cite> from a supported source.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">format=&quot;hdf5&quot;</span></code> given explicitly, <code class="docutils literal notranslate"><span class="pre">source</span></code> may also be an open
+binary file-like object.  The reader does not close it and does not
+restore the stream position.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -825,6 +834,16 @@ If output='complex', returns a single complex TimeSeriesMatrix.</p>
 <dd class="field-even"><p><a class="reference internal" href="gwexpy.timeseries.TimeSeriesMatrix.html#gwexpy.timeseries.TimeSeriesMatrix" title="gwexpy.timeseries.TimeSeriesMatrix">TimeSeriesMatrix</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference internal" href="gwexpy.timeseries.TimeSeriesMatrix.html#gwexpy.timeseries.TimeSeriesMatrix" title="gwexpy.timeseries.TimeSeriesMatrix">TimeSeriesMatrix</a></p>
 </dd>
 </dl>
+<div class="admonition- admonition">
+<p class="admonition-title">メモ</p>
+<p>Each cell is processed by <code class="docutils literal notranslate"><span class="pre">TimeSeries.lock_in</span></code> and stays at its row
+and column position, with the name, channel and unit of that scalar
+result.  Row and column keys are regenerated (<code class="docutils literal notranslate"><span class="pre">row0</span></code>, ...,
+<code class="docutils literal notranslate"><span class="pre">col0</span></code>, ...), row and column metadata are reset, and the matrix
+<code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">attrs</span></code> are empty.  The source <code class="docutils literal notranslate"><span class="pre">epoch</span></code> is not carried
+over: the outputs have <code class="docutils literal notranslate"><span class="pre">epoch</span></code> 0, while <code class="docutils literal notranslate"><span class="pre">t0</span></code> and the time axis match
+<code class="docutils literal notranslate"><span class="pre">TimeSeries.lock_in</span></code> on each cell.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -1028,12 +1047,12 @@ or multi-channel Power Spectral Densities (PSDs).</p>
 <li><p><strong>f0</strong> (<cite>float</cite>, <cite>~astropy.units.Quantity</cite>, optional) -- The start frequency.</p></li>
 <li><p><strong>epoch</strong> (<cite>float</cite>, optional) -- Time of the data the spectra were computed from (a keyword passed on
 to <cite>~gwexpy.types.seriesmatrix.SeriesMatrix</cite>).  It is independent of
-the frequency axis.  Omitting it, or passing <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code>,
-makes the matrix <code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span> <span class="pre">&quot;relative&quot;</span></code> (like a
-<cite>FrequencySeries</cite> built without <code class="docutils literal notranslate"><span class="pre">epoch</span></code>); the public <code class="docutils literal notranslate"><span class="pre">epoch</span></code> is
-<code class="docutils literal notranslate"><span class="pre">0.0</span></code> when omitted and <code class="docutils literal notranslate"><span class="pre">None</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code> was given, so
-<code class="docutils literal notranslate"><span class="pre">epoch</span> <span class="pre">==</span> <span class="pre">0.0</span></code> alone is not GPS 0.  A finite value (including an
-explicit <code class="docutils literal notranslate"><span class="pre">0.0</span></code>) is an absolute GPS time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code>
+the frequency axis.  Omitting it gives <code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span>
+<span class="pre">&quot;absolute&quot;</span></code>, or keeps the state of a matrix passed as data; <code class="docutils literal notranslate"><span class="pre">None</span></code>
+or <code class="docutils literal notranslate"><span class="pre">NaN</span></code> gives <code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code>.  The public <code class="docutils literal notranslate"><span class="pre">epoch</span></code> is <code class="docutils literal notranslate"><span class="pre">0.0</span></code> when
+omitted and <code class="docutils literal notranslate"><span class="pre">None</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code> was given, so check
+<code class="docutils literal notranslate"><span class="pre">time_reference</span></code> rather than <code class="docutils literal notranslate"><span class="pre">epoch</span> <span class="pre">==</span> <span class="pre">0.0</span></code>.  A finite value
+(including <code class="docutils literal notranslate"><span class="pre">0.0</span></code>) is an absolute GPS time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code>
 raise <cite>ValueError</cite>.</p></li>
 <li><p><strong>**kwargs</strong> -- Additional keyword arguments:
 - <cite>channel_names</cite>: list of strings for channel labels.

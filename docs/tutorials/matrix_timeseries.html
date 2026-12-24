@@ -459,7 +459,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -657,6 +657,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">tsm[i,</span> <span class="pre">j]</span></code> returns a <code class="docutils literal notranslate"><span class="pre">TimeSeries</span></code></p></li>
 <li><p>Slicing returns a <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix</span></code></p></li>
 <li><p>Can also access via row/col labels</p></li>
+<li><p>A single element such as <code class="docutils literal notranslate"><span class="pre">tsm[0,</span> <span class="pre">0]</span></code> holds the same <code class="docutils literal notranslate"><span class="pre">Channel</span></code> object as the matrix, so editing an attribute of its <code class="docutils literal notranslate"><span class="pre">channel</span></code> also changes the matrix. To detach it, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">copy</span></code>, then run <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">tsm[0,</span> <span class="pre">0];</span> <span class="pre">s.channel</span> <span class="pre">=</span> <span class="pre">copy.deepcopy(s.channel)</span></code></p></li>
 </ul>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -924,7 +925,7 @@ Whitened shape: (4, 1, 1024)
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/ff26cf61930fac3f7c670f39aa3964d977d97d80c69d4e11ac134c45c3cfd76e.png" src="../_images/ff26cf61930fac3f7c670f39aa3964d977d97d80c69d4e11ac134c45c3cfd76e.png" />
+<img alt="../_images/942e67c29fec6b6e08bb4371e29fe1f109d88b05b7dc4476335164cc1bbbf1cf.png" src="../_images/942e67c29fec6b6e08bb4371e29fe1f109d88b05b7dc4476335164cc1bbbf1cf.png" />
 </div>
 </div>
 </section>

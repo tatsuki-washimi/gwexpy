@@ -456,7 +456,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../about/documentation_version.html">Version details</a>
   · <a href="../about/known_limitations.html">Known limitations</a>
@@ -492,6 +492,44 @@
 <li><p><strong>Tolerance</strong>: Numerical tolerance is algorithm- and test-specific. The relevant test or audit entry states the comparison and acceptance condition where one is available.</p></li>
 <li><p><strong>Invariance</strong>: Scale-invariance checks apply only to algorithms whose evidence explicitly records such a check; they are not a package-wide guarantee.</p></li>
 </ul>
+<section id="validated-en-fit-series">
+<span id="conditions-for-fit-series"></span><span id="conditions-for-fit_series"></span><h3>Conditions for <code class="docutils literal notranslate"><span class="pre">fit_series()</span></code><a class="headerlink" href="#validated-en-fit-series" title="Link to this heading">#</a></h3>
+<p>In the following cases the fit can be wrong without an exception or a warning, and <code class="docutils literal notranslate"><span class="pre">minuit.valid</span></code> can still be <code class="docutils literal notranslate"><span class="pre">True</span></code>. With the x axis measured from <code class="docutils literal notranslate"><span class="pre">t0</span></code>, a straight-line model fitted with <code class="docutils literal notranslate"><span class="pre">cov</span></code> was consistent with or without <code class="docutils literal notranslate"><span class="pre">p0</span></code> at factors of 1000, 1e-3, and 1e-21.</p>
+<ul class="simple">
+<li><p><strong>Nonlinear model without <code class="docutils literal notranslate"><span class="pre">p0</span></code></strong>: the fit can be wrong. Give <code class="docutils literal notranslate"><span class="pre">p0</span></code> on the same scale as the data. Gaussian and exponential models with such <code class="docutils literal notranslate"><span class="pre">p0</span></code> gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21.</p></li>
+<li><p><strong>Very small data such as strain</strong>: the <code class="docutils literal notranslate"><span class="pre">errors</span></code> of nonlinear models can be wrong even with <code class="docutils literal notranslate"><span class="pre">p0</span></code>. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. Across the nonlinear models checked, differences of about 3% appeared at 1e-12, some were already 70% off at 1e-13, and some more than ten times off at 1e-14. Where this starts depends on the model and data. Divide the data before fitting (see below).</p></li>
+<li><p><strong>PSD-sized data (1e-35 or smaller)</strong>: the best-fit values can be wrong too. Divide the data in the same way.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">limits</span></code> much wider than the value</strong> (seen for a Gaussian amplitude of 1e-6 with limits of 0 to 100): values and errors can be wrong even when <code class="docutils literal notranslate"><span class="pre">p0</span></code> and <code class="docutils literal notranslate"><span class="pre">sigma</span></code> are on the data scale. Set <code class="docutils literal notranslate"><span class="pre">limits</span></code> to the scale of the data.</p></li>
+<li><p><strong>Neither <code class="docutils literal notranslate"><span class="pre">sigma</span></code> nor <code class="docutils literal notranslate"><span class="pre">cov</span></code>, with small noise</strong>: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass the standard deviation of the noise as <code class="docutils literal notranslate"><span class="pre">sigma=</span></code>.</p></li>
+<li><p><strong>GPS time on the x axis</strong>, straight lines included: values and errors can be wrong even at amplitude 1 and with <code class="docutils literal notranslate"><span class="pre">cov</span></code> (at <code class="docutils literal notranslate"><span class="pre">t0</span></code> = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from <code class="docutils literal notranslate"><span class="pre">t0</span></code>. For a peak, add <code class="docutils literal notranslate"><span class="pre">t0</span></code> to the center; the intercept of a straight line is the value at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></li>
+</ul>
+<p>To divide the data, divide the data and <code class="docutils literal notranslate"><span class="pre">sigma</span></code> by the data scale (<code class="docutils literal notranslate"><span class="pre">cov</span></code> by its square), and also the <code class="docutils literal notranslate"><span class="pre">p0</span></code> and <code class="docutils literal notranslate"><span class="pre">limits</span></code> entries of the parameters proportional to the data (amplitudes, offsets, straight-line slopes and intercepts, polynomial coefficients, and so on). After fitting, multiply the values and errors of the same parameters by the data scale. Leave parameters that are not proportional to the data, such as centers, widths, and time constants, as they are.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.fitting</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_series</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gwexpy.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gauss</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">A</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">t</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">elapsed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.1</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">gauss</span><span class="p">(</span><span class="n">elapsed</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="mi">1_400_000_000</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># Fit against the time from the start of the data, then add t0 back to the center</span>
+<span class="n">shifted</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dt</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">fit_series</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">gauss</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">p0</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;A&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span> <span class="s2">&quot;mu&quot;</span><span class="p">:</span> <span class="mf">4.8</span><span class="p">,</span> <span class="s2">&quot;sigma&quot;</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">})</span>
+
+<span class="n">center</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">t0</span><span class="o">.</span><span class="n">value</span> <span class="o">+</span> <span class="n">result</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;mu&quot;</span><span class="p">]</span>  <span class="c1"># GPS time</span>
+<span class="n">center_error</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s2">&quot;mu&quot;</span><span class="p">]</span>  <span class="c1"># unchanged by the shift</span>
+
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">center</span> <span class="o">-</span> <span class="mf">1_400_000_005.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">center_error</span>
+<span class="k">assert</span> <span class="mf">0.001</span> <span class="o">&lt;</span> <span class="n">center_error</span> <span class="o">&lt;</span> <span class="mf">0.1</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="validated-en-objective-evidence">
 <span id="objective-evidence"></span><h2>Objective Evidence<a class="headerlink" href="#validated-en-objective-evidence" title="Link to this heading">#</a></h2>
@@ -603,7 +641,7 @@
 <td class="text-left"><p><a class="reference internal" href="../how-to/case-studies/case_bootstrap_gls_fitting.html"><span class="doc std std-doc">Bootstrap Guide</span></a></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Adaptive whitening</strong></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">whiten()</span></code> / <code class="docutils literal notranslate"><span class="pre">WhiteningModel</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels()</span></code>, <code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>, <code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code>, <code class="docutils literal notranslate"><span class="pre">WhiteningModel</span></code></p></td>
 <td class="text-left"><p><a class="reference internal" href="../reference/api/preprocessing.html"><span class="doc std std-doc">Preprocessing API</span></a></p></td>
 <td class="text-left"><p><a class="reference internal" href="#validated-en-objective-evidence"><span class="std std-ref">Objective Evidence</span></a></p></td>
 <td class="text-left"><p><a class="reference internal" href="../how-to/case-studies/case_ml_preprocessing.html"><span class="doc std std-doc">ML Preprocessing Case Study</span></a></p></td>
@@ -719,6 +757,7 @@
 <ul class="simple">
 <li><p>The time system must be <strong>GPS Time (no leap seconds)</strong>.</p></li>
 <li><p>Using this in time systems with leap seconds (like UTC) will result in a 1-second offset in future predictions.</p></li>
+<li><p>Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data, so normalize the data before fitting.</p></li>
 </ul>
 <p><strong>Source reference</strong>: <a class="reference internal" href="#validated-en-source-references"><span class="std std-ref">S3</span></a></p>
 <p><strong>Related tutorial</strong></p>
@@ -765,11 +804,11 @@
 <section id="validated-en-adaptive-whitening">
 <span id="adaptive-whitening"></span><span id="6-adaptive-whitening"></span><h3>6. Adaptive Whitening<a class="headerlink" href="#validated-en-adaptive-whitening" title="Link to this heading">#</a></h3>
 <p><strong>Target</strong>: <code class="docutils literal notranslate"><span class="pre">TimeSeriesMatrix.whiten_channels(eps=&quot;auto&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">whiten_matrix()</span></code>, <code class="docutils literal notranslate"><span class="pre">gwexpy.signal.preprocessing.whiten()</span></code>, <code class="docutils literal notranslate"><span class="pre">WhiteningModel</span></code></p>
-<p>Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow.</p>
+<p>Adaptive whitening chooses <code class="docutils literal notranslate"><span class="pre">eps</span></code> relative to the input variance so that PCA/ZCA channel whitening remains well behaved when the covariance has very small eigenvalues. <code class="docutils literal notranslate"><span class="pre">TimeSeries.whiten()</span></code> is a separate ASD-based method without <code class="docutils literal notranslate"><span class="pre">eps</span></code>.</p>
 <p><strong>Assumptions</strong>:</p>
 <ul class="simple">
-<li><p>The data are treated as locally quasi-stationary over the FFT segments used for whitening.</p></li>
-<li><p>The adaptive <code class="docutils literal notranslate"><span class="pre">eps</span></code> path is intended to stabilize small denominators, not to compensate for a badly chosen whitening window or clearly non-stationary bursts.</p></li>
+<li><p>One covariance is estimated from the whole input, so the data are treated as stationary over that span.</p></li>
+<li><p>The adaptive <code class="docutils literal notranslate"><span class="pre">eps</span></code> is intended to stabilize small eigenvalues, not to compensate for clearly non-stationary bursts.</p></li>
 </ul>
 <p><strong>Source reference</strong>: <a class="reference internal" href="#validated-en-source-references"><span class="std std-ref">S4</span></a></p>
 <p><strong>Related tutorial</strong></p>
@@ -868,7 +907,10 @@ the public-facing assumptions, implementation status, and related theory links.<
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-algorithms-validation-criteria">Validation Criteria and Numerical Precision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-algorithms-validation-criteria">Validation Criteria and Numerical Precision</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-en-fit-series">Conditions for <code class="docutils literal notranslate"><span class="pre">fit_series()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-en-objective-evidence">Objective Evidence</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-en-source-references">Source References</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-algorithms-summary-table">Validated Algorithms Summary Table</a></li>

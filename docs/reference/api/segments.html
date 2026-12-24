@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -579,6 +579,7 @@
   <section id="segments">
 <h1>Segments<a class="headerlink" href="#segments" title="Link to this heading">#</a></h1>
 <p>Classes and utilities for managing time segments (data quality flags, active/inactive intervals).</p>
+<p><code class="docutils literal notranslate"><span class="pre">StateVector.to_dqflags()</span></code> returns a <code class="docutils literal notranslate"><span class="pre">DataQualityDict</span></code> keyed by bit name, not a list. Each <code class="docutils literal notranslate"><span class="pre">DataQualityFlag</span></code> in it holds runs of true samples as half-open GPS segments <code class="docutils literal notranslate"><span class="pre">[start,</span> <span class="pre">end)</span></code> in <code class="docutils literal notranslate"><span class="pre">active</span></code>, and the full span of the vector in <code class="docutils literal notranslate"><span class="pre">known</span></code>. With the default <code class="docutils literal notranslate"><span class="pre">bits</span></code>, bits named <code class="docutils literal notranslate"><span class="pre">None</span></code> are skipped.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="gwexpy.segments.DataQualityFlag.html#gwexpy.segments.DataQualityFlag" title="gwexpy.segments.DataQualityFlag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataQualityFlag</span></code></a>([name, active, known, ...])</p></td>
@@ -1604,6 +1605,12 @@ amount.</p>
 </div>
 </dd></dl>
 
+<section id="reading-selected-flags-from-ligo-lw-xml">
+<h2>Reading selected flags from LIGO_LW XML<a class="headerlink" href="#reading-selected-flags-from-ligo-lw-xml" title="Link to this heading">#</a></h2>
+<p>To read only some flags, pass their names as the second positional argument:
+<code class="docutils literal notranslate"><span class="pre">DataQualityDict.read(path,</span> <span class="pre">[&quot;H1:A:1&quot;],</span> <span class="pre">format=&quot;ligolw&quot;)</span></code>. The <code class="docutils literal notranslate"><span class="pre">names=</span></code>
+keyword does not filter the result; every flag in the file is returned.</p>
+</section>
 <section id="related-notebooks">
 <h2>Related notebooks<a class="headerlink" href="#related-notebooks" title="Link to this heading">#</a></h2>
 <p>These notebooks demonstrate the API in context:</p>
@@ -1662,6 +1669,7 @@ amount.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-selected-flags-from-ligo-lw-xml">Reading selected flags from LIGO_LW XML</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#related-notebooks">Related notebooks</a></li>
 </ul>
   </nav></div>

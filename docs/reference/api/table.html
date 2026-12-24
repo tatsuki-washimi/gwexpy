@@ -564,7 +564,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="Documentation build information">
   <span>Development documentation · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · Intro examples tested with 0.2.4
   · <a href="../../about/documentation_version.html">Version details</a>
   · <a href="../../about/known_limitations.html">Known limitations</a>
@@ -786,11 +786,13 @@ Each value must have the same length as <em>segments</em>.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>name</strong> – Column name.  Must not already exist.</p></li>
-<li><p><strong>data</strong> – Sequence of concrete payload objects, one per row. Exclusive
-with <em>loader</em> (but one of the two must be provided).</p></li>
-<li><p><strong>loader</strong> – Either a sequence of zero-argument callables (one per row), or
-a single callable that accepts the row index and returns a
-zero-argument callable.</p></li>
+<li><p><strong>data</strong> – Sequence of concrete payload objects, one per row. At least one
+of <em>data</em> and <em>loader</em> must be provided; if both are given,
+<em>data</em> is used and <em>loader</em> is ignored.</p></li>
+<li><p><strong>loader</strong> – Either a single callable or a sequence of zero-argument callables
+(one per row). A single callable is called as <code class="docutils literal notranslate"><span class="pre">loader(segment)</span></code>
+with the row’s <code class="docutils literal notranslate"><span class="pre">span</span></code> when the cell is first read, and its
+return value is used as the payload.</p></li>
 <li><p><strong>kind</strong> – Payload kind.  Must be one of:
 <code class="docutils literal notranslate"><span class="pre">&quot;timeseries&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;timeseriesdict&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;frequencyseries&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;frequencyseriesdict&quot;</span></code>,

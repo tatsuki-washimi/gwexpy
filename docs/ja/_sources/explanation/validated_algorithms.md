@@ -29,6 +29,46 @@ The algorithms listed on this page are assessed against the evidence recorded in
 - **Tolerance**: Numerical tolerance is algorithm- and test-specific. The relevant test or audit entry states the comparison and acceptance condition where one is available.
 - **Invariance**: Scale-invariance checks apply only to algorithms whose evidence explicitly records such a check; they are not a package-wide guarantee.
 
+(validated-en-fit-series)=
+### Conditions for `fit_series()`
+
+In the following cases the fit can be wrong without an exception or a warning, and `minuit.valid` can still be `True`. With the x axis measured from `t0`, a straight-line model fitted with `cov` was consistent with or without `p0` at factors of 1000, 1e-3, and 1e-21.
+
+- **Nonlinear model without `p0`**: the fit can be wrong. Give `p0` on the same scale as the data. Gaussian and exponential models with such `p0` gave consistent best-fit values at factors of 1000, 1e-3, and 1e-21.
+- **Very small data such as strain**: the `errors` of nonlinear models can be wrong even with `p0`. In checks with Gaussian and exponential models and data of order 1 multiplied by a factor, they agreed with the unscaled fit within 0.3% down to 1e-11. Across the nonlinear models checked, differences of about 3% appeared at 1e-12, some were already 70% off at 1e-13, and some more than ten times off at 1e-14. Where this starts depends on the model and data. Divide the data before fitting (see below).
+- **PSD-sized data (1e-35 or smaller)**: the best-fit values can be wrong too. Divide the data in the same way.
+- **`limits` much wider than the value** (seen for a Gaussian amplitude of 1e-6 with limits of 0 to 100): values and errors can be wrong even when `p0` and `sigma` are on the data scale. Set `limits` to the scale of the data.
+- **Neither `sigma` nor `cov`, with small noise**: the minimization can stop before it converges (seen for a Gaussian of amplitude 1 with noise of 1e-3 and below). Pass the standard deviation of the noise as `sigma=`.
+- **GPS time on the x axis**, straight lines included: values and errors can be wrong even at amplitude 1 and with `cov` (at `t0` = 1.4e9, the error of a Gaussian center was about 500 times too large). Fit against the time from `t0`. For a peak, add `t0` to the center; the intercept of a straight line is the value at `t0`.
+
+To divide the data, divide the data and `sigma` by the data scale (`cov` by its square), and also the `p0` and `limits` entries of the parameters proportional to the data (amplitudes, offsets, straight-line slopes and intercepts, polynomial coefficients, and so on). After fitting, multiply the values and errors of the same parameters by the data scale. Leave parameters that are not proportional to the data, such as centers, widths, and time constants, as they are.
+
+```python
+import numpy as np
+from gwexpy.fitting import fit_series
+from gwexpy.timeseries import TimeSeries
+
+
+def gauss(t, A, mu, sigma):
+    return A * np.exp(-0.5 * ((t - mu) / sigma) ** 2)
+
+
+rng = np.random.default_rng(0)
+elapsed = np.arange(100) * 0.1
+values = gauss(elapsed, 1.0, 5.0, 1.0) + 0.05 * rng.standard_normal(100)
+data = TimeSeries(values, t0=1_400_000_000, dt=0.1)
+
+# Fit against the time from the start of the data, then add t0 back to the center
+shifted = TimeSeries(data.value, t0=0, dt=data.dt)
+result = fit_series(shifted, gauss, sigma=0.05, p0={"A": 0.8, "mu": 4.8, "sigma": 1.2})
+
+center = data.t0.value + result.params["mu"]  # GPS time
+center_error = result.errors["mu"]  # unchanged by the shift
+
+assert abs(center - 1_400_000_005.0) < 5 * center_error
+assert 0.001 < center_error < 0.1
+```
+
 (validated-en-objective-evidence)=
 ## Objective Evidence
 
@@ -66,7 +106,7 @@ Use the source keys below in the per-algorithm sections so the bibliography and 
 | **VIF correction** | `calculate_correlation_factor()` | [Spectral API](../reference/api/spectral) / [Spectral Estimation](../reference/api/spectral) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting) |
 | **Forecast timing** | `ArimaResult.forecast()` | [Time Series API](../reference/api/timeseries) / [TimeSeries](../reference/api/timeseries) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Advanced ARIMA](../how-to/fitting/advanced_arima) |
 | **MCMC / GLS likelihood** | `fit_series()` / `GeneralizedLeastSquares` | [Fitting API](../reference/api/fitting) / [gwexpy.fitting](../reference/api/fitting) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [Bootstrap Guide](../how-to/case-studies/case_bootstrap_gls_fitting) |
-| **Adaptive whitening** | `whiten()` / `WhiteningModel` | [Preprocessing API](../reference/api/preprocessing) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing) |
+| **Adaptive whitening** | `TimeSeriesMatrix.whiten_channels()`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel` | [Preprocessing API](../reference/api/preprocessing) | {ref}`Objective Evidence <validated-en-objective-evidence>` | [ML Preprocessing Case Study](../how-to/case-studies/case_ml_preprocessing) |
 
 ---
 
@@ -177,6 +217,7 @@ This is the quantity mapping assumed when forecast timestamps are extended forwa
 **Assumptions**:
 - The time system must be **GPS Time (no leap seconds)**.
 - Using this in time systems with leap seconds (like UTC) will result in a 1-second offset in future predictions.
+- Only the timestamps are covered here. Forecast values and intervals depend on the amplitude of the input data, so normalize the data before fitting.
 
 **Source reference**: {ref}`S3 <validated-en-source-references>`
 
@@ -220,11 +261,11 @@ For complex-valued residuals, the MCMC likelihood path assumes a Hermitian quadr
 ### 6. Adaptive Whitening
 **Target**: `TimeSeriesMatrix.whiten_channels(eps="auto")`, `whiten_matrix()`, `gwexpy.signal.preprocessing.whiten()`, `WhiteningModel`
 
-Adaptive whitening uses an automatically chosen stabilization parameter so that PSD-based normalization remains well behaved in the presence of very small bins or local numerical underflow.
+Adaptive whitening chooses `eps` relative to the input variance so that PCA/ZCA channel whitening remains well behaved when the covariance has very small eigenvalues. `TimeSeries.whiten()` is a separate ASD-based method without `eps`.
 
 **Assumptions**:
-- The data are treated as locally quasi-stationary over the FFT segments used for whitening.
-- The adaptive `eps` path is intended to stabilize small denominators, not to compensate for a badly chosen whitening window or clearly non-stationary bursts.
+- One covariance is estimated from the whole input, so the data are treated as stationary over that span.
+- The adaptive `eps` is intended to stabilize small eigenvalues, not to compensate for clearly non-stationary bursts.
 
 **Source reference**: {ref}`S4 <validated-en-source-references>`
 

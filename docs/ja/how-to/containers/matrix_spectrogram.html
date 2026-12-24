@@ -581,7 +581,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -790,6 +790,7 @@ Shape: (2, 2, 2, 33)
 <section id="accessing-attributes">
 <h3>属性へのアクセス<a class="headerlink" href="#accessing-attributes" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">SpectrogramMatrix</span></code> は元のスペクトログラムの時間軸や周波数軸の情報を保持しています。</p>
+<p><code class="docutils literal notranslate"><span class="pre">spec_matrix[0,</span> <span class="pre">0]</span></code> のように取り出した 1 要素は行列と同じ <code class="docutils literal notranslate"><span class="pre">Channel</span></code> オブジェクトを持つため、その <code class="docutils literal notranslate"><span class="pre">channel</span></code> の属性を書き換えると行列側も変わります。切り離すには <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">copy</span></code> し、<code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">spec_matrix[0,</span> <span class="pre">0];</span> <span class="pre">s.channel</span> <span class="pre">=</span> <span class="pre">copy.deepcopy(s.channel)</span></code> のようにコピーを代入します。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Time axis (first 5):&quot;</span><span class="p">,</span> <span class="n">spec_matrix</span><span class="o">.</span><span class="n">times</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>

@@ -568,7 +568,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/432299af56141351c4ed93beb1c6400ff2ab7f3a">432299af</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/63a521581293e8389e452a5a43e47b14aa410a09">63a52158</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -603,11 +603,11 @@ This argument takes precedence over <cite>f0</cite> and <cite>df</cite> so shoul
 be given in place of these if relevant, not alongside.</p></li>
 <li><p><strong>epoch</strong> (<cite>~gwpy.time.LIGOTimeGPS</cite>, <cite>float</cite>, <cite>str</cite>, optional) -- GPS epoch associated with these data,
 any input parsable by <cite>~gwpy.time.to_gps</cite> is fine.
-Omitting it (or passing <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code>) makes the object
-<code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span> <span class="pre">&quot;relative&quot;</span></code>: no absolute time is known and
-<code class="docutils literal notranslate"><span class="pre">epoch</span></code> keeps whatever finite value (or <code class="docutils literal notranslate"><span class="pre">None</span></code>) GWpy reports.
-A finite value, including an explicit <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, is an absolute GPS
-time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code> raise <cite>ValueError</cite>.</p></li>
+Omitting it gives <code class="docutils literal notranslate"><span class="pre">time_reference</span> <span class="pre">==</span> <span class="pre">&quot;absolute&quot;</span></code>, or keeps the state
+of a <cite>FrequencySeries</cite> passed as data.  <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code> gives
+<code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code>: no absolute time is known.  A finite value, including
+an explicit <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, is an absolute GPS time.  <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">-Inf</span></code>
+raise <cite>ValueError</cite>.</p></li>
 <li><p><strong>name</strong> (<cite>str</cite>, optional) -- Descriptive title for this array.</p></li>
 <li><p><strong>channel</strong> (<cite>~gwpy.detector.Channel</cite>, <cite>str</cite>, optional) -- Source data stream for these data.</p></li>
 <li><p><strong>dtype</strong> (<cite>~numpy.dtype</cite>, optional) -- Input data type.</p></li>
