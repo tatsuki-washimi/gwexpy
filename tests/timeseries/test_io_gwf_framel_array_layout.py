@@ -344,6 +344,71 @@ def test_non_numeric_dtype_is_rejected(tmp_path, writer_must_not_run, dtype):
         default_registry.write(series, tmp_path / "out.gwf", format="gwf")
 
 
+def _assert_not_stored(path, name="X1:A"):
+    with pytest.raises((KeyError, ValueError)):
+        TimeSeries.read(path, name, format="gwf.framel")
+
+
+#: GWpy stores no channel for a kind that is not PROC, ADC or SIM, whatever the
+#: dtype, and returns without an error.
+NO_CHANNEL_WRITES = {
+    "keyword": lambda s, p: s.write(p, format="gwf", type="foo"),
+    "position": lambda s, p: s.write(p, None, None, "foo", format="gwf"),
+    "dict": lambda s, p: TimeSeriesDict({s.name: s}).write(p, format="gwf", type="foo"),
+    "dict-position": lambda s, p: TimeSeriesDict({s.name: s}).write(
+        p, None, None, "foo", format="gwf"
+    ),
+    "registry": lambda s, p: default_registry.write(s, p, format="gwf", type="foo"),
+}
+
+
+@pytest.mark.parametrize("dtype", ["bool", "int8", "float16"])
+@pytest.mark.parametrize("entry", NO_CHANNEL_WRITES)
+def test_type_without_frame_vector_is_left_to_gwpy(tmp_path, entry, dtype):
+    path = tmp_path / "out.gwf"
+
+    NO_CHANNEL_WRITES[entry](_series(_ramp(dtype)), path)
+
+    _assert_not_stored(path)
+
+
+@pytest.mark.parametrize("dtype", ["bool", "float64"])
+def test_channel_type_without_frame_vector_is_left_to_gwpy(tmp_path, dtype):
+    series = _series(_ramp(dtype)[::-1])
+    series.channel._ctype = "foo"
+    path = tmp_path / "out.gwf"
+
+    series.write(path, format="gwf")
+
+    _assert_not_stored(path)
+
+
+def test_dict_with_a_channel_that_is_not_stored(tmp_path):
+    skipped = _series(_ramp("bool"), "X1:B")
+    skipped.channel._ctype = "foo"
+    group = TimeSeriesDict({"X1:A": _series(_strided()), "X1:B": skipped})
+    path = tmp_path / "out.gwf"
+
+    group.write(path, format="gwf")
+
+    _check_file(path, _ramp())
+    _assert_not_stored(path, "X1:B")
+
+
+@pytest.mark.parametrize("kind", ["", "proc", "Proc", "adc", "ADC", "sim"])
+def test_stored_types_are_checked_in_any_case(tmp_path, writer_must_not_run, kind):
+    with pytest.raises(TypeError, match="bool"):
+        _series(_ramp("bool")).write(tmp_path / "out.gwf", format="gwf", type=kind)
+
+
+def test_type_argument_overrides_channel_type(tmp_path, writer_must_not_run):
+    series = _series(_ramp("bool"))
+    series.channel._ctype = "foo"
+
+    with pytest.raises(TypeError, match="bool"):
+        series.write(tmp_path / "out.gwf", format="gwf", type="proc")
+
+
 def test_lalframe_still_reports_its_own_errors(tmp_path):
     pytest.importorskip("lalframe")
 

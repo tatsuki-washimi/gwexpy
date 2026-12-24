@@ -33,6 +33,8 @@ _FRAMEL_DTYPES = (
     "complex64",
     "complex128",
 )
+#: channel kinds for which FrameL stores a vector
+_FRAMEL_KINDS = ("PROC", "ADC", "SIM")
 _CAST_HINTS = {
     "bool": "int16",
     "int8": "int16",
@@ -71,8 +73,18 @@ def _uses_framel(fmt: str, options: dict[str, Any]) -> bool:
     return write.__module__.rsplit(".", 1)[-1] == "framel"
 
 
-def _plain_series(label: str, series: Any) -> Any:
+def _is_stored(series: Any, type_: Any) -> bool:
+    """Whether GWpy's FrameL writer stores ``series`` as a channel at all."""
+    # The same lookup as GWpy's writer makes. FrameL leaves out any other kind
+    # without reading the array, and returns without an error.
+    kind = type_ or getattr(series.channel, "_ctype", "proc") or "proc"
+    return isinstance(kind, str) and kind.upper() in _FRAMEL_KINDS
+
+
+def _plain_series(label: str, series: Any, type_: Any) -> Any:
     """Return ``series`` itself, or a contiguous native-endian copy of it."""
+    if not _is_stored(series, type_):
+        return series
     dtype = series.dtype
     if dtype.name not in _FRAMEL_DTYPES:
         cast = _CAST_HINTS.get(dtype.name)
@@ -86,11 +98,13 @@ def _plain_series(label: str, series: Any) -> Any:
     return series.astype(dtype.newbyteorder("="), order="C", copy=True)
 
 
-def _plain_dict(data: Any) -> Any:
+def _plain_dict(data: Any, type_: Any) -> Any:
     """Return ``data`` itself, or a new dict that replaces the series to copy."""
     from gwpy.timeseries import TimeSeriesDict
 
-    plain = {key: _plain_series(repr(key), series) for key, series in data.items()}
+    plain = {
+        key: _plain_series(repr(key), series, type_) for key, series in data.items()
+    }
     if all(plain[key] is data[key] for key in plain):
         return data
     # GWpy's dict class: the writer only reads it, and the caller's stays as is.
@@ -104,11 +118,13 @@ def _safe_writer(
 ) -> Callable[..., Any]:
     @wraps(writer)
     def write(data: Any, *args: Any, **kwargs: Any) -> Any:
-        if _uses_framel(fmt, _writer_options(args, kwargs)):
+        options = _writer_options(args, kwargs)
+        if _uses_framel(fmt, options):
+            type_ = options.get("type")
             if is_dict:
-                data = _plain_dict(data)
+                data = _plain_dict(data, type_)
             else:
-                data = _plain_series(repr(data.name or "TimeSeries"), data)
+                data = _plain_series(repr(data.name or "TimeSeries"), data, type_)
         return writer(data, *args, **kwargs)
 
     return write
