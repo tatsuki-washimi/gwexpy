@@ -239,12 +239,12 @@ class StreamingFilter:
     ``dt``.  In a stream that starts with such a slice, the expected start
     drifts from the true time in proportion to the number of processed samples.
     The ``t0`` of GWpy's own slices drifts by the same amount (to float64
-    rounding), so slices of the same series still join.  A separate chunk at
-    the true time (read from another file, for example) can then be rejected,
-    and one at the drifted position accepted.  The drift can exceed one sample
-    on long inputs: about 4.5 samples after 8192 samples at 16000 Hz and
-    current GPS times.  To avoid it, slice the series before its ``times`` are
-    read.
+    rounding), so the starts of slices of the same series still agree, and the
+    slices join if they pass the other checks.  A separate chunk at the true
+    time (read from another file, for example) can then be rejected, and one at
+    the drifted position accepted.  The drift can exceed one sample on long
+    inputs: about 4.5 samples after 8192 samples at 16000 Hz and current GPS
+    times.  To avoid it, slice the series before its ``times`` are read.
 
     Some contiguous input is still rejected:
 
@@ -262,7 +262,8 @@ class StreamingFilter:
     * near the zero epoch, a stream of stored-axis slices that started with a
       very short chunk from the middle of a series;
     * very short stored-axis slices of a series that crosses a power of two
-      seconds, for example 2-sample chunks just after 2048 s at 16000 Hz;
+      seconds, for example at 16000 Hz a 2-sample chunk just after 2048 s that
+      follows a first chunk of 16000 samples from ``t0`` 2047.50037;
     * after ``shift`` or an epoch assignment, chunks of a ``t0_ns`` series
       whose ``dt`` is a whole number of nanoseconds, because these operations
       rebuild ``t0_ns`` from a float64.
