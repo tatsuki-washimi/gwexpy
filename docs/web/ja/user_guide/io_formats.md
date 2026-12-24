@@ -36,6 +36,22 @@ gwexpy の利用者向け I/O ガイドです。
 共同研究者との共有や長期保存には、**HDF5**、**GWF**、**Zarr** のような構造化された形式を優先してください。
 :::
 
+:::{warning}
+**データの警告: 以前のリリースが FrameL で書いた GWF ファイル**
+
+frameCPP がインストールされていない場合、既定のバックエンドは FrameL です。以前のリリースは FrameL での書き込みで、次の配列をエラーを出さずに違う値で保存していました。
+
+- 逆順の配列: `filter()`、`bandpass()`、`lowpass()`、`highpass()`、`notch()`、`zpk()` の既定の設定での出力と、`resample(..., ftype="iir")` の出力
+- 飛び飛びの配列: `ts[::2]`、複素数の系列の `.real` / `.imag` など
+- 非 native バイト順の配列: FITS ファイルのデータや、big-endian で値を保存している HDF5・netCDF ファイルのデータなど
+
+**逆順の配列から書いたファイルは、系列の値が正しい位置にあるのは先頭の1点だけで、残りは配列の外のメモリから読まれています。書き込んだプロセスの無関係なデータが含まれている可能性があるため、元のデータから書き直し、古いファイルは共有しないでください。** これは合成データで確認した動作です。実際のファイルから情報が漏れた事例は確認していません。
+
+その他の配列から書いたファイルは、元のデータと比べて確かめてください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは、今も以前のリリースと同じ動作です。
+
+`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みでは、今も逆順の配列から無関係なメモリがファイルに入りえます。先に `.astype(sv.dtype.newbyteorder("="))` で変換してください。
+:::
+
 ## まず最初に: 判断ルール
 
 - **まず保存形式を選ぶ**なら、GW 系データは **HDF5**、観測網の既存資産は **MiniSEED / SAC / WIN / ATS**、汎用交換は **CSV / NetCDF4 / Zarr**、ロガー固有データは **GBD / TDMS / SDB / WAV / Audio** を起点に考えると整理しやすいです。**MTH5** については、現時点の public direct-I/O は **`ats.mth5` の単一路だけ** で、汎用の standalone **`format="mth5"`** はまだ公開していません。
@@ -203,6 +219,7 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 - **HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。
 - **`EventTable` の HDF5:** 列の単位・説明・mask を残すには、`events.write("events.h5", format="hdf5", path="events", serialize_meta=True)` のように `write()` に `serialize_meta=True` を渡してください。指定しないと Astropy が警告を出し、単位と説明は失われ、mask された要素は通常の値として読み戻されます（mask は別の `<列名>.mask` 列に保存されます）。出力ファイル名は `str` で渡してください。`format="hdf5"` を指定した場合、`Path("events.h5")` のようにディレクトリ部分を持たない `Path` は、書き出しで `TypeError` になります。
 - **GWF** は `TimeSeries`、`TimeSeriesDict`、`StateVector`、`StateVectorDict` で `.gwf` ファイルの list / tuple 入力に対応します。ファイル名順ではなく、decode 後 payload の実際の時刻 span 順で結合し、同じ span は入力順を維持します。連続 span はそのまま結合し、ギャップは既定で失敗します。`pad=<値>` または `gap="pad"` で埋められ、`gap="ignore"` では埋めずに連結します。オーバーラップする span は既定または `gap="raise"` で失敗しますが、`gap="ignore"` では decode 後 span 順に連結し、オーバーラップの連結を許可します。`start` / `end` が実データの外側に伸びる場合も、既定の `gap="raise"` では失敗します。外側区間を埋めるには `pad=<値>` または `gap="pad"` を使ってください。`gap="pad"` を明示的な `pad=` なしで使うと、ギャップおよび外側区間は `NaN` で充填されます（`SeriesMatrix.append` と同じ挙動）。非浮動小数点チャンネルをこの方法で読むと `ValueError` になるため、整数チャンネルでは明示的に `pad=` を渡してください。`gap="ignore"` は内部ギャップも外側の `start` / `end` 区間も padding しません。複数ファイルでは `TimeSeries` と `TimeSeriesDict` は先頭 source から channel を自動検出できますが、multi-worker の `StateVector` と `StateVectorDict` には明示的な channel selector が必要です。
+- **FrameL での GWF 書き込み:** `TimeSeries.write()` と `TimeSeriesDict.write()` は、飛び飛び・逆順・非 native バイト順の配列を、連続で native バイト順のコピーにして FrameL に渡すため、系列の値のとおりに保存します。メモリ上のデータは変えません。FrameL が保存できない dtype（`bool`、`int8`、`float16` など）は、ファイルを開く前に `TypeError` になります。先に `.astype()` で変換してください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは対象外です。連続かつ native バイト順になる `sv.astype(sv.dtype.newbyteorder("="))` を渡してください。時間軸を反転した系列（`ts[::-1]`、負の `dt`）は、書けますが読み戻せません（以前と同じです）。GWpy と同じく、種類（`type=` 引数、指定がなければ channel の `_ctype`）が `proc`、`adc`、`sim`（大文字・小文字は問いません）のどれでもないチャンネルは書き込まれず、エラーにもなりません。以前のリリースで書いたファイルについては、このページ冒頭の警告を参照してください。
 - **GWF parallel read:** 4 種の reader は `parallel=` と互換 alias の `nproc=` を受け取ります。`None`、`False`、`1` は serial、`True` は `min(CPU 数, source 数, 8)` worker、明示値は 2〜8 の整数です。両方を指定すると file/backend I/O 前に `TypeError` になります。実際に複数 worker を使う場合は個別の local `.gwf` frame path の list / tuple（`str`、`bytes`、`os.PathLike`）が必要です。public parallel boundary では各 `PathLike` を `os.fspath` で一度だけ immutable な `str` / `bytes` snapshot に変換し、その同じ snapshot を validation、scheduling、spawn worker に渡します。そのため `os.fspath` の例外は I/O 前に伝播し、`PathLike` が後から resolver / worker source を変えることはできません。existence で受理するのは local regular file（symlink を含む）に解決する正確な元の `os.fspath` spelling だけであり、percent-decode した counterpart を resolver / worker source に置換しません。未解決 spelling はまず raw token 化し、GWF/path/URI-like final token を持つ LAL cache-shaped 3〜5 token record を拒否します。header field に slash、backslash、drive、UNC-like text があっても同様です。続いて最大 4 回の percent decode の各段階で、cache、token boundary の URI（`//` なしの `file:` / `http:` を含む）、composite hazard を span/backend I/O 前に検査します。query/composite source、glob、file-like object も拒否されます。parallel mode では、2 つの `.gwf` 名を `+`、`|`、`;`、`@`、空白で連結した式（percent-encoding を含む）も意図的に拒否します。判定は path component 単位なので、これらの文字は通常の単一 filename または directory component 内では使用できます。Windows の drive / UNC の単一 path 表記は構造的に受理されます。ファイル名に時刻 segment がない場合、preflight は選択済み local backend に scheduling validation のためだけに問い合わせます。結合順は引き続き decode 後 payload span で決まります。spawn-safe process の backend 例外（`ImportError` を含む）はそのまま伝播し、daemon process からは preflight で拒否されます。これは既存の gwpy-style unified reader interface に対する GWF 固有の拡張です。
 - **DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format="xml.diaggui", products=...)` に揃えます。
 - **root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを PyROOT なしで読み込みます（`root` extra を導入してください）。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。タイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict().read(...)` に対応します。

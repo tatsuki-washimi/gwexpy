@@ -60,7 +60,41 @@ CASE_KEYS = frozenset(
 )
 OPTIONAL_CASE_KEYS = frozenset({"compatibility_exception"})
 NON_INTERSECTING_WINDOW_SAFETY = "non_intersecting_window_safety"
-ALLOWED_COMPATIBILITY_EXCEPTIONS = frozenset({NON_INTERSECTING_WINDOW_SAFETY})
+GWF_FRAMEL_ARRAY_LAYOUT_SAFETY = "gwf_framel_array_layout_safety"
+ALLOWED_COMPATIBILITY_EXCEPTIONS = frozenset(
+    {NON_INTERSECTING_WINDOW_SAFETY, GWF_FRAMEL_ARRAY_LAYOUT_SAFETY}
+)
+# member_id: parameter of the dedicated evidence test
+GWF_FRAMEL_ARRAY_LAYOUT_CASES = {
+    "gwexpy.timeseries.timeseries.TimeSeries/write": "TimeSeries",
+    "gwexpy.timeseries.collections.TimeSeriesDict/write": "TimeSeriesDict",
+}
+GWF_FRAMEL_ARRAY_LAYOUT_OBSERVATIONS = {
+    "gwexpy": {
+        "detail": (
+            "For GWF output with the FrameL backend GWexpy passes a contiguous "
+            "native-endian array and refuses dtypes the backend cannot store."
+        ),
+        "outcome": "return",
+    },
+    "gwpy": {
+        "detail": (
+            "GWpy 4.0.x passes the array as it is; python-framel stores other "
+            "values for strided or byte-swapped arrays."
+        ),
+        "outcome": "return",
+    },
+}
+
+
+def _gwf_framel_array_layout_reference(member_id: str) -> str:
+    return (
+        "tests/io/test_gwpy_override_terminal_io.py"
+        "::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays"
+        f"[{GWF_FRAMEL_ARRAY_LAYOUT_CASES[member_id]}]"
+    )
+
+
 TIMESERIESDICT_READ_MEMBER_ID = "gwexpy.timeseries.collections.TimeSeriesDict/read"
 TIMESERIESDICT_READ_PARITY_REFERENCE = (
     "tests/io/test_gwpy_override_terminal_io.py::test_timeseriesdict_read_matches_gwpy"
@@ -131,7 +165,7 @@ UPSTREAM_DEPENDENCY_PROVENANCE = (
 EVIDENCE_TIMEOUT_SECONDS = 300
 ORACLE_TIMEOUT_SECONDS = 120
 SUBPROCESS_OUTPUT_LIMIT = 2_000_000
-EXPECTED_EVIDENCE_CASES = 399
+EXPECTED_EVIDENCE_CASES = 401
 EVIDENCE_CHILD_ENV = "GWEXPY_OVERRIDE_EVIDENCE_CHILD"
 SELF_EVIDENCE_PATH = "tests/test_gwpy_override_inventory.py"
 SAFE_SELF_EVIDENCE_SELECTORS = frozenset(
@@ -581,11 +615,16 @@ def _build_terminal_closures() -> dict[str, dict[str, Any]]:
                 else "exact-io-outcome-payload-and-metadata"
             )
             io_observations: Mapping[str, Mapping[str, Any]] | None = None
+            additional_behavior = HDF5_AUTO_ROUTE_REFERENCES.get(member_id, ())
+            compatibility_exception = None
             if is_non_intersecting_safety_exception:
                 io_observations = NON_INTERSECTING_WINDOW_SAFETY_OBSERVATIONS
-            additional_behavior = HDF5_AUTO_ROUTE_REFERENCES.get(member_id, ())
-            if is_non_intersecting_safety_exception:
                 additional_behavior += (NON_INTERSECTING_WINDOW_SAFETY_REFERENCE,)
+                compatibility_exception = NON_INTERSECTING_WINDOW_SAFETY
+            elif member_id in GWF_FRAMEL_ARRAY_LAYOUT_CASES:
+                io_observations = GWF_FRAMEL_ARRAY_LAYOUT_OBSERVATIONS
+                additional_behavior += (_gwf_framel_array_layout_reference(member_id),)
+                compatibility_exception = GWF_FRAMEL_ARRAY_LAYOUT_SAFETY
             register(
                 public_class,
                 member,
@@ -598,11 +637,7 @@ def _build_terminal_closures() -> dict[str, dict[str, Any]]:
                     comparator=io_comparator,
                     observations=io_observations,
                     additional_behavior=additional_behavior,
-                    compatibility_exception=(
-                        NON_INTERSECTING_WINDOW_SAFETY
-                        if is_non_intersecting_safety_exception
-                        else None
-                    ),
+                    compatibility_exception=compatibility_exception,
                 ),
             )
 
@@ -2555,6 +2590,9 @@ def _validate_compatibility_exception(
         value in ALLOWED_COMPATIBILITY_EXCEPTIONS,
         "unknown compatibility_exception",
     )
+    if value == GWF_FRAMEL_ARRAY_LAYOUT_SAFETY:
+        _validate_gwf_framel_array_layout_exception(case, observed)
+        return
     _require(
         case.get("member_id") == TIMESERIESDICT_READ_MEMBER_ID
         and case.get("fixture") == "native-read-route",
@@ -2589,6 +2627,38 @@ def _validate_compatibility_exception(
     _require(
         case.get("observations") == NON_INTERSECTING_WINDOW_SAFETY_OBSERVATIONS,
         "compatibility_exception lacks dedicated #611 safety observations",
+    )
+
+
+def _validate_gwf_framel_array_layout_exception(
+    case: Mapping[str, Any], observed: Mapping[str, Any]
+) -> None:
+    member_id = str(case.get("member_id"))
+    _require(
+        member_id in GWF_FRAMEL_ARRAY_LAYOUT_CASES
+        and case.get("fixture") == "native-write-route",
+        "compatibility_exception is only valid for the TimeSeries and "
+        "TimeSeriesDict write rows",
+    )
+    _require(
+        case.get("state") == "fixed",
+        "compatibility_exception requires fixed state",
+    )
+    _require(
+        case.get("counterpart_present") is True and observed.get("present") is True,
+        "compatibility_exception requires a present counterpart",
+    )
+    evidence = case.get("evidence")
+    behavior = evidence.get("behavior") if isinstance(evidence, dict) else None
+    _require(
+        isinstance(behavior, list)
+        and behavior[-1:]
+        == [{"reference": _gwf_framel_array_layout_reference(member_id)}],
+        "compatibility_exception lacks dedicated FrameL array layout evidence",
+    )
+    _require(
+        case.get("observations") == GWF_FRAMEL_ARRAY_LAYOUT_OBSERVATIONS,
+        "compatibility_exception lacks dedicated FrameL array layout observations",
     )
 
 
@@ -2663,6 +2733,21 @@ def _validate_case(
     ):
         raise InventoryError(
             "dedicated #611 safety observations require compatibility_exception"
+        )
+    layout_references = {
+        _gwf_framel_array_layout_reference(item)
+        for item in GWF_FRAMEL_ARRAY_LAYOUT_CASES
+    }
+    if not has_compatibility_exception and (
+        any(
+            item in layout_references
+            for item in walk_manifest_values(evidence)
+            if isinstance(item, str)
+        )
+        or case.get("observations") == GWF_FRAMEL_ARRAY_LAYOUT_OBSERVATIONS
+    ):
+        raise InventoryError(
+            "FrameL array layout safety evidence requires compatibility_exception"
         )
     if has_compatibility_exception:
         _validate_compatibility_exception(case, observed)

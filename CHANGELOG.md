@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Security
+
+- **Do not share GWF files that earlier releases wrote with the FrameL backend
+  from reversed arrays.** FrameL is the backend used by default when frameCPP is
+  not installed. A file written from a reversed array (a filter output, for
+  example) has only its first sample in place; the rest was read from memory
+  outside the array, so the file can contain unrelated data from the memory of
+  the process that wrote it. Write such files again from the source data, and do
+  not share the old ones. This was observed with synthetic data; we know of no
+  case where information was exposed through an actual file.
+  `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own
+  classes can still put unrelated memory into a file when the array is
+  reversed; convert it first with `.astype(sv.dtype.newbyteorder("="))`.
+
 ### Changed
 
 - **Behavior change:** writing a `ScalarField`, `VectorField`, `TensorField`, or
@@ -11,6 +25,30 @@
   back as the new one or not at all. Write each field to its own group, or
   collect the fields in one `FieldDict` and write it to an empty group. Files
   that already mix kinds are read as before. Writing to a path is unchanged.
+- **Behavior change:** GWF output of a `TimeSeries` or `TimeSeriesDict` with
+  the FrameL backend now stores the values of the series. python-framel copies
+  the memory of an array as it is, so earlier releases wrote other values,
+  without an error, for strided arrays (`ts[::2]`, `.real` and `.imag` of complex
+  series), reversed arrays (the output of `filter()`, `bandpass()`,
+  `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings,
+  and of `resample(..., ftype="iir")`), and non-native-endian arrays (for
+  example data from FITS files, or from HDF5 or netCDF files that store
+  big-endian values). FrameL is the backend used by default when frameCPP is
+  not installed. For dtypes that FrameL cannot store, such as `bool` or `int8`,
+  a `TypeError` that names a type to convert to is now raised before the file is
+  opened. Previously a first channel of such a dtype raised `UnboundLocalError`.
+  A later one aborted the process and could leave a file with the values of
+  another channel under its name; right after a channel that is not written, it
+  stored the values of that channel without an error. As in GWpy, a
+  channel whose kind (the `type=` argument or, without it, the channel's
+  `_ctype`) is not `proc`, `adc`, or `sim` is not written and raises no error.
+  A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is
+  written but cannot be read back, as before. **Check GWF files that you wrote
+  from such arrays:** compare them with the source data, or write them again
+  (for reversed arrays, see "Security" above). GWpy's classes still behave as
+  before, so this differs from GWpy
+  (safety exception `gwf_framel_array_layout_safety`); `StateVector` and
+  `StateVectorDict` writes are not changed either.
 
 ### Fixed
 

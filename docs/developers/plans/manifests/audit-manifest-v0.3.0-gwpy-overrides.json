@@ -20311,6 +20311,7 @@
       "comparator": {
         "name": "gwpy-native-io-with-gwexpy-time-reference-sidecar"
       },
+      "compatibility_exception": "gwf_framel_array_layout_safety",
       "counterpart_present": true,
       "evidence": {
         "behavior": [
@@ -20322,6 +20323,9 @@
           },
           {
             "reference": "tests/io/test_hdf5_timeseries_family.py::test_timeseriesdict_auto_write_reconciles_existing_manifest"
+          },
+          {
+            "reference": "tests/io/test_gwpy_override_terminal_io.py::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays[TimeSeriesDict]"
           }
         ],
         "green_test": {
@@ -20351,9 +20355,11 @@
       "member_id": "gwexpy.timeseries.collections.TimeSeriesDict/write",
       "observations": {
         "gwexpy": {
+          "detail": "For GWF output with the FrameL backend GWexpy passes a contiguous native-endian array and refuses dtypes the backend cannot store.",
           "outcome": "return"
         },
         "gwpy": {
+          "detail": "GWpy 4.0.x passes the array as it is; python-framel stores other values for strided or byte-swapped arrays.",
           "outcome": "return"
         }
       },
@@ -20366,6 +20372,7 @@
       "comparator": {
         "name": "gwpy-native-io-with-gwexpy-time-reference-sidecar"
       },
+      "compatibility_exception": "gwf_framel_array_layout_safety",
       "counterpart_present": true,
       "evidence": {
         "behavior": [
@@ -20377,6 +20384,9 @@
           },
           {
             "reference": "tests/io/test_hdf5_timeseries_family.py::test_timeseriesdict_auto_write_reconciles_existing_manifest"
+          },
+          {
+            "reference": "tests/io/test_gwpy_override_terminal_io.py::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays[TimeSeriesDict]"
           }
         ],
         "green_test": {
@@ -20406,9 +20416,11 @@
       "member_id": "gwexpy.timeseries.collections.TimeSeriesDict/write",
       "observations": {
         "gwexpy": {
+          "detail": "For GWF output with the FrameL backend GWexpy passes a contiguous native-endian array and refuses dtypes the backend cannot store.",
           "outcome": "return"
         },
         "gwpy": {
+          "detail": "GWpy 4.0.x passes the array as it is; python-framel stores other values for strided or byte-swapped arrays.",
           "outcome": "return"
         }
       },
@@ -34965,6 +34977,7 @@
       "comparator": {
         "name": "gwpy-native-io-with-gwexpy-time-reference-sidecar"
       },
+      "compatibility_exception": "gwf_framel_array_layout_safety",
       "counterpart_present": true,
       "evidence": {
         "behavior": [
@@ -34973,6 +34986,9 @@
           },
           {
             "reference": "tests/io/test_hdf5_timeseries_family.py::test_native_hdf5_auto_write_matches_gwpy"
+          },
+          {
+            "reference": "tests/io/test_gwpy_override_terminal_io.py::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays[TimeSeries]"
           }
         ],
         "green_test": {
@@ -35002,9 +35018,11 @@
       "member_id": "gwexpy.timeseries.timeseries.TimeSeries/write",
       "observations": {
         "gwexpy": {
+          "detail": "For GWF output with the FrameL backend GWexpy passes a contiguous native-endian array and refuses dtypes the backend cannot store.",
           "outcome": "return"
         },
         "gwpy": {
+          "detail": "GWpy 4.0.x passes the array as it is; python-framel stores other values for strided or byte-swapped arrays.",
           "outcome": "return"
         }
       },
@@ -35017,6 +35035,7 @@
       "comparator": {
         "name": "gwpy-native-io-with-gwexpy-time-reference-sidecar"
       },
+      "compatibility_exception": "gwf_framel_array_layout_safety",
       "counterpart_present": true,
       "evidence": {
         "behavior": [
@@ -35025,6 +35044,9 @@
           },
           {
             "reference": "tests/io/test_hdf5_timeseries_family.py::test_native_hdf5_auto_write_matches_gwpy"
+          },
+          {
+            "reference": "tests/io/test_gwpy_override_terminal_io.py::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays[TimeSeries]"
           }
         ],
         "green_test": {
@@ -35054,9 +35076,11 @@
       "member_id": "gwexpy.timeseries.timeseries.TimeSeries/write",
       "observations": {
         "gwexpy": {
+          "detail": "For GWF output with the FrameL backend GWexpy passes a contiguous native-endian array and refuses dtypes the backend cannot store.",
           "outcome": "return"
         },
         "gwpy": {
+          "detail": "GWpy 4.0.x passes the array as it is; python-framel stores other values for strided or byte-swapped arrays.",
           "outcome": "return"
         }
       },
@@ -68907,7 +68931,7 @@
               }
             },
             "source": {
-              "line": 1909,
+              "line": 1928,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -68931,7 +68955,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::append::function",
       "resolution": "direct",
       "source": {
-        "line": 1909,
+        "line": 1928,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -69587,7 +69611,7 @@
               }
             },
             "source": {
-              "line": 2077,
+              "line": 2096,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -69611,7 +69635,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::correlation::function",
       "resolution": "direct",
       "source": {
-        "line": 2077,
+        "line": 2096,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -69676,7 +69700,7 @@
               }
             },
             "source": {
-              "line": 1894,
+              "line": 1913,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -69700,7 +69724,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::crop::function",
       "resolution": "direct",
       "source": {
-        "line": 1894,
+        "line": 1913,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -70258,7 +70282,7 @@
               }
             },
             "source": {
-              "line": 2085,
+              "line": 2104,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -70282,7 +70306,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::distance_correlation::function",
       "resolution": "direct",
       "source": {
-        "line": 2085,
+        "line": 2104,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -71410,7 +71434,7 @@
               }
             },
             "source": {
-              "line": 2109,
+              "line": 2128,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -71434,7 +71458,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::ica::function",
       "resolution": "direct",
       "source": {
-        "line": 2109,
+        "line": 2128,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -71710,7 +71734,7 @@
               }
             },
             "source": {
-              "line": 2017,
+              "line": 2036,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -71734,7 +71758,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::is_contiguous::function",
       "resolution": "direct",
       "source": {
-        "line": 2017,
+        "line": 2036,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -71785,7 +71809,7 @@
               }
             },
             "source": {
-              "line": 2093,
+              "line": 2112,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -71809,7 +71833,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::ktau::function",
       "resolution": "direct",
       "source": {
-        "line": 2093,
+        "line": 2112,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -71850,7 +71874,7 @@
               }
             },
             "source": {
-              "line": 2025,
+              "line": 2044,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -71874,7 +71898,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::kurtosis::function",
       "resolution": "direct",
       "source": {
-        "line": 2025,
+        "line": 2044,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72065,7 +72089,7 @@
               }
             },
             "source": {
-              "line": 2070,
+              "line": 2089,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72089,7 +72113,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::max::function",
       "resolution": "direct",
       "source": {
-        "line": 2070,
+        "line": 2089,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72130,7 +72154,7 @@
               }
             },
             "source": {
-              "line": 2029,
+              "line": 2048,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72154,7 +72178,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::mean::function",
       "resolution": "direct",
       "source": {
-        "line": 2029,
+        "line": 2048,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72205,7 +72229,7 @@
               }
             },
             "source": {
-              "line": 2081,
+              "line": 2100,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72229,7 +72253,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::mic::function",
       "resolution": "direct",
       "source": {
-        "line": 2081,
+        "line": 2100,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72270,7 +72294,7 @@
               }
             },
             "source": {
-              "line": 2063,
+              "line": 2082,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72294,7 +72318,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::min::function",
       "resolution": "direct",
       "source": {
-        "line": 2063,
+        "line": 2082,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72495,7 +72519,7 @@
               }
             },
             "source": {
-              "line": 2105,
+              "line": 2124,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72519,7 +72543,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::pca::function",
       "resolution": "direct",
       "source": {
-        "line": 2105,
+        "line": 2124,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72570,7 +72594,7 @@
               }
             },
             "source": {
-              "line": 2089,
+              "line": 2108,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72594,7 +72618,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::pcc::function",
       "resolution": "direct",
       "source": {
-        "line": 2089,
+        "line": 2108,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72861,7 +72885,7 @@
               }
             },
             "source": {
-              "line": 1706,
+              "line": 1725,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72885,7 +72909,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::plot_all::function",
       "resolution": "direct",
       "source": {
-        "line": 1706,
+        "line": 1725,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -72937,7 +72961,7 @@
               }
             },
             "source": {
-              "line": 1927,
+              "line": 1946,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -72961,7 +72985,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::prepend::function",
       "resolution": "direct",
       "source": {
-        "line": 1927,
+        "line": 1946,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -73411,7 +73435,7 @@
               }
             },
             "source": {
-              "line": 2056,
+              "line": 2075,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -73435,7 +73459,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::rms::function",
       "resolution": "direct",
       "source": {
-        "line": 2056,
+        "line": 2075,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -73531,7 +73555,7 @@
               }
             },
             "source": {
-              "line": 1806,
+              "line": 1825,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -73555,7 +73579,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::rolling_max::function",
       "resolution": "direct",
       "source": {
-        "line": 1806,
+        "line": 1825,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -73651,7 +73675,7 @@
               }
             },
             "source": {
-              "line": 1712,
+              "line": 1731,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -73675,7 +73699,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::rolling_mean::function",
       "resolution": "direct",
       "source": {
-        "line": 1712,
+        "line": 1731,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -73771,7 +73795,7 @@
               }
             },
             "source": {
-              "line": 1760,
+              "line": 1779,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -73795,7 +73819,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::rolling_median::function",
       "resolution": "direct",
       "source": {
-        "line": 1760,
+        "line": 1779,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -73891,7 +73915,7 @@
               }
             },
             "source": {
-              "line": 1783,
+              "line": 1802,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -73915,7 +73939,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::rolling_min::function",
       "resolution": "direct",
       "source": {
-        "line": 1783,
+        "line": 1802,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -74022,7 +74046,7 @@
               }
             },
             "source": {
-              "line": 1735,
+              "line": 1754,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -74046,7 +74070,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::rolling_std::function",
       "resolution": "direct",
       "source": {
-        "line": 1735,
+        "line": 1754,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -74162,7 +74186,7 @@
               }
             },
             "source": {
-              "line": 2021,
+              "line": 2040,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -74186,7 +74210,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::skewness::function",
       "resolution": "direct",
       "source": {
-        "line": 2021,
+        "line": 2040,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -74387,7 +74411,7 @@
               }
             },
             "source": {
-              "line": 2099,
+              "line": 2118,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -74411,7 +74435,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::state_segments::function",
       "resolution": "direct",
       "source": {
-        "line": 2099,
+        "line": 2118,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -74452,7 +74476,7 @@
               }
             },
             "source": {
-              "line": 2049,
+              "line": 2068,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -74476,7 +74500,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::std::function",
       "resolution": "direct",
       "source": {
-        "line": 2049,
+        "line": 2068,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -74603,7 +74627,7 @@
               }
             },
             "source": {
-              "line": 1829,
+              "line": 1848,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -74627,7 +74651,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::to_matrix::function",
       "resolution": "direct",
       "source": {
-        "line": 1829,
+        "line": 1848,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -75129,7 +75153,7 @@
               }
             },
             "source": {
-              "line": 2013,
+              "line": 2032,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -75153,7 +75177,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesDict::value_at::function",
       "resolution": "direct",
       "source": {
-        "line": 2013,
+        "line": 2032,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -75836,7 +75860,7 @@
               }
             },
             "source": {
-              "line": 2362,
+              "line": 2381,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -75860,7 +75884,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::coherence::function",
       "resolution": "direct",
       "source": {
-        "line": 2362,
+        "line": 2381,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -75988,7 +76012,7 @@
               }
             },
             "source": {
-              "line": 2235,
+              "line": 2254,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -76012,7 +76036,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::coherence_matrix::function",
       "resolution": "direct",
       "source": {
-        "line": 2235,
+        "line": 2254,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -76064,7 +76088,7 @@
               }
             },
             "source": {
-              "line": 2857,
+              "line": 2876,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -76088,7 +76112,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::correlation::function",
       "resolution": "direct",
       "source": {
-        "line": 2857,
+        "line": 2876,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -76153,7 +76177,7 @@
               }
             },
             "source": {
-              "line": 2642,
+              "line": 2661,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -76177,7 +76201,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::crop::function",
       "resolution": "direct",
       "source": {
-        "line": 2642,
+        "line": 2661,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -76294,7 +76318,7 @@
               }
             },
             "source": {
-              "line": 2298,
+              "line": 2317,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -76318,7 +76342,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::csd::function",
       "resolution": "direct",
       "source": {
-        "line": 2298,
+        "line": 2317,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -76435,7 +76459,7 @@
               }
             },
             "source": {
-              "line": 2177,
+              "line": 2196,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -76459,7 +76483,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::csd_matrix::function",
       "resolution": "direct",
       "source": {
-        "line": 2177,
+        "line": 2196,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -76988,7 +77012,7 @@
               }
             },
             "source": {
-              "line": 2152,
+              "line": 2171,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77012,7 +77036,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::from_obspy::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 2152,
+        "line": 2171,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -77363,7 +77387,7 @@
               }
             },
             "source": {
-              "line": 3051,
+              "line": 3070,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77387,7 +77411,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::ica::function",
       "resolution": "direct",
       "source": {
-        "line": 3051,
+        "line": 3070,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -77472,7 +77496,7 @@
               }
             },
             "source": {
-              "line": 2429,
+              "line": 2448,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77496,7 +77520,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::impute::function",
       "resolution": "direct",
       "source": {
-        "line": 2429,
+        "line": 2448,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -77697,7 +77721,7 @@
               }
             },
             "source": {
-              "line": 2797,
+              "line": 2816,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77721,7 +77745,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::is_contiguous::function",
       "resolution": "direct",
       "source": {
-        "line": 2797,
+        "line": 2816,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -77775,7 +77799,7 @@
               }
             },
             "source": {
-              "line": 2979,
+              "line": 2998,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77799,7 +77823,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::join::function",
       "resolution": "direct",
       "source": {
-        "line": 2979,
+        "line": 2998,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -77840,7 +77864,7 @@
               }
             },
             "source": {
-              "line": 2805,
+              "line": 2824,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77864,7 +77888,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::kurtosis::function",
       "resolution": "direct",
       "source": {
-        "line": 2805,
+        "line": 2824,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -77915,7 +77939,7 @@
               }
             },
             "source": {
-              "line": 2702,
+              "line": 2721,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -77939,7 +77963,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::lock_in::function",
       "resolution": "direct",
       "source": {
-        "line": 2702,
+        "line": 2721,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -78055,7 +78079,7 @@
               }
             },
             "source": {
-              "line": 2850,
+              "line": 2869,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -78079,7 +78103,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::max::function",
       "resolution": "direct",
       "source": {
-        "line": 2850,
+        "line": 2869,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -78120,7 +78144,7 @@
               }
             },
             "source": {
-              "line": 2809,
+              "line": 2828,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -78144,7 +78168,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::mean::function",
       "resolution": "direct",
       "source": {
-        "line": 2809,
+        "line": 2828,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -78195,7 +78219,7 @@
               }
             },
             "source": {
-              "line": 2861,
+              "line": 2880,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -78219,7 +78243,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::mic::function",
       "resolution": "direct",
       "source": {
-        "line": 2861,
+        "line": 2880,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -78260,7 +78284,7 @@
               }
             },
             "source": {
-              "line": 2843,
+              "line": 2862,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -78284,7 +78308,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::min::function",
       "resolution": "direct",
       "source": {
-        "line": 2843,
+        "line": 2862,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -78485,7 +78509,7 @@
               }
             },
             "source": {
-              "line": 3047,
+              "line": 3066,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -78509,7 +78533,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::pca::function",
       "resolution": "direct",
       "source": {
-        "line": 3047,
+        "line": 3066,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -78720,7 +78744,7 @@
               }
             },
             "source": {
-              "line": 3055,
+              "line": 3074,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -78744,7 +78768,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::plot_all::function",
       "resolution": "direct",
       "source": {
-        "line": 3055,
+        "line": 3074,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79032,7 +79056,7 @@
               }
             },
             "source": {
-              "line": 2895,
+              "line": 2914,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79056,7 +79080,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::read::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 2895,
+        "line": 2914,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79172,7 +79196,7 @@
               }
             },
             "source": {
-              "line": 2836,
+              "line": 2855,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79196,7 +79220,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::rms::function",
       "resolution": "direct",
       "source": {
-        "line": 2836,
+        "line": 2855,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79292,7 +79316,7 @@
               }
             },
             "source": {
-              "line": 2556,
+              "line": 2575,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79316,7 +79340,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::rolling_max::function",
       "resolution": "direct",
       "source": {
-        "line": 2556,
+        "line": 2575,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79412,7 +79436,7 @@
               }
             },
             "source": {
-              "line": 2462,
+              "line": 2481,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79436,7 +79460,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::rolling_mean::function",
       "resolution": "direct",
       "source": {
-        "line": 2462,
+        "line": 2481,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79532,7 +79556,7 @@
               }
             },
             "source": {
-              "line": 2510,
+              "line": 2529,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79556,7 +79580,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::rolling_median::function",
       "resolution": "direct",
       "source": {
-        "line": 2510,
+        "line": 2529,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79652,7 +79676,7 @@
               }
             },
             "source": {
-              "line": 2533,
+              "line": 2552,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79676,7 +79700,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::rolling_min::function",
       "resolution": "direct",
       "source": {
-        "line": 2533,
+        "line": 2552,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79783,7 +79807,7 @@
               }
             },
             "source": {
-              "line": 2485,
+              "line": 2504,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79807,7 +79831,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::rolling_std::function",
       "resolution": "direct",
       "source": {
-        "line": 2485,
+        "line": 2504,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -79923,7 +79947,7 @@
               }
             },
             "source": {
-              "line": 2801,
+              "line": 2820,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -79947,7 +79971,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::skewness::function",
       "resolution": "direct",
       "source": {
-        "line": 2801,
+        "line": 2820,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80138,7 +80162,7 @@
               }
             },
             "source": {
-              "line": 2829,
+              "line": 2848,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -80162,7 +80186,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::std::function",
       "resolution": "direct",
       "source": {
-        "line": 2829,
+        "line": 2848,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80289,7 +80313,7 @@
               }
             },
             "source": {
-              "line": 2579,
+              "line": 2598,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -80313,7 +80337,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::to_matrix::function",
       "resolution": "direct",
       "source": {
-        "line": 2579,
+        "line": 2598,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80354,7 +80378,7 @@
               }
             },
             "source": {
-              "line": 2869,
+              "line": 2888,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -80378,7 +80402,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::to_pandas::function",
       "resolution": "direct",
       "source": {
-        "line": 2869,
+        "line": 2888,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80422,7 +80446,7 @@
               }
             },
             "source": {
-              "line": 2889,
+              "line": 2908,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -80446,7 +80470,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::to_tmultigraph::function",
       "resolution": "direct",
       "source": {
-        "line": 2889,
+        "line": 2908,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80572,7 +80596,7 @@
               }
             },
             "source": {
-              "line": 2793,
+              "line": 2812,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -80596,7 +80620,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::value_at::function",
       "resolution": "direct",
       "source": {
-        "line": 2793,
+        "line": 2812,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80736,7 +80760,7 @@
               }
             },
             "source": {
-              "line": 2984,
+              "line": 3003,
               "path": "gwexpy/timeseries/collections.py"
             }
           }
@@ -80760,7 +80784,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.collections.TimeSeriesList::write::function",
       "resolution": "direct",
       "source": {
-        "line": 2984,
+        "line": 3003,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
@@ -80997,7 +81021,7 @@
               }
             },
             "source": {
-              "line": 370,
+              "line": 389,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -81039,7 +81063,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::__new__::staticmethod",
       "resolution": "direct",
       "source": {
-        "line": 370,
+        "line": 389,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -81336,7 +81360,7 @@
               }
             },
             "source": {
-              "line": 959,
+              "line": 978,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -81378,7 +81402,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::ar::function",
       "resolution": "direct",
       "source": {
-        "line": 959,
+        "line": 978,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -81470,7 +81494,7 @@
               }
             },
             "source": {
-              "line": 916,
+              "line": 935,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -81512,7 +81536,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::arima::function",
       "resolution": "direct",
       "source": {
-        "line": 916,
+        "line": 935,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -81579,7 +81603,7 @@
               }
             },
             "source": {
-              "line": 981,
+              "line": 1000,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -81621,7 +81645,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::arma::function",
       "resolution": "direct",
       "source": {
-        "line": 981,
+        "line": 1000,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -82491,7 +82515,7 @@
               }
             },
             "source": {
-              "line": 677,
+              "line": 696,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -82533,7 +82557,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::copy::function",
       "resolution": "direct",
       "source": {
-        "line": 677,
+        "line": 696,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -83471,7 +83495,7 @@
               }
             },
             "source": {
-              "line": 606,
+              "line": 625,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -83496,7 +83520,7 @@
               }
             },
             "source": {
-              "line": 593,
+              "line": 612,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -83532,7 +83556,7 @@
               }
             },
             "source": {
-              "line": 600,
+              "line": 619,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -83574,7 +83598,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::dt::property",
       "resolution": "direct",
       "source": {
-        "line": 593,
+        "line": 612,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -83610,7 +83634,7 @@
               }
             },
             "source": {
-              "line": 626,
+              "line": 645,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -83635,7 +83659,7 @@
               }
             },
             "source": {
-              "line": 613,
+              "line": 632,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -83671,7 +83695,7 @@
               }
             },
             "source": {
-              "line": 620,
+              "line": 639,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -83713,7 +83737,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::dx::property",
       "resolution": "direct",
       "source": {
-        "line": 613,
+        "line": 632,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -84050,7 +84074,7 @@
               }
             },
             "source": {
-              "line": 555,
+              "line": 574,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -84086,7 +84110,7 @@
               }
             },
             "source": {
-              "line": 566,
+              "line": 585,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -84128,7 +84152,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::epoch::property",
       "resolution": "direct",
       "source": {
-        "line": 555,
+        "line": 574,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -85005,7 +85029,7 @@
               }
             },
             "source": {
-              "line": 858,
+              "line": 877,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -85047,7 +85071,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::forecast::function",
       "resolution": "direct",
       "source": {
-        "line": 858,
+        "line": 877,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -85210,7 +85234,7 @@
               }
             },
             "source": {
-              "line": 833,
+              "line": 852,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -85252,7 +85276,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::from_control::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 833,
+        "line": 852,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -87577,7 +87601,7 @@
               }
             },
             "source": {
-              "line": 813,
+              "line": 832,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -87619,7 +87643,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::from_simpeg::classmethod",
       "resolution": "direct",
       "source": {
-        "line": 813,
+        "line": 832,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -91073,7 +91097,7 @@
               }
             },
             "source": {
-              "line": 970,
+              "line": 989,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -91115,7 +91139,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::ma::function",
       "resolution": "direct",
       "source": {
-        "line": 970,
+        "line": 989,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -95383,7 +95407,7 @@
               }
             },
             "source": {
-              "line": 548,
+              "line": 567,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -95408,7 +95432,7 @@
               }
             },
             "source": {
-              "line": 537,
+              "line": 556,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -95444,7 +95468,7 @@
               }
             },
             "source": {
-              "line": 544,
+              "line": 563,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -95486,7 +95510,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::t0::property",
       "resolution": "direct",
       "source": {
-        "line": 537,
+        "line": 556,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -95520,7 +95544,7 @@
               }
             },
             "source": {
-              "line": 519,
+              "line": 538,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -95562,7 +95586,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::t0_gps_ns::property",
       "resolution": "direct",
       "source": {
-        "line": 519,
+        "line": 538,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -97499,7 +97523,7 @@
               }
             },
             "source": {
-              "line": 782,
+              "line": 801,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -97541,7 +97565,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::to_simpeg::function",
       "resolution": "direct",
       "source": {
-        "line": 782,
+        "line": 801,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -99220,7 +99244,7 @@
               }
             },
             "source": {
-              "line": 586,
+              "line": 605,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -99245,7 +99269,7 @@
               }
             },
             "source": {
-              "line": 575,
+              "line": 594,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           },
@@ -99281,7 +99305,7 @@
               }
             },
             "source": {
-              "line": 582,
+              "line": 601,
               "path": "gwexpy/timeseries/timeseries.py"
             }
           }
@@ -99323,7 +99347,7 @@
       "raw_descriptor_identity": "gwexpy.timeseries.timeseries.TimeSeries::x0::property",
       "resolution": "direct",
       "source": {
-        "line": 575,
+        "line": 594,
         "path": "gwexpy/timeseries/timeseries.py"
       }
     },
@@ -154039,7 +154063,7 @@
     ],
     "upstream_dependency_provenance": "GWpy providers retain package-relative source/line; inherited NumPy/Astropy providers retain normalized provider, member, kind, descriptor, and signature without source path or resolved version. Matplotlib UNSET is normalized by singleton identity; five NumPy ndarray C descriptors bind exact reviewed unavailable/available signature variants."
   },
-  "population_digest": "f2e6dc90ce097d812aec5b6d9681652ca7bbd99d2634340a0e1c962cd35f3801",
+  "population_digest": "53658dea1020c6c2a2c976e0ec0c10a25f9e7d799c65154232c5cffa9f05cbd7",
   "public_roots": [
     {
       "counterpart_class": "gwpy.types.array.Array",
@@ -154144,7 +154168,7 @@
       ],
       "public_class": "gwexpy.timeseries.collections.TimeSeriesList",
       "source": {
-        "line": 2114,
+        "line": 2133,
         "path": "gwexpy/timeseries/collections.py"
       }
     },
