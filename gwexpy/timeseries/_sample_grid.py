@@ -158,7 +158,8 @@ def plan_placements(
 
     All of these must hold:
 
-    1. every series is regular and its ``.times`` follow ``t0`` and ``dt``;
+    1. every series is regular, its ``.times`` follow ``t0`` and ``dt``, and
+       no ``dt`` was read from time stamps;
     2. each ``dt`` is a multiple of the finest and divides the output ``dt``;
     3. each ``t0`` is a whole number of finest ``dt`` from the first output row;
     4. no ``t0`` can also be read as another sample (drifted ``.times``);
@@ -169,6 +170,8 @@ def plan_placements(
     if method not in _METHODS or len(regular) != len(series_list):
         return None
     if tolerance is not None and not u.Quantity(tolerance).isscalar:
+        return None
+    if any_dt_read_from_stamps(regular):
         return None
 
     tick = min(axis.dt for axis in regular)
@@ -258,6 +261,15 @@ def _dt_read_from_stamps(axis: Axis) -> bool:
     )
 
 
+def any_dt_read_from_stamps(axes: Sequence[Axis | None]) -> bool:
+    """Whether the ``dt`` of some series was read from ``.times``.
+
+    Its ``t0`` is then rounded too, so neither a sample number nor the number of
+    grid rows can be taken from it: the call is left to time-stamp matching.
+    """
+    return any(axis is not None and _dt_read_from_stamps(axis) for axis in axes)
+
+
 def count_doubtful(
     values: npt.NDArray[Any],
     series_list: Sequence[TimeSeries],
@@ -271,7 +283,7 @@ def count_doubtful(
     Judged by the ``t0`` and ``dt`` each series stores. Returns ``{name: count}``
     for the series with a count above zero.
     """
-    stamped = any(axis is not None and _dt_read_from_stamps(axis) for axis in axes)
+    stamped = any_dt_read_from_stamps(axes)
     counts = {}
     for i, (ts, axis) in enumerate(zip(series_list, axes)):
         if axis is None:

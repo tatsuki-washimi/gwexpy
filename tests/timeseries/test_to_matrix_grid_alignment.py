@@ -741,6 +741,62 @@ def test_slice_of_a_rounded_dt_is_taken_as_read_from_stamps(dt):
     assert _dt_read_from_stamps(regular_axis(series, series.t0.value))
 
 
+@pytest.mark.parametrize("t0", [1.3e9, GPS])
+def test_parts_of_two_stretches_cut_after_times_are_matched_by_time_stamp(t0):
+    """``b`` starts 13798 samples before ``a``; both are cropped after ``.times``.
+
+    Their drifted ``t0`` come out almost one sample apart, so placing them by
+    number would fill ``b`` with values one sample off, without a warning.
+    """
+    a = _series(t0, 710, 1000)
+    b = _series((round(t0) * 1000 - 13798) / 1000, 14508, 1000, start=-13798)
+    a.times
+    b.times
+    parts = [x.crop(t0 + 0.5, t0 + 0.7) for x in (a, b)]
+
+    values, messages = _assert_by_stamps(parts)
+
+    assert np.isnan(values[:, 1]).all()
+    assert len(messages) == 1 and WARNING in messages[0]
+
+
+@pytest.mark.parametrize("t0", [1.3e9, GPS])
+def test_grid_keeps_its_last_row_if_a_dt_was_read_from_stamps(t0):
+    a = _series(t0, 100, 1000)
+    b = _series(t0, 100, 1000)
+    b.times
+    parts = [x.crop(t0, t0 + 0.012) for x in (a, b)]
+
+    values, times, _ = _align(parts)
+
+    assert len(times) == 13
+    np.testing.assert_array_equal(values, _by_stamps(parts, times))
+
+
+@pytest.mark.parametrize("dt", [1.0, 1.5, 2.0, 2.5, 16.0, 60.0])
+def test_slow_channel_does_not_stop_placement_by_number(dt):
+    fast = _series(GPS, int(2 * dt * 1000), 1000)
+    mid = _series(GPS, int(2 * dt * 100), 100)
+    slow = TimeSeries(np.arange(2.0), t0=GPS, dt=dt)
+
+    values, _, messages = _align([fast, mid, slow])
+
+    np.testing.assert_array_equal(values[:, 0], [0, int(dt * 1000)])
+    np.testing.assert_array_equal(values[:, 1], [0, int(dt * 100)])
+    np.testing.assert_array_equal(values[:, 2], [0, 1])
+    assert messages == []
+
+
+def test_matrix_made_twice_from_the_same_series_is_complete():
+    """Aligning reads ``.times`` but does not change ``t0`` or ``dt``."""
+    data = TimeSeriesDict(a=_series(GPS, 500, 1000), b=_series(GPS, 500, 1000))
+
+    for _ in range(2):
+        matrix = data.to_matrix()
+        np.testing.assert_array_equal(matrix.value[0, 0], np.arange(500))
+        np.testing.assert_array_equal(matrix.value[1, 0], np.arange(500))
+
+
 def test_times_too_coarse_for_the_sample_interval_keep_time_stamp_matching():
     """1 MHz at 1.2e9 s: the float step is half a sample."""
     a = _series(1.2e9, 50, 1_000_000)

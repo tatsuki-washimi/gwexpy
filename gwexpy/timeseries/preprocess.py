@@ -32,7 +32,13 @@ from gwexpy.signal.preprocessing import (
 )
 from gwexpy.time._reference import inherits_time_reference
 
-from ._sample_grid import count_doubtful, place_column, plan_placements, regular_axis
+from ._sample_grid import (
+    any_dt_read_from_stamps,
+    count_doubtful,
+    place_column,
+    plan_placements,
+    regular_axis,
+)
 from .utils import _coerce_t0_gps
 
 if TYPE_CHECKING:
@@ -631,7 +637,8 @@ def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
         f"align_timeseries_collection: {sum(doubtful.values())} value(s) of "
         f"{len(doubtful)} series ({names}) may be missing or taken from another "
         "sample. Samples are placed by number only if t0 and dt put every series "
-        "on one sample grid; otherwise time stamps are compared. If a series was "
+        "on one sample grid and no dt looks read from .times; otherwise time "
+        "stamps are compared. If a series was "
         "sliced, cropped or copied after its .times had been read, cut it from "
         "the original by sample number instead: TimeSeries(x.value[i:i+n], "
         "t0=x.t0.value + i / rate, sample_rate=rate). method='nearest' or "
@@ -656,8 +663,9 @@ def align_timeseries_collection(
     All time spans are treated as semi-open intervals [start, end) (end exclusive).
     The common time grid is ``start + k * dt`` for ``k = 0..n_samples-1``, with
     the coarsest ``dt`` of the series and ``n_samples = ceil((end - start) / dt)``.
-    If all series are regular, a last point that exists only because
-    ``end - start`` was rounded up in floating point is left out.
+    If all series are regular and no ``dt`` looks read from ``.times`` (see
+    below), a last point that exists only because ``end - start`` was rounded up
+    in floating point is left out.
 
     Series are placed by sample number when ``t0`` and ``dt`` put all of them on
     one sample grid: every ``dt`` is a multiple of the finest and divides the
@@ -665,8 +673,11 @@ def align_timeseries_collection(
     ``start``, within the float resolution of the times. Otherwise every series
     is matched by time stamp with ``TimeSeries.asfreq``. That is also done if a
     series is irregular, if a ``t0`` equals a drifted time stamp of another
-    sample, or if a row is exactly half way between two samples (``method=
-    "nearest"`` or ``tolerance``) or exactly ``tolerance`` from one.
+    sample, if a row is exactly half way between two samples (``method=
+    "nearest"`` or ``tolerance``) or exactly ``tolerance`` from one, or if some
+    ``dt`` looks read from ``.times``: a whole number of float steps at the start
+    of its series, neither a multiple of 1/1024 s nor one sample of a whole
+    number of Hz.
 
     Parameters
     ----------
@@ -711,8 +722,9 @@ def align_timeseries_collection(
       rounded time stamps, and a series built from it afterwards (a slice,
       ``crop``, ``copy()``, ``impute()``, ``standardize()``) takes its ``t0``
       and ``dt`` from them. At GPS times with a ``dt`` not exact in binary, it
-      is then off its sample grid (and a ``crop`` can start one sample off), so
-      values can be NaN or come from another sample. This is not always warned:
+      is then off its sample grid (and a ``crop`` can start one sample off). A
+      call with such a series is matched by time stamp as a whole, so values
+      can be NaN or come from another sample. This is not always warned:
       rows that have drifted off the samples look like rows between samples.
       The same holds for a series made from a ``times=`` array. Cut the part
       from the original series by sample number instead:
@@ -720,6 +732,9 @@ def align_timeseries_collection(
       A ``t0`` that equals a rounded time stamp of another series is still
       matched by time stamp; counting every ``t0`` from a common reference time
       avoids that.
+    - Known limitation: in rare cases, the last point left out as round-off had
+      a sample: one within about 1 µs before the end time (at current GPS
+      times).
 
     """
     # 1. Validate input
@@ -747,7 +762,8 @@ def align_timeseries_collection(
         common_time_unit,
         how,
         drop_rounding_row=is_time_based
-        and all(getattr(ts, "is_regular", False) for ts in series_list),
+        and all(getattr(ts, "is_regular", False) for ts in series_list)
+        and not any_dt_read_from_stamps(list(map(regular_axis, series_list, starts))),
     )
 
     # 7. Align each series onto the grid

@@ -30,15 +30,21 @@
     estimates how many values are missing or taken from another sample. It does
     not catch every case (see the known limitation), and it does not check the
     values that `method` or `tolerance` fill in between samples.
-  - The grid can be one row shorter: a last row added only by floating-point
-    round-off (at `t0=0` too), at the excluded end time, is gone.
+  - A call with a series whose `dt` looks read from `.times` (a whole number of
+    float steps at the start of the series, neither a multiple of 1/1024 s nor
+    one sample of a whole number of Hz) is matched by time stamp as before, with
+    the same values and number of rows.
+  - In other calls the grid can be one row shorter: a last row added only by
+    floating-point round-off (at `t0=0` too), at the excluded end time, is gone.
+    In rare cases that row had a sample within about 1 µs before the end time
+    (at current GPS times).
   - Recompute results obtained from affected data, in particular with
     `ignore_nan=True`, `fill_value=` or `method=`.
   - **Known limitation:** a series built again after `.times` was read (a slice,
     `crop`, `copy()`, `impute()`, `standardize()`; plotting and aligning read
     `.times`), or made from a `times=` array, can carry a rounded `t0` and `dt`.
-    At GPS times with a `dt` not exact in binary it is not repaired, and not
-    every such case is warned: a warning can be missing in particular when
+    At GPS times with a `dt` not exact in binary it is not repaired (the whole
+    call is matched by time stamp), and not every such case is warned: a warning can be missing in particular when
     `method=` or `tolerance=` fills the rows, or when the series are sampled at
     rates that are not integer multiples of each other. Cut the part from the
     original series by sample number,

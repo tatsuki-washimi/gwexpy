@@ -540,8 +540,9 @@ between samples, and it does not catch every case (see below).
 time stamps rounded to float precision, and a series built from it afterwards (a
 slice, `crop`, `copy()`, `impute()`, `standardize()`) takes its `t0` and `dt`
 from them; so can a series made from a `times=` array. At GPS times such a series
-no longer lies on the sample grid, and a `crop` can start one sample off, so
-values can be NaN or come from another sample. This is not always warned, in
+no longer lies on the sample grid, and a `crop` can start one sample off. If the
+`dt` of an entry looks read from `.times`, every entry is matched by time stamp.
+Values can then be NaN or come from another sample. This is not always warned, in
 particular with `method=` or `tolerance=`, or when the sample rates are not
 integer multiples of each other. Cut the part from the original series `ts` by
 sample number instead (`rate` is its sample rate in Hz, `n` the number of
