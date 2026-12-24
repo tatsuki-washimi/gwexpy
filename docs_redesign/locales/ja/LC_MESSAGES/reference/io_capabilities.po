@@ -290,9 +290,8 @@ msgid "`.xml` is ambiguous, so **use `format=\"xml.diaggui\"` explicitly** for D
 msgstr "`.xml` は用途が曖昧なので、**DiagGUI XML では `format=\"xml.diaggui\"` を明示**してください。"
 
 #: ../../reference/io_capabilities.md:96
-#: 454aed276b654e088ff4cea5a035c10f
-msgid "`NDS2` and `GWOSC` are not file readers, so they use `fetch()` / `fetch_open_data()` instead of `.read()`."
-msgstr "`NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` を使います。"
+msgid "`NDS2` and `GWOSC` are network paths, so data is obtained with `fetch()` / `fetch_open_data()` instead of `.read()`. A local GWOSC HDF5 strain file can be read with `TimeSeries.read(path, format=\"hdf5.gwosc\")` (GWpy's reader); the format must be given explicitly."
+msgstr "`NDS2` と `GWOSC` はネットワーク経由の取得経路なので、データの取得には `.read()` ではなく `fetch()` / `fetch_open_data()` を使います。手元の GWOSC HDF5 strain ファイルは `TimeSeries.read(path, format=\"hdf5.gwosc\")`（GWpy の reader）で読めます。format の指定は必須です。"
 
 #: ../../reference/io_capabilities.md:99
 #: fbb3997c258d4921b90bbaac5890e9f1
@@ -673,6 +672,18 @@ msgstr "reader は必要な `root` extra の案内付きで `ImportError` を送
 msgid "<a id=\"io-formats-en-a\"></a>"
 msgstr "<a id=\"io-formats-en-a\"></a>"
 
+#: ../../reference/io_capabilities.md:140
+msgid "Saving Fields to HDF5"
+msgstr "Field を HDF5 に保存するときの注意"
+
+#: ../../reference/io_capabilities.md:142
+msgid "**Warning:** `.write(path, format=\"hdf5\")` on `ScalarField`, `VectorField`, `TensorField`, and `FieldDict` **replaces an existing file without asking**, and everything in it is lost. `append=True`, `mode=\"a\"`, `path=`, `compression=`, and other unrecognized keywords are silently ignored. Do not write to a file that holds other data. `overwrite=False` raises `FileExistsError` for an existing file instead."
+msgstr "**警告:** `ScalarField`、`VectorField`、`TensorField`、`FieldDict` の `.write(path, format=\"hdf5\")` は、**既存のファイルを確認なしに上書きし**、中身はすべて失われます。`append=True`、`mode=\"a\"`、`path=`、`compression=` などの認識されないキーワードは、黙って無視されます。別のデータがあるファイルには書き込まないでください。`overwrite=False` を指定すると、ファイルがある場合は `FileExistsError` になります。"
+
+#: ../../reference/io_capabilities.md:144
+msgid "To store several Fields in one file, put them in a `FieldDict` and write it once. `FieldDict.read()` requires the names of the Fields to load."
+msgstr "1 つのファイルに複数の Field を保存するには、`FieldDict` にまとめて一度で書き込みます。`FieldDict.read()` には、読み込む Field の名前を指定する必要があります。"
+
 #: ../../reference/io_capabilities.md:144
 #: e9210b5ab0a2450382432bc0401f0ea3
 msgid "A. GW Standards"
@@ -797,8 +808,8 @@ msgstr "ndscope 互換"
 
 #: ../../reference/io_capabilities.md:138
 #: d4d7a0a89d834a0fbe011054fdaa6afc
-msgid "`TimeSeriesDict` only. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "`TimeSeriesDict` 限定。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "The supported route is `TimeSeriesDict`. `TimeSeries.read` and `TimeSeriesMatrix.read` also load these files, outside the supported contract. `channels=` takes a list, for example `channels=[\"K1:B\"]`; without it `TimeSeries.read` returns the first channel by name. `TimeSeriesMatrix.read` loses units and, without warning, puts channels with different sample rates, start times or lengths on one grid at the lowest rate: faster channels are decimated (no anti-aliasing), the span is cut to the common overlap, and grid points with no matching sample become NaN. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "公式対応は `TimeSeriesDict` です。`TimeSeries.read` と `TimeSeriesMatrix.read` でも読めますが、公式対応の範囲外です。`channels=` には `channels=[\"K1:B\"]` のようにリストを渡します。省略すると `TimeSeries.read` は名前順で先頭のチャネルを返します。`TimeSeriesMatrix.read` は単位を失い、サンプルレート・開始時刻・長さが違うチャネルを、警告なしに最も低いレートの1つの格子へそろえます。速いチャネルは間引かれ（アンチエイリアスなし）、範囲は共通部分に切り詰められ、対応する標本がない格子点は NaN になります。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:138
 #: ec7d50a0591e4f93921e7dfa5cd54dbc
@@ -906,6 +917,10 @@ msgstr "出力: `TimeSeries`, `TimeSeriesDict`, または取得した open data"
 #: a58123094d47485bb2afd232fb35b9aa
 msgid "**HDF5** is the safest general recommendation for structured GW data."
 msgstr "**HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。"
+
+#: ../../reference/io_capabilities.md:177
+msgid "**`EventTable` HDF5:** pass `serialize_meta=True` to `write()` to keep column units, descriptions and masks, as in `events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)`. Without it, Astropy warns, units and descriptions are dropped, and masked entries come back as ordinary values (the mask is stored in a separate `<column>.mask` column). Pass the output file name as a `str`: with `format=\"hdf5\"`, a `Path` without a directory part, such as `Path(\"events.h5\")`, raises `TypeError` on write."
+msgstr "**`EventTable` の HDF5:** 列の単位・説明・mask を残すには、`events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)` のように `write()` に `serialize_meta=True` を渡してください。指定しないと Astropy が警告を出し、単位と説明は失われ、mask された要素は通常の値として読み戻されます（mask は別の `<列名>.mask` 列に保存されます）。出力ファイル名は `str` で渡してください。`format=\"hdf5\"` を指定した場合、`Path(\"events.h5\")` のようにディレクトリ部分を持たない `Path` は、書き出しで `TypeError` になります。"
 
 #: ../../reference/io_capabilities.md:175
 #: 367b11f9e0ce4c59b9f7fbe164fcae33
@@ -1157,6 +1172,10 @@ msgstr "WIN ヘッダ時刻にはタイムゾーンがないため、明示指�
 #: c01b484d21f04a97b0220619c7abe280
 msgid "WIN channels may start after the first packet or end before the last. Each channel keeps the `t0` of its first packet; internal gaps followed by reappearance, duplicate blocks in one packet, or sample-rate changes raise `ValueError`. Packet and channel payload lengths and decoded sample counts are bounded; cumulative deltas do not wrap at int32 bounds, and only a BCD year transition from `99` to `00` advances the century."
 msgstr "WIN channel は最初の packet より遅く始まることも最後より早く終わることもあります。各 channel は最初に現れた packet の `t0` を保ちます。開始後の内部 gap と再出現、同一 packet 内の重複 block、sample rate の変更は `ValueError` になります。packet と channel の payload 長、decode 後の sample 数は上限内で検証します。累積 delta は int32 境界で wrap せず、BCD 年は `99` から `00` への遷移だけで century を進めます。"
+
+#: ../../reference/io_capabilities.md:223
+msgid "**ATS (`format=\"ats\"`) does not decompress.** A `.gz`, `.bz2` or `.xz` file, given as a path or as a `gzip`, `bz2` or `lzma` file object, gives an error or wrong samples, sometimes without any warning. Decompress it to an `.ats` file first."
+msgstr "**ATS (`format=\"ats\"`) は圧縮ファイルを展開しません。** `.gz`・`.bz2`・`.xz` の path や、`gzip`・`bz2`・`lzma` のファイルオブジェクトを渡すと、誤ったサンプルを返すか（警告が出ないこともあります）、エラーになります。先に `.ats` ファイルへ展開してください。"
 
 #: ../../reference/io_capabilities.md:221
 #: a5e487eccec04ff9b2d578bc83e6d314
@@ -1541,8 +1560,8 @@ msgstr "実装済み（未掲載）"
 
 #: ../../reference/io_capabilities.md:325
 #: 8e8c6affdd1d453c8f586a08ac571aaf
-msgid "`TimeSeriesDict`-only HDF5 schema. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "`TimeSeriesDict` 限定の HDF5 スキーマ。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "HDF5 schema; the supported class is `TimeSeriesDict`. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "HDF5 スキーマ。公式対応は `TimeSeriesDict`。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:325
 #: a02b3748ff744873896963afa1cf4e54

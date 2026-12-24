@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+### Changed
+
+- **Behavior change:** writing a `ScalarField`, `VectorField`, `TensorField`, or
+  `FieldDict` into an open `h5py.File`, `h5py.Group`, or file-like object that
+  already holds a field of a different kind now raises `ValueError` and changes
+  nothing. Previously the write succeeded, but the earlier field could then read
+  back as the new one or not at all. Write each field to its own group, or
+  collect the fields in one `FieldDict` and write it to an empty group. Files
+  that already mix kinds are read as before. Writing to a path is unchanged.
+
+### Fixed
+
+- `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
+  (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
+  dataset behind.
+- `FrequencySeries.to_hdf5_dataset` now writes series longer than 8182 bins
+  instead of raising `OSError: object header message is too large` (these
+  datasets need HDF5 1.8 or later).
+- A failed `FrequencySeries.to_hdf5_dataset` now removes the partial dataset.
+  With `overwrite=True`, the existing entry is kept when the error is found
+  before writing, such as an invalid compression option or an unsupported
+  attribute value. If the write itself fails, for example on an I/O error, the
+  existing entry is lost, as before; if the disk is full, HDF5 may also leave
+  a file that cannot be opened.
+- `SpectrogramMatrix` built with a unit string (e.g. `unit="V"`) no longer
+  raises `TypeError` in `min`, `max`, `mean`, `std`, `var` and `median`.
+- `.T`, slicing and `TimeSeriesMatrix.crop` now work on an unpickled series
+  matrix instead of raising `AttributeError`. `meta.row_keys` and
+  `meta.col_keys` are restored from the matrix's row and column labels, also for
+  pickles written by earlier releases. The pickle format is unchanged, so keys
+  set on `meta` that differ from those labels are not preserved.
+- `Bruco.compute` no longer stops when GWpy cannot fetch an auxiliary channel
+  from any data source. It falls back to fetching the channels one by one, logs
+  a warning with the reason for each one that fails, and analyzes the rest. If
+  none of them can be fetched, the result is empty and only the warnings report
+  it. If the target channel cannot be fetched, the error is still raised and the
+  log now names the target.
+- `Bruco.compute` now passes its worker count to GWpy's `get()` as `parallel=`
+  instead of the deprecated `nproc=`. For GWOSC requests naming several
+  detectors, the number of threads now follows `parallel`.
+- When a parallel coherence job fails in `Bruco.compute`, for example because a
+  worker process dies, a warning now names the channels left out of the result.
+- `Bruco.compute` now also warns, once per batch, when the coherence of single
+  channels cannot be calculated (for example, data shorter than `fftlength`).
+- The channel list in one such warning stops at 10 names. The DEBUG log of the
+  `gwexpy.analysis.bruco` logger lists every channel left out, with its reason.
+- Writing a `ScalarField`, `VectorField`, `TensorField`, or `FieldDict` into an
+  open `h5py.File`, `h5py.Group`, or file-like object that already uses a name
+  the write needs now raises `ValueError` without changing its contents.
+  Previously the write rewrote attributes before failing, so an earlier field
+  could read back with the new unit and name, or its `FieldDict` keys could no
+  longer be read.
+
 ## [0.3.0b2] - 2026-12-13
 
 > Beta preview for evaluation. The stable v0.3.0 scope is still open.

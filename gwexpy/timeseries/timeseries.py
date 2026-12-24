@@ -424,9 +424,9 @@ class TimeSeries(
                     f"t0_ns cannot be combined with another epoch authority ({names})"
                 )
 
-        # #725 (U-1): omitted/None/NaN t0 or epoch -> relative; finite
-        # (including 0.0) -> absolute; +/-Inf -> ValueError.  NaN is removed
-        # here so it never reaches the axis.
+        # #725, PR #928: omitted t0/epoch -> absolute; None/NaN -> relative;
+        # finite (including 0.0) -> absolute; +/-Inf -> ValueError.  NaN is
+        # removed here so it never reaches the axis.
         time_reference = _prepare_time_reference(
             data,
             parent_args,
@@ -942,6 +942,13 @@ class TimeSeries(
         ArimaResult
             Object containing the fitted model, with methods .predict(), .forecast(), .plot().
 
+        Warnings
+        --------
+        Known limitation: results depend on the data amplitude. When the
+        residual standard deviation is far from 1 (checked range: about 0.1 to
+        100), they can be wrong without any warning. Normalize the data before
+        fitting; see :func:`gwexpy.timeseries.arima.fit_arima`.
+
         """
         from .arima import fit_arima
 
@@ -953,6 +960,10 @@ class TimeSeries(
         """Fit an AutoRegressive AR(p) model.
 
         Shortcut for .arima(order=(p, 0, 0)).
+
+        Known limitation: like :meth:`arima`, the result can be wrong without
+        any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
         """
         return self.arima(order=(p, 0, 0), **kwargs)
 
@@ -960,6 +971,10 @@ class TimeSeries(
         """Fit a Moving Average MA(q) model.
 
         Shortcut for .arima(order=(0, 0, q)).
+
+        Known limitation: like :meth:`arima`, the result can be wrong without
+        any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
         """
         return self.arima(order=(0, 0, q), **kwargs)
 
@@ -967,6 +982,10 @@ class TimeSeries(
         """Fit an ARMA(p, q) model.
 
         Shortcut for .arima(order=(p, 0, q)).
+
+        Known limitation: like :meth:`arima`, the result can be wrong without
+        any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
         """
         return self.arima(order=(p, 0, q), **kwargs)
 

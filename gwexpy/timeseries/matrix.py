@@ -74,12 +74,12 @@ class TimeSeriesMatrix(  # type: ignore[misc]
         The sample rate of the data (1/dt).
 
     epoch : `float`, `~astropy.units.Quantity`, optional
-        The epoch of the data.  Omitting ``t0``, ``epoch`` and ``times`` (or
-        passing ``None`` or ``NaN``) makes the matrix
-        ``time_reference == "relative"``: the time axis starts at ``0 s`` and
-        no absolute GPS time is known; ``epoch == 0.0`` then does **not** mean
-        GPS 0.  A finite value (including an explicit ``0.0``) or an explicit
-        ``times`` axis is an absolute GPS time.  ``+Inf`` and ``-Inf`` raise
+        The epoch of the data.  Omitting ``t0`` and ``epoch`` (also when only
+        ``times`` is given) makes ``time_reference`` ``"absolute"``, or keeps
+        the state of a matrix passed as data.  ``None`` or ``NaN`` makes it
+        ``"relative"``: no absolute GPS time is known, and ``epoch == 0.0``
+        then does **not** mean GPS 0.  A finite value (including an explicit
+        ``0.0``) is an absolute GPS time.  ``+Inf`` and ``-Inf`` raise
         `ValueError`.
 
     **kwargs
@@ -93,6 +93,13 @@ class TimeSeriesMatrix(  # type: ignore[misc]
     `TimeSeriesMatrix` supports element-wise signal processing (e.g.,
     `detrend`, `filter`, `resample`) and bivariate spectral methods
     (e.g., `csd`, `coherence`) between matrices.
+
+    `resample` (both a sample rate and a time-bin width) and `lock_in` rebuild
+    the matrix from the per-element results.  Row and column keys are
+    regenerated (``row0``, ..., ``col0``, ...), row and column metadata are
+    reset, and the matrix ``name`` and ``attrs`` are empty.  `lock_in` also
+    does not carry over ``epoch``: its outputs have ``epoch`` 0, while ``t0``
+    and the time axis match ``TimeSeries.lock_in`` on each cell.
 
     Key methods:
 
@@ -159,7 +166,12 @@ class TimeSeriesMatrix(  # type: ignore[misc]
 
     @classmethod
     def read(cls, source, *args: Any, **kwargs: Any):  # type: ignore[override]
-        """Read a `TimeSeriesMatrix` from a supported source."""
+        """Read a `TimeSeriesMatrix` from a supported source.
+
+        With ``format="hdf5"`` given explicitly, ``source`` may also be an open
+        binary file-like object.  The reader does not close it and does not
+        restore the stream position.
+        """
         from gwexpy._bootstrap import register_all
 
         register_all()

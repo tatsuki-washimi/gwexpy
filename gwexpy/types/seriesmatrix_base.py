@@ -208,6 +208,28 @@ def _copy_metadata_dict(meta: MetaDataDict, key_prefix: str) -> MetaDataDict:
     return MetaDataDict(items, expected_size=len(items), key_prefix=key_prefix)
 
 
+def _restore_meta_keys(matrix: Any) -> None:
+    """Give an unpickled matrix's 2-D ``meta`` its row and column keys.
+
+    The ``ndarray`` pickle state of ``MetaDataMatrix`` does not hold them, so
+    they are taken from the matrix's row and column labels.  Labels that do not
+    fit ``meta`` give the keys ``MetaDataMatrix`` assigns by default.
+    """
+    meta = getattr(matrix, "meta", None)
+    if not isinstance(meta, MetaDataMatrix) or meta.ndim != 2:
+        return
+    # Set on the loaded object itself, so that references to it stay shared.
+    for name, labels, size, prefix in (
+        ("row_keys", getattr(matrix, "rows", None), meta.shape[0], "row"),
+        ("col_keys", getattr(matrix, "cols", None), meta.shape[1], "col"),
+    ):
+        if not hasattr(meta, name):
+            keys = list(labels) if labels is not None else []
+            if len(keys) != size:
+                keys = [f"{prefix}{i}" for i in range(size)]
+            setattr(meta, name, keys)
+
+
 def _pickle_safe_attrs(attrs: Any, protocol: int) -> dict[str, Any]:
     """Return attrs entries that can be serialized by pickle."""
     if not isinstance(attrs, dict):
@@ -288,14 +310,14 @@ class SeriesMatrix(  # type: ignore[misc]
     ----------------
     ``time_reference`` is ``"absolute"`` when ``epoch`` is a known GPS time
     and ``"relative"`` when no absolute time is known.  Omitting ``epoch``
-    (or passing ``None`` or ``NaN``) makes the matrix relative; the public
-    ``epoch`` value is unchanged (``0.0`` when omitted, ``None`` when ``None``
-    was given), so ``epoch == 0.0`` alone does **not** mean GPS 0.  A finite
-    ``epoch``, including an explicit ``0.0``, is an absolute GPS time.
-    ``+Inf`` and ``-Inf`` raise `ValueError`.  Assigning ``NaN`` or ``±Inf``
-    to ``epoch`` later also raises `ValueError`; a finite assignment leaves
-    ``time_reference`` unchanged.  The state is carried by slicing, copies,
-    arithmetic, pickle and the conversion to and from element series.
+    makes the matrix absolute, or keeps the state of a matrix passed as data;
+    ``None`` or ``NaN`` makes it relative.  A finite ``epoch`` (including
+    ``0.0``) is absolute; ``+Inf`` and ``-Inf`` raise `ValueError`.  A
+    relative matrix may report ``epoch == 0.0``, so that value alone does
+    **not** mean GPS 0.  Assigning ``NaN`` or ``±Inf`` later raises
+    `ValueError`; a finite assignment keeps ``time_reference``.  Slicing,
+    copies, arithmetic, pickle, ``to_matrix()`` and selecting an element series
+    or spectrogram carry the state; a matrix built from series does not.
     ``epoch`` is the origin at construction time: slicing the sample axis
     moves the coordinate origin but not ``epoch``.
     """
@@ -458,7 +480,7 @@ class SeriesMatrix(  # type: ignore[misc]
             name = (
                 getattr(source_matrix, "name", "") if source_matrix is not None else ""
             )
-        # #725 (U-1): omitted/None/NaN epoch -> relative; finite (including
+        # #725, PR #928: omitted -> absolute; None/NaN epoch -> relative; finite (incl.
         # 0.0) -> absolute; +/-Inf -> ValueError.  The public value is kept as
         # before (0.0 when omitted, None when None); NaN is never stored.
         epoch_value, time_reference = resolve_matrix_epoch(
@@ -666,7 +688,32 @@ class SeriesMatrix(  # type: ignore[misc]
         order: Any = "C",
         copy: Any = None,
     ) -> Any:
-        """Reshape without sharing B0 public state with the source."""
+        """Reshape the row and column dimensions.
+
+        Parameters
+        ----------
+        *shape : int or tuple of int
+            ``(rows, cols)``, or ``(rows, cols, n_samples)`` with the current
+            number of samples.
+        order : {'C', 'F'}, optional
+            Order in which the cells are placed.  Default is ``'C'``.  Do not
+            use ``'A'``: when the samples are laid out in Fortran order, cell
+            names and units no longer match their values.
+        copy : bool or None, optional
+            If True, copy the samples.  If None (default) or False, the result
+            shares sample memory with the source when NumPy can return a view;
+            a reshape that has to reorder the data is copied.
+
+        Returns
+        -------
+        SeriesMatrix
+            A matrix of the same class.  The sample axis, cell metadata and
+            ``attrs`` are independent of the source.  Row and column keys and
+            metadata are kept only when ``(rows, cols)`` is unchanged;
+            otherwise keys ``row0``, ... and ``col0``, ... are generated.
+            ``name`` and ``epoch`` are kept.
+
+        """
         requested = (
             tuple(shape[0])
             if len(shape) == 1 and isinstance(shape[0], (tuple, list))
@@ -745,6 +792,7 @@ class SeriesMatrix(  # type: ignore[misc]
         super().__setstate__(ndarray_state)
         self.__dict__.update(matrix_state)
         self._value = self.view(np.ndarray)
+        _restore_meta_keys(self)
 
     # NumPy ufunc opt-out.  ``None`` makes every ufunc refuse SeriesMatrix
     # operands, which is what forces ``Quantity * matrix`` (and any other
