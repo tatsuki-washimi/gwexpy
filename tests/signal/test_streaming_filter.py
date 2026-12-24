@@ -112,6 +112,47 @@ def test_exact_and_float_gps_chunks_are_mutually_contiguous():
     assert last.t0_gps_ns == next_ns + 100_000_000
 
 
+@pytest.mark.parametrize("direction", [-np.inf, np.inf])
+def test_float_chunk_after_exact_ones_must_match_the_grid_exactly(direction):
+    """The float tolerance must not loosen a stream that has integer epochs."""
+    origin_ns = 1_400_000_000_000_000_000
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    stream.process(TimeSeries([2, 2], t0_ns=origin_ns, sample_rate=256))
+    expected = (origin_ns + 2 * 3_906_250) / 1_000_000_000
+    displaced = TimeSeries([4], t0=np.nextafter(expected, direction), sample_rate=256)
+    assert_rejected(stream, displaced, match="contiguous")
+    stream.process(TimeSeries([4], t0=expected, sample_rate=256))
+
+
+@pytest.mark.parametrize("factor", [0.999999, 1.000001])
+@pytest.mark.parametrize("t0", [1_000_000_000.0, 1_400_000_000.123456789])
+@pytest.mark.parametrize("rate", [256, 512])
+def test_resampled_cached_slice_of_a_t0_ns_series_is_rejected(rate, t0, factor):
+    def cached_slice(sample_rate):
+        parent = TimeSeries(
+            np.ones(128), t0_ns=round(t0 * 1_000_000_000), sample_rate=sample_rate
+        )
+        parent.times  # noqa: B018
+        return parent
+
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    good = cached_slice(rate)
+    stream.process(good[:64])
+    assert_rejected(stream, cached_slice(rate * factor)[64:], match="contiguous")
+    stream.process(good[64:])
+
+
+def test_exact_and_float_gps_rounding_is_not_accumulated_after_exact_chunks():
+    origin_ns = 1_400_000_000_000_000_000
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(256), t0_ns=origin_ns, sample_rate=256))
+    for i in range(1, 50):
+        stream.process(
+            TimeSeries(np.ones(256), t0=(origin_ns + i * 10**9) / 1e9, sample_rate=256)
+        )
+    assert stream._next.samples == 50 * 256
+
+
 def test_float_gps_rejects_unrepresentable_adjacent_ticks_without_advancing():
     origin_ns = 1_400_000_000_000_000_003
     stream = StreamingFilter([0.5, 0.5], kind="fir")
@@ -311,6 +352,77 @@ def test_long_series_chunks_match_the_one_shot_result(rate, t0, form):
         )
 
 
+@pytest.mark.parametrize("sizes", [[16] * 8, [1000] * 4, [4096] * 3, [2] * 8])
+@pytest.mark.parametrize("offset", [1, 777, 20000])
+@pytest.mark.parametrize("t0", [0, 100.5])
+@pytest.mark.parametrize("form", ["slice_of_cached", "times"])
+@pytest.mark.parametrize("rate", [100, 1000, 3000])
+def test_stored_axis_slices_from_mid_series_near_zero_epoch(
+    rate, form, t0, offset, sizes
+):
+    """A stored axis rounds each coordinate, so ``dt`` carries an error."""
+    size = offset + sum(sizes)
+    if form == "times":
+        parent = TimeSeries(np.ones(size), times=t0 + np.arange(size) / rate)
+    else:
+        parent = TimeSeries(np.ones(size), t0=t0, sample_rate=rate)
+        parent.times  # noqa: B018
+    stream = StreamingFilter([1.0], kind="fir")
+    for start, stop in bounds(sizes):
+        stream.process(parent[offset + start : offset + stop])
+    assert stream._next.samples == sum(sizes)
+
+
+@pytest.mark.parametrize("sizes", [[16] * 12, [1000] * 8, [2] * 12])
+@pytest.mark.parametrize("offset", [0, 1, 777, 20000])
+@pytest.mark.parametrize("rate", [100, 1000, 8000])
+def test_cached_slices_of_a_t0_ns_series_at_the_zero_epoch(rate, offset, sizes):
+    """Slices whose integer epoch is dropped still continue the stream."""
+    parent = TimeSeries(np.ones(offset + sum(sizes)), t0_ns=0, sample_rate=rate)
+    parent.times  # noqa: B018
+    stream = StreamingFilter([1.0], kind="fir")
+    for start, stop in bounds(sizes):
+        stream.process(parent[offset + start : offset + stop])
+    assert stream._next.samples == sum(sizes)
+
+
+@pytest.mark.parametrize(
+    ("rate", "t0"),
+    [(12.6, 803_784.833), (1.051, 1_000_712_437.0), (600, 100.5)],
+)
+def test_reading_times_after_slicing_does_not_replace_the_exact_dt(rate, t0):
+    parent = TimeSeries(np.ones(16 * 200), t0=t0, sample_rate=rate)
+    stream = StreamingFilter([1.0], kind="fir")
+    for start, stop in bounds([16] * 200):
+        chunk = parent[start:stop]
+        chunk.times  # noqa: B018
+        stream.process(chunk)
+    assert stream._next.samples == 16 * 200
+
+
+@pytest.mark.parametrize("t0", [0, 100.5])
+@pytest.mark.parametrize("rate", [1024, 3000, 16384])
+def test_t0_ns_chunks_near_zero_epoch_tolerate_nanosecond_rounding(rate, t0):
+    origin_ns = round(t0 * 1_000_000_000)
+    stream = StreamingFilter([1.0], kind="fir")
+    for start, stop in bounds([17] * 8):
+        epoch_ns = origin_ns + round(start * 1_000_000_000 / rate)
+        stream.process(
+            TimeSeries(np.ones(stop - start), t0_ns=epoch_ns, sample_rate=rate)
+        )
+    assert stream._next.samples == 17 * 8
+
+
+@pytest.mark.parametrize("defect", [-0.3, 0.3, 1.0])
+@pytest.mark.parametrize("t0", [0, 100.5])
+@pytest.mark.parametrize("rate", [1000, 16384, 1_000_000, 4_000_000])
+def test_displaced_chunk_near_zero_epoch_is_rejected(rate, t0, defect):
+    stream = StreamingFilter([1.0], kind="fir")
+    stream.process(TimeSeries(np.ones(64), t0=t0, sample_rate=rate))
+    chunk = TimeSeries(np.ones(64), t0=t0 + (64 + defect) / rate, sample_rate=rate)
+    assert_rejected(stream, chunk, match="contiguous")
+
+
 DEFECTS = {
     "one_sample_gap": (1.0, 1.0),
     "one_sample_overlap": (-1.0, 1.0),
@@ -337,6 +449,17 @@ def test_displaced_or_resampled_chunk_is_rejected(rate, t0, defect, stored):
     )
     if stored:
         chunk.times  # noqa: B018
+    assert_rejected(stream, chunk)
+
+
+@pytest.mark.parametrize("defect", DEFECTS)
+def test_displaced_or_resampled_chunk_at_262144_hz_zero_epoch(defect):
+    """At the zero epoch float64 still resolves 262144 Hz samples."""
+    offset, factor = DEFECTS[defect]
+    rate = 262144
+    stream = StreamingFilter([0.5, 0.5], kind="fir")
+    stream.process(TimeSeries(np.ones(640), t0=0, sample_rate=rate))
+    chunk = TimeSeries(np.ones(64), t0=(640 + offset) / rate, sample_rate=rate * factor)
     assert_rejected(stream, chunk)
 
 
@@ -485,7 +608,7 @@ def test_three_thousand_chunks_do_not_accumulate_drift(rate, size, exact):
             epoch = {"t0": GPS + i * size / rate}
         chunk = TimeSeries(np.zeros(size), sample_rate=rate, **epoch)
         out = stream.process(chunk)
-    assert stream._next.count == 3000 * size
+    assert stream._next.samples == 3000 * size
     assert out.t0 == chunk.t0
     late = TimeSeries(np.zeros(size), t0=GPS + (3000 * size + 1) / rate, dt=out.dt)
     assert_rejected(stream, late, match="contiguous")

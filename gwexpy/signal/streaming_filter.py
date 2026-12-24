@@ -20,13 +20,19 @@ _FilterArray: TypeAlias = npt.NDArray[Any]
 # tolerance even after the rounding of both compared values.
 _MIN_ULPS_PER_SAMPLE = 32
 _TOLERANCE_ULPS = 4
+# Near the zero epoch an ulp is far smaller than the rounding that generating
+# coordinates or whole-nanosecond epochs leaves behind (two roundings of up to
+# 0.5 ns between two ``t0_ns``).  The tolerance is then 2 ns, but never more
+# than 1/1000 of a sample.
+_TOLERANCE_FLOOR_S = 2e-9
+_TOLERANCE_FLOOR_SAMPLES = 1e-3
 _DT_RTOL = 1e-9
 
 
 class _StreamState(NamedTuple):
     """What the next chunk is checked against."""
 
-    count: int  # samples processed since the first chunk
+    samples: int  # samples processed since the first chunk
     start: float  # t0 of the first chunk, in seconds
     dt: float  # sample interval of the first chunk, in seconds
     start_ns: int
@@ -47,6 +53,11 @@ class _ChunkTime(NamedTuple):
     tolerance: float | None  # None when float64 times must match exactly
     first: float  # first coordinate
     last: float  # last coordinate
+
+
+def _rounding_floor(dt: float) -> float:
+    """Return the time error that is rounding at any epoch."""
+    return min(_TOLERANCE_FLOOR_S, _TOLERANCE_FLOOR_SAMPLES * dt)
 
 
 def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _ChunkTime:
@@ -70,7 +81,9 @@ def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _Chunk
         dt_ns = None
 
     ulp = float(np.spacing(max(abs(start), abs(start + n * dt), 1.0)))
-    tolerance = _TOLERANCE_ULPS * ulp if dt >= _MIN_ULPS_PER_SAMPLE * ulp else None
+    tolerance = None
+    if dt >= _MIN_ULPS_PER_SAMPLE * ulp:
+        tolerance = max(_TOLERANCE_ULPS * ulp, _rounding_floor(dt))
     if tolerance is None:
         if dt_ns is None:
             raise ValueError(
@@ -96,6 +109,13 @@ def _read_chunk_time(chunk: TimeSeries, previous: _StreamState | None) -> _Chunk
             limit = np.spacing(np.maximum(np.abs(expected), 1.0))
             regular = bool(np.all(np.abs(axis - expected) <= limit))
         else:
+            if dt_ns is None and n > 1 and dt == float(axis[1] - axis[0]):
+                # This ``dt`` was derived from the rounded first two coordinates;
+                # the mean step is the same value, only finer.  A ``dt`` given to
+                # the constructor is kept.
+                mean_step = float(axis[-1] - axis[0]) / (n - 1)
+                if abs(mean_step - dt) <= _DT_RTOL * dt:
+                    dt = mean_step
             if previous is not None:
                 step = previous.dt
             else:
@@ -128,31 +148,28 @@ def _is_contiguous(previous: _StreamState, time: _ChunkTime) -> bool:
     The expected start is computed from the first chunk and the number of
     samples processed, never from the rounded coordinates of the previous chunk.
     """
-    expected_ns = None
     if previous.exact and previous.dt_ns is not None:
-        expected_ns = previous.start_ns + previous.count * previous.dt_ns
+        expected_ns = previous.start_ns + previous.samples * previous.dt_ns
         if time.exact and time.dt_ns is not None:
             return time.start_ns == expected_ns
+        # A float chunk in a stream with integer epochs gets no ulp tolerance:
+        # at GPS epochs it must be the float of the expected nanosecond.
+        return bool(
+            np.spacing(abs(time.start)) < previous.dt_ns / 1e9
+            and abs(time.start - expected_ns / 1_000_000_000)
+            <= _rounding_floor(previous.dt)
+        )
 
     if time.tolerance is not None:
-        expected = (
-            previous.start + previous.count * previous.dt
-            if expected_ns is None
-            else expected_ns / 1_000_000_000
-        )
+        expected = previous.start + previous.samples * previous.dt
         return abs(time.start - expected) <= time.tolerance
 
     # Float64 cannot tell close times apart here: require exact equality and
     # reject samples whose adjacent ticks collapse to one float.
     assert previous.dt_ns is not None
-    if expected_ns is not None:
-        return bool(
-            np.spacing(abs(time.start)) < previous.dt_ns / 1e9
-            and time.start == expected_ns / 1_000_000_000
-        )
     sample_rate = 1_000_000_000 / previous.dt_ns
-    expected = previous.start + previous.count / sample_rate
-    previous_time = previous.start + (previous.count - 1) / sample_rate
+    expected = previous.start + previous.samples / sample_rate
+    previous_time = previous.start + (previous.samples - 1) / sample_rate
     return bool(
         time.first > previous.tail
         and time.first > previous_time
@@ -178,23 +195,36 @@ class StreamingFilter:
     * If float64 resolves a sample interval to at least 32 ulp (sample rates up
       to 131072 Hz for GPS times between 2**30 and 2**31 s), ``t0`` must be
       within 4 ulp (about 1 microsecond there) of
-      ``first t0 + processed samples * dt``.  An already stored time axis must
-      agree within 4 ulp with ``t0 + i * dt`` or with the axis that GWpy
-      generates from ``t0`` and ``dt``.
+      ``first t0 + processed samples * dt``.  Near the zero epoch, where 4 ulp
+      is less than 2 ns, the tolerance is 2 ns (at most 1/1000 of a sample).
+      An already stored time axis must agree within the same tolerance with
+      ``t0 + i * dt`` or with the axis that GWpy generates from ``t0`` and
+      ``dt``; its ``dt`` is refined to its mean step.
     * Otherwise ``dt`` must be a whole number of nanoseconds and times must
       match exactly.
-    * If the first chunk and the next one both carry ``t0_ns`` and ``dt`` is a
-      whole number of nanoseconds, their integer epochs must match exactly.
+    * If the first chunk carries ``t0_ns`` and ``dt`` is a whole number of
+      nanoseconds, the stream follows integer epochs: a ``t0_ns`` chunk must
+      match exactly, and the ``t0`` of any other chunk must be within 2 ns of
+      the expected epoch (at GPS epochs this means its exact float64 value).
 
     Some contiguous input is still rejected:
 
-    * chunks built with ``times=`` at GPS epochs when ``dt`` is not exact in
-      float64 (for example 100 or 1000 Hz);
+    * chunks built with ``times=`` whose coordinates are too coarse to give
+      ``dt`` to 1e-9, for example at GPS epochs when ``dt`` is not exact in
+      float64 (100 or 1000 Hz);
     * at GPS epochs and such rates, a one-sample slice of a series whose
       ``times`` had been read, and a mixture of slices taken before and after
       reading ``times``;
     * start times accumulated by repeated floating-point addition, once their
-      error exceeds the tolerance.
+      error exceeds the tolerance;
+    * near the zero epoch, a long stream of stored-axis slices that started
+      with a very short chunk from the middle of a series.
+
+    A sample rate difference cannot always be detected.  Reading ``times`` at a
+    GPS epoch rounds ``dt`` to about 0.24 microseconds, and a slice taken
+    afterwards is then identical for any rate within that rounding (for example
+    1 ppm at 1000 Hz, or 0.1 % at 16384 Hz), so it is accepted.  A slice taken
+    before ``times`` is read keeps the exact ``dt``.
     """
 
     def __init__(self, coefficients: Any, *, kind: str = "sos") -> None:
@@ -266,7 +296,7 @@ class StreamingFilter:
         if previous is None:
             step = time.dt if time.dt_ns is None else time.dt_ns / 1e9
             self._next = _StreamState(
-                count=len(chunk),
+                samples=len(chunk),
                 start=time.start,
                 dt=step,
                 start_ns=time.start_ns,
@@ -277,6 +307,6 @@ class StreamingFilter:
             )
         else:
             self._next = previous._replace(
-                count=previous.count + len(chunk), tail=time.last
+                samples=previous.samples + len(chunk), tail=time.last
             )
         return output
