@@ -22,7 +22,14 @@ from scipy.io import wavfile
 
 from tests.compatibility._dropin_describe import decode, describe_array
 from tests.compatibility._dropin_ops_calc import GPS, noise, series
-from tests.compatibility._dropin_table import Raises, Returns, always, case, differs
+from tests.compatibility._dropin_table import (
+    ByReader,
+    Raises,
+    Returns,
+    always,
+    case,
+    differs,
+)
 
 # What astropy says when no format is found for a path.
 _NO_FORMAT = Raises("IORegistryError", "Format could not be identified")
@@ -243,6 +250,31 @@ def _one_more_time(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
     return ("quantity", "Index", describe_array(times), "s")
 
 
+def _pad_first_value(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
+    """One pad value followed by GWpy's samples."""
+    return describe_array(np.insert(decode(gwpy), 0, -1.0))
+
+
+def _pad_first_time(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
+    """The time of the extra sample followed by GWpy's coordinates."""
+    times = np.insert(decode(gwpy[2]), 0, GPS + 1.0)
+    return ("quantity", "Index", describe_array(times), "s")
+
+
+# With an off-grid window and pad=, the readers disagree on the first sample of
+# GWpy's own result, and so on the side where GWexpy adds its pad value.
+_PAD_AFTER = differs({"result.value": _one_more_value, "result.xindex": _one_more_time})
+_PAD_BEFORE_START = describe_array(np.float64(GPS + 1.0))
+_PAD_BEFORE = differs(
+    {
+        "result.value": _pad_first_value,
+        "result.xindex": _pad_first_time,
+        "result.x0": always(("quantity", "Quantity", _PAD_BEFORE_START, "s")),
+        "result.epoch": always(("epoch", _PAD_BEFORE_START)),
+    }
+)
+
+
 def _nan_for_zero(gwpy: tuple[Any, ...]) -> tuple[Any, ...]:
     """GWpy's samples with NaN where it filled the gap with zero."""
     values = decode(gwpy)
@@ -265,8 +297,12 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
         _gwf(FIRST, start=GPS + 1.0033, end=GPS + 2.0071, pad=-1),
         {
             "known": "pad= with an off-grid window returns 101 samples, GWpy 100",
-            "expect": differs(
-                {"result.value": _one_more_value, "result.xindex": _one_more_time}
+            "expect": ByReader(
+                {
+                    "framecpp": _PAD_AFTER,
+                    "framel": _PAD_AFTER,
+                    "lalframe": _PAD_BEFORE,
+                }
             ),
         },
     ),
@@ -276,8 +312,18 @@ _GWF_CASES: dict[str, tuple[Any, dict[str, Any]]] = {
         _gwf(_TWO, start=GPS + 1, end=GPS + 3),
         {
             "known": "a window inside one file of a list raises",
-            # The text before the channel differs between the two environments.
-            "expect": Raises("ValueError", "'X1:A' from"),
+            # GWexpy raises with every reader, in the words of that reader.
+            "expect": ByReader(
+                {
+                    "framecpp": Raises("ValueError", "failed to read 'X1:A' from"),
+                    "framel": Raises("ValueError", "cannot read data for 'X1:A' from"),
+                    "lalframe": Raises(
+                        "ValueError",
+                        f"cannot read data ending at {GPS + 3}, "
+                        f"stream starts at {GPS + 4}",
+                    ),
+                }
+            ),
         },
     ),
     "gap-raise": (_gwf(_GAPPED), {"gwpy_raises": "ValueError"}),

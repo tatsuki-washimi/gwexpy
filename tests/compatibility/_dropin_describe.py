@@ -126,7 +126,8 @@ def describe(obj: Any) -> Any:
         return (
             "mapping",
             public_kind(obj),
-            [(str(key), describe(value)) for key, value in obj.items()],
+            # The key is described too, so that 1 and "1" stay different keys.
+            [(describe(key), describe(value)) for key, value in obj.items()],
         )
     if isinstance(obj, (list, tuple)) or hasattr(obj, "__iter__"):
         return ("sequence", public_kind(obj), [describe(item) for item in obj])

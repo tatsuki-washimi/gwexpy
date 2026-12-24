@@ -15,12 +15,19 @@ A difference that exists today is a strict xfail that states how GWexpy
 differs: the exception class and part of its message, the result GWexpy returns,
 or every place in the compared description that differs, with what GWexpy has
 there.  Another exception class, another message part, another place or another
-value fails.  The xfail turns into a failure (XPASS) when the operation no
-longer differs at all.
+value fails.  Places are compared by position and typed key; where two places
+have the same printed path, a difference stated for that path is not accepted.
+The xfail turns into a failure (XPASS) when the operation no longer differs at
+all.
 
-GWF operations are skipped when GWF cannot be used, unless
-``GWEXPY_DROPIN_REQUIRE_GWF=1``.  The test was written against GWpy 4.0.1 and
-4.0.2; GWpy 4.1.0 is in the CI step but had not been run at that time.
+The GWF reader (FrameCPP, FrameL or LALFrame) is the one that the plain GWpy run
+really called, and some expectations depend on it.  GWexpy must call the same
+one.  GWF operations are skipped only when no reader can be used, or when the
+reader is one that the table does not know; with
+``GWEXPY_DROPIN_REQUIRE_GWF=1`` they fail instead.
+
+The test was run with GWpy 4.0.2 (FrameL and LALFrame) and 4.0.1 (FrameCPP and
+LALFrame).  GWpy 4.1.0 is in the CI step but had not been run at that time.
 """
 
 from __future__ import annotations
@@ -29,6 +36,8 @@ import os
 import pickle
 import subprocess
 import sys
+from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -38,9 +47,12 @@ import gwexpy
 from tests.compatibility._dropin_describe import describe
 from tests.compatibility._dropin_table import (
     ABSENT,
+    READERS,
+    ByReader,
     Differs,
     Raises,
     Returns,
+    differs,
     load_cases,
 )
 
@@ -97,29 +109,65 @@ def test_each_library_ran_in_its_own_process(runs) -> None:
     assert Path(runs["gwexpy"]["gwexpy"]).resolve() == Path(gwexpy.__file__).resolve()
 
 
-def _children(value: Any, path: str) -> dict[str, Any] | None:
-    """Return the places inside a container description, or None for a leaf."""
+def _inside(value: Any) -> list[tuple[Any, str, Any]] | None:
+    """Return ``(key, printed suffix, item)`` of a container, or None for a leaf."""
     if isinstance(value, dict):
-        return {f"{path}.{key}": item for key, item in value.items()}
+        return [(key, f".{key}", item) for key, item in value.items()]
     if isinstance(value, list):
-        return {f"{path}[{index}]": item for index, item in enumerate(value)}
+        return [(index, f"[{index}]", item) for index, item in enumerate(value)]
     tag = value[0] if isinstance(value, tuple) and value else None
     if tag == "mapping":
-        return {f"{path}[{key!r}]": item for key, item in value[2]}
+        return [(key, f"[{key!r}]", item) for key, item in value[2]]
     if tag == "sequence":
-        return _children(value[2], path)
+        return _inside(value[2])
     if tag == "objects":
-        return _children(value[2], path)
+        return _inside(value[2])
     if tag == "table":
-        return {
-            f"{path}[{name!r}].{part}": item
+        return [
+            ((name, part), f"[{name!r}].{part}", item)
             for name, data, unit in value[2]
             for part, item in (("data", data), ("unit", unit))
-        }
+        ]
     if tag == "flag":
         parts = ("name", "label", "known", "active")
-        return {f"{path}.{part}": item for part, item in zip(parts, value[2:])}
+        return [
+            (index, f".{parts[index]}" if index < len(parts) else f"[{index}]", item)
+            for index, item in enumerate(value[2:])
+        ]
     return None
+
+
+def _children(value: Any) -> dict[tuple[str, int], tuple[str, Any]] | None:
+    """Return the places inside ``value``, identified by typed key and position.
+
+    Two keys that print alike, or that are repeated, stay two places.
+    """
+    inside = _inside(value)
+    if inside is None:
+        return None
+    seen: Counter[str] = Counter()
+    found = {}
+    for key, suffix, item in inside:
+        typed = repr(key)  # 1, True and "1" are three different keys
+        found[typed, seen[typed]] = (suffix, item)
+        seen[typed] += 1
+    return found
+
+
+def _paths(value: Any, path: str = "result") -> Iterator[str]:
+    """Return the printed path of every place, with repetitions."""
+    yield path
+    for suffix, item in (_children(value) or {}).values():
+        yield from _paths(item, path + suffix)
+
+
+def _same(one: Any, two: Any) -> bool:
+    """Return whether two plain values are equal, types included."""
+    if type(one) is not type(two):
+        return False
+    if isinstance(one, (tuple, list)):
+        return len(one) == len(two) and all(map(_same, one, two))
+    return one == two
 
 
 def _header(value: Any) -> Any:
@@ -141,16 +189,19 @@ def _differences(
     """Return ``(path, expected, actual)`` for every place two descriptions differ."""
     if type(expected) is not type(actual):
         return [(path, expected, actual)]
-    inside = _children(expected, path)
-    others = _children(actual, path)
+    inside = _children(expected)
+    others = _children(actual)
     if inside is None or others is None:
-        return [] if expected == actual else [(path, expected, actual)]
+        return [] if _same(expected, actual) else [(path, expected, actual)]
     found = []
-    if _header(expected) != _header(actual):
+    if not _same(_header(expected), _header(actual)):
         found.append((f"{path}<kind, keys or order>", expected, actual))
     for place in {**inside, **others}:
+        suffix = (inside.get(place) or others[place])[0]
         found += _differences(
-            inside.get(place, ABSENT), others.get(place, ABSENT), place
+            inside.get(place, ("", ABSENT))[1],
+            others.get(place, ("", ABSENT))[1],
+            path + suffix,
         )
     return found
 
@@ -187,11 +238,43 @@ def _is_known_behavior(
     if isinstance(expect, Returns):
         return not _differences(describe(expect.build()), actual[1])
     found = _differences(expected[1], actual[1])
-    if {path for path, _, _ in found} != set(expect.places):
+    paths = [path for path, _, _ in found]
+    if len(paths) != len(set(paths)) or set(paths) != set(expect.places):
         return False
+    # A stated path must name one place only, on both sides.
+    for description in (expected[1], actual[1]):
+        counted = Counter(_paths(description))
+        if any(counted[path] > 1 for path in expect.places):
+            return False
     return all(
         not _differences(expect.places[path](gwpy), ours) for path, gwpy, ours in found
     )
+
+
+def _reader_problem(used: list[str]) -> str | None:
+    """Return why the table has no expectations for the plain GWpy run, if so."""
+    if len(used) == 1 and used[0] in READERS:
+        return None
+    return (
+        f"plain GWpy called the GWF reader(s) {used}; this test has expectations "
+        f"for exactly one of {list(READERS)}"
+    )
+
+
+def _gwf_reader(runs: dict[str, dict[str, Any]], name: str, succeeded: bool) -> str:
+    """Return the reader of the plain GWpy run, after checking GWexpy's."""
+    plain = runs["gwpy"]["gwf_readers"]
+    used = sorted({reader for readers in plain.values() for reader in readers})
+    problem = _reader_problem(used)
+    if problem:
+        if os.environ.get(REQUIRE_GWF) == "1":
+            pytest.fail(problem)
+        pytest.skip(problem)
+    ours = runs["gwexpy"]["gwf_readers"][name]
+    # GWexpy may raise before it reaches a reader, but may not succeed without.
+    if ours != plain[name] and (ours or succeeded):
+        pytest.fail(f"GWexpy called the GWF reader(s) {ours}, plain GWpy {plain[name]}")
+    return used[0]
 
 
 def _parameters() -> list[Any]:
@@ -221,6 +304,12 @@ def test_same_result_as_gwpy(runs, name: str) -> None:
         # Not an AssertionError: a known difference must not hide this.
         pytest.fail(f"GWpy behaved unexpectedly: {expected!r:.600}")
 
+    expect = item.expect
+    if item.needs == "gwf":
+        reader = _gwf_reader(runs, name, actual[0] == "ok")
+        if isinstance(expect, ByReader):
+            expect = expect.readers[reader]
+
     reference = expected
     if isinstance(item.expect, Returns) and not item.known:
         reference = ("ok", describe(item.expect.build()))
@@ -228,7 +317,54 @@ def test_same_result_as_gwpy(runs, name: str) -> None:
     if not item.known:
         assert not mismatch, mismatch
     elif mismatch:
-        if not _is_known_behavior(item.expect, expected, actual):
+        if not _is_known_behavior(expect, expected, actual):
             # Not an AssertionError either: this is not the known difference.
             pytest.fail(f"differs in another way than known:\n{mismatch}")
         raise AssertionError(mismatch)
+
+
+# -- the comparison itself, on small inputs ------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("expected", "actual"),
+    [
+        pytest.param(
+            {1: "old", "1": "kept"}, {1: "new", "1": "kept"}, id="int-and-str-key"
+        ),
+        pytest.param(
+            {"a.b": 1, "a": {"b": 2}}, {"a.b": 9, "a": {"b": 2}}, id="dotted-key"
+        ),
+        pytest.param(
+            ("table", "Table", [("x", "old", "m"), ("x", "kept", "m")]),
+            ("table", "Table", [("x", "new", "m"), ("x", "kept", "m")]),
+            id="repeated-column",
+        ),
+        pytest.param(
+            ("flag", "DataQualityFlag", "n", "l", [], []),
+            ("flag", "DataQualityFlag", "n", "l", [], [], "extra"),
+            id="extra-flag-item",
+        ),
+        pytest.param(("int", 1), ("int", True), id="int-and-bool"),
+    ],
+)
+def test_comparison_sees_the_difference(expected: Any, actual: Any) -> None:
+    assert _differences(expected, actual)
+
+
+def test_a_mapping_keeps_the_type_of_its_keys() -> None:
+    old = describe({1: "old", "1": "kept"})
+    new = describe({1: "new", "1": "kept"})
+    assert [path for path, _, _ in _differences(old, new)] == ["result[('int', 1)]"]
+
+
+def test_a_stated_path_that_names_two_places_is_not_accepted() -> None:
+    expect = differs({"result.a.b": lambda _: 9})
+    expected = ("ok", {"a.b": 1, "a": {"b": 2}})
+    actual = ("ok", {"a.b": 9, "a": {"b": 2}})
+    assert not _is_known_behavior(expect, expected, actual)
+
+
+@pytest.mark.parametrize("used", [[], ["otherlib"], ["framel", "lalframe"]])
+def test_a_reader_without_expectations_is_reported(used: list[str]) -> None:
+    assert "expectations" in str(_reader_problem(used))

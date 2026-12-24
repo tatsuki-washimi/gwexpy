@@ -41,6 +41,17 @@ class Returns:
     build: Callable[[], Any]
 
 
+#: GWF readers that the table has expectations for, as GWpy's module names.
+READERS = ("framecpp", "framel", "lalframe")
+
+
+@dataclass(frozen=True)
+class ByReader:
+    """The expectation depends on the GWF reader that the libraries used."""
+
+    readers: Mapping[str, Raises | Differs | Returns]
+
+
 def differs(places: Mapping[str, Callable[[Any], Any]]) -> Differs:
     """Return the expectation that exactly ``places`` differ, with their values."""
     return Differs(places)
@@ -70,6 +81,7 @@ class Case:
         How GWexpy behaves today, for a ``known`` difference.  Any other
         difference is an ordinary failure.  Without ``known``, a ``Returns``
         is the accepted GWexpy result of an operation on which GWpy raises.
+        A ``ByReader`` states one expectation for each of ``READERS``.
     gwpy_raises
         Exception class name that plain GWpy is expected to raise.  Guards
         against an operation that compares nothing because it is broken.
@@ -79,7 +91,7 @@ class Case:
 
     func: Callable[[Any, Context], Any]
     known: str | None = None
-    expect: Raises | Differs | Returns | None = None
+    expect: Raises | Differs | Returns | ByReader | None = None
     gwpy_raises: str | None = None
     needs: str | None = None
 
@@ -99,13 +111,18 @@ def case(
     name: str,
     *,
     known: str | None = None,
-    expect: Raises | Differs | Returns | None = None,
+    expect: Raises | Differs | Returns | ByReader | None = None,
     gwpy_raises: str | None = None,
     needs: str | None = None,
 ) -> Callable[[Callable[[Any, Context], Any]], Callable[[Any, Context], Any]]:
     """Register an operation under ``name``."""
     if known and expect is None:
         raise ValueError(f"{name}: a known difference needs an expectation")
+    if isinstance(expect, ByReader):
+        if not known or needs != "gwf" or set(expect.readers) != set(READERS):
+            raise ValueError(
+                f"{name}: ByReader needs a known GWF difference and all of {READERS}"
+            )
 
     def register(
         func: Callable[[Any, Context], Any],
