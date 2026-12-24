@@ -16,6 +16,8 @@
   attribute value. If the write itself fails, for example on an I/O error, the
   existing entry is lost, as before; if the disk is full, HDF5 may also leave
   a file that cannot be opened.
+- `SpectrogramMatrix` built with a unit string (e.g. `unit="V"`) no longer
+  raises `TypeError` in `min`, `max`, `mean`, `std`, `var` and `median`.
 
 ## [0.3.0b2] - 2026-12-13
 
