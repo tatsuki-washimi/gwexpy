@@ -26,7 +26,7 @@
     the coarsest one, and every `t0` is a whole number of the smallest `dt` from
     the first grid time. This is judged from the stored float64 start times: a
     remainder up to the float resolution (2 ULP: about 0.5 µs at current GPS
-    times, about 1 µs for GPS times of 2^31 to 2^32 s, from 2048) counts as
+    times, about 1 µs for 2^31 ≤ |t| < 2^32 s, from 2048) counts as
     zero. Nominal times, before they were rounded to float64, can differ by more
     (0.71 µs has been measured at GPS 1.3e9); a sample can then fill a cell that
     was empty before, without a warning. The docstring of
@@ -52,9 +52,11 @@
     a `dt` computed from time stamps, for example). For two series of 1004
     samples at 100 Hz with `t0=0`, this row made `mean`, `std` and a full-length
     `psd` of `to_matrix()` NaN.
-    In rare cases that row had a sample: one within the float resolution before
-    the end time counts as at the end, so the result is one row shorter and no
-    value moves to another row.
+    What is judged is the time of that last row: it counts as the end time if it
+    is at most the float resolution (2 ULP of the start or end time of the range,
+    whichever is larger in absolute value) before it. In rare cases a
+    series has a sample in that row; it is left out with the row, and no value
+    moves to another row.
   - Recompute results obtained from affected data, in particular with
     `ignore_nan=True`, `fill_value=` or `method=`.
   - **Known limitation:** a series built again after `.times` was read (a slice,

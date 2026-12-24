@@ -751,10 +751,11 @@ def align_timeseries_collection(
       unit=x.unit)``; pass ``channel=x.channel`` and any other metadata you have
       set yourself.
     - Known limitation: in rare cases, the last point left out as round-off had
-      a sample. When the rule above leaves that point out, a sample there,
-      within the float resolution before the end time, counts as at the end,
-      which is excluded: the result is one row shorter, and no value moves to
-      another row.
+      a sample. The rule above judges the time of that grid point, not of the
+      samples: it counts as the end time, which is excluded, if it is at most
+      2 ULP before it (of ``start`` or ``end``, whichever is larger in
+      absolute value). A sample at that point is left out with it:
+      the result is one row shorter, and no value moves to another row.
 
     """
     # 1. Validate input

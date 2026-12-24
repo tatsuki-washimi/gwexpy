@@ -785,9 +785,11 @@ The grid stops before the end time of the range. A last row added only by
 floating-point round-off is left out if all entries are regular, no `dt` looks
 read from `.times` (see below) and the float resolution is at most 1/8 of the
 output `dt`; otherwise it can remain (at MHz rates at GPS times, for example).
-When this rule leaves the row out, a sample there, within the float resolution
-before the end time, counts as at the end, which is excluded: the result is then
-one row shorter, and no value moves to another row.
+What is judged is the time of that row: it counts as the end time, which is
+excluded, if it is at most the float resolution (here 2 ULP of the start or end
+time of the range, whichever is larger in absolute value) before it. A sample in
+that row is left out with it: the result is then one row shorter, and no value
+moves to another row.
 
 Otherwise (entries not on one sample grid, or a float resolution above 1/8 of
 the smallest `dt`, as above about 260 kHz at current GPS times), every entry
