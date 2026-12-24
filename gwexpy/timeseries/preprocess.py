@@ -641,7 +641,9 @@ def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
         "stamps are compared. If a series was "
         "sliced, cropped or copied after its .times had been read, cut it from "
         "the original by sample number instead: TimeSeries(x.value[i:i+n], "
-        "t0=x.t0.value + i / rate, sample_rate=rate). method='nearest' or "
+        "t0=x.t0.value + i / rate, sample_rate=rate). Series read from CSV or "
+        "TXT at GPS times carry a rounded dt too: rebuild each with "
+        "TimeSeries(x.value, t0=x.t0.value, sample_rate=rate). method='nearest' or "
         "tolerance= is for series that really start at offset times: it does not "
         "repair times rounded by .times (after a crop, for example), but it "
         "removes this warning.",
@@ -688,8 +690,10 @@ def align_timeseries_collection(
     fill_value : float, optional
         Value to fill missing data with when how="union". Default is np.nan.
     method : str, optional
-        Interpolation method for resampling/alignment (e.g. 'linear', 'nearest', 'pad').
-        Passed to TimeSeries.asfreq.
+        Which sample a grid time takes, as in ``TimeSeries.asfreq``: None
+        (default; only a sample at the grid time, or the nearest within
+        ``tolerance``), "pad" or "ffill", "bfill" or "backfill", or "nearest".
+        No interpolation is done.
     tolerance : float or Quantity, optional
         Largest accepted distance between a grid time and a sample. A plain
         number is in the unit of the series' time axis. As in
@@ -699,10 +703,11 @@ def align_timeseries_collection(
     -------
     values : np.ndarray
         Shape (n_samples, n_channels).
-    times : np.ndarray
-        Common time axis (Time array).
+    times : astropy.units.Quantity
+        Common time axis, in seconds for time series.
     meta : dict
-        Metadata including 'dt', 'epoch', 'channel_names', etc.
+        ``"t0"`` (first grid time) and ``"dt"``, both ``Quantity``, and
+        ``"channel_names"``, the list of series names.
 
     Notes
     -----
@@ -732,9 +737,14 @@ def align_timeseries_collection(
       A ``t0`` that equals a rounded time stamp of another series is still
       matched by time stamp; counting every ``t0`` from a common reference time
       avoids that.
+    - Known limitation: series read from CSV or TXT at GPS times carry a rounded
+      ``dt`` too (at 10, 100 or 1000 Hz, for example), so files that start at
+      different times can leave a column all NaN. Rebuild each with
+      ``TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name,
+      unit=x.unit)``.
     - Known limitation: in rare cases, the last point left out as round-off had
-      a sample: one within about 1 µs before the end time (at current GPS
-      times).
+      a sample: one within about 0.5 µs before the end time at current GPS times
+      (1 µs after 2048).
 
     """
     # 1. Validate input

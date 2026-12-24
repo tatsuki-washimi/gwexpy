@@ -233,6 +233,11 @@ part = TimeSeries(
 そのときは全要素の `t0` を共通の基準時刻からの相対値にしてください。たとえば、この部分は
 `t0=i / rate`、ほかの要素は `t0=ts.t0.value - reference` とします。
 
+GPS 時刻の CSV・TXT から読んだ系列も `dt` が丸まります。開始時刻の違うファイルを並べると
+列がすべて NaN になることがあります。
+`TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)` で
+作り直してください。
+
 警告が出た結果は、`ignore_nan=True` では直りません。欠けたサンプルを黙って除くため、誤った
 値を返すことがあります。`to_matrix(fill_value=...)` は欠けた点をその値で埋めるため、統計値が
 大きく誤ることがあります。要素ごとの時刻範囲で統計を取るなら、時刻合わせは不要です:

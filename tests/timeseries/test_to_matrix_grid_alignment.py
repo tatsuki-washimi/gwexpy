@@ -666,6 +666,20 @@ def test_pad_leaves_rows_before_a_series_starts_empty(t0):
     np.testing.assert_array_equal(values[:5, 1], [np.nan, np.nan, np.nan, 10, 20])
 
 
+@pytest.mark.parametrize("t0", [0.0, GPS])
+def test_bfill_leaves_rows_after_a_series_ends_empty(t0):
+    """The 10 Hz series is half a sample off the output rows and ends first."""
+    fast = _series(t0, 100, 20)
+    slow = _series(t0 + 0.05, 5, 10, start=100)
+
+    values, _, messages = _align([fast, slow], how="union", method="bfill")
+
+    np.testing.assert_array_equal(values[:5, 1], np.arange(100, 105))
+    # Row 5 is inside the span of ``slow`` but past its last sample.
+    assert np.all(np.isnan(values[5:, 1]))
+    assert messages == []
+
+
 @pytest.mark.parametrize(
     "rebuild",
     [

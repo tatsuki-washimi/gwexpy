@@ -563,6 +563,10 @@ If the warning remains, the new start equals a rounded time stamp of another
 entry. Count every `t0` from a common reference time then, for example
 `t0=i / rate` for this part and `t0=ts.t0.value - reference` for the others.
 
+Series read from CSV or TXT at GPS times also carry a rounded `dt`: files that
+start at different times can leave a column all NaN. Rebuild each with
+`TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`.
+
 `ignore_nan=True` does not repair a warned result: it silently drops the missed
 samples and can return wrong values. `to_matrix(fill_value=...)` fills them with
 that value, which can make statistics badly wrong. Statistics of each entry over

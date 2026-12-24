@@ -25,7 +25,7 @@
   - On one sample grid, every `dt` is a multiple of the smallest one and divides
     the coarsest one, and every `t0` is a whole number of the smallest `dt` from
     the first grid time. Times that differ by no more than the float resolution
-    are one instant (about 0.5 µs at current GPS times, about 1 µs after 2048).
+    are one instant (about 0.5 µs at current GPS times (1 µs after 2048)).
   - Any other call returns the same values as before. A new `UserWarning`
     estimates how many values are missing or taken from another sample. It does
     not catch every case (see the known limitation), and it does not check the
@@ -36,8 +36,11 @@
     the same values and number of rows.
   - In other calls the grid can be one row shorter: a last row added only by
     floating-point round-off (at `t0=0` too), at the excluded end time, is gone.
-    In rare cases that row had a sample within about 1 µs before the end time
-    (at current GPS times).
+    This removes the extra all-NaN last row of `to_matrix()` for series on one
+    grid (100 Hz data at `t0=0`, for example), which made `mean`, `std` or a
+    full-length `psd` NaN.
+    In rare cases that row had a sample within about 0.5 µs before the end time
+    at current GPS times (1 µs after 2048).
   - Recompute results obtained from affected data, in particular with
     `ignore_nan=True`, `fill_value=` or `method=`.
   - **Known limitation:** a series built again after `.times` was read (a slice,
@@ -51,6 +54,10 @@
     `TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)`.
     If the new `t0` equals a rounded time stamp of another series, count every
     `t0` from a common reference time.
+    Series read from CSV or TXT at GPS times carry a rounded `dt` too (at 10,
+    100 or 1000 Hz, for example): files that start at different times can leave
+    a column all NaN. Rebuild each with
+    `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.
