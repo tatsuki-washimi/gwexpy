@@ -12,7 +12,11 @@
 
 ```python
 Bruco(target_channel, aux_channels, excluded_channels=None)
-Bruco.compute(start=None, duration=None, fftlength=2.0, overlap=1.0, ...)
+Bruco.compute(
+    start=None, duration=None, fftlength=2.0, overlap=1.0,
+    parallel=4, batch_size=100, top_n=5, block_size=None,
+    target_data=None, aux_data=None, preprocess_batch=None,
+)
 ```
 
 ## 最小例
@@ -175,7 +179,14 @@ result = bruco.compute(
     aux_data=manual_dict
 )
 ```
-**注意**: この場合、 `aux_data` に含まれるデータの時刻（t0, duration）が `start`, `duration` で指定した解析区間を完全にカバーしていない場合、`ValueError` が発生します。
+**注意**: `start` と `duration` は `target_data` や `aux_data` を切り出しません。サンプルは時刻ではなく、各系列の先頭から数えた位置で対応づけられます。すべての系列を解析区間に切り出し、開始時刻をそろえてから渡してください。
+
+`compute()` が `aux_data` の区間を確認するのは一部だけです（許容誤差 0.1 秒）。
+
+- 辞書: 確認するのは先頭の要素だけです。`start` より後に始まるか、`start + duration` より前に終わる場合は `ValueError` になります。
+- ジェネレータ: 系列が解析区間を覆わず、**かつ** `fftlength` より短い場合にだけ `ValueError` になります。
+
+それ以外の場合、この確認ではエラーになりません。ターゲットより短い系列は、その長さの分だけで比較されるため、コヒーレンスが高めに出ます（FFT 区間が 1 個なら全周波数で 1）。開始時刻が異なる系列は、誤ったコヒーレンス値になります。辞書の2番目以降の要素が `fftlength` より短い場合、そのチャンネルは結果に含まれません。
 
 ### 3. 結果の表示と保存
 
@@ -254,18 +265,19 @@ export GWEXPY_BRUCO_BLOCK_BYTES=41760000
 
 ### ベンチマーク
 
-`scripts/BruCo_bench.py` で `update_batch` の簡易ベンチが実行できます。
+`scripts/benchmarks/bruco_bench.py` で `update_batch` の簡易ベンチが実行できます。
 
 ```bash
-python scripts/BruCo_bench.py --n-bins 20000 --n-channels 300 --top-n 5 --block-size auto
+python scripts/benchmarks/bruco_bench.py --n-bins 20000 --n-channels 300 --top-n 5 --block-size auto
 ```
 
 参考値 (環境依存):
 
 ```
-elapsed_s=0.153
-ru_maxrss_kb=627808
-block_size_resolved=414
+[gwexpy_native]
+  mean_time_s=0.200429  std=0.003525
+  peak_rss_mb=623.9
+  block_size_resolved=414
 ```
 
 ## API リファレンス
@@ -299,7 +311,7 @@ block_size_resolved=414
 - `ranks`: 特定のランク（0=最大）を指定して描画します（旧動作）。
 - `asd=True`: 振幅コヒーレンス ($\sqrt{C_{xy}^2}$) を表示。
 - `asd=False`: 二乗コヒーレンス ($C_{xy}^2$) を表示。
-- `coherence_threshold`: 指定した値に閾値ラインを表示します（`asd` 設定に合わせて自動変換されます）。
+- `coherence_threshold`: 指定した値の位置に、変換せずに水平線を引きます。`asd=True` のときは振幅コヒーレンス、`asd=False` のときは二乗コヒーレンスで指定してください。`0.0` では線を引きません。
 
 **`plot_projection(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - ターゲットASDとノイズプロジェクションをプロットします。
@@ -307,7 +319,7 @@ block_size_resolved=414
 - `channels`: 特定のチャンネル名を指定して描画します。
 - `ranks`: 特定のランクを指定して描画します（旧動作）。
 - `asd=True`: ASD (振幅スペクトル密度) で表示。 `False` で PSD。
-- `coherence_threshold`: この値以下のコヒーレンスを持つ周波数の寄与を `NaN` としてマスクします（プロット上で途切れます）。
+- `coherence_threshold`: この値未満のコヒーレンスを持つ周波数の寄与を `NaN` としてマスクします（プロット上で途切れます）。`asd=True` のときは振幅コヒーレンス、`asd=False` のときは二乗コヒーレンスです。
 
 **`generate_report(self, output_dir, max_rows=2000, coherence_threshold=0.5, plot_ranks=3, asd=True) -> str`**
 - 指定したディレクトリにレポート（`index.html`、`projection.png`、`coherence.png`）を生成し、`index.html` のパスを返します。

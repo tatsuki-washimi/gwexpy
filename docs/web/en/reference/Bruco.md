@@ -12,7 +12,11 @@ Use `Bruco` to scan a target channel against many auxiliary channels, rank coher
 
 ```python
 Bruco(target_channel, aux_channels, excluded_channels=None)
-Bruco.compute(start=None, duration=None, fftlength=2.0, overlap=1.0, ...)
+Bruco.compute(
+    start=None, duration=None, fftlength=2.0, overlap=1.0,
+    parallel=4, batch_size=100, top_n=5, block_size=None,
+    target_data=None, aux_data=None, preprocess_batch=None,
+)
 ```
 
 ## Minimal Example
@@ -175,7 +179,14 @@ result = bruco.compute(
     aux_data=manual_dict
 )
 ```
-**Note**: If the timing (`t0`, `duration`) of data in `aux_data` does not fully cover the analysis interval specified by `start` and `duration`, a `ValueError` is raised.
+**Note**: `start` and `duration` do not crop `target_data` or `aux_data`. Samples are paired by position, counting from the first sample of each series, not by time. Crop every series to the analysis interval before passing it, so that all of them start at the same time.
+
+`compute()` checks the span of `aux_data` only partly (with a 0.1 s tolerance):
+
+- Dictionary: only the first entry is checked. A `ValueError` is raised if it starts after `start` or ends before `start + duration`.
+- Generator: a `ValueError` is raised only if a series does not cover the interval **and** is shorter than `fftlength`.
+
+In the other cases these checks raise no error: a series shorter than the target is compared over its own length only, so its coherence is biased high (with a single FFT segment it is 1 at every frequency). A series that starts at a different time gives wrong coherence values. A dictionary entry after the first that is shorter than `fftlength` is left out of the result.
 
 ### 3. Viewing and Saving Results
 
@@ -254,18 +265,19 @@ export GWEXPY_BRUCO_BLOCK_BYTES=41760000
 
 ### Benchmark
 
-Run a simple benchmark of `update_batch` with `scripts/BruCo_bench.py`:
+Run a simple benchmark of `update_batch` with `scripts/benchmarks/bruco_bench.py`:
 
 ```bash
-python scripts/BruCo_bench.py --n-bins 20000 --n-channels 300 --top-n 5 --block-size auto
+python scripts/benchmarks/bruco_bench.py --n-bins 20000 --n-channels 300 --top-n 5 --block-size auto
 ```
 
 Reference values (environment-dependent):
 
 ```
-elapsed_s=0.153
-ru_maxrss_kb=627808
-block_size_resolved=414
+[gwexpy_native]
+  mean_time_s=0.200429  std=0.003525
+  peak_rss_mb=623.9
+  block_size_resolved=414
 ```
 
 ## API Reference
@@ -299,7 +311,7 @@ block_size_resolved=414
 - `ranks`: Specify particular ranks (0=highest) to plot (legacy behavior).
 - `asd=True`: Display amplitude coherence ($\sqrt{C_{xy}^2}$).
 - `asd=False`: Display squared coherence ($C_{xy}^2$).
-- `coherence_threshold`: Displays a threshold line at the specified value (automatically converted to match the `asd` setting).
+- `coherence_threshold`: Draws a horizontal line at this value without conversion, so give an amplitude coherence when `asd=True` and a squared coherence when `asd=False`. No line is drawn for `0.0`.
 
 **`plot_projection(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - Plots the target ASD and noise projections.
@@ -307,7 +319,7 @@ block_size_resolved=414
 - `channels`: Specify particular channel names to plot.
 - `ranks`: Specify particular ranks to plot (legacy behavior).
 - `asd=True`: Display as ASD (Amplitude Spectral Density). `False` for PSD.
-- `coherence_threshold`: Masks contributions at frequencies with coherence below this value as `NaN` (appears as gaps in the plot).
+- `coherence_threshold`: Masks contributions at frequencies with coherence below this value as `NaN` (appears as gaps in the plot). It is an amplitude coherence when `asd=True` and a squared coherence when `asd=False`.
 
 **`generate_report(self, output_dir, max_rows=2000, coherence_threshold=0.5, plot_ranks=3, asd=True) -> str`**
 - Generates a report (`index.html`, `projection.png`, `coherence.png`) in the specified directory and returns the path of `index.html`.

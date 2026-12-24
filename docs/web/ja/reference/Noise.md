@@ -11,7 +11,7 @@ Noise ヘルパは検出器ノイズモデル、合成 ASD、時間領域ノイ�
 ## 代表的なシグネチャ
 
 ```python
-from_pygwinc(model, frequencies=None, quantity="strain", fmin=10.0, fmax=4000.0, df=1.0)
+from_pygwinc(model, frequencies=None, quantity="strain", **kwargs)
 gaussian(duration, sample_rate, std=1.0, mean=0.0, ...)
 ```
 
@@ -53,7 +53,7 @@ noise = gaussian(duration=1.0, sample_rate=1024, std=0.1)
 
 | 関数 | 説明 |
 |------|------|
-| `from_pygwinc(model, frequencies=None, quantity='strain', fmin=10.0, fmax=4000.0, df=1.0)` | pyGWINC 検出器ノイズモデル (aLIGO, AdV など) から ASD を生成 |
+| `from_pygwinc(model, frequencies=None, quantity='strain', **kwargs)` | pyGWINC 検出器ノイズモデル (aLIGO, AdV など) から ASD を生成。`frequencies` を指定しない場合の周波数配列は、キーワード引数 `fmin` (既定 10.0)、`fmax` (4000.0)、`df` (1.0) で決まる |
 | `from_obspy(model, frequencies=None, quantity='acceleration')` | ObsPy 地震ノイズモデル (NLNM, NHNM) から ASD を生成 |
 
 ### カラードノイズ ASD
@@ -71,6 +71,8 @@ noise = gaussian(duration=1.0, sample_rate=1024, std=0.1)
 |------|------|
 | `schumann_resonance(frequencies=None, modes=None, amplitude_scale=1.0, **kwargs)` | シューマン共振モデル (~7.83 Hz とより高次のモード)。`frequencies` は必須 |
 | `geomagnetic_background(frequencies=...)` | 背景地磁気ノイズモデル |
+
+`geomagnetic_background` の既定の出力単位は pT/Hz^(1/2) です。`unit` を指定しない場合、`amplitude_1hz` が 1e-9 未満なら Tesla とみなして 1e12 倍します。既定値 `10e-12` は 10 pT/Hz^(1/2) になります。`unit` を指定すると換算しません。あいまいさを避けるには、`amplitude_1hz=10.0, unit="pT / Hz^(1/2)"` のように、`amplitude_1hz` と `unit` を一緒に指定してください。`unit="pT / Hz^(1/2)"` だけを指定すると、既定値 `10e-12` がそのまま使われ、1e-11 pT/Hz^(1/2) になります。
 
 ### スペクトル線形状
 

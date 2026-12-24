@@ -11,7 +11,7 @@ Use the noise helpers to generate detector-noise models, synthetic ASD curves, a
 ## Representative Signatures
 
 ```python
-from_pygwinc(model, frequencies=None, quantity="strain", fmin=10.0, fmax=4000.0, df=1.0)
+from_pygwinc(model, frequencies=None, quantity="strain", **kwargs)
 gaussian(duration, sample_rate, std=1.0, mean=0.0, ...)
 ```
 
@@ -54,7 +54,7 @@ Functions for generating Amplitude Spectral Density. All functions return `Frequ
 
 | Function | Description |
 |----------|-------------|
-| `from_pygwinc(model, frequencies=None, quantity='strain', fmin=10.0, fmax=4000.0, df=1.0)` | Generate ASD from pyGWINC detector noise models (aLIGO, AdV, etc.) |
+| `from_pygwinc(model, frequencies=None, quantity='strain', **kwargs)` | Generate ASD from pyGWINC detector noise models (aLIGO, AdV, etc.). Without `frequencies`, the keyword arguments `fmin` (default 10.0), `fmax` (4000.0) and `df` (1.0) set the frequency array |
 | `from_obspy(model, frequencies=None, quantity='acceleration')` | Generate ASD from ObsPy seismic noise models (NLNM, NHNM) |
 
 ### Colored Noise ASD
@@ -72,6 +72,8 @@ Functions for generating Amplitude Spectral Density. All functions return `Frequ
 |----------|-------------|
 | `schumann_resonance(frequencies=None, modes=None, amplitude_scale=1.0, **kwargs)` | Schumann resonance model (~7.83 Hz and higher modes). `frequencies` is required |
 | `geomagnetic_background(frequencies=...)` | Background geomagnetic noise model |
+
+For `geomagnetic_background`, the default output is pT/Hz^(1/2). Without `unit`, an `amplitude_1hz` below 1e-9 is read as Tesla and multiplied by 1e12, so the default `10e-12` gives 10 pT/Hz^(1/2). Passing `unit` disables this conversion. To avoid ambiguity, pass `amplitude_1hz` and `unit` together, for example `amplitude_1hz=10.0, unit="pT / Hz^(1/2)"`. With `unit="pT / Hz^(1/2)"` alone, the default `10e-12` is used as is and gives 1e-11 pT/Hz^(1/2).
 
 ### Spectral Line Shapes
 
