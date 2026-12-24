@@ -212,7 +212,7 @@ class StreamingFilter:
     * chunks built with ``times=`` whose coordinates are too coarse to give
       ``dt`` to 1e-9, for example at GPS epochs when ``dt`` is not exact in
       float64 (100 or 1000 Hz);
-    * at GPS epochs and such rates, a one-sample slice of a series whose
+    * with such coarse coordinates, a one-sample slice of a series whose
       ``times`` had been read, and a mixture of slices taken before and after
       reading ``times``;
     * start times accumulated by repeated floating-point addition, once their
