@@ -26,12 +26,17 @@
     the coarsest one, and every `t0` is a whole number of the smallest `dt` from
     the first grid time. This is judged from the stored float64 start times: a
     remainder up to the float resolution (2 ULP: about 0.5 µs at current GPS
-    times, 1 µs after 2048) counts as zero. Nominal times, before they were
-    rounded to float64, can differ by more (0.71 µs has been measured at GPS
-    1.3e9); a sample can then fill a row that was empty before, without a
-    warning. Where the float resolution exceeds 1/8 of the smallest `dt` (above
-    about 260 kHz at current GPS times), time stamps are matched as before.
-  - Any other call returns the same values as before. A new `UserWarning`
+    times, about 1 µs for GPS times of 2^31 to 2^32 s, from 2048) counts as
+    zero. Nominal times, before they were rounded to float64, can differ by more
+    (0.71 µs has been measured at GPS 1.3e9); a sample can then fill a cell that
+    was empty before, without a warning. The docstring of
+    `align_timeseries_collection` lists the other conditions; above about
+    260 kHz at current GPS times, for example, time stamps are matched as
+    before.
+  - A call that is not placed by sample number matches time stamps as before, so
+    a row holds the same values. The last-row rule below is a separate change
+    and applies to such a call too: its grid can be one row shorter. A new
+    `UserWarning`
     estimates how many values are missing or taken from another sample. It does
     not catch every case (see the known limitation), and it does not check the
     values that `method` or `tolerance` fill in between samples.
@@ -65,7 +70,8 @@
     `t0` from a common reference time.
     Series read from CSV or TXT at GPS times carry a rounded `dt` too (at 10,
     100 or 1000 Hz, for example): files that start at different times can leave
-    a column all NaN. Rebuild each with
+    a column all NaN. If a file is evenly sampled and you know its rate from
+    elsewhere, rebuild it with
     `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`;
     pass `channel=x.channel` and any other metadata you have set yourself.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`

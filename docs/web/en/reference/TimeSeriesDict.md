@@ -773,19 +773,21 @@ Samples are placed by sample number when `t0` and `dt` put every entry on one
 sample grid: every `dt` is a multiple of the smallest one and divides the
 coarsest one, and every `t0` is a whole number of that smallest `dt` from the
 first grid time. This is judged from the stored float64 start times: a remainder
-up to the float resolution (2 ULP: about 0.5 µs at current GPS times, 1 µs after
-2048) counts as zero. Nominal times, before they were rounded to float64, can
-differ by more (0.71 µs has been measured at GPS 1.3e9); a sample can then fill
-a row that time-stamp matching leaves empty, without a warning. A coarser entry
-whose samples fall between the grid times is still NaN there.
+up to the float resolution (2 ULP: about 0.5 µs at current GPS times, about 1 µs
+for 2^31 ≤ |t| < 2^32 s, from 2048) counts as zero. Nominal times, before they
+were rounded to float64, can differ by more (0.71 µs has been measured at GPS
+1.3e9); a sample can then fill a cell that time-stamp matching leaves empty,
+without a warning. A coarser entry whose samples fall between the grid times is
+still NaN there. The docstring of `align_timeseries_collection` lists further
+conditions.
 
 The grid stops before the end time of the range. A last row added only by
 floating-point round-off is left out if all entries are regular, no `dt` looks
 read from `.times` (see below) and the float resolution is at most 1/8 of the
-output `dt`; otherwise it can remain (at MHz rates at GPS times, for example). A
-sample within the float resolution before the end time counts as at the end,
-which is excluded: the result is then one row shorter, and no value moves to
-another row.
+output `dt`; otherwise it can remain (at MHz rates at GPS times, for example).
+When this rule leaves the row out, a sample there, within the float resolution
+before the end time, counts as at the end, which is excluded: the result is then
+one row shorter, and no value moves to another row.
 
 Otherwise (entries not on one sample grid, or a float resolution above 1/8 of
 the smallest `dt`, as above about 260 kHz at current GPS times), every entry
@@ -826,7 +828,8 @@ entry. Count every `t0` from a common reference time then, for example
 `t0=i / rate` for this part and `t0=ts.t0.value - reference` for the others.
 
 Series read from CSV or TXT at GPS times also carry a rounded `dt`: files that
-start at different times can leave a column all NaN. Rebuild each with
+start at different times can leave a column all NaN. If a file is evenly sampled
+and you know its rate from elsewhere, rebuild it with
 `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`.
 Pass `channel=x.channel` and any other metadata you have set yourself.
 
