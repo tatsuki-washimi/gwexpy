@@ -244,11 +244,15 @@ def _dt_read_from_stamps(axis: Axis) -> bool:
     Such a ``dt`` is a whole number of float steps at the start of the series,
     and no longer one sample of a whole number of Hz. It is what a part taken
     after ``.times`` was read, or a series made from ``times=``, carries.
+
+    A multiple of 1/1024 s (2 s, 60 s, 1.5 s, ...) is not taken as one: such
+    a ``dt`` is stored exactly, and ``.times`` does not round it.
     """
     step = np.spacing(abs(axis.start) or abs(axis.size * axis.dt))
     rate = 1 / axis.dt
     return bool(
         step > np.spacing(axis.dt)
+        and not float(axis.dt * 1024).is_integer()
         and float(axis.dt / step).is_integer()
         and abs(rate - round(rate)) > 1e-9 * rate
     )

@@ -253,6 +253,9 @@ part = TimeSeries(
 means = [ts.value.mean() for ts in tsl]
 ```
 
+float32 の小さい振幅のデータで `std` や `rms` を計算するときは、この例で
+`ts.value.astype(float)` を使ってください。
+
 ### `q_transform`
 
 各 TimeSeries の Q 変換を計算します。SpectrogramList を返します。

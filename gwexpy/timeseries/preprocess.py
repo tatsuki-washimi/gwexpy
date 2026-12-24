@@ -634,8 +634,10 @@ def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
         "on one sample grid; otherwise time stamps are compared. If a series was "
         "sliced, cropped or copied after its .times had been read, cut it from "
         "the original by sample number instead: TimeSeries(x.value[i:i+n], "
-        "t0=x.t0.value + i / rate, sample_rate=rate). If the series are offset "
-        "from each other, method='nearest' or tolerance= accepts the offset.",
+        "t0=x.t0.value + i / rate, sample_rate=rate). method='nearest' or "
+        "tolerance= is for series that really start at offset times: it does not "
+        "repair times rounded by .times (after a crop, for example), but it "
+        "removes this warning.",
         UserWarning,
         stacklevel=4,
     )

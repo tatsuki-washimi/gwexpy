@@ -240,6 +240,9 @@ part = TimeSeries(
 means = {key: ts.value.mean() for key, ts in tsd.items()}
 ```
 
+float32 の小さい振幅のデータで `std` や `rms` を計算するときは、この例で
+`ts.value.astype(float)` を使ってください。
+
 ### `phase`
 
 ```python

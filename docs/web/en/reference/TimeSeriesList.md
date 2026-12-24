@@ -571,6 +571,9 @@ its own time range need no alignment:
 means = [ts.value.mean() for ts in tsl]
 ```
 
+For `std` or `rms` of small-amplitude float32 data, use `ts.value.astype(float)`
+in this example.
+
 ### `min`
 
 ```python

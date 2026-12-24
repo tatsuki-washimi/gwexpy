@@ -646,8 +646,24 @@ def test_advice_in_the_warning_removes_it(accept):
     assert len(messages) == 1
     assert "method='nearest'" in messages[0] and "tolerance=" in messages[0]
     assert "resample" not in messages[0]
+    # The advice must not be taken as a repair for rounded times.
+    assert "really start at offset times" in messages[0]
+    assert "does not repair times rounded by .times" in messages[0]
+    assert "removes this warning" in messages[0]
     # The last row can lie past the last sample of ``a``.
     assert not np.isnan(values[:-1]).any() and accepted == []
+
+
+@pytest.mark.parametrize("t0", [0.0, GPS])
+def test_pad_leaves_rows_before_a_series_starts_empty(t0):
+    """The 100 Hz series starts between the first rows of the 10 Hz series."""
+    slow = _series(t0, 5, 10, start=100)
+    fast = _series(t0 + 0.21, 30, 100, start=1)
+
+    values, _, _ = _align([slow, fast], how="union", method="pad")
+
+    np.testing.assert_array_equal(values[:5, 0], np.arange(100, 105))
+    np.testing.assert_array_equal(values[:5, 1], [np.nan, np.nan, np.nan, 10, 20])
 
 
 @pytest.mark.parametrize(
@@ -705,6 +721,24 @@ def test_dt_is_taken_as_read_from_stamps_only_if_rounded():
     assert not read_from_stamps(_series(GPS, 4, 1024))
     # Times of the size of ``dt`` round nothing.
     assert not read_from_stamps(_series(0.0, 1, 1000 / 3))
+
+
+@pytest.mark.parametrize("t0", [0.0, 1e9, GPS, 2.2e9])
+@pytest.mark.parametrize("dt", [0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 16.0, 60.0])
+def test_slow_channel_with_an_exact_dt_is_not_taken_as_read_from_stamps(t0, dt):
+    """A multiple of 1/1024 s is stored exactly and ``.times`` cannot round it."""
+    series = TimeSeries(np.arange(20.0), t0=t0, dt=dt)
+
+    assert not _dt_read_from_stamps(regular_axis(series, t0))
+
+
+@pytest.mark.parametrize("dt", [0.1, 0.001, 0.3, 1.6, 1 / 3])
+def test_slice_of_a_rounded_dt_is_taken_as_read_from_stamps(dt):
+    parent = TimeSeries(np.arange(50.0), t0=GPS, dt=dt)
+    parent.times
+    series = parent[3:20]
+
+    assert _dt_read_from_stamps(regular_axis(series, series.t0.value))
 
 
 def test_times_too_coarse_for_the_sample_interval_keep_time_stamp_matching():
