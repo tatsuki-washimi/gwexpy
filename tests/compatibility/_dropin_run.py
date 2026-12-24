@@ -6,6 +6,7 @@ The ``gwpy`` run must come first, because it also writes the input files.
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import os
 import pickle
@@ -72,8 +73,11 @@ def main(library: str, workdir: Path) -> None:
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, sys.argv[3])
     if len(sys.argv) > 4:
         # The same gwexpy as the test process, ahead of any editable install.
+        # Its parent folder is removed again, so that it cannot shadow ``tests``.
         sys.path.insert(0, sys.argv[4])
+        importlib.import_module("gwexpy")
+        del sys.path[0]
+    sys.path.insert(0, sys.argv[3])
     main(sys.argv[1], Path(sys.argv[2]))
