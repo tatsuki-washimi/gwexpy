@@ -29,8 +29,9 @@ skipped only when no reader can be used, or when plain GWpy read with several
 readers or one that the table does not know; with
 ``GWEXPY_DROPIN_REQUIRE_GWF=1`` they fail instead.
 
-The test was run with GWpy 4.0.2 (FrameL and LALFrame), 4.0.1 (FrameCPP and
-LALFrame) and 4.1.0 (LALFrame).  The CI step itself had not run at that time.
+GWpy passes some inputs on to NumPy, and only some NumPy versions accept them.
+For those operations the table asks the installed NumPy, and GWpy must raise
+with the same message or not raise at all.
 """
 
 from __future__ import annotations
@@ -255,6 +256,15 @@ def _is_known_behavior(
     )
 
 
+def _gwpy_is_as_stated(stated: str | Raises | None, expected: tuple) -> bool:
+    """Return whether GWpy succeeded, or raised, as the table states."""
+    if expected[0] != "raise":
+        return stated is None
+    if isinstance(stated, Raises):
+        return expected[1][0] == stated.name and stated.message in expected[2]
+    return expected[1][0] == stated
+
+
 def _reader_problem(used: list[str]) -> str | None:
     """Return why the table has no expectations for the plain GWpy run, if so."""
     if len(used) == 1 and used[0] in READERS:
@@ -319,8 +329,7 @@ def test_same_result_as_gwpy(runs, name: str) -> None:
             pytest.fail(f"{REQUIRE_GWF} is set, but {expected[1]}")
         pytest.skip(expected[1])
 
-    raised = expected[1][0] if expected[0] == "raise" else None
-    if raised != item.gwpy_raises:
+    if not _gwpy_is_as_stated(item.gwpy_raises, expected):
         # Not an AssertionError: a known difference must not hide this.
         pytest.fail(f"GWpy behaved unexpectedly: {expected!r:.600}")
 
@@ -383,6 +392,23 @@ def test_a_stated_path_that_names_two_places_is_not_accepted() -> None:
     expected = ("ok", {"a.b": 1, "a": {"b": 2}})
     actual = ("ok", {"a.b": 9, "a": {"b": 2}})
     assert not _is_known_behavior(expect, expected, actual)
+
+
+@pytest.mark.parametrize(
+    ("stated", "as_stated"),
+    [
+        pytest.param("TypeError", True, id="class"),
+        pytest.param("ValueError", False, id="other-class"),
+        pytest.param(Raises("TypeError", "no arrays"), True, id="message"),
+        pytest.param(Raises("TypeError", "no lists"), False, id="other-message"),
+        pytest.param(None, False, id="nothing-stated"),
+    ],
+)
+def test_what_gwpy_raises_is_checked(
+    stated: str | Raises | None, as_stated: bool
+) -> None:
+    raised = ("raise", ["TypeError", "Exception"], "no arrays, please")
+    assert _gwpy_is_as_stated(stated, raised) is as_stated
 
 
 @pytest.mark.parametrize("used", [[], ["otherlib"], ["framel", "lalframe"]])

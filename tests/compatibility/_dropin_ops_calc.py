@@ -14,7 +14,7 @@ from tests.compatibility._dropin_table import (
     always,
     case,
     differs,
-    numpy_raises,
+    numpy_rejects,
 )
 
 GPS = 1_000_000_000
@@ -283,10 +283,13 @@ def _asd_tiny(ns, ctx):
     return series(ns, noise() * 1e-21, unit="strain").asd(1)
 
 
+_COMPLEX = noise() + 1j * noise()
+
+
 # NumPy 1 drops the imaginary part with a warning; NumPy 2 raises.
-@case("fft-complex", gwpy_raises=numpy_raises(lambda: np.fft.rfft(np.ones(4, complex))))
+@case("fft-complex", gwpy_raises=numpy_rejects(lambda: np.fft.rfft(_COMPLEX)))
 def _fft_complex(ns, ctx):
-    return series(ns, noise() + 1j * noise()).fft()
+    return series(ns, _COMPLEX).fft()
 
 
 @case("psd-with-nan")

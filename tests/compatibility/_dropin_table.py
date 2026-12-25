@@ -17,7 +17,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Raises:
-    """Only GWexpy raises: this class, with ``message`` in its text."""
+    """An exception of this class, with ``message`` in its text."""
 
     name: str
     message: str
@@ -63,8 +63,8 @@ def always(value: Any) -> Callable[[Any], Any]:
     return lambda _: value
 
 
-def numpy_raises(call: Callable[[], Any]) -> str | None:
-    """Return the exception class name that ``call`` gives with this NumPy, if any.
+def numpy_rejects(call: Callable[[], Any]) -> Raises | None:
+    """Return the ``TypeError`` that ``call`` gives with this NumPy, if any.
 
     For ``gwpy_raises`` of an operation that GWpy passes on to NumPy and that
     only some NumPy versions accept.
@@ -73,8 +73,8 @@ def numpy_raises(call: Callable[[], Any]) -> str | None:
         warnings.simplefilter("ignore")
         try:
             call()
-        except Exception as error:  # the class is the answer
-            return type(error).__name__
+        except TypeError as error:
+            return Raises("TypeError", str(error))
     return None
 
 
@@ -95,12 +95,14 @@ class Case:
         a strict xfail.
     expect
         How GWexpy behaves today, for a ``known`` difference.  Any other
-        difference is an ordinary failure.  Without ``known``, a ``Returns``
-        is the accepted GWexpy result of an operation on which GWpy raises.
-        A ``ByReader`` states one expectation for each of ``READERS``.
+        difference is an ordinary failure.  With ``Raises``, only GWexpy
+        raises.  Without ``known``, a ``Returns`` is the accepted GWexpy result
+        of an operation on which GWpy raises.  A ``ByReader`` states one
+        expectation for each of ``READERS``.
     gwpy_raises
-        Exception class name that plain GWpy is expected to raise.  Guards
-        against an operation that compares nothing because it is broken.
+        Exception that plain GWpy is expected to raise: its class name, or a
+        ``Raises`` to check the message too.  Guards against an operation that
+        compares nothing because it is broken.
     needs
         Optional backend; the operation is skipped when it is missing.
     before_reader
@@ -111,7 +113,7 @@ class Case:
     func: Callable[[Any, Context], Any]
     known: str | None = None
     expect: Raises | Differs | Returns | ByReader | None = None
-    gwpy_raises: str | None = None
+    gwpy_raises: str | Raises | None = None
     needs: str | None = None
     before_reader: bool = False
 
@@ -132,7 +134,7 @@ def case(
     *,
     known: str | None = None,
     expect: Raises | Differs | Returns | ByReader | None = None,
-    gwpy_raises: str | None = None,
+    gwpy_raises: str | Raises | None = None,
     needs: str | None = None,
     before_reader: bool = False,
 ) -> Callable[[Callable[[Any, Context], Any]], Callable[[Any, Context], Any]]:
