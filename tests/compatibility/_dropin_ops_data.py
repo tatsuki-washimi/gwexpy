@@ -17,6 +17,7 @@ from tests.compatibility._dropin_table import (
     always,
     case,
     differs,
+    numpy_raises,
 )
 
 
@@ -30,7 +31,15 @@ def _module(ns: Any, name: str) -> Any:
 
 # -- time ---------------------------------------------------------------------
 
-_LENGTH_ONE = "a one-element array gives an array, not a single time"
+# Older NumPy converts a one-element array to a single number, and so does GWpy.
+# Newer NumPy raises.  GWpy then accepts no arrays at all, and the array that
+# GWexpy returns on purpose is no difference between two results any more.
+_ONE_ELEMENT_RAISES = numpy_raises(lambda: float(np.array([5.0])))
+_LENGTH_ONE = (
+    None
+    if _ONE_ELEMENT_RAISES
+    else "a one-element array gives an array, not a single time"
+)
 
 
 def _five_seconds() -> np.ndarray:
@@ -51,6 +60,7 @@ for _label, _value in _TO_GPS.items():
 @case(
     "to-gps-one-element-array",
     known=_LENGTH_ONE,
+    gwpy_raises=_ONE_ELEMENT_RAISES,
     expect=Returns(lambda: np.array([5.0])),
 )
 def _to_gps_one(ns, ctx):
@@ -80,7 +90,12 @@ def _from_gps(ns, ctx):
     return [ns.from_gps(GPS), ns.from_gps(GPS + 0.5), ns.from_gps(0)]
 
 
-@case("from-gps-one-element-array", known=_LENGTH_ONE, expect=Returns(_five_seconds))
+@case(
+    "from-gps-one-element-array",
+    known=_LENGTH_ONE,
+    gwpy_raises=_ONE_ELEMENT_RAISES,
+    expect=Returns(_five_seconds),
+)
 def _from_gps_array(ns, ctx):
     return ns.from_gps(np.array([5.0]))
 
@@ -90,7 +105,12 @@ def _tconvert(ns, ctx):
     return [ns.tconvert(GPS), ns.tconvert("2026-01-02 00:00:00")]
 
 
-@case("tconvert-one-element-array", known=_LENGTH_ONE, expect=Returns(_five_seconds))
+@case(
+    "tconvert-one-element-array",
+    known=_LENGTH_ONE,
+    gwpy_raises=_ONE_ELEMENT_RAISES,
+    expect=Returns(_five_seconds),
+)
 def _tconvert_array(ns, ctx):
     return ns.tconvert(np.array([5.0]))
 

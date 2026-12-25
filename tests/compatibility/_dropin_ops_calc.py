@@ -9,7 +9,13 @@ import numpy as np
 from astropy import units as u
 
 from tests.compatibility._dropin_describe import describe_array
-from tests.compatibility._dropin_table import Raises, always, case, differs
+from tests.compatibility._dropin_table import (
+    Raises,
+    always,
+    case,
+    differs,
+    numpy_raises,
+)
 
 GPS = 1_000_000_000
 
@@ -277,7 +283,8 @@ def _asd_tiny(ns, ctx):
     return series(ns, noise() * 1e-21, unit="strain").asd(1)
 
 
-@case("fft-complex")
+# NumPy 1 drops the imaginary part with a warning; NumPy 2 raises.
+@case("fft-complex", gwpy_raises=numpy_raises(lambda: np.fft.rfft(np.ones(4, complex))))
 def _fft_complex(ns, ctx):
     return series(ns, noise() + 1j * noise()).fft()
 

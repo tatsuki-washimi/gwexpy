@@ -8,6 +8,7 @@ both libraries.  This module must not import either of them.
 from __future__ import annotations
 
 import importlib
+import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -60,6 +61,21 @@ def differs(places: Mapping[str, Callable[[Any], Any]]) -> Differs:
 def always(value: Any) -> Callable[[Any], Any]:
     """Return a place function for a value that does not depend on GWpy's."""
     return lambda _: value
+
+
+def numpy_raises(call: Callable[[], Any]) -> str | None:
+    """Return the exception class name that ``call`` gives with this NumPy, if any.
+
+    For ``gwpy_raises`` of an operation that GWpy passes on to NumPy and that
+    only some NumPy versions accept.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            call()
+        except Exception as error:  # the class is the answer
+            return type(error).__name__
+    return None
 
 
 #: Description of a field that one of the two results does not have.
