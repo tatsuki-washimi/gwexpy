@@ -261,7 +261,7 @@ def _gwpy_is_as_stated(stated: str | Raises | None, expected: tuple) -> bool:
     if expected[0] != "raise":
         return stated is None
     if isinstance(stated, Raises):
-        return expected[1][0] == stated.name and stated.message in expected[2]
+        return (expected[1][0], expected[2]) == (stated.name, stated.message)
     return expected[1][0] == stated
 
 
@@ -399,8 +399,9 @@ def test_a_stated_path_that_names_two_places_is_not_accepted() -> None:
     [
         pytest.param("TypeError", True, id="class"),
         pytest.param("ValueError", False, id="other-class"),
-        pytest.param(Raises("TypeError", "no arrays"), True, id="message"),
-        pytest.param(Raises("TypeError", "no lists"), False, id="other-message"),
+        pytest.param(Raises("TypeError", "no arrays, please"), True, id="message"),
+        pytest.param(Raises("TypeError", "no arrays"), False, id="part-of-message"),
+        pytest.param(Raises("TypeError", ""), False, id="empty-message"),
         pytest.param(None, False, id="nothing-stated"),
     ],
 )

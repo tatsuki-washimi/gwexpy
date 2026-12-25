@@ -17,7 +17,10 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Raises:
-    """An exception of this class, with ``message`` in its text."""
+    """An exception of this class, with ``message`` in its text.
+
+    As ``gwpy_raises``, ``message`` is the whole text.
+    """
 
     name: str
     message: str
@@ -101,7 +104,7 @@ class Case:
         expectation for each of ``READERS``.
     gwpy_raises
         Exception that plain GWpy is expected to raise: its class name, or a
-        ``Raises`` to check the message too.  Guards against an operation that
+        ``Raises`` with its whole message.  Guards against an operation that
         compares nothing because it is broken.
     needs
         Optional backend; the operation is skipped when it is missing.
