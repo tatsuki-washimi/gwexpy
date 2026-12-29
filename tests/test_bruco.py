@@ -183,14 +183,36 @@ class TestBruco:
             calculate.assert_called_once()
             executor.assert_not_called()
 
-    def test_process_batch_submit_failure_propagates_and_shuts_down(self):
+    def test_process_batch_runs_on_a_new_pool_after_a_worker_died_between_batches(
+        self,
+    ):
+        target = create_mock_timeseries("T", 4, 256, signal_freq=10)
+        aux = {
+            name: create_mock_timeseries(name, 4, 256, signal_freq=10)
+            for name in ("A", "B")
+        }
+        frequencies = target.asd(fftlength=1, overlap=0).frequencies.value
+        bruco = Bruco("T", [])
+        with _ComputePoolState(2) as pool_state:
+            broken = pool_state.get_executor()
+            death = broken.submit(os._exit, 1).exception(timeout=60)
+            assert isinstance(death, BrokenProcessPool)
+
+            results = bruco._process_batch(
+                target, aux, 1, 0, 2, frequencies, pool_state
+            )
+
+            assert pool_state.executor is not broken
+        assert sorted(name for name, _ in results) == ["A", "B"]
+
+    def test_process_batch_second_submit_failure_propagates_and_shuts_down(self):
         class FailingExecutor:
-            instance = None
+            instances = []
 
             def __init__(self, **kwargs):
                 self.shutdown_calls = []
                 self.submit_calls = 0
-                type(self).instance = self
+                type(self).instances.append(self)
 
             def submit(self, *args):
                 self.submit_calls += 1
@@ -216,8 +238,11 @@ class TestBruco:
                 )
             pool_state.close()
         assert pool_state.executor is None
-        assert FailingExecutor.instance.submit_calls == 2
-        assert FailingExecutor.instance.shutdown_calls == [True]
+        assert [item.submit_calls for item in FailingExecutor.instances] == [2, 2]
+        assert [item.shutdown_calls for item in FailingExecutor.instances] == [
+            [True],
+            [True],
+        ]
 
     def test_resampling_logic(self):
         # サンプリングレートが異なる場合のロジックテスト

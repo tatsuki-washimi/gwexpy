@@ -1697,18 +1697,27 @@ class Bruco:
         chunk_size = max(1, int(np.ceil(len(aux_list) / parallel)))
         results: list[tuple[str, np.ndarray] | None] = []
         failures: list[tuple[str, str]] = []
-        executor = pool_state.get_executor()
-        futures = {
-            executor.submit(
-                self._calculate_batch_coherence_fast,
-                target_ts,
-                chunk,
-                fftlength,
-                overlap,
-                target_frequencies,
-            ): chunk
-            for chunk in self._chunk_aux_list(aux_list, chunk_size)
-        }
+        chunks = list(self._chunk_aux_list(aux_list, chunk_size))
+
+        def submit_chunks(executor: ProcessPoolExecutor) -> dict[Any, Any]:
+            return {
+                executor.submit(
+                    self._calculate_batch_coherence_fast,
+                    target_ts,
+                    chunk,
+                    fftlength,
+                    overlap,
+                    target_frequencies,
+                ): chunk
+                for chunk in chunks
+            }
+
+        try:
+            futures = submit_chunks(pool_state.get_executor())
+        except BrokenProcessPool:
+            # A worker died since the last batch. Run this batch on a new pool.
+            pool_state.reset_broken_executor()
+            futures = submit_chunks(pool_state.get_executor())
         for future in as_completed(futures):
             try:
                 chunk_results = future.result()
