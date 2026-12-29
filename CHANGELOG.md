@@ -1,5 +1,94 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- **Do not share GWF files that earlier releases wrote with the FrameL backend
+  from reversed arrays.** FrameL is the backend used by default when frameCPP is
+  not installed. A file written from a reversed array (a filter output, for
+  example) has only its first sample in place; the rest was read from memory
+  outside the array, so the file can contain unrelated data from the memory of
+  the process that wrote it. Write such files again from the source data, and do
+  not share the old ones. This was observed with synthetic data; we know of no
+  case where information was exposed through an actual file.
+  `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own
+  classes can still put unrelated memory into a file when the array is
+  reversed; convert it first with `.astype(sv.dtype.newbyteorder("="))`.
+
+### Changed
+
+- **Behavior change:** GWF output of a `TimeSeries` or `TimeSeriesDict` with
+  the FrameL backend now stores the values of the series. python-framel copies
+  the memory of an array as it is, so earlier releases wrote other values,
+  without an error, for strided arrays (`ts[::2]`, `.real` and `.imag` of complex
+  series), reversed arrays (the output of `filter()`, `bandpass()`,
+  `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings,
+  and of `resample(..., ftype="iir")`), and non-native-endian arrays (for
+  example data from FITS files, or from HDF5 or netCDF files that store
+  big-endian values). FrameL is the backend used by default when frameCPP is
+  not installed. For dtypes that FrameL cannot store, such as `bool` or `int8`,
+  a `TypeError` that names a type to convert to is now raised before the file is
+  opened. Previously a first channel of such a dtype raised `UnboundLocalError`.
+  A later one aborted the process and could leave a file with the values of
+  another channel under its name; right after a channel that is not written, it
+  stored the values of that channel without an error. As in GWpy, a
+  channel whose kind (the `type=` argument or, without it, the channel's
+  `_ctype`) is not `proc`, `adc`, or `sim` is not written and raises no error.
+  A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is
+  written but cannot be read back, as before. **Check GWF files that you wrote
+  from such arrays:** compare them with the source data, or write them again
+  (for reversed arrays, see "Security" above). GWpy's classes still behave as
+  before, so this differs from GWpy
+  (safety exception `gwf_framel_array_layout_safety`); `StateVector` and
+  `StateVectorDict` writes are not changed either.
+- Bruco reuses one process pool within a scan (#1154). Right-aligned rolling `min`
+  and `max` of eligible floating-point series use Bottleneck (#1129). Selected-channel
+  FLAC reads normalize only those channels (#1100), and selected-channel Zarr
+  reads open only those nodes (#1198). `csd_matrix` stores each entry as it is
+  computed, which lowers its peak memory use (#1203). Eligible explicit CPU copies
+  to PyTorch no longer go through an extra NumPy array (#1158).
+- Reading a Parquet file as a series matrix now warns that this needs a reader
+  registered for the matrix class, instead of describing it as a lossy import
+  (#1188).
+
+### Fixed
+
+- `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
+  (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
+  dataset behind.
+- `FrequencySeries.to_hdf5_dataset` now writes series longer than 8182 bins
+  instead of raising `OSError: object header message is too large` (these
+  datasets need HDF5 1.8 or later).
+- A failed `FrequencySeries.to_hdf5_dataset` now removes the partial dataset.
+  With `overwrite=True`, the existing entry is kept when the error is found
+  before writing, such as an invalid compression option or an unsupported
+  attribute value. If the write itself fails, for example on an I/O error, the
+  existing entry is lost, as before; if the disk is full, HDF5 may also leave
+  a file that cannot be opened.
+- `SpectrogramMatrix` built with a unit string (e.g. `unit="V"`) no longer
+  raises `TypeError` in `min`, `max`, `mean`, `std`, `var` and `median`.
+- `.T`, slicing and `TimeSeriesMatrix.crop` now work on an unpickled series
+  matrix instead of raising `AttributeError`. `meta.row_keys` and
+  `meta.col_keys` are restored from the matrix's row and column labels, also for
+  pickles written by earlier releases. The pickle format is unchanged, so keys
+  set on `meta` that differ from those labels are not preserved.
+- `Bruco.compute` no longer stops when GWpy cannot fetch an auxiliary channel
+  from any data source. It falls back to fetching the channels one by one, logs
+  a warning with the reason for each one that fails, and analyzes the rest. If
+  none of them can be fetched, the result is empty and only the warnings report
+  it. If the target channel cannot be fetched, the error is still raised and the
+  log now names the target.
+- `Bruco.compute` now passes its worker count to GWpy's `get()` as `parallel=`
+  instead of the deprecated `nproc=`. For GWOSC requests naming several
+  detectors, the number of threads now follows `parallel`.
+- When a parallel coherence job fails in `Bruco.compute`, for example because a
+  worker process dies, a warning now names the channels left out of the result.
+- `Bruco.compute` now also warns, once per batch, when the coherence of single
+  channels cannot be calculated (for example, data shorter than `fftlength`).
+- The channel list in one such warning stops at 10 names. The DEBUG log of the
+  `gwexpy.analysis.bruco` logger lists every channel left out, with its reason.
+
 ## [0.2.11] - 2026-12-13
 
 ### Fixed
