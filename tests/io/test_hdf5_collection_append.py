@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import h5py
 import numpy as np
 import pytest
@@ -165,6 +167,48 @@ def test_list_can_be_extended_after_deleting_entries(tmp_path, cls, make, layout
 
     _list(cls, make, 3, 4).write(path, format="hdf5", layout=layout, append=True)
     assert _list_values(cls, path) == [2.0][:keep] + [3.0, 4.0]
+
+
+def _delete_listed_but_keep_an_unlisted_entry(cls, make, path, layout):
+    """Leave a manifest whose entries are all gone, and one hidden entry."""
+    cls({"hidden": make(1)}).write(path, format="hdf5", layout=layout)
+    with h5py.File(path, "a") as h5f:
+        h5f.attrs["gwexpy_order"] = json.dumps(["listed"])
+        h5f.attrs["gwexpy_keymap"] = json.dumps({"listed": "listed"})
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:])
+def test_hidden_entry_stays_unlisted_when_all_listed_ones_are_deleted(
+    tmp_path, cls, make, layout, kwargs
+):
+    path = str(tmp_path / "data.h5")
+    _delete_listed_but_keep_an_unlisted_entry(cls, make, path, layout)
+
+    cls({"new": make(2)}).write(path, format="hdf5", layout=layout, **kwargs)
+
+    assert _dict_values(cls, path) == {"new": 2.0}
+    with h5py.File(path, "r") as h5f:
+        assert "hidden" in h5f
+
+
+def test_manifest_checks_hold_when_all_listed_entries_are_deleted(tmp_path):
+    path = str(tmp_path / "data.h5")
+    _delete_listed_but_keep_an_unlisted_entry(FrequencySeriesDict, _fs, path, "group")
+    before = (tmp_path / "data.h5").read_bytes()
+
+    with pytest.raises(ValueError, match="layout does not match"):
+        FrequencySeriesDict({"new": _fs(2)}).write(
+            path, format="hdf5", layout="dataset", append=True
+        )
+    with pytest.raises(ValueError, match="cannot append a HistogramDict"):
+        HistogramDict({"new": _hist(2)}).write(path, format="hdf5", append=True)
+    assert (tmp_path / "data.h5").read_bytes() == before
+
+    FrequencySeriesDict({"new": _fs(2)}).write(path, format="hdf5", append=True)
+    with h5py.File(path, "r") as h5f:
+        assert "data" in h5f["new"]
 
 
 @pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
