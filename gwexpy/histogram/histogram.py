@@ -443,10 +443,16 @@ class Histogram(
                 write_hdf5_dataset(self, target, path=path)
                 return target
 
-            from gwexpy.io.hdf5_collection import ensure_hdf5_file
+            from gwexpy.io.hdf5_collection import (
+                ensure_hdf5_file,
+                resolve_hdf5_write_mode,
+            )
 
-            mode = kwargs.pop("mode", None)
-            overwrite = kwargs.pop("overwrite", False)
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=bool(kwargs.pop("append", False)),
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
                 write_hdf5_dataset(self, h5f, path=path)
             return target
