@@ -110,7 +110,7 @@ def _a_start_is_a_drifted_stamp(
             continue
         seen.add(key)
         first, start = firsts[ts.times.unit]
-        number = np.searchsorted(stamps, first)
+        number = np.asarray(np.searchsorted(stamps, first))
         hit = number < len(stamps)
         hit[hit] = stamps[number[hit]] == first[hit]
         if np.any(
