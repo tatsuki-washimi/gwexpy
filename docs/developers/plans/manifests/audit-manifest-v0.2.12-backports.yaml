@@ -1,0 +1,28 @@
+issue: null
+status: draft_before_source_review
+baseline:
+  release: e681f6ff1ebd4b0fd2bea94b88ce56240c74c599
+  main_examined: d5a3bb77b
+backports:
+  corrections: [1246, 1239, 1238, 1233, 1236]
+  prerequisite: [1154]
+  performance: [1129, 1100, 1198, 1203, 1158]
+  diagnostics: [1188]
+  not_yet_on_main:
+    - "Grid alignment by sample number: branch autonomy/dec25-q11b at a6fb02f0b."
+adaptations:
+  - "#1236: the epoch helper of the v0.3-only fields surface is replaced by a local conversion in gwexpy/interop/frequency.py."
+  - "#1246: the override inventory keeps its 0.2 file. Two evidence cases are added (396 to 398)."
+  - "Grid alignment: product code applied unchanged. Only docstrings in collections.py conflicted."
+owner_decisions:
+  - "Include the grid alignment correction in v0.2.12."
+  - "If one series carries times rounded by .times, the whole call is matched by time stamp as before."
+  - "Accept that a real sample in the last row can be left out with a row added by rounding."
+excluded:
+  - "#941: swapping reader registries drops Astropy-only formats."
+  - "#944: adds reader arguments for gaps and padding."
+  - "#984, #985: v0.2 keeps full NDScope reads before cropping."
+  - "#1242: Field HDF5 I/O does not exist on 0.2."
+outstanding: >-
+  Independent reviews, hosted CI and qualification, rendered documentation
+  builds, network tests. No tag or publication.
