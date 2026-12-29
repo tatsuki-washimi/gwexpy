@@ -1165,6 +1165,7 @@ class FrequencySeriesList(ListMapMixin, FrequencySeriesBaseList[FrequencySeries]
                     mode=mode,
                     append=append,
                     is_entry=_is_frequencyseries_hdf5_dataset,
+                    count=len(self),
                 )
                 for i, fs in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))

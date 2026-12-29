@@ -268,6 +268,19 @@ def _hdf5_entries(
             parent, member = h5f[name], "data"
             if not isinstance(parent, h5py.Group):
                 continue
+        elif isinstance(h5f.get(name, getlink=True), h5py.HardLink) and isinstance(
+            h5f[name], h5py.Group
+        ):
+            # GWpy stores the key "a/b" as dataset "b" in group "a", and reads
+            # the only dataset of a group by the name of the group.
+            children = list(h5f[name])
+            if (
+                len(children) == 1
+                and children != ["data"]
+                and isinstance(h5f[name].get(children[0], getlink=True), h5py.HardLink)
+                and isinstance(h5f[name][children[0]], h5py.Dataset)
+            ):
+                parent, member = h5f[name], children[0]
         if isinstance(parent.get(member, getlink=True), h5py.HardLink) and is_entry(
             parent[member]
         ):
@@ -284,6 +297,7 @@ def prepare_hdf5_collection(
     append: bool,
     is_entry: Callable[[Any], bool],
     keys: Iterable[Any] | None = None,
+    count: int = 0,
 ) -> tuple[str, set[str], dict[str, str], list[str]]:
     """Return ``(layout, used, keymap, order)`` to start a collection write with.
 
@@ -303,19 +317,23 @@ def prepare_hdf5_collection(
     mode : str or None
         Mode with which ``h5f`` was opened.
     append : bool
-        Whether the user passed ``append=True``.  A file holding entries of
-        another kind is then rejected.  With only ``mode="a"``, it is written
-        to as before, and the new manifest lists only the new entries.
+        Whether the user passed ``append=True``.  A file whose manifest lists
+        entries of another kind is then rejected.  With only ``mode="a"``, it
+        is written to as before, and the new manifest lists only the new
+        entries.
     is_entry : callable
         Tells whether an HDF5 object is an entry of this kind of collection.
     keys : iterable, optional
         Keys about to be written, for a mapping.
+    count : int, optional
+        Number of items about to be written, for a list.
 
     Raises
     ------
     ValueError
-        If a key already exists, or if the existing entries have another
-        layout or, with ``append=True``, another kind.
+        If a key already exists, if its name in the file is taken by an object
+        that the new manifest would not list, or if the existing entries have
+        another layout or, with ``append=True``, another kind.
 
     """
     requested = normalize_layout(layout)
@@ -323,6 +341,18 @@ def prepare_hdf5_collection(
         return requested, set(), {}, []
 
     used = set(h5f.keys())
+    keys = None if keys is None else [str(key) for key in keys]
+
+    def reject_taken_names(order: list[str]) -> None:
+        # Writing under another name would hide the object without an error.
+        names = range(len(order), len(order) + count) if keys is None else keys
+        for name in (safe_hdf5_key(str(name)) for name in names):
+            if name in used and name not in order:
+                raise ValueError(
+                    f"HDF5 name already exists and is not an entry of this "
+                    f"collection: {name!r}"
+                )
+
     listed = read_hdf5_order(h5f)
     # An entry deleted from the file is still listed in the manifest.
     order = [name for name in listed if name in h5f]
@@ -341,6 +371,7 @@ def prepare_hdf5_collection(
                     f"cannot append a {kind} to an HDF5 file that holds a "
                     f"{stored_kind}; write it to another file"
                 )
+            reject_taken_names([])
             return requested, used, {}, []
     else:
         # Nothing is listed: keep the entries that a read would discover.
@@ -365,10 +396,11 @@ def prepare_hdf5_collection(
     keymap = {name: stored_keymap.get(name, name) for name in order}
     if keys is not None:
         seen = set(keymap.values())
-        for key in map(str, keys):
+        for key in keys:
             if key in seen:
                 raise ValueError(f"HDF5 merge logical key already exists: {key!r}")
             seen.add(key)
+    reject_taken_names(order)
     return stored, used, keymap, order
 
 
