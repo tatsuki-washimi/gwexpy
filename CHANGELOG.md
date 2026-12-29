@@ -114,6 +114,21 @@
     elsewhere, rebuild it with
     `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`;
     pass `channel=x.channel` and any other metadata you have set yourself.
+- **Data loss:** writing HDF5 with `append=True` no longer replaces the whole
+  file. `TimeSeriesList`, `FrequencySeriesDict`, `FrequencySeriesList`,
+  `SpectrogramDict`, `SpectrogramList`, `HistogramDict`, `HistogramList` and
+  `Histogram` ignored the argument and deleted all existing content without a
+  warning. `append=True` now opens the file with mode `"a"`; a mode that creates
+  a file raises `ValueError`.
+  - Collections written with `append=True`, `mode="a"` or `mode="r+"` list the
+    stored entries together with the new ones, as `TimeSeriesDict` does. Before,
+    `mode="a"` kept the data, but a mapping read back only the new entries and a
+    list raised `ValueError`. New list items follow the stored ones.
+  - A mapping key that already exists raises `ValueError` before anything is
+    written, also with `overwrite=True`. So does another `layout`, or appending
+    to a file that holds another kind of collection.
+  - A collection with `layout="group"` can be read from a file that also holds
+    unrelated datasets.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.

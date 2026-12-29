@@ -8,6 +8,7 @@ from typing import Any, SupportsIndex, TypeVar, cast
 
 import h5py
 import numpy as np
+from astropy import units as u
 
 from gwexpy.io.hdf5_collection import (
     LAYOUT_DATASET,
@@ -16,9 +17,11 @@ from gwexpy.io.hdf5_collection import (
     detect_hdf5_layout,
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
-    normalize_layout,
+    is_hdf5_array_entry,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
@@ -40,6 +43,17 @@ from .frequencyseries import FrequencySeries, as_series_dict_class
 
 _FS = TypeVar("_FS", bound=FrequencySeries)
 logger = logging.getLogger(__name__)
+
+
+def _is_frequencyseries_hdf5_dataset(obj: Any) -> bool:
+    """Return whether an HDF5 object is a stored FrequencySeries."""
+    if not is_hdf5_array_entry(obj, ndim=1, axes=("xunit",)):
+        return False
+    try:
+        # A time axis marks a TimeSeries, which is stored the same way.
+        return not u.s.is_equivalent(obj.attrs["xunit"])
+    except (TypeError, ValueError):
+        return False
 
 
 class FrequencySeriesBaseDict(OrderedDict[str, _FS]):
@@ -715,13 +729,23 @@ class FrequencySeriesDict(DictMapMixin, FrequencySeriesBaseDict[FrequencySeries]
                 overwrite=overwrite,
             )
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_frequencyseries_hdf5_dataset,
+                    keys=self,
+                )
                 for key, fs in self.items():
                     safe = safe_hdf5_key(str(key))
                     name = unique_hdf5_key(safe, used=used)
@@ -1143,13 +1167,23 @@ class FrequencySeriesList(ListMapMixin, FrequencySeriesBaseList[FrequencySeries]
                 overwrite=overwrite,
             )
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, fs in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_frequencyseries_hdf5_dataset,
+                )
+                for i, fs in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(key, used=used)
                     if layout == LAYOUT_DATASET:
@@ -1162,7 +1196,7 @@ class FrequencySeriesList(ListMapMixin, FrequencySeriesBaseList[FrequencySeries]
                     h5f,
                     kind=type(self).__name__,
                     layout=layout,
-                    keymap={},
+                    keymap=keymap,
                     order=order,
                 )
             return target
