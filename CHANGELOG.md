@@ -44,8 +44,9 @@
   `StateVectorDict` writes are not changed either.
 - Bruco reuses one process pool within a scan (#1154). Right-aligned rolling `min`
   and `max` of eligible floating-point series use Bottleneck (#1129). Selected-channel
-  FLAC reads normalize only those channels (#1100), and selected-channel Zarr
-  reads open only those nodes (#1198). `csd_matrix` stores each entry as it is
+  FLAC reads normalize only those channels after decoding (#1100), and
+  selected-channel Zarr reads open only those nodes, so a malformed node that was
+  not selected no longer raises an error (#1198). `csd_matrix` stores each entry as it is
   computed, which lowers its peak memory use (#1203). Eligible explicit CPU copies
   to PyTorch no longer go through an extra NumPy array (#1158).
 - Reading a Parquet file as a series matrix now warns that this needs a reader
