@@ -4,14 +4,14 @@ baseline:
   release: e681f6ff1ebd4b0fd2bea94b88ce56240c74c599
   main_examined: d5a3bb77b
 backports:
-  corrections: [1246, 1239, 1238, 1233, 1236]
+  corrections: [1246, 1239, 1238, 1233, 1229, 1236]
   prerequisite: [1154]
   performance: [1129, 1100, 1198, 1203, 1158]
   diagnostics: [1188]
   not_yet_on_main:
-    - "Grid alignment by sample number: branch autonomy/dec25-q11b at a6fb02f0b."
+    - "Grid alignment by sample number: PR #1251."
 adaptations:
-  - "#1236: the epoch helper of the v0.3-only fields surface is replaced by a local conversion in gwexpy/interop/frequency.py."
+  - "#1236 includes the epoch conversion of #1229. The epoch helper of the v0.3-only fields surface is replaced by a local conversion in gwexpy/interop/frequency.py."
   - "#1246: the override inventory keeps its 0.2 file. Two evidence cases are added (396 to 398)."
   - "Grid alignment: product code applied unchanged. Only docstrings in collections.py conflicted."
 owner_decisions:
