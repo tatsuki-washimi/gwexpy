@@ -323,17 +323,18 @@ def prepare_hdf5_collection(
         return requested, set(), {}, []
 
     used = set(h5f.keys())
+    listed = read_hdf5_order(h5f)
     # An entry deleted from the file is still listed in the manifest.
-    order = [name for name in read_hdf5_order(h5f) if name in h5f]
-    if order:
+    order = [name for name in listed if name in h5f]
+    if listed:
         stored = normalize_layout(_stored_hdf5_layout(h5f))
         family = re.sub("(Dict|List)$", "", kind)
         stored_kind = h5f.attrs.get(KIND_ATTR)
         if isinstance(stored_kind, bytes):
             stored_kind = stored_kind.decode("utf-8", "replace")
-        same_kind = re.sub("(Dict|List)$", "", str(stored_kind)) == family or set(
-            order
-        ) <= set(_hdf5_entries(h5f, stored, is_entry))
+        same_kind = re.sub("(Dict|List)$", "", str(stored_kind)) == family
+        if not same_kind and order:
+            same_kind = set(order) <= set(_hdf5_entries(h5f, stored, is_entry))
         if not same_kind:
             if append:
                 raise ValueError(
@@ -342,7 +343,7 @@ def prepare_hdf5_collection(
                 )
             return requested, used, {}, []
     else:
-        # No manifest: keep the entries that a read would discover.
+        # Nothing is listed: keep the entries that a read would discover.
         stored = requested
         order = _hdf5_entries(h5f, requested, is_entry)
         if append:
