@@ -1448,7 +1448,12 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         )
 
     def to_matrix(self, *, align="intersection", **kwargs):
-        """Convert the dictionary to a `TimeSeriesMatrix` with alignment."""
+        """Convert the dictionary to a `TimeSeriesMatrix` with alignment.
+
+        Series on one sample grid are placed by sample number; others are
+        matched by time stamp. See
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+        """
         from gwexpy.timeseries.preprocess import align_timeseries_collection
 
         # Ensure consistent order (keys sorted) or specific
@@ -1628,7 +1633,19 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a grid time with no matching sample
+        gives NaN. Integer and float input is computed as float64.
+
+        A ``UserWarning`` from the alignment means values may be missing or
+        taken from another sample; ``ignore_nan=True`` does not repair that.
+        See the known limitation in
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
@@ -2127,6 +2144,10 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
     def to_matrix(self, *, align="intersection", **kwargs):
         """Convert list to TimeSeriesMatrix with alignment.
 
+        Series on one sample grid are placed by sample number; others are
+        matched by time stamp. See
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+
         Parameters
         ----------
         align : str, optional
@@ -2347,7 +2368,19 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a grid time with no matching sample
+        gives NaN. Integer and float input is computed as float64.
+
+        A ``UserWarning`` from the alignment means values may be missing or
+        taken from another sample; ``ignore_nan=True`` does not repair that.
+        See the known limitation in
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
