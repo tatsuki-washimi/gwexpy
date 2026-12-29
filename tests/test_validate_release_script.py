@@ -1251,6 +1251,31 @@ def test_v0211_s_to_r_rejects_unrelated_post_release_audit_manifest(tmp_path: Pa
         validator.validate_s_to_r(repo, reviewed, source, expected_tag="v0.2.11")
 
 
+def test_v0212_s_to_r_accepts_exact_approved_paths(tmp_path: Path):
+    validator, repo, plan, evidence, unrelated, reviewed = (
+        _make_versioned_v2_s_to_r_repo(tmp_path, "v0212-accepted", "v0.2.12")
+    )
+    source = _commit_versioned_v2_r(
+        repo, plan, evidence, unrelated, include_unrelated=False
+    )
+
+    validator.validate_s_to_r(repo, reviewed, source, expected_tag="v0.2.12")
+
+
+def test_v0212_s_to_r_rejects_unrelated_post_release_audit_manifest(tmp_path: Path):
+    validator, repo, plan, evidence, unrelated, reviewed = (
+        _make_versioned_v2_s_to_r_repo(tmp_path, "v0212-rejected", "v0.2.12")
+    )
+    source = _commit_versioned_v2_r(
+        repo, plan, evidence, unrelated, include_unrelated=True
+    )
+
+    with pytest.raises(
+        validator.ReleaseValidationError, match="outside coordinator audit paths"
+    ):
+        validator.validate_s_to_r(repo, reviewed, source, expected_tag="v0.2.12")
+
+
 def test_historical_v0210_s_to_r_still_excludes_post_release_audit_manifest(
     tmp_path: Path,
 ):
