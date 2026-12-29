@@ -43,6 +43,9 @@ SOURCE_V0210_HISTORY_ENTRY = f"[{SOURCE_V0210_VERSION}] - {SOURCE_V0210_METADATA
 SOURCE_V0211_VERSION = "0.2.11"
 SOURCE_V0211_METADATA_DATE = "2026-12-13"
 SOURCE_V0211_HISTORY_ENTRY = f"[{SOURCE_V0211_VERSION}] - {SOURCE_V0211_METADATA_DATE}"
+SOURCE_V0212_VERSION = "0.2.12"
+SOURCE_V0212_METADATA_DATE = "2026-12-29"
+SOURCE_V0212_HISTORY_ENTRY = f"[{SOURCE_V0212_VERSION}] - {SOURCE_V0212_METADATA_DATE}"
 PUBLISHED_V029_VERSION = "0.2.9"
 PUBLISHED_V029_METADATA_DATE = "2026-11-07"
 PUBLISHED_V029_HISTORY_ENTRY = (
@@ -270,7 +273,7 @@ def test_v022_activity_snapshot_has_japanese_public_copy() -> None:
         assert message.string == translation
 
 
-def test_published_history_and_v0211_source_metadata_remain_distinct():
+def test_published_history_and_v0212_source_metadata_remain_distinct():
     """Keep actual publication facts distinct from frozen source metadata."""
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     citation = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
@@ -295,7 +298,7 @@ def test_published_history_and_v0211_source_metadata_remain_distinct():
     ):
         assert re.search(rf"^## {re.escape(history_entry)}$", changelog, re.MULTILINE)
     assert re.search(
-        rf"^version: {re.escape(SOURCE_V0211_VERSION)}$",
+        rf"^version: {re.escape(SOURCE_V0212_VERSION)}$",
         citation,
         re.MULTILINE,
     )
@@ -408,12 +411,12 @@ def test_published_history_and_v0211_source_metadata_remain_distinct():
         "they do not identify or authorize the current `S` or `R`" in release_plan_text
     )
     assert re.search(
-        rf"^date-released: {re.escape(SOURCE_V0211_METADATA_DATE)}$",
+        rf"^date-released: {re.escape(SOURCE_V0212_METADATA_DATE)}$",
         citation,
         re.MULTILINE,
     )
-    assert zenodo["version"] == SOURCE_V0211_VERSION
-    assert zenodo["publication_date"] == SOURCE_V0211_METADATA_DATE
+    assert zenodo["version"] == SOURCE_V0212_VERSION
+    assert zenodo["publication_date"] == SOURCE_V0212_METADATA_DATE
     candidate_plan = (
         REPO_ROOT / "docs/developers/plans/20261101_v0.2.8_release_plan.md"
     ).read_text(encoding="utf-8")
@@ -765,9 +768,7 @@ def test_v029_history_and_v0210_release_status_are_current() -> None:
         "did not list the package" in english
     )
     assert "`gwexpy-0.2.10-pyhc364b38_0.conda`" in english
-    assert (
-        "7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7" in english
-    )
+    assert "7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7" in english
     assert "Version 0.2.10 is available on conda-forge" in english
     assert any(
         isinstance(message.id, str)
@@ -834,17 +835,14 @@ def test_v029_history_and_v0210_release_status_are_current() -> None:
         "Release Ownerは2026-11-15T09:21:33Zに、Zenodoの`publication_date`"
         "として2026-11-14を承認しました" in installation_message.string
     )
-    assert "2026-11-15T09:21:58Zにマージされました" in (
-        installation_message.string
-    )
+    assert "2026-11-15T09:21:58Zにマージされました" in (installation_message.string)
     assert "v0.2.10 の conda-forge feedstock PR とパッケージは確認されておらず" in (
         installation_message.string
     )
     assert "最新パッケージは v0.2.9 でした" in installation_message.string
     assert (
         "2026-11-15T10:35:15Z の別のサービス観測では、noarch repodata に"
-        "パッケージは依然として掲載されていませんでした"
-        in installation_message.string
+        "パッケージは依然として掲載されていませんでした" in installation_message.string
     )
     assert (
         "`gwexpy-0.2.10-pyhc364b38_0.conda`"
@@ -1026,7 +1024,8 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
         rendered_history,
         re.MULTILINE,
     )
-    assert rendered_headings[:7] == [
+    assert rendered_headings[:8] == [
+        SOURCE_V0212_HISTORY_ENTRY,
         SOURCE_V0211_HISTORY_ENTRY,
         SOURCE_V0210_HISTORY_ENTRY,
         PUBLISHED_V029_HISTORY_ENTRY,
@@ -1040,8 +1039,9 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
         canonical,
         re.MULTILINE,
     )
-    assert canonical_releases[0] == SOURCE_V0211_HISTORY_ENTRY
+    assert canonical_releases[0] == SOURCE_V0212_HISTORY_ENTRY
     assert canonical_releases[1:] == [
+        SOURCE_V0211_HISTORY_ENTRY,
         SOURCE_V0210_HISTORY_ENTRY,
         PUBLISHED_V029_HISTORY_ENTRY,
         PUBLISHED_V028_HISTORY_ENTRY,
@@ -1095,7 +1095,7 @@ def test_redesign_changelog_japanese_catalogue_translates_every_source_message()
         (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
-    assert release_entries[0] == SOURCE_V0211_HISTORY_ENTRY
+    assert release_entries[0] == SOURCE_V0212_HISTORY_ENTRY
     for release in release_entries[1:]:
         release_message = catalogue.get(release)
         assert release_message is not None

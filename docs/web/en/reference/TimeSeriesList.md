@@ -514,7 +514,9 @@ Compute maximum for each TimeSeries. Returns list of scalars.
 mean(self, *args, **kwargs)
 ```
 
-Compute mean for each TimeSeries. Returns list of scalars.
+Compute mean for each TimeSeries.
+
+Returns an array of shape `(n, 1)`, one row per entry, computed over the common time range as aligned by `to_matrix`.
 
 ### `min`
 
@@ -768,6 +770,13 @@ to_matrix(self, *, align='intersection', **kwargs)
 ```
 
 Convert list to TimeSeriesMatrix with alignment.
+
+Series on one sample grid are placed by sample number; others are matched by
+time stamp. A `UserWarning` means that values may be missing or taken from
+another sample. Not every such case is warned: a series cut out or copied after
+`.times` was read, or read from CSV or TXT, can carry rounded times at GPS
+epochs. Cut such parts from the original series by sample number. See the
+Notes of `gwexpy.timeseries.preprocess.align_timeseries_collection`.
 
 Parameters
 ----------

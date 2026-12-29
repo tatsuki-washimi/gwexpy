@@ -184,6 +184,13 @@ FFT グリッドではなく任意周波数点で STLT を評価できます。
 
 TimeSeriesMatrix に変換します。
 
+同じ標本格子に乗る系列は標本番号で並べ、それ以外は時刻で照合します。
+`UserWarning` は、値が欠けているか、別の標本の値が入っている可能性を示します。
+すべての場合に警告が出るわけではありません。`.times` を読んだ後に切り出し・複製した
+系列や、CSV・TXT から読んだ系列は、GPS 時刻では丸められた時刻を持つことがあります。
+その場合は、元の系列から標本番号で切り出してください。詳しくは
+`gwexpy.timeseries.preprocess.align_timeseries_collection` の Notes を参照してください。
+
 ### `to_pandas` / `to_polars` / `to_mne`
 
 pandas DataFrame / polars DataFrame / MNE Raw に変換します。
