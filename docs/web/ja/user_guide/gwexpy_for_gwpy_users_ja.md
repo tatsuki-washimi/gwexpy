@@ -3,9 +3,12 @@
 GWpy 対応 API の既定の有限数値結果、選択sample、軸、正常終了は、
 [GWpy 挙動互換性ポリシー](https://tatsuki-washimi.github.io/gwexpy/docs/ja/explanation/gwpy_compatibility_policy.html)
 に従います。これらの保証から意図的に外れる場合は明示的な user opt-in が必要です。
-唯一の名前付き・human-approved の安全例外
-`non_intersecting_window_safety` は、完全非交差の HDF5 read window だけを対象とし、
-すべてのポリシー gate を満たさなければなりません。
+名前付き・human-approved の安全例外は 2 件です。
+`non_intersecting_window_safety` は、完全非交差の HDF5 read window を対象とします。
+`gwf_framel_array_layout_safety` は、FrameL バックエンドでの GWF 出力を対象とします。
+飛び飛び・逆順・非 native バイト順の配列（`bandpass()` の出力など）は、GWpy では例外なしに
+違う値で保存されますが、GWexpy は系列の値のとおりに保存します。
+どちらもすべてのポリシー gate を満たさなければなりません。
 
 ## GWpy 4 の legacy proxy 移行
 

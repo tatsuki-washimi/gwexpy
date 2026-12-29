@@ -59,6 +59,9 @@ CASE_KEYS = {
 }
 OPTIONAL_CASE_KEYS = {"compatibility_exception"}
 NON_INTERSECTING_WINDOW_SAFETY = "non_intersecting_window_safety"
+GWF_FRAMEL_ARRAY_LAYOUT_SAFETY = "gwf_framel_array_layout_safety"
+TIMESERIES_WRITE = "gwexpy.timeseries.timeseries.TimeSeries/write"
+TIMESERIESDICT_WRITE = "gwexpy.timeseries.collections.TimeSeriesDict/write"
 TIMESERIESDICT_READ = "gwexpy.timeseries.collections.TimeSeriesDict/read"
 TIMESERIESDICT_READ_PARITY_REFERENCE = (
     "tests/io/test_gwpy_override_terminal_io.py::test_timeseriesdict_read_matches_gwpy"
@@ -380,7 +383,11 @@ def test_timeseriesdict_read_closure_records_narrow_safety_exception() -> None:
 
 def test_only_timeseriesdict_read_oracle_rows_carry_safety_exception() -> None:
     manifest = _load_manifest()
-    marked = [case for case in manifest["cases"] if "compatibility_exception" in case]
+    marked = [
+        case
+        for case in manifest["cases"]
+        if case.get("compatibility_exception") == NON_INTERSECTING_WINDOW_SAFETY
+    ]
 
     assert [
         (case["member_id"], case["gwpy_version"], case["compatibility_exception"])
@@ -401,6 +408,91 @@ def test_only_timeseriesdict_read_oracle_rows_carry_safety_exception() -> None:
         ]
         for case in marked
     )
+
+
+def _framel_layout_reference(public_class: str) -> str:
+    return (
+        "tests/io/test_gwpy_override_terminal_io.py"
+        "::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays"
+        f"[{public_class}]"
+    )
+
+
+def test_only_series_write_rows_carry_the_framel_array_layout_exception() -> None:
+    manifest = _load_manifest()
+    marked = [
+        case
+        for case in manifest["cases"]
+        if case.get("compatibility_exception") == GWF_FRAMEL_ARRAY_LAYOUT_SAFETY
+    ]
+
+    assert [(case["member_id"], case["gwpy_version"]) for case in marked] == [
+        (member_id, version)
+        for member_id in (TIMESERIESDICT_WRITE, TIMESERIES_WRITE)
+        for version in SUPPORTED_GWPY
+    ]
+    for case in marked:
+        assert case["state"] == "fixed"
+        assert case["counterpart_present"] is True
+        public_class = case["public_class"].rsplit(".", 1)[-1]
+        assert case["evidence"]["behavior"][-1] == {
+            "reference": _framel_layout_reference(public_class)
+        }
+    assert {
+        case["compatibility_exception"]
+        for case in manifest["cases"]
+        if "compatibility_exception" in case
+    } == {NON_INTERSECTING_WINDOW_SAFETY, GWF_FRAMEL_ARRAY_LAYOUT_SAFETY}
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    [
+        pytest.param(
+            "wrong-member",
+            "compatibility_exception is only valid for the TimeSeries and",
+            id="wrong-member",
+        ),
+        pytest.param(
+            "missing-evidence",
+            "compatibility_exception lacks dedicated FrameL array layout evidence",
+            id="missing-evidence",
+        ),
+        pytest.param(
+            "other-observations",
+            "compatibility_exception lacks dedicated FrameL array layout observations",
+            id="other-observations",
+        ),
+        pytest.param(
+            "without-marker",
+            "FrameL array layout safety evidence requires compatibility_exception",
+            id="without-marker",
+        ),
+    ],
+)
+def test_framel_array_layout_exception_rejects_invalid_placement(
+    mutation: str, expected: str
+) -> None:
+    audit = _load_audit_module()
+    manifest = copy.deepcopy(_load_manifest())
+    member_id = TIMESERIES_WRITE
+    if mutation == "wrong-member":
+        member_id = TIMESERIES_WRITE.replace("/write", "/read")
+    case = next(case for case in manifest["cases"] if case["member_id"] == member_id)
+    if mutation == "wrong-member":
+        case["compatibility_exception"] = GWF_FRAMEL_ARRAY_LAYOUT_SAFETY
+    elif mutation == "missing-evidence":
+        case["evidence"]["behavior"].pop()
+    elif mutation == "other-observations":
+        case["observations"] = {
+            "gwexpy": {"outcome": "return"},
+            "gwpy": {"outcome": "return"},
+        }
+    else:
+        del case["compatibility_exception"]
+
+    with pytest.raises(audit.InventoryError, match=re.escape(expected)):
+        audit.validate_manifest(manifest)
 
 
 def test_hdf5_io_rows_record_dedicated_auto_route_evidence() -> None:
@@ -427,7 +519,8 @@ def test_v1_cases_without_optional_safety_marker_remain_structurally_valid() -> 
     legacy_case = next(
         case
         for case in manifest["cases"]
-        if case["member_id"] == "gwexpy.timeseries.collections.TimeSeriesDict/write"
+        if case["member_id"]
+        == "gwexpy.frequencyseries.frequencyseries.FrequencySeries/write"
         and case["gwpy_version"] == "4.0.1"
     )
 
@@ -1252,7 +1345,7 @@ def test_manifest_evidence_selector_set_is_frozen_and_recursion_safe() -> None:
 
     selectors = audit.manifest_evidence_selectors(_load_manifest())
 
-    assert len(selectors) == 62
+    assert len(selectors) == 64
     assert list(selectors) == sorted(selectors, key=lambda item: item.encode("utf-8"))
     assert {
         selector
@@ -1361,16 +1454,16 @@ def test_evidence_junit_requires_exact_reviewed_count_and_no_skips(
 ) -> None:
     audit = _load_audit_module()
     accepted = tmp_path / "accepted.xml"
-    _write_evidence_junit(accepted, cases=396)
+    _write_evidence_junit(accepted, cases=398)
     audit.validate_evidence_junit(accepted)
 
     wrong_count = tmp_path / "wrong-count.xml"
-    _write_evidence_junit(wrong_count, cases=395)
-    with pytest.raises(audit.InventoryError, match="expected 396 cases, got 395"):
+    _write_evidence_junit(wrong_count, cases=397)
+    with pytest.raises(audit.InventoryError, match="expected 398 cases, got 397"):
         audit.validate_evidence_junit(wrong_count)
 
     skipped = tmp_path / "skipped.xml"
-    _write_evidence_junit(skipped, cases=396, skipped=1)
+    _write_evidence_junit(skipped, cases=398, skipped=1)
     with pytest.raises(audit.InventoryError, match="skipped=1"):
         audit.validate_evidence_junit(skipped)
 
@@ -1418,8 +1511,8 @@ def test_terminal_cli_can_execute_every_catalog_evidence_selector() -> None:
     )
 
     assert result.returncode == 0, result.stderr
-    assert "396 passed" in result.stdout
-    assert "evidence execution passed: selectors=62, cases=396" in result.stdout
+    assert "398 passed" in result.stdout
+    assert "evidence execution passed: selectors=64, cases=398" in result.stdout
 
 
 @pytest.mark.parametrize(
