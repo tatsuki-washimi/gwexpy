@@ -3047,6 +3047,7 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
                     mode=mode,
                     append=append,
                     is_entry=_is_timeseries_hdf5_dataset,
+                    count=len(self),
                 )
                 for i, ts in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))

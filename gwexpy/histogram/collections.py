@@ -484,6 +484,7 @@ class HistogramBaseList(PlotMixin, list[_H]):
                     mode=mode,
                     append=append,
                     is_entry=_is_histogram_hdf5_group,
+                    count=len(self),
                 )
                 for i, h in enumerate(self, start=len(order)):
                     safe = safe_hdf5_key(str(i))
@@ -493,7 +494,7 @@ class HistogramBaseList(PlotMixin, list[_H]):
                     else:
                         grp = h5f.require_group(name)
                         h.write(grp, format="hdf5", path="data")
-                    keymap[name] = str(i)
+                    keymap[name] = name
                     order.append(name)
                 write_hdf5_manifest(
                     h5f,

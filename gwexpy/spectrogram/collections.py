@@ -316,6 +316,7 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
                     mode=mode,
                     append=append,
                     is_entry=_is_spectrogram_hdf5_dataset,
+                    count=len(self),
                 )
                 for i, s in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))
