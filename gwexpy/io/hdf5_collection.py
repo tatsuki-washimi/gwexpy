@@ -323,7 +323,8 @@ def prepare_hdf5_collection(
         return requested, set(), {}, []
 
     used = set(h5f.keys())
-    order = read_hdf5_order(h5f)
+    # An entry deleted from the file is still listed in the manifest.
+    order = [name for name in read_hdf5_order(h5f) if name in h5f]
     if order:
         stored = normalize_layout(_stored_hdf5_layout(h5f))
         family = re.sub("(Dict|List)$", "", kind)
@@ -367,7 +368,7 @@ def prepare_hdf5_collection(
             if key in seen:
                 raise ValueError(f"HDF5 merge logical key already exists: {key!r}")
             seen.add(key)
-    return stored, used | set(order), keymap, order
+    return stored, used, keymap, order
 
 
 def normalize_layout(layout: str | None) -> str:

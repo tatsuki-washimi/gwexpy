@@ -136,6 +136,37 @@ def test_dict_rejects_an_existing_key_before_writing(tmp_path, cls, make, layout
     assert _dict_values(cls, str(path)) == {"a": 1.0}
 
 
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), DICTS)
+def test_dict_entry_can_be_deleted_and_written_again(
+    tmp_path, cls, make, layout, kwargs
+):
+    path = str(tmp_path / "data.h5")
+    cls({"x": make(1), "y": make(2)}).write(path, format="hdf5", layout=layout)
+    with h5py.File(path, "a") as h5f:
+        del h5f["x"]
+
+    cls({"z": make(3)}).write(path, format="hdf5", **kwargs)
+    assert _dict_values(cls, path) == {"y": 2.0, "z": 3.0}
+    cls({"x": make(4)}).write(path, format="hdf5", **kwargs)
+    assert _dict_values(cls, path) == {"y": 2.0, "z": 3.0, "x": 4.0}
+
+
+@pytest.mark.parametrize("keep", [0, 1])
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), LISTS)
+def test_list_can_be_extended_after_deleting_entries(tmp_path, cls, make, layout, keep):
+    path = str(tmp_path / "data.h5")
+    _list(cls, make, 1, 2).write(path, format="hdf5", layout=layout)
+    with h5py.File(path, "a") as h5f:
+        for name in ["0", "1"][: 2 - keep]:
+            del h5f[name]
+
+    _list(cls, make, 3, 4).write(path, format="hdf5", layout=layout, append=True)
+    assert _list_values(cls, path) == [2.0][:keep] + [3.0, 4.0]
+
+
 @pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
 def test_append_creates_a_missing_file(tmp_path, cls, make):
     path = str(tmp_path / "new.h5")
