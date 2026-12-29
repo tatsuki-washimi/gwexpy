@@ -519,6 +519,7 @@ def validate_s_to_r(
             "v0.2.9",
             "v0.2.10",
             "v0.2.11",
+            "v0.2.12",
         }
         and reviewed_commit == source_sha
     ):
@@ -542,9 +543,9 @@ def validate_s_to_r(
         "--",
     )
     paths = _parse_git_name_only_paths(changed)
-    # v0.2.11 allows only its exact contract paths; the historical blanket
+    # v0.2.11 and later allow only their exact contract paths; the historical blanket
     # post-release exclusion must not admit another version's audit YAML.
-    if expected_tag != "v0.2.11":
+    if expected_tag not in {"v0.2.11", "v0.2.12"}:
         paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
     contract = _release_contract(expected_tag)
     if expected_tag == "v0.2.3":
@@ -560,7 +561,14 @@ def validate_s_to_r(
             str(contract["review_evidence_path"]),
             expected_tag,
         )
-    elif expected_tag in {"v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10", "v0.2.11"}:
+    elif expected_tag in {
+        "v0.2.7",
+        "v0.2.8",
+        "v0.2.9",
+        "v0.2.10",
+        "v0.2.11",
+        "v0.2.12",
+    }:
         try:
             source = _git_bytes(
                 root,
@@ -630,6 +638,7 @@ def validate_release(
             "v0.2.9",
             "v0.2.10",
             "v0.2.11",
+            "v0.2.12",
         }
         and review_evidence is None
     ):
