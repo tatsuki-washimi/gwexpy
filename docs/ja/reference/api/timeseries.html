@@ -25,9 +25,9 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -35,11 +35,11 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=27e7dca1" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
     <script src="../../_static/documentation_options.js?v=ec888cad"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
@@ -87,7 +87,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -102,7 +103,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -200,7 +201,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
         </div>
@@ -249,7 +250,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="検索" aria-label="検索" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
     </div>
@@ -567,7 +568,7 @@
               
   <div class="gwexpy-build-status" role="note" aria-label="ドキュメントの版情報">
   <span>開発版ドキュメント · 0.3.0b2</span>
-  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/889c28c9c3946533942e8c56256b30d04c716eb5">889c28c9</a>
+  <a href="https://github.com/tatsuki-washimi/gwexpy/commit/f9a22c28740e2f5b8d9748e07d13638ce1d08bb6">f9a22c28</a>
   · 入門例の検証対象 0.2.4
   · <a href="../../about/documentation_version.html">版情報</a>
   · <a href="../../about/known_limitations.html">既知の制限</a>
@@ -8407,14 +8408,10 @@ collection (insertion) order, without units. Entries are aligned as by
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_matrix()</span></code>: the common time range at the coarsest sample
 interval, without interpolation, so a grid time with no matching sample
 gives NaN. Integer and float input is computed as float64.</p>
-<p>Known limitation: the result can be NaN even for identical, complete
-time axes whose sample interval is not exact in binary (10, 100 or
-1000 Hz), from an extra grid point (at <code class="docutils literal notranslate"><span class="pre">t0=0</span></code> too) or failed matches
-at GPS times. When the series' ranges differ, another sample's value
-can also be used without any warning. Compute each entry on its own
-(<code class="docutils literal notranslate"><span class="pre">ts.value.mean()</span></code>) instead. <code class="docutils literal notranslate"><span class="pre">ignore_nan=True</span></code> is not a
-workaround: it silently drops those samples and can return wrong
-values.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> from the alignment means values may be missing or
+taken from another sample; <code class="docutils literal notranslate"><span class="pre">ignore_nan=True</span></code> does not repair that.
+See the known limitation in
+<code class="xref py py-func docutils literal notranslate"><span class="pre">align_timeseries_collection()</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -8601,8 +8598,9 @@ Otherwise performs signal processing resampling (gwpy's native behavior).</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">to_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'intersection'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Convert the dictionary to a <cite>TimeSeriesMatrix</cite> with alignment.</p>
-<p>Grid times are matched in floating point, so values can be NaN or come
-from another sample; see the known limitation of <code class="xref py py-meth docutils literal notranslate"><span class="pre">mean()</span></code>.</p>
+<p>Series on one sample grid are placed by sample number; others are
+matched by time stamp. See
+<code class="xref py py-func docutils literal notranslate"><span class="pre">align_timeseries_collection()</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -9027,14 +9025,10 @@ collection (insertion) order, without units. Entries are aligned as by
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_matrix()</span></code>: the common time range at the coarsest sample
 interval, without interpolation, so a grid time with no matching sample
 gives NaN. Integer and float input is computed as float64.</p>
-<p>Known limitation: the result can be NaN even for identical, complete
-time axes whose sample interval is not exact in binary (10, 100 or
-1000 Hz), from an extra grid point (at <code class="docutils literal notranslate"><span class="pre">t0=0</span></code> too) or failed matches
-at GPS times. When the series' ranges differ, another sample's value
-can also be used without any warning. Compute each entry on its own
-(<code class="docutils literal notranslate"><span class="pre">ts.value.mean()</span></code>) instead. <code class="docutils literal notranslate"><span class="pre">ignore_nan=True</span></code> is not a
-workaround: it silently drops those samples and can return wrong
-values.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> from the alignment means values may be missing or
+taken from another sample; <code class="docutils literal notranslate"><span class="pre">ignore_nan=True</span></code> does not repair that.
+See the known limitation in
+<code class="xref py py-func docutils literal notranslate"><span class="pre">align_timeseries_collection()</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -9182,8 +9176,9 @@ values.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">to_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'intersection'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Convert list to TimeSeriesMatrix with alignment.</p>
-<p>Grid times are matched in floating point, so values can be NaN or come
-from another sample; see the known limitation of <code class="xref py py-meth docutils literal notranslate"><span class="pre">mean()</span></code>.</p>
+<p>Series on one sample grid are placed by sample number; others are
+matched by time stamp. See
+<code class="xref py py-func docutils literal notranslate"><span class="pre">align_timeseries_collection()</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">パラメータ<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -9997,9 +9992,9 @@ dimensional ambiguity.</p>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -10032,7 +10027,7 @@ dimensional ambiguity.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0 で構築されています。
+  <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0 で構築されています。
 </p></div>
       
     </div>
