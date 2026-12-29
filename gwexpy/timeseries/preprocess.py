@@ -31,6 +31,13 @@ from gwexpy.signal.preprocessing import (
     WhiteningModel,
 )
 
+from ._sample_grid import (
+    any_dt_read_from_stamps,
+    count_doubtful,
+    place_column,
+    plan_placements,
+    regular_axis,
+)
 from .utils import _coerce_t0_gps
 
 if TYPE_CHECKING:
@@ -453,8 +460,13 @@ def _generate_time_grid(
     target_dt: u.Quantity,
     common_time_unit: u.UnitBase,
     how: Literal["intersection", "union"],
+    drop_rounding_row: bool = False,
 ) -> tuple[u.Quantity, int, float]:
     """Generate the output time grid.
+
+    With ``drop_rounding_row``, a last row that exists only because
+    ``common_end - common_t0`` was rounded up is left out: it would be at the
+    end itself, which [start, end) excludes.
 
     Returns
     -------
@@ -476,6 +488,11 @@ def _generate_time_grid(
     else:
         # Use ceil to ensure we cover the full range, matching asfreq behavior
         n_samples = int(np.ceil(duration / target_dt_s))
+        if drop_rounding_row and n_samples > 1:
+            rounding = 2 * np.spacing(max(abs(common_t0), abs(common_end)))
+            excess = duration - (n_samples - 1) * target_dt_s
+            if rounding <= target_dt_s / 8 and excess <= rounding:
+                n_samples -= 1
 
     # Create common times in common_time_unit
     common_times_s = common_t0 + np.arange(n_samples) * target_dt_s
@@ -500,8 +517,13 @@ def _align_series_to_grid(
     method: str | None,
     tolerance: float | None,
     fill_value: Any,
+    starts: list[float],
 ) -> npt.NDArray[Any]:
     """Align each series to the common grid and fill the output matrix.
+
+    Series on one sample grid are placed by sample number (see
+    :mod:`._sample_grid`). Otherwise time stamps are matched with ``asfreq``,
+    and a warning tells how many values are doubtful.
 
     Returns
     -------
@@ -520,7 +542,19 @@ def _align_series_to_grid(
 
     values: npt.NDArray[Any] = np.full((n_samples, n_channels), fill_value, dtype=dtype)
 
+    axes = [
+        regular_axis(ts, start) if is_time_based else None
+        for ts, start in zip(series_list, starts)
+    ]
+    placements = plan_placements(
+        series_list, axes, common_t0, target_dt_s, n_samples, method, tolerance
+    )
+
     for i, ts in enumerate(series_list):
+        if placements is not None:
+            place_column(values[:, i], ts, placements[i], method, fill_value)
+            continue
+
         # Align using asfreq
         # We specify the target grid by using origin=common_t0.
         # This ensures grid points match common_times exactly phase-wise.
@@ -585,7 +619,30 @@ def _align_series_to_grid(
         if buf_end > buf_start:
             values[buf_start:buf_end, i] = ts_aligned.value[ts_start:ts_end]
 
+    # An array-valued ``fill_value`` is left to ``asfreq`` unchecked.
+    if np.ndim(fill_value) == 0:
+        doubtful = count_doubtful(
+            values, series_list, axes, common_t0, target_dt_s, fill_value
+        )
+        if doubtful:
+            _warn_doubtful_values(doubtful)
+
     return values
+
+
+def _warn_doubtful_values(doubtful: dict[str, int]) -> None:
+    names = ", ".join(list(doubtful)[:5]) + (", ..." if len(doubtful) > 5 else "")
+    warnings.warn(
+        f"align_timeseries_collection: {sum(doubtful.values())} value(s) of "
+        f"{len(doubtful)} series ({names}) may be missing or taken from another "
+        "sample. For rounded times, cut a series built after .times was read from "
+        "the original by sample number, or rebuild one read from CSV or TXT with "
+        "its known sample_rate (see the docstring Notes). method='nearest' or "
+        "tolerance= is for series that really start at offset times: it does not "
+        "repair times rounded by .times, but it removes this warning.",
+        UserWarning,
+        stacklevel=4,
+    )
 
 
 def align_timeseries_collection(
@@ -599,9 +656,35 @@ def align_timeseries_collection(
     """Align a collection of TimeSeries to a common time axis.
 
     All time spans are treated as semi-open intervals [start, end) (end exclusive).
-    The common time grid uses ``n_samples = ceil((end - start) / dt)``, so samples
-    are generated at ``start + k * dt`` for ``k = 0..n_samples-1`` and never
-    include the end point, consistent with [start, end).
+    The common time grid is ``start + k * dt`` for ``k = 0..n_samples-1``, with
+    the coarsest ``dt`` of the series and ``n_samples = ceil((end - start) / dt)``.
+    A last point that exists only because ``end - start`` was rounded up in
+    floating point is left out if all series are regular, no ``dt`` looks read
+    from ``.times`` (see below) and the float resolution is at most 1/8 of the
+    output ``dt``. Otherwise it can remain (at MHz rates at GPS times, for
+    example). This rule is separate from how samples are placed (below), so it
+    applies to series matched by time stamp too.
+
+    Series are placed by sample number when ``t0`` and ``dt`` put all of them on
+    one sample grid: every ``dt`` is a multiple of the finest and divides the
+    output ``dt``, and every ``t0`` is a whole number of finest ``dt`` from
+    ``start``. This is judged from the stored float64 start times: a remainder
+    up to the float resolution counts as zero. That is 2 ULP of the largest
+    absolute value among ``start`` and the start and end times of the series:
+    about 0.5 µs at current GPS times, about 1 µs for ``2**31 <= |t| < 2**32`` s
+    (from 2048). Nominal times, before they were rounded to float64, can differ
+    by more (0.71 µs has been measured at GPS 1.3e9); a sample can then fill a
+    cell that time-stamp matching leaves empty, without a warning.
+    Otherwise every series is matched by time stamp with ``TimeSeries.asfreq``.
+    That is also done if the float resolution exceeds 1/8 of the finest ``dt``
+    (above about 260 kHz at current GPS times), if a
+    series is irregular, if a ``t0`` equals a drifted time stamp of another
+    sample, if a row is exactly half way between two samples (``method=
+    "nearest"`` or ``tolerance``) or exactly ``tolerance`` from one, or if some
+    ``dt`` looks read from ``.times``: a whole number of float steps at the start
+    of its series, neither a multiple of 1/1024 s nor one sample of a whole
+    number of Hz (some rates whose sample interval is exact in binary, such as
+    2048/3 Hz with 3/2048 s, look so too).
 
     Parameters
     ----------
@@ -612,19 +695,24 @@ def align_timeseries_collection(
     fill_value : float, optional
         Value to fill missing data with when how="union". Default is np.nan.
     method : str, optional
-        Interpolation method for resampling/alignment (e.g. 'linear', 'nearest', 'pad').
-        Passed to TimeSeries.asfreq.
-    tolerance : float, optional
-        Tolerance for time comparison in seconds. Passed to TimeSeries.asfreq.
+        Which sample a grid time takes, as in ``TimeSeries.asfreq``: None
+        (default; only a sample at the grid time, or the nearest within
+        ``tolerance``), "pad" or "ffill", "bfill" or "backfill", or "nearest".
+        No interpolation is done.
+    tolerance : float or Quantity, optional
+        Largest accepted distance between a grid time and a sample. A plain
+        number is in the unit of the series' time axis. As in
+        ``TimeSeries.asfreq``.
 
     Returns
     -------
     values : np.ndarray
         Shape (n_samples, n_channels).
-    times : np.ndarray
-        Common time axis (Time array).
+    times : astropy.units.Quantity
+        Common time axis, in seconds for time series.
     meta : dict
-        Metadata including 'dt', 'epoch', 'channel_names', etc.
+        ``"t0"`` (first grid time) and ``"dt"``, both ``Quantity``, and
+        ``"channel_names"``, the list of series names.
 
     Notes
     -----
@@ -632,6 +720,41 @@ def align_timeseries_collection(
       raises ``ValueError`` if the intersection is empty.
     - ``how="union"`` spans the semi-open union of all series and uses
       ``fill_value`` outside each series' coverage.
+    - One ``UserWarning`` is issued when values may be missing or taken from
+      another sample, judged by the stored ``t0`` and ``dt`` of each regular
+      series: a row at the time of one of its samples lacks that sample; a row
+      inside its range is empty although its ``dt`` divides the output ``dt``;
+      or, when some ``dt`` was read from time stamps, a series fills less than
+      half the rows its rate ratio gives. Rows between samples that are filled
+      by ``method`` or ``tolerance`` are not checked. The count in the message
+      is an estimate.
+    - Known limitation: reading ``.times`` (plotting and aligning do) stores
+      rounded time stamps, and a series built from it afterwards (a slice,
+      ``crop``, ``copy()``, ``impute()``, ``standardize()``) takes its ``t0``
+      and ``dt`` from them. At GPS times with a ``dt`` not exact in binary, it
+      is then off its sample grid (and a ``crop`` can start one sample off). A
+      call with such a series is matched by time stamp as a whole, so values
+      can be NaN or come from another sample. This is not always warned:
+      rows that have drifted off the samples look like rows between samples.
+      The same holds for a series made from a ``times=`` array. Cut the part
+      from the original series by sample number instead:
+      ``TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)``.
+      A ``t0`` that equals a rounded time stamp of another series is still
+      matched by time stamp; counting every ``t0`` from a common reference time
+      avoids that.
+    - Known limitation: series read from CSV or TXT at GPS times carry a rounded
+      ``dt`` too (at 10, 100 or 1000 Hz, for example), so files that start at
+      different times can leave a column all NaN. If such a file is evenly
+      sampled and you know its rate from elsewhere, rebuild it with
+      ``TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name,
+      unit=x.unit)``; pass ``channel=x.channel`` and any other metadata you have
+      set yourself.
+    - Known limitation: in rare cases, the last point left out as round-off had
+      a sample. The rule above judges the time of that grid point, not of the
+      samples: it counts as the end time, which is excluded, if it is at most
+      2 ULP before it (of ``start`` or ``end``, whichever is larger in
+      absolute value). A sample at that point is left out with it:
+      the result is one row shorter, and no value moves to another row.
 
     """
     # 1. Validate input
@@ -653,7 +776,14 @@ def align_timeseries_collection(
 
     # 6. Generate the common time grid
     common_times, n_samples, target_dt_s = _generate_time_grid(
-        common_t0, common_end, target_dt, common_time_unit, how
+        common_t0,
+        common_end,
+        target_dt,
+        common_time_unit,
+        how,
+        drop_rounding_row=is_time_based
+        and all(getattr(ts, "is_regular", False) for ts in series_list)
+        and not any_dt_read_from_stamps(list(map(regular_axis, series_list, starts))),
     )
 
     # 7. Align each series onto the grid
@@ -668,6 +798,7 @@ def align_timeseries_collection(
         method,
         tolerance,
         fill_value,
+        starts,
     )
 
     out_unit = common_time_unit
