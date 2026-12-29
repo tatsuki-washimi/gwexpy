@@ -26,6 +26,7 @@ V2_REVIEW_EVIDENCE_SCHEMAS = {
     "gwexpy-v029-review-evidence-v2",
     "gwexpy-v0210-review-evidence-v2",
     "gwexpy-v0211-review-evidence-v2",
+    "gwexpy-v0212-review-evidence-v2",
 }
 LEGACY_REVIEW_EVIDENCE_SCHEMAS = {
     "gwexpy-v0113-review-evidence-v1",
@@ -369,6 +370,7 @@ def _validate_contract(tag: str, contract: object) -> dict[str, Any]:
             "v0.2.9",
             "v0.2.10",
             "v0.2.11",
+            "v0.2.12",
         }
         or not isinstance(review_base_sha, str)
         or SHA40.fullmatch(review_base_sha) is None
@@ -392,6 +394,7 @@ def _validate_contract(tag: str, contract: object) -> dict[str, Any]:
         "v0.2.9": "gwexpy-v029-review-evidence-v2",
         "v0.2.10": "gwexpy-v0210-review-evidence-v2",
         "v0.2.11": "gwexpy-v0211-review-evidence-v2",
+        "v0.2.12": "gwexpy-v0212-review-evidence-v2",
     }
     if tag in frozen_review_schemas and (
         review_profile != "v2"
@@ -421,7 +424,7 @@ def _validate_contract(tag: str, contract: object) -> dict[str, Any]:
         raise ReleaseContractError(f"S-to-R paths omit review evidence for {tag}")
     # Dispatch still uses trusted main. Only the selected maintenance tip
     # can supply the source for this release.
-    if tag == "v0.2.11":
+    if tag in {"v0.2.11", "v0.2.12"}:
         if contract["protected_refs"] != ["maint/0.2"]:
             raise ReleaseContractError(f"invalid protected refs for {tag}")
     elif not _protected_refs(
