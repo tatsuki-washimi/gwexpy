@@ -12,9 +12,10 @@ from gwexpy.io.hdf5_collection import (
     detect_hdf5_layout,
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
-    normalize_layout,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
@@ -33,6 +34,13 @@ from .histogram import Histogram
 
 _H = TypeVar("_H", bound=Histogram)
 logger = logging.getLogger(__name__)
+
+
+def _is_histogram_hdf5_group(obj: Any) -> bool:
+    """Return whether an HDF5 object is a stored Histogram."""
+    import h5py
+
+    return isinstance(obj, h5py.Group) and "values" in obj and "edges" in obj
 
 
 class HistogramBaseDict(OrderedDict[str, _H]):
@@ -206,13 +214,23 @@ class HistogramBaseDict(OrderedDict[str, _H]):
             return write_root_file(self, target, **kwargs)
 
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_histogram_hdf5_group,
+                    keys=self,
+                )
                 for key, h in self.items():
                     safe = safe_hdf5_key(str(key))
                     name = unique_hdf5_key(safe, used=used)
@@ -451,14 +469,23 @@ class HistogramBaseList(PlotMixin, list[_H]):
             return write_root_file(self, target, **kwargs)
 
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, h in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_histogram_hdf5_group,
+                )
+                for i, h in enumerate(self, start=len(order)):
                     safe = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(safe, used=used)
                     if layout == LAYOUT_DATASET:
