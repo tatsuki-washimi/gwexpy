@@ -14,7 +14,7 @@ adaptations:
   - "#1251 (main commit f9a22c287): product code applied unchanged. Only docstrings in collections.py conflicted."
   - "#1154: a batch that cannot be submitted because a worker died is submitted once more on a new pool. The same fix is on main (#1254)."
 additional_corrections:
-  - "HDF5 append=True replaced the whole file for seven collection classes and Histogram. Found by the second source review and fixed in #1257 (main: #1256); it follows the merge rules of TimeSeriesDict."
+  - "HDF5 append=True replaced the whole file for seven collection classes and Histogram. Found by the second source review and fixed in #1257 and #1259 (main: #1256 and #1258), with a further correction after the fourth review; it follows the merge rules of TimeSeriesDict."
 owner_decisions:
   - "Fix the HDF5 append=True data loss in v0.2.12 instead of only documenting it."
   - "Include the grid alignment correction in v0.2.12."

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 
 import h5py
 import numpy as np
@@ -211,6 +212,39 @@ def test_manifest_checks_hold_when_all_listed_entries_are_deleted(tmp_path):
         assert "data" in h5f["new"]
 
 
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
+def test_name_of_an_unlisted_object_is_not_reused(tmp_path, cls, make, layout, kwargs):
+    path = tmp_path / "data.h5"
+    is_dict = issubclass(cls, dict) or cls is SpectrogramDict
+    build = (lambda v: cls({"1": make(v)})) if is_dict else partial(_list, cls, make)
+    first = cls({"a": make(1)}) if is_dict else _list(cls, make, 1)
+    first.write(str(path), format="hdf5", layout=layout)
+    with h5py.File(path, "a") as h5f:
+        h5f["1"] = [5]
+    before = path.read_bytes()
+
+    with pytest.raises(ValueError, match="HDF5 name already exists.*'1'"):
+        build(2).write(str(path), format="hdf5", layout=layout, **kwargs)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("mode", ["a", "r+"])
+def test_other_kind_with_a_shared_name_is_rejected_with_mode(tmp_path, mode):
+    lists, dicts = str(tmp_path / "list.h5"), str(tmp_path / "dict.h5")
+    FrequencySeriesList([_fs(1)]).write(lists, format="hdf5")
+    FrequencySeriesDict({"x": _fs(1)}).write(dicts, format="hdf5")
+
+    with pytest.raises(ValueError, match="HDF5 name already exists"):
+        TimeSeriesList(_ts(2)).write(lists, format="hdf5", mode=mode)
+    with pytest.raises(ValueError, match="HDF5 name already exists"):
+        HistogramDict({"x": _hist(2)}).write(dicts, format="hdf5", mode=mode)
+
+    assert _list_values(FrequencySeriesList, lists) == [1.0]
+    assert _dict_values(FrequencySeriesDict, dicts) == {"x": 1.0}
+
+
 @pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
 def test_append_creates_a_missing_file(tmp_path, cls, make):
     path = str(tmp_path / "new.h5")
@@ -264,6 +298,27 @@ def test_append_keeps_entries_of_a_file_without_manifest(tmp_path, cls, make, la
 
     assert _dict_values(cls, path) == {"a": 1.0, "b": 2.0}
     _assert_unrelated(path)
+
+
+@pytest.mark.parametrize(("dict_param", "list_param"), zip(DICTS, LISTS))
+def test_list_items_do_not_replace_keys_of_a_stored_mapping(
+    tmp_path, dict_param, list_param
+):
+    path = str(tmp_path / "data.h5")
+    (dict_cls, make), (list_cls, _) = dict_param.values, list_param.values
+    dict_cls({"1": make(1)}).write(path, format="hdf5", layout="dataset")
+    _list(list_cls, make, 2, 3).write(path, format="hdf5", append=True)
+    assert _list_values(list_cls, path) == [1.0, 2.0, 3.0]
+    assert sorted(_dict_values(dict_cls, path).values()) == [1.0, 2.0, 3.0]
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
+def test_list_extends_a_native_mapping_with_a_slash_in_a_key(tmp_path, kwargs):
+    path = str(tmp_path / "data.h5")
+    TimeSeriesDict({"a/x": _ts(1), "b": _ts(2)}).write(path, format="hdf5")
+    assert _list_values(TimeSeriesList, path) == [1.0, 2.0]
+    TimeSeriesList(_ts(3)).write(path, format="hdf5", **kwargs)
+    assert _list_values(TimeSeriesList, path) == [1.0, 2.0, 3.0]
 
 
 @pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
