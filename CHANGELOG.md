@@ -123,13 +123,24 @@
   `Histogram` ignored the argument and deleted all existing content without a
   warning. `append=True` now opens the file with mode `"a"`; a mode that creates
   a file raises `ValueError`.
-  - Collections written with `append=True`, `mode="a"` or `mode="r+"` list the
-    stored entries together with the new ones, as `TimeSeriesDict` does. Before,
-    `mode="a"` kept the data, but a mapping read back only the new entries and a
-    list raised `ValueError`. New list items follow the stored ones.
-  - A mapping key that already exists raises `ValueError` before anything is
-    written, also with `overwrite=True`. So does another `layout`, or appending
-    to a file that holds another kind of collection.
+  - Collections written with `append=True`, `mode="a"` or `mode="r+"` keep the
+    entries of the stored collection listed together with the new ones, as
+    `TimeSeriesDict` does. Before, `mode="a"` kept the data, but a mapping read
+    back only the new entries and a list raised `ValueError`. New list items
+    follow the stored ones. Entries that an earlier release had already left
+    out of the list stay in the file but are still not listed; read them by
+    path.
+  - With `append=True`, a mapping key that already exists raises `ValueError`
+    before anything is written, also with `overwrite=True`. To replace an entry,
+    delete it from the file first. A `layout` other than the stored one raises
+    `ValueError` too.
+  - Without `append=True`, `overwrite=True` replaces the whole file, as before,
+    also together with `mode="a"` or `mode="r+"`.
+  - Appending to a file that lists a collection of another kind raises
+    `ValueError`. This does not cover a file written by `TimeSeriesDict` with
+    default settings, which stores no list, or appending a `TimeSeriesDict`:
+    these writes succeed and keep the data, but the first collection can then no
+    longer be read correctly as a collection. Use separate files.
   - A collection with `layout="group"` can be read from a file that also holds
     unrelated datasets.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
