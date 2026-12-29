@@ -25,6 +25,22 @@ It does **not** cover `to_*()` / `from_*()` conversions or object bridges to xar
 For data sharing and long-term storage, prefer structured formats such as **HDF5**, **GWF**, or **Zarr**.
 :::
 
+:::{warning}
+**Data Warning: GWF Files That Earlier Releases Wrote with FrameL**
+
+FrameL is the backend used by default when frameCPP is not installed. With it, earlier releases stored other values, without an error, for these arrays:
+
+- reversed arrays: the output of `filter()`, `bandpass()`, `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings, and of `resample(..., ftype="iir")`
+- strided arrays, such as `ts[::2]` and `.real` / `.imag` of complex series
+- non-native-endian arrays, for example data from FITS files, or from HDF5 or netCDF files that store big-endian values
+
+**A file written from a reversed array has only its first sample in place; the rest was read from memory outside the array, so the file can contain unrelated data from the memory of the process that wrote it. Write such files again from the source data, and do not share the old ones.** This was observed with synthetic data; we know of no case where information was exposed through an actual file.
+
+Compare files written from the other arrays with the source data. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes still behave as earlier releases did.
+
+`StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes can still put unrelated memory into a file when the array is reversed; convert it first with `.astype(sv.dtype.newbyteorder("="))`.
+:::
+
 ## First: Decision Rules
 
 - If you need a **default GW storage format**, start with **HDF5**. For existing seismic or geophysical assets, start with **MiniSEED / SAC / WIN / ATS**. For general interchange, start with **CSV / NetCDF4 / Zarr**. For logger- or device-specific data, start with **GBD / TDMS / SDB / WAV / Audio**. For **MTH5**, the current public direct-I/O story is only the single **`ats.mth5`** path. A generic standalone **`format="mth5"`** route is not published yet.
@@ -170,6 +186,7 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 
 - **HDF5** is the safest general recommendation for structured GW data.
 - **GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries` and `TimeSeriesDict`. Files are merged in time-span order; contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap="pad"` fills gaps, and `gap="ignore"` concatenates without filling. Overlapping spans are rejected by default or with `gap="raise"`, while `gap="ignore"` concatenates files in span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap="raise"` behavior rejects the request; use `pad=<value>` or `gap="pad"` to fill the outer interval. `gap="ignore"` never pads missing samples, including outer `start`/`end` ranges. When channel names are not supplied for multi-file reads, auto-discovery uses the first file and assumes the remaining files expose compatible channels.
+- **GWF writes with FrameL:** `TimeSeries.write()` and `TimeSeriesDict.write()` store the values of strided, reversed, and non-native-endian arrays by handing FrameL a contiguous, native-endian copy; the data in memory is not changed. Dtypes that FrameL cannot store, such as `bool`, `int8`, or `float16`, raise `TypeError` before the file is opened; convert them with `.astype()` first. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes are not covered: pass them `sv.astype(sv.dtype.newbyteorder("="))`, which is contiguous and native-endian. A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is written but cannot be read back, as before. As in GWpy, a channel whose kind (the `type=` argument or, without it, the channel's `_ctype`) is not `proc`, `adc`, or `sim` (in any letter case) is not written, and no error is raised. For files that earlier releases wrote, see the warning at the top of this page.
 - **DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format="xml.diaggui", products=...)`.
 - Frequency-domain DTTXML direct shims and registry adapters are implementation-only, not part of the public direct-I/O contract. Advanced internal users handling complex transfer functions can prefer `native=True` there.
 - **NDS2 / GWOSC** are shown inside group A, but explicitly marked as `network path` rather than file formats.

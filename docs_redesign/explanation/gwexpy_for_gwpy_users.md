@@ -10,10 +10,13 @@ The project-wide [GWpy compatibility policy](gwpy_compatibility_policy.md)
 requires corresponding GWpy APIs to preserve default finite numerical results,
 sample selection, axis information, and successful completion. Use
 GWexpy-specific APIs or explicit opt-in options when you intentionally want
-different numerical behavior. The policy's sole named, human-approved safety
-exception, `non_intersecting_window_safety`, covers a completely disjoint HDF5
-read window and must satisfy every policy gate; it does not authorize broader
-divergence.
+different numerical behavior. The policy has two named, human-approved safety
+exceptions: `non_intersecting_window_safety` covers a completely disjoint HDF5
+read window, and `gwf_framel_array_layout_safety` covers GWF output with the
+FrameL backend, where GWexpy stores the values of strided, reversed, and
+non-native-endian arrays (such as the output of `bandpass()`) that GWpy stores
+incorrectly without an error. Each must satisfy every policy gate; neither
+authorizes broader divergence.
 
 Check the [documentation version](../about/documentation_version.md) against your installed package and read [Known limitations](../about/known_limitations.md) before migrating. The recipes below assume your existing inputs, such as `cache` and `channels`. For a complete synthetic example that needs no external data, run the [Quickstart](../tutorials/quickstart.md).
 
