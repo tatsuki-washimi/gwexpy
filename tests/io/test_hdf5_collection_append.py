@@ -1,0 +1,217 @@
+"""``append=True`` keeps what an HDF5 file already holds, and stays readable."""
+
+from __future__ import annotations
+
+import h5py
+import numpy as np
+import pytest
+
+from gwexpy.frequencyseries import (
+    FrequencySeries,
+    FrequencySeriesDict,
+    FrequencySeriesList,
+)
+from gwexpy.histogram import Histogram, HistogramDict, HistogramList
+from gwexpy.spectrogram import Spectrogram, SpectrogramDict, SpectrogramList
+from gwexpy.timeseries import TimeSeries, TimeSeriesDict, TimeSeriesList
+
+
+def _ts(value):
+    return TimeSeries(np.full(4, float(value)), sample_rate=2.0, t0=3.0, unit="m")
+
+
+def _fs(value):
+    return FrequencySeries(np.full(4, float(value)), df=0.5, unit="m")
+
+
+def _spec(value):
+    return Spectrogram(np.full((3, 2), float(value)), dt=1.0, df=1.0, unit="m")
+
+
+def _hist(value):
+    return Histogram(np.full(3, float(value)), np.arange(4.0), unit="m")
+
+
+DICTS = [
+    pytest.param(TimeSeriesDict, _ts, id="TimeSeriesDict"),
+    pytest.param(FrequencySeriesDict, _fs, id="FrequencySeriesDict"),
+    pytest.param(SpectrogramDict, _spec, id="SpectrogramDict"),
+    pytest.param(HistogramDict, _hist, id="HistogramDict"),
+]
+LISTS = [
+    pytest.param(TimeSeriesList, _ts, id="TimeSeriesList"),
+    pytest.param(FrequencySeriesList, _fs, id="FrequencySeriesList"),
+    pytest.param(SpectrogramList, _spec, id="SpectrogramList"),
+    pytest.param(HistogramList, _hist, id="HistogramList"),
+]
+LAYOUTS = ["dataset", "group"]
+KEEPING = [
+    pytest.param({"append": True}, id="append"),
+    pytest.param({"append": True, "overwrite": False}, id="append-no-overwrite"),
+    pytest.param({"append": True, "overwrite": True}, id="append-overwrite"),
+    pytest.param({"mode": "a"}, id="mode-a"),
+    pytest.param({"mode": "r+"}, id="mode-r+"),
+]
+
+
+def _value(item):
+    data = item.values if isinstance(item, Histogram) else item
+    return float(np.unique(np.asarray(getattr(data, "value", data))).item())
+
+
+def _list(cls, make, *values):
+    items = [make(value) for value in values]
+    return cls(*items) if cls is TimeSeriesList else cls(items)
+
+
+def _read(cls, path):
+    if cls in (SpectrogramDict, SpectrogramList):
+        return cls().read(path, format="hdf5")
+    return cls.read(path, format="hdf5")
+
+
+def _dict_values(cls, path):
+    return {key: _value(item) for key, item in _read(cls, path).items()}
+
+
+def _list_values(cls, path):
+    return [_value(item) for item in _read(cls, path)]
+
+
+def _add_unrelated(path):
+    with h5py.File(path, "a") as h5f:
+        h5f["unrelated_data"] = [1, 2]
+        h5f["unrelated_group/data"] = [3, 4]
+
+
+def _assert_unrelated(path):
+    with h5py.File(path, "r") as h5f:
+        np.testing.assert_array_equal(h5f["unrelated_data"], [1, 2])
+        np.testing.assert_array_equal(h5f["unrelated_group/data"], [3, 4])
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), DICTS)
+def test_dict_keeps_and_reads_back_everything(tmp_path, cls, make, layout, kwargs):
+    path = str(tmp_path / "data.h5")
+    cls({"a/x": make(1), "b": make(2)}).write(path, format="hdf5", layout=layout)
+    _add_unrelated(path)
+
+    cls({"c": make(3)}).write(path, format="hdf5", layout=layout, **kwargs)
+    cls({"d": make(4)}).write(path, format="hdf5", **kwargs)
+
+    assert _dict_values(cls, path) == {"a/x": 1.0, "b": 2.0, "c": 3.0, "d": 4.0}
+    _assert_unrelated(path)
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), LISTS)
+def test_list_extends_the_stored_list(tmp_path, cls, make, layout, kwargs):
+    path = str(tmp_path / "data.h5")
+    _list(cls, make, 1, 2).write(path, format="hdf5", layout=layout)
+    _add_unrelated(path)
+
+    _list(cls, make, 3).write(path, format="hdf5", layout=layout, **kwargs)
+    _list(cls, make, 4, 5).write(path, format="hdf5", **kwargs)
+
+    assert _list_values(cls, path) == [1.0, 2.0, 3.0, 4.0, 5.0]
+    _assert_unrelated(path)
+
+
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize(("cls", "make"), [p for p in DICTS if p.id[:5] != "TimeS"])
+def test_dict_rejects_an_existing_key_before_writing(tmp_path, cls, make, layout):
+    path = tmp_path / "data.h5"
+    cls({"a": make(1)}).write(str(path), format="hdf5", layout=layout)
+
+    with pytest.raises(ValueError, match="logical key already exists: 'a'"):
+        cls({"new": make(2), "a": make(3)}).write(
+            str(path), format="hdf5", layout=layout, append=True
+        )
+
+    with h5py.File(path, "r") as h5f:
+        assert list(h5f) == ["a"]
+    assert _dict_values(cls, str(path)) == {"a": 1.0}
+
+
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
+def test_append_creates_a_missing_file(tmp_path, cls, make):
+    path = str(tmp_path / "new.h5")
+    is_dict = issubclass(cls, dict) or cls is SpectrogramDict
+    data = cls({"a": make(1)}) if is_dict else _list(cls, make, 1)
+    data.write(path, format="hdf5", append=True)
+    assert len(_read(cls, path)) == 1
+
+
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
+def test_append_rejects_a_creating_mode(tmp_path, cls, make):
+    path = tmp_path / "data.h5"
+    with h5py.File(path, "w") as h5f:
+        h5f["keep"] = [1]
+    is_dict = issubclass(cls, dict) or cls is SpectrogramDict
+    data = cls({"a": make(1)}) if is_dict else _list(cls, make, 1)
+    with pytest.raises(ValueError, match="append=True is incompatible"):
+        data.write(str(path), format="hdf5", append=True, mode="w")
+    with h5py.File(path, "r") as h5f:
+        assert list(h5f) == ["keep"]
+
+
+def test_append_rejects_another_kind_of_collection(tmp_path):
+    path = str(tmp_path / "data.h5")
+    TimeSeriesList(_ts(1)).write(path, format="hdf5")
+    with pytest.raises(ValueError, match="cannot append a FrequencySeriesDict"):
+        FrequencySeriesDict({"a": _fs(2)}).write(path, format="hdf5", append=True)
+    assert _list_values(TimeSeriesList, path) == [1.0]
+
+
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:])
+def test_append_rejects_another_layout(tmp_path, cls, make):
+    path = str(tmp_path / "data.h5")
+    cls({"a": make(1)}).write(path, format="hdf5", layout="group")
+    with pytest.raises(ValueError, match="layout does not match"):
+        cls({"b": make(2)}).write(path, format="hdf5", layout="dataset", append=True)
+    assert _dict_values(cls, path) == {"a": 1.0}
+
+
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:])
+@pytest.mark.parametrize("layout", LAYOUTS)
+def test_append_keeps_entries_of_a_file_without_manifest(tmp_path, cls, make, layout):
+    path = str(tmp_path / "data.h5")
+    cls({"a": make(1)}).write(path, format="hdf5", layout=layout)
+    with h5py.File(path, "a") as h5f:
+        for name in list(h5f.attrs):
+            del h5f.attrs[name]
+    _add_unrelated(path)
+
+    cls({"b": make(2)}).write(path, format="hdf5", append=True)
+
+    assert _dict_values(cls, path) == {"a": 1.0, "b": 2.0}
+    _assert_unrelated(path)
+
+
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
+def test_default_write_still_replaces_the_file(tmp_path, cls, make):
+    path = tmp_path / "data.h5"
+    with h5py.File(path, "w") as h5f:
+        h5f["old"] = [1]
+    is_dict = issubclass(cls, dict) or cls is SpectrogramDict
+    data = cls({"a": make(1)}) if is_dict else _list(cls, make, 1)
+    data.write(str(path), format="hdf5")
+    with h5py.File(path, "r") as h5f:
+        assert "old" not in h5f
+
+
+def test_histogram_append_keeps_the_file(tmp_path):
+    path = str(tmp_path / "data.h5")
+    _hist(1).write(path, format="hdf5", path="first")
+    _add_unrelated(path)
+    _hist(2).write(path, format="hdf5", path="second", append=True)
+
+    assert _value(Histogram.read(path, format="hdf5", path="first")) == 1.0
+    assert _value(Histogram.read(path, format="hdf5", path="second")) == 2.0
+    _assert_unrelated(path)
+    with pytest.raises(ValueError, match="exists"):
+        _hist(3).write(path, format="hdf5", path="first", append=True)
+    assert _value(Histogram.read(path, format="hdf5", path="first")) == 1.0
