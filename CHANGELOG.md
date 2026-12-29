@@ -52,6 +52,68 @@
 
 ### Fixed
 
+- **Behavior change:** `align_timeseries_collection` now places series by sample
+  number when they lie on one sample grid. This affects
+  `to_matrix()`, the statistics and other methods of `TimeSeriesDict` and
+  `TimeSeriesList` that use it (`mean`, `std`, `rms`, `min`, `max`, `pca`, ...)
+  and the matrix readers built on it. Grid times were compared with time stamps
+  in floating point, so at GPS times with sample intervals that are not exact in
+  binary (10, 100 or 1000 Hz, for example) existing samples became NaN, or a row
+  got the value of another sample, without a warning.
+  - On one sample grid, every `dt` is a multiple of the smallest one and divides
+    the coarsest one, and every `t0` is a whole number of the smallest `dt` from
+    the first grid time. This is judged from the stored float64 start times: a
+    remainder up to the float resolution (2 ULP: about 0.5 µs at current GPS
+    times, about 1 µs for 2^31 ≤ |t| < 2^32 s, from 2048) counts as
+    zero. Nominal times, before they were rounded to float64, can differ by more
+    (0.71 µs has been measured at GPS 1.3e9); a sample can then fill a cell that
+    was empty before, without a warning. The docstring of
+    `align_timeseries_collection` lists the other conditions; above about
+    260 kHz at current GPS times, for example, time stamps are matched as
+    before.
+  - A call that is not placed by sample number matches time stamps as before, so
+    a row holds the same values. The last-row rule below is a separate change
+    and applies to such a call too: its grid can be one row shorter. A new
+    `UserWarning`
+    estimates how many values are missing or taken from another sample. It does
+    not catch every case (see the known limitation), and it does not check the
+    values that `method` or `tolerance` fill in between samples.
+  - A call with a series whose `dt` looks read from `.times` (a whole number of
+    float steps at the start of the series, neither a multiple of 1/1024 s nor
+    one sample of a whole number of Hz; some rates whose sample interval is
+    exact in binary, such as 2048/3 Hz with 3/2048 s, look so too) is matched by
+    time stamp as before, with the same values and number of rows.
+  - The grid can be one row shorter: a last row added only by floating-point
+    round-off, at the excluded end time, is left out if all series are regular,
+    no `dt` looks read from `.times` and the float resolution is at most 1/8 of
+    the output `dt`. Otherwise it can remain (at MHz rates at GPS times, or with
+    a `dt` computed from time stamps, for example). For two series of 1004
+    samples at 100 Hz with `t0=0`, this row made `mean`, `std` and a full-length
+    `psd` of `to_matrix()` NaN.
+    What is judged is the time of that last row: it counts as the end time if it
+    is at most the float resolution (2 ULP of the start or end time of the range,
+    whichever is larger in absolute value) before it. In rare cases a
+    series has a sample in that row; it is left out with the row, and no value
+    moves to another row.
+  - Recompute results obtained from affected data, in particular with
+    `ignore_nan=True`, `fill_value=` or `method=`.
+  - **Known limitation:** a series built again after `.times` was read (a slice,
+    `crop`, `copy()`, `impute()`, `standardize()`; plotting and aligning read
+    `.times`), or made from a `times=` array, can carry a rounded `t0` and `dt`.
+    At GPS times with a `dt` not exact in binary it is not repaired (the whole
+    call is matched by time stamp), and not every such case is warned: a warning can be missing in particular when
+    `method=` or `tolerance=` fills the rows, or when the series are sampled at
+    rates that are not integer multiples of each other. Cut the part from the
+    original series by sample number,
+    `TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)`.
+    If the new `t0` equals a rounded time stamp of another series, count every
+    `t0` from a common reference time.
+    Series read from CSV or TXT at GPS times carry a rounded `dt` too (at 10,
+    100 or 1000 Hz, for example): files that start at different times can leave
+    a column all NaN. If a file is evenly sampled and you know its rate from
+    elsewhere, rebuild it with
+    `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`;
+    pass `channel=x.channel` and any other metadata you have set yourself.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
   (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
   dataset behind.
