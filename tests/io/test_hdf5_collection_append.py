@@ -313,6 +313,91 @@ def test_list_items_do_not_replace_keys_of_a_stored_mapping(
 
 
 @pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:3] + LISTS[:3])
+def test_series_written_one_by_one_into_groups_stay_readable(
+    tmp_path, cls, make, kwargs
+):
+    path = str(tmp_path / "data.h5")
+    make(1).write(path, format="hdf5", path="H1/psd")
+    # Only time series are found below a second group.
+    second = "L1/run/psd" if make is _ts else "L1/psd"
+    make(2).write(path, format="hdf5", path=second, append=True)
+    is_dict = issubclass(cls, dict) or cls is SpectrogramDict
+    if is_dict:
+        assert _dict_values(cls, path) == {"H1": 1.0, "L1": 2.0}
+        cls({}).write(path, format="hdf5", **kwargs)
+        assert _dict_values(cls, path) == {"H1": 1.0, "L1": 2.0}
+        with pytest.raises(ValueError, match="logical key already exists"):
+            cls({"H1": make(3)}).write(path, format="hdf5", **kwargs)
+        cls({"V1": make(3)}).write(path, format="hdf5", **kwargs)
+        cls({"K1": make(4)}).write(path, format="hdf5", **kwargs)
+        assert _dict_values(cls, path) == {"H1": 1.0, "L1": 2.0, "V1": 3.0, "K1": 4.0}
+    else:
+        assert _list_values(cls, path) == [1.0, 2.0]
+        _list(cls, make).write(path, format="hdf5", **kwargs)
+        assert _list_values(cls, path) == [1.0, 2.0]
+        _list(cls, make, 3).write(path, format="hdf5", **kwargs)
+        _list(cls, make, 4).write(path, format="hdf5", **kwargs)
+        assert _list_values(cls, path) == [1.0, 2.0, 3.0, 4.0]
+    with h5py.File(path, "r") as h5f:
+        assert set(h5f["H1"]) == {"psd"}
+        assert isinstance(h5f[second], h5py.Dataset)
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:] + LISTS)
+def test_entry_behind_a_soft_link_stays_listed(tmp_path, cls, make, kwargs):
+    path = str(tmp_path / "data.h5")
+    make(1).write(path, format="hdf5", path="a")
+    with h5py.File(path, "a") as h5f:
+        h5f["b"] = h5py.SoftLink("/a")
+    if issubclass(cls, dict) or cls is SpectrogramDict:
+        cls({"c": make(2)}).write(path, format="hdf5", **kwargs)
+        assert _dict_values(cls, path) == {"a": 1.0, "b": 1.0, "c": 2.0}
+    else:
+        _list(cls, make, 2).write(path, format="hdf5", **kwargs)
+        assert _list_values(cls, path) == [1.0, 1.0, 2.0]
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
+@pytest.mark.parametrize(("cls", "make"), DICTS[1:3] + LISTS[:3])
+def test_other_layout_without_a_manifest_is_rejected(tmp_path, cls, make, kwargs):
+    path = tmp_path / "data.h5"
+    make(1).write(str(path), format="hdf5", path="a")
+    before = path.read_bytes()
+    is_dict = issubclass(cls, dict) or cls is SpectrogramDict
+    data = cls({"b": make(2)}) if is_dict else _list(cls, make, 2)
+    with pytest.raises(ValueError, match="layout does not match"):
+        data.write(str(path), format="hdf5", layout="group", **kwargs)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(("dict_param", "list_param"), zip(DICTS, LISTS))
+def test_list_item_does_not_take_the_key_of_a_renamed_entry(
+    tmp_path, dict_param, list_param
+):
+    path = str(tmp_path / "data.h5")
+    (dict_cls, make), (list_cls, _) = dict_param.values, list_param.values
+    dict_cls({"1": make(1)}).write(path, format="hdf5", layout="dataset")
+    with h5py.File(path, "a") as h5f:
+        h5f.move("1", "x")
+        h5f.attrs["gwexpy_order"] = json.dumps(["x"])
+        h5f.attrs["gwexpy_keymap"] = json.dumps({"x": "1"})
+    _list(list_cls, make, 2).write(path, format="hdf5", append=True)
+    assert _list_values(list_cls, path) == [1.0, 2.0]
+    assert sorted(_dict_values(dict_cls, path).values()) == [1.0, 2.0]
+
+
+def test_mapping_keeps_grouped_entries_listed_by_a_list(tmp_path):
+    path = str(tmp_path / "data.h5")
+    TimeSeriesDict({"c/z": _ts(1), "b": _ts(2)}).write(path, format="hdf5")
+    TimeSeriesList(_ts(3)).write(path, format="hdf5", append=True)
+    TimeSeriesDict({"d": _ts(4)}).write(path, format="hdf5", append=True)
+    assert sorted(_list_values(TimeSeriesList, path)) == [1.0, 2.0, 3.0, 4.0]
+    assert sorted(_dict_values(TimeSeriesDict, path).values()) == [1.0, 2.0, 3.0, 4.0]
+
+
+@pytest.mark.parametrize("kwargs", KEEPING)
 def test_list_extends_a_native_mapping_with_a_slash_in_a_key(tmp_path, kwargs):
     path = str(tmp_path / "data.h5")
     TimeSeriesDict({"a/x": _ts(1), "b": _ts(2)}).write(path, format="hdf5")
