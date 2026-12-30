@@ -1,8 +1,8 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.12",
-  "recorded_at_utc": "2026-12-30T14:37:35Z",
-  "post_release_status": "blocked",
+  "recorded_at_utc": "2026-12-30T15:14:37Z",
+  "post_release_status": "pending_review",
   "release": {
     "tag": "v0.2.12",
     "version": "0.2.12",
@@ -88,8 +88,8 @@
       "readback_succeeded": true
     },
     "zenodo": {
-      "status": "blocked",
-      "actor": "GitHub Actions",
+      "status": "complete",
+      "actor": "Release Owner",
       "objective": "Observe version DOI, archive identity and approved date disposition",
       "evidence": [
         {
@@ -103,12 +103,35 @@
           "sha256": "8c45e40685d5a7acefdac5844fa88e2c5ea744eee7e4c538967daa62e0118e23",
           "observed_at_utc": "2026-12-30T14:37:24Z",
           "observation": "{\"reason\": \"Zenodo previously observed archive/date identity changed\"}"
+        },
+        {
+          "url": "https://github.com/tatsuki-washimi/gwexpy/issues/1250#issuecomment-8220119720",
+          "sha256": null,
+          "observed_at_utc": "2026-12-30T15:14:37Z",
+          "observation": "Release Owner decision to correct the Zenodo publication date to the actual publication day after archiving. The edit was made through the Zenodo API on the owner's instruction and published at 2026-12-30T14:14:18.791593+00:00; only publication_date changed (2026-12-29 to 2026-12-30)."
+        },
+        {
+          "url": "https://zenodo.org/api/records?q=conceptrecid%3A19059422&all_versions=true&size=25",
+          "sha256": "6fcf39f5c222664389b7e906c165872af9c7deda5172c22eeb18f1cb3ab13e02",
+          "observed_at_utc": "2026-12-30T15:14:37Z",
+          "observation": "{\"conceptdoi\": \"10.5281/zenodo.19059422\", \"created\": \"2026-12-30T12:08:25.734234+00:00\", \"doi\": \"10.5281/zenodo.25791889\", \"files\": [{\"checksum\": \"md5:67c1ae3b8e5dd428bc31bea7bae23bf3\", \"id\": \"1d8f6c7d-407d-446f-90a2-372970baebf0\", \"key\": \"tatsuki-washimi/gwexpy-v0.2.12.zip\", \"links\": {\"self\": \"https://zenodo.org/api/records/25791889/files/tatsuki-washimi/gwexpy-v0.2.12.zip/content\"}, \"size\": 37682036}], \"publication_date\": \"2026-12-30\", \"readback_succeeded\": true, \"reason\": \"Owner-approved publication date correction applied and read back\", \"record_id\": 25791889, \"updated\": \"2026-12-30T14:14:18.791593+00:00\"}"
         }
       ],
-      "pending_reason": "Zenodo previously observed archive/date identity changed",
-      "resume_condition": "Owner must resolve the identity conflict before resuming",
+      "pending_reason": "",
+      "resume_condition": "",
       "observer": "zenodo",
-      "readback_succeeded": false
+      "readback_succeeded": true,
+      "human_decision": {
+        "actor": "tatsuki-washimi",
+        "role": "release-owner",
+        "decision": "CORRECT_PUBLICATION_DATE",
+        "doi": "10.5281/zenodo.25791889",
+        "record_id": 25791889,
+        "observed_publication_date": "2026-12-29",
+        "publication_date": "2026-12-30",
+        "decision_recorded_at_utc": "2026-12-30T11:58:40Z",
+        "decision_url": "https://github.com/tatsuki-washimi/gwexpy/issues/1250#issuecomment-8220119720"
+      }
     },
     "conda": {
       "status": "pending_review",
