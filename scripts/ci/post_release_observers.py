@@ -18,6 +18,11 @@ import post_release as c
 
 SERVICES = ("github", "pypi", "zenodo", "conda_feedstock", "conda_package")
 DOCS_BASE_URL = "https://tatsuki-washimi.github.io/gwexpy/docs/"
+ZENODO_DATE_CORRECTIONS = (
+    "CORRECT_PUBLICATION_DATE",
+    # Wording recorded for v0.2.7, before this rule was read by the observer.
+    "correct_existing_record_publication_date",
+)
 
 
 def public_json(url: str) -> Any:
@@ -467,6 +472,31 @@ def zenodo_records(record: dict[str, Any], url: str) -> list[dict[str, Any]]:
     raise ValueError("Zenodo pagination limit exceeded")
 
 
+def zenodo_date_correction(
+    record: dict[str, Any], result: dict[str, Any]
+) -> str | None:
+    """Return the replaced date when the owner approved exactly this correction.
+
+    The decision must name this record and DOI, and its approved date must be the
+    date Zenodo lists now. It never covers a change of the archive or the DOI.
+    """
+    decision = record["items"]["zenodo"].get("human_decision")
+    if (
+        not isinstance(decision, dict)
+        or decision.get("decision") not in ZENODO_DATE_CORRECTIONS
+        or decision.get("record_id") != result["record_id"]
+        or decision.get("doi") != result["doi"]
+    ):
+        return None
+    approved = decision.get(
+        "approved_publication_date", decision.get("publication_date")
+    )
+    replaced = decision.get("observed_publication_date")
+    if approved != result["publication_date"] or not isinstance(replaced, str):
+        return None
+    return replaced
+
+
 def zenodo(record: dict[str, Any], hits: list[dict[str, Any]]) -> dict[str, Any]:
     """Bind version DOI and archive; date disposition is a separate human decision."""
     c.require(len(hits) == 1, "Zenodo version record missing or ambiguous")
@@ -504,6 +534,13 @@ def zenodo(record: dict[str, Any], hits: list[dict[str, Any]]) -> dict[str, Any]
         updated=data.get("updated"),
         reason="Owner-approved Zenodo date disposition remains outstanding",
     )
+    replaced_date = zenodo_date_correction(record, result)
+    accepted_dates = [result["publication_date"]]
+    if replaced_date is not None:
+        accepted_dates.append(replaced_date)
+        result["reason"] = (
+            "Owner-approved publication date correction applied and read back"
+        )
     for entry in record["items"]["zenodo"]["evidence"]:
         try:
             previous = json.loads(entry["observation"])
@@ -520,10 +557,10 @@ def zenodo(record: dict[str, Any], hits: list[dict[str, Any]]) -> dict[str, Any]
                         "record_id",
                         "doi",
                         "conceptdoi",
-                        "publication_date",
                         "files",
                     )
-                ),
+                )
+                and previous.get("publication_date") in accepted_dates,
                 "Zenodo previously observed archive/date identity changed",
             )
     return result
