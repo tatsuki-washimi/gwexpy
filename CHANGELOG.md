@@ -123,16 +123,19 @@
   - Collections written with `append=True`, `mode="a"` or `mode="r+"` keep the
     entries of the stored collection listed together with the new ones, as
     `TimeSeriesDict` does. Before, `mode="a"` kept the data, but a mapping read
-    back only the new entries and a list raised `ValueError`. New list items
-    follow the stored ones. Entries that an earlier release had already left
+    back only the new entries and a list normally raised `ValueError`. New list
+    items follow the stored ones. Entries that an earlier release had already left
     out of the list stay in the file but are still not listed; read them by
-    path.
-  - With `append=True`, a mapping key that already exists raises `ValueError`
-    before anything is written, also with `overwrite=True`. To replace an entry,
-    delete it from the file first. A `layout` other than the stored one raises
-    `ValueError` too.
-  - Without `append=True`, `overwrite=True` replaces the whole file, as before,
-    also together with `mode="a"` or `mode="r+"`.
+    path (`path="<name>"`, or `path="<name>/data"` with `layout="group"`).
+  - In these seven collection classes, a mapping key that already exists raises
+    `ValueError` before anything is written, also with
+    `append=True, overwrite=True`. To replace an entry, delete it from the file
+    first. A `layout` other than the stored one raises `ValueError` too, and so
+    does a name in the file that is taken by an object outside the stored
+    collection.
+  - Without `append` and `mode`, these classes and `Histogram` still replace an
+    existing file without a warning, as before. So does `overwrite=True` without
+    `append=True`, also together with `mode="a"` or `mode="r+"`.
   - Appending to a file that lists a collection of another kind raises
     `ValueError`. This does not cover a file written by `TimeSeriesDict` with
     default settings, which stores no list, or appending a `TimeSeriesDict`:
