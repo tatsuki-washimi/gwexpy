@@ -1,7 +1,7 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.11",
-  "recorded_at_utc": "2026-12-30T14:37:51Z",
+  "recorded_at_utc": "2026-12-30T16:28:52Z",
   "post_release_status": "pending_review",
   "release": {
     "tag": "v0.2.11",
@@ -88,8 +88,8 @@
       "readback_succeeded": true
     },
     "zenodo": {
-      "status": "pending_review",
-      "actor": "GitHub Actions",
+      "status": "complete",
+      "actor": "Release Owner",
       "objective": "Observe version DOI, archive identity and approved date disposition",
       "evidence": [
         {
@@ -97,12 +97,47 @@
           "sha256": "1d9b6345a1dbc22f812cd7b2c886e388f82e994e9f2b3193adc46d274d38959c",
           "observed_at_utc": "2026-12-15T23:48:18Z",
           "observation": "{\"conceptdoi\": \"10.5281/zenodo.19059422\", \"created\": \"2026-12-15T23:46:00.898082+00:00\", \"doi\": \"10.5281/zenodo.25260250\", \"files\": [{\"checksum\": \"md5:f8fdf2283911150941e9f78cef38d055\", \"id\": \"9e373539-29af-4d0e-93be-f42f63497fc2\", \"key\": \"tatsuki-washimi/gwexpy-v0.2.11.zip\", \"links\": {\"self\": \"https://zenodo.org/api/records/25260250/files/tatsuki-washimi/gwexpy-v0.2.11.zip/content\"}, \"size\": 37583345}], \"publication_date\": \"2026-12-13\", \"readback_succeeded\": true, \"reason\": \"Owner-approved Zenodo date disposition remains outstanding\", \"record_id\": 25260250, \"updated\": \"2026-12-15T23:46:01.041807+00:00\"}"
+        },
+        {
+          "url": "https://github.com/tatsuki-washimi/gwexpy/pull/1143#issuecomment-7755118127",
+          "sha256": null,
+          "observed_at_utc": "2026-12-30T16:28:52Z",
+          "observation": "Release Owner first decided on 2026-12-16 JST to retain publication date 2026-12-13."
+        },
+        {
+          "url": "https://github.com/tatsuki-washimi/gwexpy/pull/1143#issuecomment-8226678770",
+          "sha256": null,
+          "observed_at_utc": "2026-12-30T16:28:52Z",
+          "observation": "Release Owner replaced that decision: correct the Zenodo publication date to the actual publication day. The edit was made through the Zenodo API on the owner's instruction and published at 2026-12-30T16:24:42.579866+00:00; only publication_date changed (2026-12-13 to 2026-12-15)."
+        },
+        {
+          "url": "https://zenodo.org/api/records?q=conceptrecid%3A19059422&all_versions=true&size=25",
+          "sha256": "6f208ee38a71a4958c028cd55bf2b213956024baff34894dc0b23ef3579050f0",
+          "observed_at_utc": "2026-12-30T16:28:52Z",
+          "observation": "{\"conceptdoi\": \"10.5281/zenodo.19059422\", \"created\": \"2026-12-15T23:46:00.898082+00:00\", \"doi\": \"10.5281/zenodo.25260250\", \"files\": [{\"checksum\": \"md5:f8fdf2283911150941e9f78cef38d055\", \"id\": \"9e373539-29af-4d0e-93be-f42f63497fc2\", \"key\": \"tatsuki-washimi/gwexpy-v0.2.11.zip\", \"links\": {\"self\": \"https://zenodo.org/api/records/25260250/files/tatsuki-washimi/gwexpy-v0.2.11.zip/content\"}, \"size\": 37583345}], \"publication_date\": \"2026-12-15\", \"readback_succeeded\": true, \"reason\": \"Owner-approved publication date correction applied and read back\", \"record_id\": 25260250, \"updated\": \"2026-12-30T16:24:42.579866+00:00\"}"
         }
       ],
-      "pending_reason": "Owner-approved Zenodo date disposition remains outstanding",
-      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "pending_reason": "",
+      "resume_condition": "",
       "observer": "zenodo",
-      "readback_succeeded": true
+      "readback_succeeded": true,
+      "human_decision": {
+        "actor": "tatsuki-washimi",
+        "role": "release-owner",
+        "decision": "CORRECT_PUBLICATION_DATE",
+        "doi": "10.5281/zenodo.25260250",
+        "record_id": 25260250,
+        "observed_publication_date": "2026-12-13",
+        "publication_date": "2026-12-15",
+        "decision_recorded_at_utc": "2026-12-30T16:03:32Z",
+        "decision_url": "https://github.com/tatsuki-washimi/gwexpy/pull/1143#issuecomment-8226678770",
+        "supersedes": {
+          "decision": "ACCEPT_PUBLICATION_DATE",
+          "publication_date": "2026-12-13",
+          "decision_recorded_at_utc": "2026-12-16T00:53:44Z",
+          "decision_url": "https://github.com/tatsuki-washimi/gwexpy/pull/1143#issuecomment-7755118127"
+        }
+      }
     },
     "conda": {
       "status": "pending_review",
