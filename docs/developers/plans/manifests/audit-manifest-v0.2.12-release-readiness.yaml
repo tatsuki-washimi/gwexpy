@@ -1,24 +1,1193 @@
 review_evidence_json: |
   {
     "schema": "gwexpy-v0212-review-evidence-v2",
-    "source_sha": "",
+    "source_sha": "4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d",
     "review_base_sha": "e681f6ff1ebd4b0fd2bea94b88ce56240c74c599",
     "changed_path_map": {
-      "documentation": [],
-      "release-security": [],
-      "scientific-data-model": []
+      "documentation": [
+        "CHANGELOG.md",
+        "docs/developers/plans/20261229_v0.2.12_release_plan.md",
+        "docs/developers/plans/manifests/audit-manifest-v0.2.12-backports.yaml",
+        "docs/developers/plans/manifests/audit-manifest-v0.2.12-release-readiness.yaml",
+        "docs/developers/plans/manifests/audit-manifest-v0.2.3-gwpy-overrides.json",
+        "docs/developers/plans/manifests/v026-doc2-local-path-exceptions.tsv",
+        "docs/web/en/reference/TimeSeriesDict.md",
+        "docs/web/en/reference/TimeSeriesList.md",
+        "docs/web/en/user_guide/gwexpy_for_gwpy_users_en.md",
+        "docs/web/en/user_guide/io_formats.md",
+        "docs/web/ja/reference/TimeSeriesDict.md",
+        "docs/web/ja/reference/TimeSeriesList.md",
+        "docs/web/ja/user_guide/gwexpy_for_gwpy_users_ja.md",
+        "docs/web/ja/user_guide/io_formats.md",
+        "docs_redesign/explanation/gwexpy_for_gwpy_users.md",
+        "docs_redesign/explanation/gwpy_compatibility_policy.md",
+        "docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/explanation/gwexpy_for_gwpy_users.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/explanation/gwpy_compatibility_policy.po",
+        "docs_redesign/locales/ja/LC_MESSAGES/reference/io_capabilities.po",
+        "docs_redesign/reference/io_capabilities.md",
+        "release_notes/v0.2.12.md",
+        "release_notes/v0.2.12_ja.md",
+        "tests/docs/test_docs_redesign_release_facts.py",
+        "tests/docs/test_gwpy_compatibility_policy.py"
+      ],
+      "release-security": [
+        ".agent/AGENTS.md",
+        ".clinerules",
+        ".github/copilot-instructions.md",
+        ".zenodo.json",
+        "CITATION.cff",
+        "CONTRIBUTING.md",
+        "RELEASING.md",
+        "scripts/audit_gwpy_overrides.py",
+        "scripts/ci/release_contract.py",
+        "scripts/ci/release_contracts.json",
+        "scripts/ci/release_promotion.py",
+        "scripts/ci/validate_release_review_evidence.py",
+        "scripts/ci/verify_release_human_approval.py",
+        "scripts/validate_release.py",
+        "tests/test_release_contracts.py",
+        "tests/test_release_go.py",
+        "tests/test_release_human_approval.py",
+        "tests/test_validate_release_script.py"
+      ],
+      "scientific-data-model": [
+        "gwexpy/_version.py",
+        "gwexpy/analysis/bruco.py",
+        "gwexpy/frequencyseries/collections.py",
+        "gwexpy/histogram/collections.py",
+        "gwexpy/histogram/histogram.py",
+        "gwexpy/interop/frequency.py",
+        "gwexpy/interop/torch_.py",
+        "gwexpy/io/hdf5_collection.py",
+        "gwexpy/spectrogram/collections.py",
+        "gwexpy/spectrogram/matrix.py",
+        "gwexpy/timeseries/__init__.py",
+        "gwexpy/timeseries/_gwf_framel_write.py",
+        "gwexpy/timeseries/_sample_grid.py",
+        "gwexpy/timeseries/collections.py",
+        "gwexpy/timeseries/io/audio.py",
+        "gwexpy/timeseries/io/zarr_.py",
+        "gwexpy/timeseries/preprocess.py",
+        "gwexpy/timeseries/rolling.py",
+        "gwexpy/timeseries/spectral.py",
+        "gwexpy/timeseries/timeseries.py",
+        "gwexpy/types/_stats.py",
+        "gwexpy/types/series_matrix_io.py",
+        "gwexpy/types/seriesmatrix_base.py",
+        "tests/analysis/test_bruco_fetch.py",
+        "tests/docs/test_docs_redesign_release_facts.py",
+        "tests/docs/test_gwpy_compatibility_policy.py",
+        "tests/interop/test_frequency.py",
+        "tests/interop/test_interop_torch.py",
+        "tests/io/test_audio_reader.py",
+        "tests/io/test_gwpy_override_terminal_io.py",
+        "tests/io/test_hdf5_collection_append.py",
+        "tests/io/test_zarr_reader.py",
+        "tests/spectrogram/test_matrix_stats_string_unit.py",
+        "tests/test_bruco.py",
+        "tests/test_check_release_metadata_script.py",
+        "tests/test_gwpy_override_inventory.py",
+        "tests/test_release_contracts.py",
+        "tests/test_release_go.py",
+        "tests/test_release_human_approval.py",
+        "tests/test_run_gate.py",
+        "tests/test_validate_release_script.py",
+        "tests/timeseries/test_io_gwf_framel_array_layout.py",
+        "tests/timeseries/test_pipeline_and_rolling.py",
+        "tests/timeseries/test_spectral_matrix.py",
+        "tests/timeseries/test_to_matrix_grid_alignment.py",
+        "tests/types/test_metadata_matrix_pickle.py",
+        "tests/types/test_series_matrix_roundtrip_contracts.py"
+      ]
     },
-    "entries": [],
+    "entries": [
+      {
+        "lane": "documentation",
+        "role": "reviewer",
+        "reviewer_type": "ai-agent",
+        "reviewer_id": "claude-code-independent-reviewer-documentation",
+        "execution_context_id": "v0.2.12-source-review-round-7-documentation",
+        "execution_environment": "Claude Code cloud session on Linux x86_64; fresh agent without earlier review results; detached checkout of the exact source.",
+        "started_at_utc": "2026-12-30T09:35:55Z",
+        "completed_at_utc": "2026-12-30T09:49:44Z",
+        "requested_model": null,
+        "requested_effort": null,
+        "model_observation": {
+          "status": "unverified",
+          "effective_model": null,
+          "effective_effort": null,
+          "evidence_source": "Session transcript metadata, held outside the repository",
+          "evidence_record": null,
+          "evidence_sha256": null,
+          "limitations": "No model was requested explicitly; the reviewer inherited the session default. The observed identifier is not recorded here by session policy and was reported to the release owner.",
+          "self_reported_model": null,
+          "self_reported_effort": null
+        },
+        "reviewed_commit": "4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d",
+        "scope_paths": [
+          "CHANGELOG.md",
+          "README.md",
+          "ROADMAP.md",
+          "deliverables",
+          "docs",
+          "docs_redesign",
+          "release_notes",
+          "tests/docs"
+        ],
+        "scope_digest": "fffdcc7a999ff07cf4e27b9a604014ee93d63310a81e2ab6d55f21a8cd12e4d8",
+        "path_ledger": [
+          {
+            "path": "CHANGELOG.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Probed the FrameL, HDF5 append/mode/overwrite, grid alignment, pickle, Bruco and FrequencySeries HDF5 statements against the source and the base."
+          },
+          {
+            "path": "docs/developers/plans/20261229_v0.2.12_release_plan.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the review base, issue and pull request numbers, checked boxes and sequence against the repository history and GitHub."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-v0.2.12-backports.yaml",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Checked the listed numbers, merge targets and commits on GitHub and in history; the 396 to 398 count matches the audit script constant."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-v0.2.12-release-readiness.yaml",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Checked that the evidence template is empty and names the correct review base; packet validation belongs to the release-security lane."
+          },
+          {
+            "path": "docs/developers/plans/manifests/audit-manifest-v0.2.3-gwpy-overrides.json",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Compared summary, case count and non-line changes with the base (four write cases gain the exception) and ran the inventory test module."
+          },
+          {
+            "path": "docs/developers/plans/manifests/v026-doc2-local-path-exceptions.tsv",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Recomputed the SHA-256 of the changed catalogue, which matches the new row, and ran the exceptions test."
+          },
+          {
+            "path": "docs/web/en/reference/TimeSeriesDict.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "The mean and to_matrix text matches observed results; neighbouring reductions still state an old return type (documentation-004)."
+          },
+          {
+            "path": "docs/web/en/reference/TimeSeriesList.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "The mean and to_matrix text matches observed results; neighbouring reductions still state an old return type (documentation-004)."
+          },
+          {
+            "path": "docs/web/en/user_guide/gwexpy_for_gwpy_users_en.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Both named exceptions agree with the policy page and with FrameL write probes."
+          },
+          {
+            "path": "docs/web/en/user_guide/io_formats.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Confirmed the FrameL warning, the TypeError list and the astype advice with real python-framel; the warning block equals the redesign page."
+          },
+          {
+            "path": "docs/web/ja/reference/TimeSeriesDict.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "The Japanese to_matrix paragraph carries the same statements and advice as the English one."
+          },
+          {
+            "path": "docs/web/ja/reference/TimeSeriesList.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "The Japanese to_matrix paragraph carries the same statements and advice as the English one."
+          },
+          {
+            "path": "docs/web/ja/user_guide/gwexpy_for_gwpy_users_ja.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Compared with the English text; scope and gates of both exceptions agree."
+          },
+          {
+            "path": "docs/web/ja/user_guide/io_formats.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Compared the warning and the write bullet with the English text statement by statement; they agree."
+          },
+          {
+            "path": "docs_redesign/explanation/gwexpy_for_gwpy_users.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "The two-exception summary agrees with the canonical policy page."
+          },
+          {
+            "path": "docs_redesign/explanation/gwpy_compatibility_policy.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checked the scope of the FrameL exception against the writer and base probes, including the abort and the value taken from an earlier channel."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/about/changelog.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the catalogue (no fuzzy or empty entry) and ran the test that requires the added 0.2.11 heading."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/explanation/gwexpy_for_gwpy_users.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the catalogue; every message matches the English source and the changed translation agrees with it."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/explanation/gwpy_compatibility_policy.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the catalogue; every message matches the English source and the new translations agree with it."
+          },
+          {
+            "path": "docs_redesign/locales/ja/LC_MESSAGES/reference/io_capabilities.po",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Parsed the catalogue (no fuzzy or empty entry) and compared the new translations with the English warning and bullet."
+          },
+          {
+            "path": "docs_redesign/reference/io_capabilities.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "The warning block is identical to the user guide and its statements held in FrameL probes."
+          },
+          {
+            "path": "release_notes/v0.2.12.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Probed the required actions, fixes and known issues against the source and base; the 10 ms Bruco window was not measured."
+          },
+          {
+            "path": "release_notes/v0.2.12_ja.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Compared bullet by bullet with the English notes; content, numbers and advice agree."
+          },
+          {
+            "path": "tests/docs/test_docs_redesign_release_facts.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "The version constants and heading order moved to 0.2.12 and the rest is reformatting; the module passes."
+          },
+          {
+            "path": "tests/docs/test_gwpy_compatibility_policy.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "The new assertions require both named exceptions without weakening the earlier ones; the module passes."
+          }
+        ],
+        "findings": [
+          {
+            "id": "documentation-001",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The GWF warnings name filter outputs as reversed arrays but not parts cut from them. bandpass().crop() and slices of a filter output are reversed too, so the same rewrite and do-not-share advice applies.",
+            "resolution": "The text already covers every reversed array and gives filter outputs as examples; an explicit mention of crops and slices can be added in a later documentation change."
+          },
+          {
+            "id": "documentation-002",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "A single series or Histogram written with append=True into a file that holds a listed collection is not returned when the collection is read, and the notes do not say so.",
+            "resolution": "The data stay in the file and can be read with path=. The series, spectrogram and TimeSeriesDict results are the same as in the base; a Histogram replaced the file there, so the new result is safer."
+          },
+          {
+            "id": "documentation-003",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "TimeSeriesDict.write(append=True, layout='group') to a file written with default settings leaves the earlier entries unlisted without an error, while the changelog cites TimeSeriesDict as the model for keeping entries listed.",
+            "resolution": "The result is the same in the base, the data stay in the file and are readable with path=, and the changelog statement holds for the seven classes that it describes."
+          },
+          {
+            "id": "documentation-004",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The English TimeSeriesDict and TimeSeriesList reference pages still say that max, min, std and rms return a pandas.Series or a list of scalars; they return an ndarray of shape (n, 1).",
+            "resolution": "The text is unchanged from the base and only the mean entry was corrected in this release; the other entries can be corrected in a later documentation change."
+          },
+          {
+            "id": "documentation-005",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "Histogram.write(append=True) to a path that already exists now raises ValueError from h5py. The changelog describes the existing-key error only for the seven collection classes.",
+            "resolution": "The existing histogram is kept and the error is explicit; before, the whole file was replaced."
+          }
+        ],
+        "verdict": "APPROVED",
+        "report": "# Documentation review, gwexpy v0.2.12\n\nSource: 4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d. Review base: e681f6ff1ebd4b0fd2bea94b88ce56240c74c599.\n\n## Scope and method\n\nAll 25 assigned paths were read as full diffs with their context. Statements in the changelog, release notes and reference pages were tested with small scripts, run on the source and on the base with GWpy 4.0.2. GWF statements were tested with real python-framel (GWpy 4.2.0). Japanese texts were compared with the English ones.\n\n## HDF5 append, mode and overwrite\n\n- For the seven collection classes in both layouts, `append=True`, `mode=\"a\"`, `mode=\"r+\"` and `append=True, overwrite=True` read back old and new entries together. List items follow the stored ones. The base replaced the file with `append=True`; with `mode=\"a\"` a mapping read back only new entries and a list raised `ValueError`.\n- No `append` and no `mode`, and `overwrite=True` with `mode=\"a\"`, replace the file, as stated. `append=True` with `\"w\"` or `\"x\"` raises `ValueError`. `Histogram` behaves as described.\n- An existing mapping key, another layout, and a name taken outside the collection raise `ValueError`, and the stored collection still reads as before. Deleting an entry and appending it again works.\n- All pairs of collection kinds were tried with `append=True` and, for different kinds, `mode=\"a\"`. The rejected and accepted cases match the changelog. Where a second kind is accepted, the first collection fails to read or returns the other entries, as the known issue says.\n- Files made with the base and two `mode=\"a\"` writes keep the hidden entries. `path=\"H1_A\"` and `path=\"H1_A/data\"` read them.\n- Series written into groups are listed after an append if a group holds one series. A group with two is not listed.\n- `FrequencySeries.to_hdf5_dataset`: epochs, 8183 and 20000 bins, bad compression options and a bad attribute value behave as described. The 8182 limit was reproduced in the base. I/O errors and a full disk were not simulated.\n\n## GWF with FrameL\n\n- In the base, the output of `bandpass`, `lowpass`, `highpass`, `notch`, `filter` and `resample(ftype=\"iir\")`, strided arrays, `.real`, `.imag` and big-endian arrays were read back with other values. In the source all are equal to the series.\n- Unsupported dtypes raise `TypeError` and leave no file. The base raised `UnboundLocalError` for a first channel, aborted for a later one, and stored the values of an earlier channel after a channel that is not written.\n- For reversed, strided and big-endian `StateVector` and GWpy arrays, the wrong values are still written and the `.astype(...)` advice gives correct files.\n- `ts[::-1]` is written but cannot be read back.\n\n## Grid alignment\n\n- At GPS times and 10, 100 and 1000 Hz the base gave NaN or other samples; the source gave none in the cases tried. The example with 1004 samples at 100 Hz was reproduced.\n- The advice to cut by sample number gave no wrong value in 82 offsets. The advice for CSV and TXT files repaired the affected cases at 10 and 1000 Hz.\n- The stated 0.5 and 1 microsecond resolutions and the 260 kHz limit follow from float64 spacing. The measured 0.71 microseconds was not reproduced.\n\n## Other statements\n\n- Confirmed: unpickled matrices, including a pickle written by the base; string units; Bruco fallback, warnings, the 10-name limit and `parallel=`; units in `to_matrix()`, list multiplication, matrix multiplication and `to_xarray`.\n- Pull request numbers, merge targets and the examined main commit in the backport record were checked on GitHub.\n- English and Japanese release notes agree in content, numbers and advice. The three changed policy, migration and I/O catalogues have no fuzzy or empty entry. The documentation synchronisation and terminology scripts pass.\n\n## Tests\n\n- The two assigned test modules: 33 passed.\n- A wider selection with GWpy 4.0.2: 1309 passed, 5 skipped, 12 failed. Eleven failures come from the test environment (no Jupyter kernel, no installed package metadata); ten of these are in a workflow-runner module that also fails on the base. One spawn test for Bruco failed because another test had set a plot backend that the environment lacks; it passed in three separate runs.\n- Inventory, audio, terminal I/O and metadata tests: 377 passed. The HDF5, frequency and grid tests with GWpy 4.0.1: 706 passed, 9 skipped.\n- FrameL layout tests with GWpy 4.2.0: 119 passed, 2 skipped, 6 failed. The failures concern a positional `type` argument; this GWpy version is outside the tested range and the tests do not exist in the base.\n\n## Findings\n\nFive nonblocking findings, none required:\n\n1. documentation-001 (low): the GWF warnings do not say that crops and slices of filter outputs are reversed arrays too.\n2. documentation-002 (low): a single object appended to a file with a listed collection is not returned by a collection read, and this is not described.\n3. documentation-003 (low): `TimeSeriesDict` with `append=True, layout=\"group\"` can leave earlier default-layout entries unlisted, as in the base.\n4. documentation-004 (low): old return types remain for `max`, `min`, `std` and `rms` on the English reference pages.\n5. documentation-005 (info): the error for an existing `Histogram` path is not described.\n\n## Limits\n\nThe rendered documentation was not built. Parquet reading was not run because no engine is installed; its warning was read in the code. The performance statements, the 10 ms Bruco window and the statements about owner decisions were not measured or verified. The FrameL abort was observed with GWpy 4.2.0 only.\n\n## Verdict\n\nAPPROVED. No false or unsafe statement that must be corrected before release was found.",
+        "raw_report_sha256": "ad0655a77b7e0264a0bc3a0c6822b94f64f7e762554071b8417b6661f47a0550"
+      },
+      {
+        "lane": "release-security",
+        "role": "reviewer",
+        "reviewer_type": "ai-agent",
+        "reviewer_id": "claude-code-independent-reviewer-release-security",
+        "execution_context_id": "v0.2.12-source-review-round-7-release-security",
+        "execution_environment": "Claude Code cloud session on Linux x86_64; fresh agent without earlier review results; detached checkout of the exact source.",
+        "started_at_utc": "2026-12-30T09:35:58Z",
+        "completed_at_utc": "2026-12-30T09:45:04Z",
+        "requested_model": null,
+        "requested_effort": null,
+        "model_observation": {
+          "status": "unverified",
+          "effective_model": null,
+          "effective_effort": null,
+          "evidence_source": "Session transcript metadata, held outside the repository",
+          "evidence_record": null,
+          "evidence_sha256": null,
+          "limitations": "No model was requested explicitly; the reviewer inherited the session default. The observed identifier is not recorded here by session policy and was reported to the release owner.",
+          "self_reported_model": null,
+          "self_reported_effort": null
+        },
+        "reviewed_commit": "4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d",
+        "scope_paths": [
+          ".agent",
+          ".clinerules",
+          ".gitattributes",
+          ".github",
+          ".gitignore",
+          ".pre-commit-config.yaml",
+          ".zenodo.json",
+          "AGENTS.md",
+          "CITATION.cff",
+          "CONTRIBUTING.md",
+          "MAINTAINERS.md",
+          "RELEASING.md",
+          "SECURITY.md",
+          "pyproject.toml",
+          "requirements",
+          "requirements-dev.txt",
+          "scripts",
+          "tests/fixtures/release/promotion-contract-v1.json",
+          "tests/fixtures/release/promotion-contract-v2.json",
+          "tests/fixtures/release/promotion-manifest-v1.json",
+          "tests/test_publish_release_workflow.py",
+          "tests/test_release_contracts.py",
+          "tests/test_release_evidence.py",
+          "tests/test_release_gate_workflow_contract.py",
+          "tests/test_release_go.py",
+          "tests/test_release_human_approval.py",
+          "tests/test_release_payload.py",
+          "tests/test_release_promotion.py",
+          "tests/test_release_review_evidence.py",
+          "tests/test_v026_review_evidence_v2.py",
+          "tests/test_v029_release_support.py",
+          "tests/test_validate_release_script.py",
+          "tools"
+        ],
+        "scope_digest": "783036b592baf7492d7d752d7b7c64b75bd766baeaa558f2d4ae327052724c1e",
+        "path_ledger": [
+          {
+            "path": ".agent/AGENTS.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Names the second approved GWpy exception with the same scope as the compatibility policy; no release rule changes."
+          },
+          {
+            "path": ".clinerules",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "The block rule now allows either named exception, each limited to its documented scope."
+          },
+          {
+            "path": ".github/copilot-instructions.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Same wording change as .clinerules; it is the only changed file under .github."
+          },
+          {
+            "path": ".zenodo.json",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Version 0.2.12 and a valid date, 2026-12-29; the metadata checker passes."
+          },
+          {
+            "path": "CITATION.cff",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Version and date agree with .zenodo.json and the changelog heading."
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Lists the two approved exceptions consistently with the compatibility policy."
+          },
+          {
+            "path": "RELEASING.md",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "The new posting rule was compared with both verifiers and their callers; findings 001 to 004 record wording and scope gaps."
+          },
+          {
+            "path": "scripts/audit_gwpy_overrides.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "The new exception marker is limited to two write members; the full check ran against GWpy 4.0.1 and 4.0.2."
+          },
+          {
+            "path": "scripts/ci/release_contract.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "v0.2.12 is fixed to its v2 schema and maint/0.2 only; identical to main."
+          },
+          {
+            "path": "scripts/ci/release_contracts.json",
+            "methods": [
+              "full-diff-and-context",
+              "structured-validation"
+            ],
+            "status": "reviewed",
+            "note": "Only the v0.2.12 entry is added, older entries are equal to the base; every changed path is covered by a lane."
+          },
+          {
+            "path": "scripts/ci/release_promotion.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "GO parsing removes one exact trailing footer; tag parsing does not accept it."
+          },
+          {
+            "path": "scripts/ci/validate_release_review_evidence.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "v0.2.12 uses the approval keys that include the risk digest."
+          },
+          {
+            "path": "scripts/ci/verify_release_human_approval.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Footer removal applies only to promotion contracts; author, time and body checks were probed."
+          },
+          {
+            "path": "scripts/validate_release.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "v0.2.12 requires evidence, a distinct R and the exact S-to-R allowlist; probed on a scratch clone."
+          },
+          {
+            "path": "tests/test_release_contracts.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers the v0.2.12 entry and the rejection of other protected refs; passes."
+          },
+          {
+            "path": "tests/test_release_go.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers the footer and five bad additions for GO; passes."
+          },
+          {
+            "path": "tests/test_release_human_approval.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers the footer, a foreign author and five bad additions for Source Approval; passes."
+          },
+          {
+            "path": "tests/test_validate_release_script.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers accepted and rejected v0.2.12 S-to-R changes; passes."
+          }
+        ],
+        "findings": [
+          {
+            "id": "release-security-001",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "RELEASING.md says that a record with the footer shows that the assistant posted it. The footer is plain text that anyone who can post from the owner account can type, and an assistant could post a record without it. The verifiers do not read the app field of the GitHub comment.",
+            "resolution": "Not required: the document states that GitHub does not prove the owner statement, and author, unedited state and all bindings are still enforced. Reword later or check the app field."
+          },
+          {
+            "id": "release-security-002",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The footer is not accepted by the two recovery record parsers. A PyPI or v0.2.6 recovery record posted with it is rejected, and a newer rejected record also blocks an older valid one.",
+            "resolution": "Not required: RELEASING.md extends the footer only to the Source Approval and the GO, the behavior fails closed, and recovery is needed only after a partial upload. The owner would then have to post that record without the footer."
+          },
+          {
+            "id": "release-security-003",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "RELEASING.md says that a PyPI recovery decision belongs on Issue #797, but the code reads the issue of the selected contract, which is #1250 for v0.2.12.",
+            "resolution": "Not required: the text is unchanged from the base, only affects recovery, and a decision on the wrong issue is rejected. For v0.2.12 use #1250."
+          },
+          {
+            "id": "release-security-004",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The Source Approval verifier does not check the issue of the comment, and it accepts CRLF, a trailing newline and other Unicode line separators, so \"no other addition\" is slightly too strong. The GO verifier does check the issue.",
+            "resolution": "No changed value or added text was accepted. The comment ID is fixed in the reviewed evidence and the author, time, source and digests must match. The behavior is unchanged from the base."
+          },
+          {
+            "id": "release-security-005",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "The source metadata date is 2026-12-29, before the publication day.",
+            "resolution": "The contract sets independent dates: the scripts require only valid calendar dates and compare them neither with each other nor with the publication day. RELEASING.md asks the owner to decide on the Zenodo date before GO."
+          }
+        ],
+        "verdict": "APPROVED",
+        "report": "# Release-security review, gwexpy v0.2.12\n\nSource: 4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d. Base: e681f6ff1ebd4b0fd2bea94b88ce56240c74c599.\n\n## Scope\n\nAll 18 assigned paths: release contract, control scripts, approval verifiers, their tests, metadata, contributor and agent rules. I also checked workflows, packaging, dependencies, the override inventory, and consistency with main.\n\n## Checks and results\n\n**Approval records.** I ran 30 body variants through the Source Approval verifier and the GO parser. The plain record and the record with the exact footer pass. Rejected by both: a doubled footer, text before, between or after, a different link in the footer, quoted or fenced records, a HOLD or NO-GO decision, and changed hash case. The Source Approval verifier also rejects another version, another author and an edited comment. Nine altered inputs to the complete GO verifier, each with the footer, were rejected: edited, foreign author, foreign issue, foreign repository, wrong ID, too early, other version, other source, and no GO. The promotion tag does not accept the footer, and neither do contracts without promotion. The footer in the code equals the one on the assistant comments already on Issue #1250.\n\n**S-to-R binding.** On a scratch clone, a checkbox transition plus the readiness file is accepted. Added plan text, and changes to product code, RELEASING.md, another version's audit file or the release date, are rejected. The readiness file equals the required empty placeholder. The review lanes cover all 84 changed paths.\n\n**Contract and main.** The registry adds only v0.2.12; all older entries equal the base. The contract loader, registry, evidence validator, Source Approval verifier and release validator are identical to main. The remaining control scripts differ from main by its Beta/RC path, by branch-specific test gates and test-selection audits, and by main's candidate finalizer, which accepts a maintenance source; the workflow runs that finalizer from main. The publishing workflow, its permissions and pinned actions are unchanged from the base. Main has added separate Beta/RC jobs to it.\n\n**Metadata.** The version is 0.2.12 in the package, citation, Zenodo file and changelog, and all dates are 2026-12-29. The metadata checker passes.\n\n**Packaging.** I built the wheel and sdist of source and base offline. The only file-list differences are the two new modules `_gwf_framel_write.py` and `_sample_grid.py`. The package metadata headers differ only in the version. The artifact hygiene check passes. Dependencies and requirement files are unchanged.\n\n**Override inventory.** The complete check with evidence execution passed against GWpy 4.0.1 and 4.0.2 (575 members, 398 cases for each version). Apart from line numbers and digests, only the `write` rows of `TimeSeries` and `TimeSeriesDict` changed.\n\n**Private data and v0.3 code.** A pattern search of the added lines found no credentials or local paths. A search of the added product lines for v0.3 names found none.\n\n**Tests.** 911 tests of the release, metadata, inventory and gate modules passed with GWpy 4.0.2.\n\n## Findings\n\n- **release-security-001** (low, nonblocking): RELEASING.md says that a record with the footer shows that the assistant posted it. The footer is plain text that anyone who can post from the owner account can type, and an assistant could post a record without it. The verifiers do not read the app field of the GitHub comment. Not required: the document states that GitHub does not prove the owner statement, and author, unedited state and all bindings are still enforced. Reword later or check the app field.\n- **release-security-002** (low, nonblocking): The footer is not accepted by the two recovery record parsers. A PyPI or v0.2.6 recovery record posted with it is rejected, and a newer rejected record also blocks an older valid one. Not required: RELEASING.md extends the footer only to the Source Approval and the GO, the behavior fails closed, and recovery is needed only after a partial upload. The owner would then have to post that record without the footer.\n- **release-security-003** (low, nonblocking): RELEASING.md says that a PyPI recovery decision belongs on Issue #797, but the code reads the issue of the selected contract, which is #1250 for v0.2.12. Not required: the text is unchanged from the base, only affects recovery, and a decision on the wrong issue is rejected. For v0.2.12 use #1250.\n- **release-security-004** (info, nonblocking): The Source Approval verifier does not check the issue of the comment, and it accepts CRLF, a trailing newline and other Unicode line separators, so \"no other addition\" is slightly too strong. The GO verifier does check the issue. No changed value or added text was accepted. The comment ID is fixed in the reviewed evidence and the author, time, source and digests must match. The behavior is unchanged from the base.\n- **release-security-005** (info, nonblocking): The source metadata date is 2026-12-29, before the publication day. The contract sets independent dates: the scripts require only valid calendar dates and compare them neither with each other nor with the publication day. RELEASING.md asks the owner to decide on the Zenodo date before GO.\n\n## Limits\n\n- No live candidate, tag or publication run was possible. Workflow behavior was traced, not executed.\n- The local builds used a newer build tool than the pinned release environment, and `twine check` was not available.\n- At my last check, the CI job \"Ruff, mypy, pytest, and smoke build\" for this source was still running. All other listed checks had succeeded.\n- The verifiers cannot prove that the owner gave the statement before an assistant posts a record. The document says so.\n\n## Verdict\n\nAPPROVED. Nothing found must be fixed before release.",
+        "raw_report_sha256": "f74f8f596bfeee80826b708ccf7287eaac9083ec055affcb57f97067a84b6658"
+      },
+      {
+        "lane": "scientific-data-model",
+        "role": "reviewer",
+        "reviewer_type": "ai-agent",
+        "reviewer_id": "claude-code-independent-reviewer-scientific-data-model",
+        "execution_context_id": "v0.2.12-source-review-round-7-scientific-data-model",
+        "execution_environment": "Claude Code cloud session on Linux x86_64; fresh agent without earlier review results; detached checkout of the exact source.",
+        "started_at_utc": "2026-12-30T09:35:54Z",
+        "completed_at_utc": "2026-12-30T09:49:59Z",
+        "requested_model": null,
+        "requested_effort": null,
+        "model_observation": {
+          "status": "unverified",
+          "effective_model": null,
+          "effective_effort": null,
+          "evidence_source": "Session transcript metadata, held outside the repository",
+          "evidence_record": null,
+          "evidence_sha256": null,
+          "limitations": "No model was requested explicitly; the reviewer inherited the session default. The observed identifier is not recorded here by session policy and was reported to the release owner.",
+          "self_reported_model": null,
+          "self_reported_effort": null
+        },
+        "reviewed_commit": "4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d",
+        "scope_paths": [
+          "benchmarks",
+          "environment.yml",
+          "gwexpy",
+          "tests"
+        ],
+        "scope_digest": "e19f8649e04e9d9919b9cda164fb8db6ee3cec353e6f0758003105abd3b645bb",
+        "path_ledger": [
+          {
+            "path": "gwexpy/_version.py",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Only the version string changes, 0.2.11 to 0.2.12."
+          },
+          {
+            "path": "gwexpy/analysis/bruco.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Serial, parallel and base results were identical for 13 channels; killing workers between batches exposed the race in finding 002."
+          },
+          {
+            "path": "gwexpy/frequencyseries/collections.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Dict and List append paths were fuzzed with single writes, base-version writes and h5py edits."
+          },
+          {
+            "path": "gwexpy/histogram/collections.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Append paths were fuzzed; list keymap entries now use the stored name, which avoids key collisions after an append."
+          },
+          {
+            "path": "gwexpy/histogram/histogram.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Appending a single histogram kept the existing file content, where the base replaced it."
+          },
+          {
+            "path": "gwexpy/interop/frequency.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Epochs, 4096 to 100000 bins, rejected overwrites and nested paths were compared with the base."
+          },
+          {
+            "path": "gwexpy/interop/torch_.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "1188 combinations of dtype, layout, device and options matched the array route under real PyTorch, and copies did not alias."
+          },
+          {
+            "path": "gwexpy/io/hdf5_collection.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Stateful fuzzing found no lost data in the seven changed classes; a cyclic single-member group hangs (finding 001)."
+          },
+          {
+            "path": "gwexpy/spectrogram/collections.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Dict and List append paths were fuzzed, including irregular time axes and the default format."
+          },
+          {
+            "path": "gwexpy/spectrogram/matrix.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Unpickled four-dimensional matrices regain their meta keys, also from pickles written by the base."
+          },
+          {
+            "path": "gwexpy/timeseries/__init__.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace"
+            ],
+            "status": "reviewed",
+            "note": "Import-time registration covers the GWexpy classes only."
+          },
+          {
+            "path": "gwexpy/timeseries/_gwf_framel_write.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Real FrameL round trips were exact for strided, reversed, big-endian and all storable dtypes; other dtypes fail before a file exists."
+          },
+          {
+            "path": "gwexpy/timeseries/_sample_grid.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "6000 random collections were compared with the base; checked grid and offset cases were never worse and no wrong result was silent."
+          },
+          {
+            "path": "gwexpy/timeseries/collections.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "List append is sound; the TimeSeriesDict merge route keeps its base behaviour for grouped single series (finding 003)."
+          },
+          {
+            "path": "gwexpy/timeseries/io/audio.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "288 FLAC reads over channel selectors, units and epochs were identical to the base in values, metadata and errors."
+          },
+          {
+            "path": "gwexpy/timeseries/io/zarr_.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Eleven channel selections, including groups, duplicates and missing names, gave the same output as the base."
+          },
+          {
+            "path": "gwexpy/timeseries/preprocess.py",
+            "methods": [
+              "full-diff-and-context",
+              "source-or-workflow-trace",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Grid length and placement were checked against an exact-time criterion and the base."
+          },
+          {
+            "path": "gwexpy/timeseries/rolling.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "12000 random min and max calls matched the NumPy reference in values, signs, dtypes, warnings and errors; 394 used the fast path."
+          },
+          {
+            "path": "gwexpy/timeseries/spectral.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Ten CSD and coherence matrix calls matched the base in values, dtype, units, names, channels and errors."
+          },
+          {
+            "path": "gwexpy/timeseries/timeseries.py",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Only the write docstring changes; its FrameL statements match the probes."
+          },
+          {
+            "path": "gwexpy/types/_stats.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "String units now give the right values and units in seven reductions."
+          },
+          {
+            "path": "gwexpy/types/series_matrix_io.py",
+            "methods": [
+              "full-diff-and-context"
+            ],
+            "status": "reviewed",
+            "note": "Only the warning text and its CSV and Parquet conditions change; dispatch is unchanged."
+          },
+          {
+            "path": "gwexpy/types/seriesmatrix_base.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Pickle, slice, transpose and crop were checked for new pickles and pickles written by the base."
+          },
+          {
+            "path": "tests/analysis/test_bruco_fetch.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Mocks every fetch and checks fallback, logging bounds and worker count."
+          },
+          {
+            "path": "tests/docs/test_docs_redesign_release_facts.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Release history expectations gain 0.2.12; other edits are formatting only."
+          },
+          {
+            "path": "tests/docs/test_gwpy_compatibility_policy.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Requires both named safety exceptions in the policy texts."
+          },
+          {
+            "path": "tests/interop/test_frequency.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers epochs, long axes and rejected overwrites; removing the trial write was caught."
+          },
+          {
+            "path": "tests/interop/test_interop_torch.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Skipped without PyTorch; all 46 tests passed in the real PyTorch environment."
+          },
+          {
+            "path": "tests/io/test_audio_reader.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers the fast-path gate; a wrong channel index mutation was caught."
+          },
+          {
+            "path": "tests/io/test_gwpy_override_terminal_io.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Emulates how python-framel reads memory; dropping the byte-order check was caught."
+          },
+          {
+            "path": "tests/io/test_hdf5_collection_append.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Four mutations of the append helper were all caught; cyclic links are not covered."
+          },
+          {
+            "path": "tests/io/test_zarr_reader.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Run with the opt-in variable; counts metadata lookups and checks values and axes."
+          },
+          {
+            "path": "tests/spectrogram/test_matrix_stats_string_unit.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Compares string and object units for seven reductions, axes and NaN handling."
+          },
+          {
+            "path": "tests/test_bruco.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Covers broken pools; removing the retry on a new pool was caught."
+          },
+          {
+            "path": "tests/test_check_release_metadata_script.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Version and date expectations move to 0.2.12 and 2026-12-29."
+          },
+          {
+            "path": "tests/test_gwpy_override_inventory.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "The new exception marker is limited to two members and rejects four invalid placements."
+          },
+          {
+            "path": "tests/test_release_contracts.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Pins the v0.2.12 contract, its review base and its single protected ref."
+          },
+          {
+            "path": "tests/test_release_go.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Accepts one exact assistant footer and rejects five other additions."
+          },
+          {
+            "path": "tests/test_release_human_approval.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Accepts one exact footer, still rejects another author and five other additions."
+          },
+          {
+            "path": "tests/test_run_gate.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Only one renamed test selector changes."
+          },
+          {
+            "path": "tests/test_validate_release_script.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Adds the accepted and rejected path cases for v0.2.12."
+          },
+          {
+            "path": "tests/timeseries/test_io_gwf_framel_array_layout.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Skipped without FrameL; with real FrameL 119 passed and 6 positional-argument cases failed on the untested GWpy 4.2.0."
+          },
+          {
+            "path": "tests/timeseries/test_pipeline_and_rolling.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Removing the negative-zero guard of the rolling fast path was caught."
+          },
+          {
+            "path": "tests/timeseries/test_spectral_matrix.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Removing the conjugation of the lower triangle was caught."
+          },
+          {
+            "path": "tests/timeseries/test_to_matrix_grid_alignment.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Two mutations of the placement conditions were caught."
+          },
+          {
+            "path": "tests/types/test_metadata_matrix_pickle.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Removing the key restoration was caught; the pickle format is pinned."
+          },
+          {
+            "path": "tests/types/test_series_matrix_roundtrip_contracts.py",
+            "methods": [
+              "full-diff-and-context",
+              "test-execution"
+            ],
+            "status": "reviewed",
+            "note": "Checks the new Parquet warning and unchanged registry dispatch."
+          }
+        ],
+        "findings": [
+          {
+            "id": "scientific-data-model-001",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "_hdf5_entries (gwexpy/io/hdf5_collection.py, the while loop over single-member groups) never ends when a group without a manifest holds only a link back to itself or to a single-member ancestor; writing any of the seven collection classes with append=True, mode='a' or mode='r+' then hangs, where the base completed with mode='a'.",
+            "resolution": "Nothing has been written when the loop starts, so no data is lost, and the file layout is unusual; bound the depth or track visited groups in a later release."
+          },
+          {
+            "id": "scientific-data-model-002",
+            "severity": "low",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "With the shared process pool of Bruco.compute, a worker that dies just before a batch is submitted can make that whole batch fail, because the retry covers only errors raised by submit; the base started a new pool per batch and kept those channels.",
+            "resolution": "It needs a worker death in a short window, the lost channels are named in a warning, and later batches run on a new pool."
+          },
+          {
+            "id": "scientific-data-model-003",
+            "severity": "info",
+            "required": false,
+            "status": "nonblocking",
+            "summary": "TimeSeriesDict.write with mode='a' leaves series written one by one into groups (path='H1/psd') out of the new manifest, so TimeSeriesList.read no longer returns them; the changelog bullet on grouped series does not exclude TimeSeriesDict.",
+            "resolution": "The base behaves identically and the data stays in the file, so this is a documentation gap and not a regression."
+          }
+        ],
+        "verdict": "APPROVED",
+        "report": "# Scientific data model review, gwexpy v0.2.12\n\nSource: 4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d. Base: e681f6ff1ebd4b0fd2bea94b88ce56240c74c599 (v0.2.11).\n\n## Scope\n\nAll 47 assigned paths: 23 package files and 24 test files. The list first held 41 paths; six test files were added during the review and are included. I read the full diffs, traced the callers of the changed write paths, and compared the source with the base in separate processes.\n\n## Tests\n\n- GWpy 4.0.2: the assigned tests gave 1648 passed and 2 skipped (PyTorch and FrameL missing), with the Zarr tests enabled.\n- GWpy 4.0.2: the I/O, histogram, frequency series, spectrogram, time series and types directories gave 9565 passed, 321 skipped, 5 expected failures.\n- GWpy 4.0.1: seven of the assigned files gave 903 passed and 9 skipped.\n- Real PyTorch: 46 passed.\n- Real FrameL (GWpy 4.2.0): 119 passed, 2 skipped, 6 failed. The failures are the cases that pass `type` as a positional argument. I attribute them to a different writer signature in GWpy 4.2.0, which CI does not test, but did not confirm this. The base has no such test file to compare with.\n\nI also applied 13 single mutations to a private copy, in the HDF5 helper, sample placement, FrameL wrapper, rolling, CSD, pickle, frequency series HDF5, Bruco and audio code. The related tests caught all 13.\n\n## Probes\n\n**HDF5 collections.** A stateful fuzzer ran about 590 random write sequences of 2 to 6 steps. Steps mixed Dict and List writes, single series, append and mode options, layouts, writes made by the base version, and h5py edits (delete, move, copy, soft link, removed manifest). After each step it compared all raw datasets and what each collection class could read. In the seven changed classes, no successful same-kind append lost, hid or renamed an entry that was readable before. Failed appends in these classes left no new datasets. One raw value changed, in a native `TimeSeriesDict` write with `append=True, overwrite=True`, where replacing the entry was requested. Writing a different kind into the same file can make the first collection unreadable, as the changelog states. Separate probes covered irregular axes, byte-string units, lists longer than ten items, integer and empty keys, and a failure in the middle of a write. Such a failure leaves unlisted datasets, as in the base.\n\n**GWF with FrameL.** Written and re-read values, start time, sample interval and unit were exact for contiguous, strided, reversed and big-endian arrays, complex parts, filter output and all 11 storable dtypes. Storable kinds and start/end arguments also worked. `bool`, `int8`, `float16` and `float128` raise `TypeError` before a file exists, also as a second channel.\n\n**Alignment.** 6000 random collections were run on both versions. For the regular-grid and offset cases, I compared each result with the samples due at each grid time. The new result was never worse than the base. Every remaining deviation came with a warning. Many correct results also warn, typically when a coarse series is offset from the grid rows; the docstring describes this.\n\n**Other data paths.**\n\n- FLAC: 288 reads were identical to the base, including errors and provenance.\n- Zarr: 11 channel selections were identical.\n- Rolling: 12000 calls matched the NumPy reference; 394 used the fast path.\n- CSD and coherence matrices: 10 calls were identical, including metadata.\n- PyTorch: 1188 combinations matched, without memory sharing.\n- Pickle: keys are restored for new pickles and for pickles written by the base.\n- `to_hdf5_dataset`: epochs and axes up to 100000 bins round-trip, and rejected overwrites keep the old entry.\n\n**Bruco.** Serial and parallel results equal the base. Exceptions leave no worker processes.\n\n## Findings\n\n1. **001, low, nonblocking.** `_hdf5_entries` loops forever if a group in a file without a manifest holds only a link to itself or to a single-member ancestor. The base completed the same `mode=\"a\"` write. Nothing has been written at that point.\n2. **002, low, nonblocking.** If a pool worker dies just before a Bruco batch is submitted, that batch can be lost, with a warning that names its channels. The base used a new pool per batch. With a 0.5 s delay after the death, the retry worked.\n3. **003, info, nonblocking.** `TimeSeriesDict.write(mode=\"a\")` still leaves grouped single series out of the manifest, so `TimeSeriesList.read` omits them. The base does the same. The changelog does not mention this exception.\n\n## Limits\n\n- frameCPP and LALFrame were not available, so those backends were not run.\n- netCDF code did not change in this lane and was not probed separately.\n- The documentation tests could not run with GWpy 4.0.1, because a dependency is missing there. They ran with 4.0.2.\n- No real data server was contacted; fetch behaviour was checked only through the mocked tests.\n- The fuzzer used small arrays and did not cover concurrent writers or full disks.\n\n## Verdict\n\nAPPROVED. No finding must be fixed before release.",
+        "raw_report_sha256": "29a520d8904735b579132efd6e731a7e44d510fade58a5810fbcfe467f2aba7b"
+      }
+    ],
     "owner_risk_decisions": [],
     "human_approval": {
-      "approver_login": "",
-      "role": "",
-      "reviewed_commit": "",
-      "scope_paths": [],
-      "scope_digest": "",
-      "timestamp_utc": "",
-      "verdict": "",
-      "comment_id": 0,
-      "risk_decisions_sha256": ""
+      "approver_login": "tatsuki-washimi",
+      "role": "release-owner",
+      "reviewed_commit": "4b1ac1a9f954ff5855172e1bbfd38920e3cb2b7d",
+      "scope_paths": [
+        "benchmarks",
+        "environment.yml",
+        "gwexpy",
+        "tests"
+      ],
+      "scope_digest": "e19f8649e04e9d9919b9cda164fb8db6ee3cec353e6f0758003105abd3b645bb",
+      "timestamp_utc": "2026-12-30T09:55:30Z",
+      "verdict": "APPROVED",
+      "comment_id": 8217106618,
+      "risk_decisions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
   }
