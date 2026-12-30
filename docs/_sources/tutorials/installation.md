@@ -9,14 +9,14 @@ myst:
 :::{note}
 GWexpy {{ latest_release }} is available on [PyPI](https://pypi.org/project/gwexpy/)
 and the [GitHub releases page](https://github.com/tatsuki-washimi/gwexpy/releases).
-The [v0.2.10 GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10)
-and [PyPI package](https://pypi.org/project/gwexpy/0.2.10/) were published on
-2026-11-14 UTC. The [Zenodo record](https://zenodo.org/records/24224264) lists
-version DOI [10.5281/zenodo.24224264](https://doi.org/10.5281/zenodo.24224264),
-archive `tatsuki-washimi/gwexpy-v0.2.10.zip`, and publication date 2026-11-14.
-The Release Owner's disposition of this Zenodo date is pending. As of
-2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed;
-the latest package was v0.2.9. Check each install source for its available versions.
+The [v0.2.12 GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12)
+and [PyPI package](https://pypi.org/project/gwexpy/0.2.12/) were published on
+2026-12-30 UTC. The [Zenodo record](https://zenodo.org/records/25791889) lists
+version DOI [10.5281/zenodo.25791889](https://doi.org/10.5281/zenodo.25791889)
+and archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z,
+no v0.2.12 conda-forge feedstock PR or package was observed; the latest
+conda-forge package was v0.2.10. Check each install source for its available
+versions.
 :::
 
 GWexpy supports **Python 3.11 or later**. You can choose from several installation options (extras) depending on your analysis goals.
