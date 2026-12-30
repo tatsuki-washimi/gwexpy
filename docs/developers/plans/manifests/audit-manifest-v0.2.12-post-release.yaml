@@ -1,8 +1,8 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.12",
-  "recorded_at_utc": "2026-12-30T12:10:31Z",
-  "post_release_status": "pending_review",
+  "recorded_at_utc": "2026-12-30T14:37:35Z",
+  "post_release_status": "blocked",
   "release": {
     "tag": "v0.2.12",
     "version": "0.2.12",
@@ -88,7 +88,7 @@
       "readback_succeeded": true
     },
     "zenodo": {
-      "status": "pending_review",
+      "status": "blocked",
       "actor": "GitHub Actions",
       "objective": "Observe version DOI, archive identity and approved date disposition",
       "evidence": [
@@ -97,15 +97,21 @@
           "sha256": "b3aa635d3affbc53fe1aa15eefa5334307376359ac0bee6805f582cbb12d5824",
           "observed_at_utc": "2026-12-30T12:10:31Z",
           "observation": "{\"conceptdoi\": \"10.5281/zenodo.19059422\", \"created\": \"2026-12-30T12:08:25.734234+00:00\", \"doi\": \"10.5281/zenodo.25791889\", \"files\": [{\"checksum\": \"md5:67c1ae3b8e5dd428bc31bea7bae23bf3\", \"id\": \"1d8f6c7d-407d-446f-90a2-372970baebf0\", \"key\": \"tatsuki-washimi/gwexpy-v0.2.12.zip\", \"links\": {\"self\": \"https://zenodo.org/api/records/25791889/files/tatsuki-washimi/gwexpy-v0.2.12.zip/content\"}, \"size\": 37682036}], \"publication_date\": \"2026-12-29\", \"readback_succeeded\": true, \"reason\": \"Owner-approved Zenodo date disposition remains outstanding\", \"record_id\": 25791889, \"updated\": \"2026-12-30T12:08:25.904158+00:00\"}"
+        },
+        {
+          "url": "https://zenodo.org/api/records?q=conceptrecid%3A19059422&all_versions=true&size=25",
+          "sha256": "8c45e40685d5a7acefdac5844fa88e2c5ea744eee7e4c538967daa62e0118e23",
+          "observed_at_utc": "2026-12-30T14:37:24Z",
+          "observation": "{\"reason\": \"Zenodo previously observed archive/date identity changed\"}"
         }
       ],
-      "pending_reason": "Owner-approved Zenodo date disposition remains outstanding",
-      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "pending_reason": "Zenodo previously observed archive/date identity changed",
+      "resume_condition": "Owner must resolve the identity conflict before resuming",
       "observer": "zenodo",
-      "readback_succeeded": true
+      "readback_succeeded": false
     },
     "conda": {
-      "status": "pending_external",
+      "status": "pending_review",
       "actor": "GitHub Actions",
       "objective": "Observe feedstock and actual channel package",
       "evidence": [
@@ -114,6 +120,12 @@
           "sha256": "5506e5200623ef686007d98b60c30925386f598b0dc8c7acb599a513a49edafa",
           "observed_at_utc": "2026-12-30T12:10:31Z",
           "observation": "{\"components\": {\"conda_feedstock\": \"pending_external\", \"conda_package\": \"pending_external\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
+        },
+        {
+          "url": "https://api.anaconda.org/package/conda-forge/gwexpy",
+          "sha256": "f206105161aea6388977bd87d717a1972ce64539a9f131df91b4ed2f2a6e0cef",
+          "observed_at_utc": "2026-12-30T14:37:24Z",
+          "observation": "{\"components\": {\"conda_feedstock\": \"pending_review\", \"conda_package\": \"pending_external\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
         }
       ],
       "pending_reason": "See separate feedstock PR and actual channel-package states",
@@ -121,7 +133,7 @@
       "observer": "conda",
       "readback_succeeded": false,
       "components": {
-        "conda_feedstock": "pending_external",
+        "conda_feedstock": "pending_review",
         "conda_package": "pending_external"
       }
     },
@@ -129,7 +141,14 @@
       "status": "pending_review",
       "actor": "Release Owner",
       "objective": "Prepare and review EN/JA release/history updates",
-      "evidence": [],
+      "evidence": [
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "e45d48904fecfbc53d2033e8c3423191d75755344d08e188a80ccbc785280346",
+          "observed_at_utc": "2026-12-30T14:37:35Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"7cec1863194ba140e95a13e372c6d8170635c045\", \"status\": \"pending_external\"}"
+        }
+      ],
       "pending_reason": "Docs preparation and human review outstanding",
       "resume_condition": "Record GitHub/PyPI/Zenodo observations, prepare docs, then human review"
     },
@@ -137,9 +156,18 @@
       "status": "pending_external",
       "actor": "GitHub Actions",
       "objective": "Verify live EN/JA revision and artifact manifest hash",
-      "evidence": [],
-      "pending_reason": "Deployment not observed",
-      "resume_condition": "After docs merge, run isolated Pages and revision/hash readback"
+      "evidence": [
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "e45d48904fecfbc53d2033e8c3423191d75755344d08e188a80ccbc785280346",
+          "observed_at_utc": "2026-12-30T14:37:35Z",
+          "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"7cec1863194ba140e95a13e372c6d8170635c045\", \"status\": \"pending_external\"}"
+        }
+      ],
+      "pending_reason": "Published Docs revision does not include this release yet",
+      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "observer": "pages",
+      "readback_succeeded": false
     },
     "remote_cleanup": {
       "status": "pending_external",
@@ -158,7 +186,7 @@
       "resume_condition": "Supply maintainer local-host assessment"
     },
     "conda_feedstock": {
-      "status": "pending_external",
+      "status": "pending_review",
       "actor": "GitHub Actions",
       "objective": "Observe conda_feedstock",
       "evidence": [
@@ -167,9 +195,15 @@
           "sha256": "a6c038aa728e4859af04d42b82064b274e3230ef85e59c23fd5438245efb4f58",
           "observed_at_utc": "2026-12-30T12:10:31Z",
           "observation": "{\"reason\": \"Exact-version feedstock PR absent\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://api.github.com/repos/conda-forge/gwexpy-feedstock/pulls",
+          "sha256": "a68f4db4d78121ef831695f8137811d74cee1728930bd9fe4185fb246ae77534",
+          "observed_at_utc": "2026-12-30T14:37:24Z",
+          "observation": "{\"author\": \"regro-cf-autotick-bot\", \"head_branch\": \"0.2.12_hbb8127\", \"head_sha\": \"62d089244c5d63ae9c574f009c883fc91a3f8686\", \"merged_at\": null, \"number\": 22, \"pull_url\": \"https://github.com/conda-forge/gwexpy-feedstock/pull/22\", \"reason\": \"Feedstock maintainer review outstanding\", \"recipe\": {\"head_sha\": \"62d089244c5d63ae9c574f009c883fc91a3f8686\", \"path\": \"recipe/recipe.yaml\", \"recipe_sha256\": \"cb551d411e93f10aa2fd0f2694a792d475bd32432dd4a52c398c67957264edd4\", \"source_sha256\": \"ed2a962ada23824461a4ab9a6260313635b9803985f2add7501421754c7711ce\", \"source_url\": \"https://pypi.org/packages/source/g/gwexpy/gwexpy-0.2.12.tar.gz\", \"version\": \"0.2.12\"}, \"status\": \"pending_review\", \"updated_at\": \"2026-12-30T12:45:19Z\"}"
         }
       ],
-      "pending_reason": "Exact-version feedstock PR absent",
+      "pending_reason": "Feedstock maintainer review outstanding",
       "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
       "observer": "conda_feedstock",
       "readback_succeeded": false
