@@ -142,9 +142,11 @@ def detect_hdf5_layout(h5f: h5py.File) -> str | None:
     kinds = {type(h5f[k]).__name__ for k in h5f.keys()}
     if kinds == {"Dataset"}:
         return LAYOUT_DATASET
-    if kinds == {"Group"}:
-        return LAYOUT_GROUP
     stored = _stored_hdf5_layout(h5f)
+    if kinds == {"Group"}:
+        # A manifest can list datasets inside groups by their path.
+        nested = any("/" in name for name in read_hdf5_order(h5f))
+        return LAYOUT_DATASET if nested and stored == LAYOUT_DATASET else LAYOUT_GROUP
     return stored if stored in {LAYOUT_DATASET, LAYOUT_GROUP} else None
 
 
@@ -255,37 +257,38 @@ def is_hdf5_array_entry(obj: Any, *, ndim: int, axes: tuple[str, ...]) -> bool:
 def _hdf5_entries(
     h5f: h5py.File, layout: str, is_entry: Callable[[Any], bool]
 ) -> list[str]:
-    """Return root names that hold an entry stored with ``layout``."""
-    names = []
+    """Return the paths of the entries of a root without a manifest.
+
+    With the dataset layout, a group that holds only one dataset, as written
+    with ``path="H1/psd"``, is an entry too.  A read finds it by the name of
+    the group only if the root holds nothing but groups, so the path of the
+    dataset is returned.
+    """
+    paths = []
     for name in h5f.keys():
         # These are rollback copies of the transactional writers.
         if name.startswith("__gwexpy_"):
             continue
-        parent, member = (h5f, name)
+        obj = h5f.get(name)
         if layout == LAYOUT_GROUP:
-            if not isinstance(h5f.get(name, getlink=True), h5py.HardLink):
-                continue
-            parent, member = h5f[name], "data"
-            if not isinstance(parent, h5py.Group):
-                continue
-        elif isinstance(h5f.get(name, getlink=True), h5py.HardLink) and isinstance(
-            h5f[name], h5py.Group
-        ):
-            # GWpy stores the key "a/b" as dataset "b" in group "a", and reads
-            # the only dataset of a group by the name of the group.
-            children = list(h5f[name])
+            if isinstance(obj, h5py.Group) and is_entry(obj.get("data")):
+                paths.append(name)
+        elif is_entry(obj):
+            paths.append(name)
+        else:
+            path = name
+            while isinstance(obj, h5py.Group) and len(obj) == 1:
+                (member,) = obj
+                path = f"{path}/{member}"
+                obj = obj.get(member)
+            # "<name>/data" is an entry of the group layout.
             if (
-                len(children) == 1
-                and children != ["data"]
-                and isinstance(h5f[name].get(children[0], getlink=True), h5py.HardLink)
-                and isinstance(h5f[name][children[0]], h5py.Dataset)
+                path != f"{name}/data"
+                and isinstance(obj, h5py.Dataset)
+                and is_entry(obj)
             ):
-                parent, member = h5f[name], children[0]
-        if isinstance(parent.get(member, getlink=True), h5py.HardLink) and is_entry(
-            parent[member]
-        ):
-            names.append(name)
-    return names
+                paths.append(path)
+    return paths
 
 
 def prepare_hdf5_collection(
@@ -346,8 +349,9 @@ def prepare_hdf5_collection(
     def reject_taken_names(order: list[str]) -> None:
         # Writing under another name would hide the object without an error.
         names = range(len(order), len(order) + count) if keys is None else keys
+        roots = {path.split("/")[0] for path in order}
         for name in (safe_hdf5_key(str(name)) for name in names):
-            if name in used and name not in order:
+            if name in used and name not in roots:
                 raise ValueError(
                     f"HDF5 name already exists and is not an entry of this "
                     f"collection: {name!r}"
@@ -377,15 +381,14 @@ def prepare_hdf5_collection(
         # Nothing is listed: keep the entries that a read would discover.
         stored = requested
         order = _hdf5_entries(h5f, requested, is_entry)
-        if append:
-            other = LAYOUT_GROUP if requested == LAYOUT_DATASET else LAYOUT_DATASET
-            other_order = _hdf5_entries(h5f, other, is_entry)
-            if order and other_order:
-                raise ValueError(
-                    "cannot append to HDF5 entries stored with different layouts"
-                )
-            if other_order:
-                stored, order = other, other_order
+        other = LAYOUT_GROUP if requested == LAYOUT_DATASET else LAYOUT_DATASET
+        other_order = _hdf5_entries(h5f, other, is_entry)
+        if order and other_order:
+            raise ValueError(
+                "cannot append to HDF5 entries stored with different layouts"
+            )
+        if other_order:
+            stored, order = other, other_order
     if layout is not None and requested != stored:
         raise ValueError(
             "HDF5 merge layout does not match the existing entries: "
@@ -393,7 +396,7 @@ def prepare_hdf5_collection(
         )
 
     stored_keymap = read_hdf5_keymap(h5f)
-    keymap = {name: stored_keymap.get(name, name) for name in order}
+    keymap = {name: stored_keymap.get(name, name.split("/")[0]) for name in order}
     if keys is not None:
         seen = set(keymap.values())
         for key in keys:
@@ -401,6 +404,9 @@ def prepare_hdf5_collection(
                 raise ValueError(f"HDF5 merge logical key already exists: {key!r}")
             seen.add(key)
     reject_taken_names(order)
+    if keys is None:
+        # A list item is read by its name when the file is read as a mapping.
+        used |= set(keymap.values())
     return stored, used, keymap, order
 
 

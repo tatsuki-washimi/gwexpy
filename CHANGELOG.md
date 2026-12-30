@@ -130,6 +130,9 @@
     items follow the stored ones. Entries that an earlier release had already left
     out of the list stay in the file but are still not listed; read them by
     path (`path="<name>"`, or `path="<name>/data"` with `layout="group"`).
+    `<name>` is the name in the file: `H1:A` is stored as `H1_A`.
+  - Series written one by one into groups, for example with `path="H1/psd"`,
+    are listed together with the new entries if each group holds one series.
   - In these seven collection classes, a mapping key that already exists raises
     `ValueError` before anything is written, also with
     `append=True, overwrite=True`. To replace an entry, delete it from the file
@@ -139,11 +142,12 @@
   - Without `append` and `mode`, these classes and `Histogram` still replace an
     existing file without a warning, as before. So does `overwrite=True` without
     `append=True`, also together with `mode="a"` or `mode="r+"`.
-  - Appending to a file that lists a collection of another kind raises
-    `ValueError`. This does not cover a file written by `TimeSeriesDict` with
-    default settings, which stores no list, or appending a `TimeSeriesDict`:
-    these writes succeed and keep the data, but the first collection can then no
-    longer be read correctly as a collection. Use separate files.
+  - With `append=True`, writing to a file that lists a collection of another
+    kind raises `ValueError`. This does not cover `mode="a"` or `mode="r+"`
+    alone, a file written by `TimeSeriesDict` with default settings, which
+    stores no list, or appending a `TimeSeriesDict`: these writes normally
+    succeed and keep the data, but the first collection can then no longer be
+    read correctly as a collection. Use separate files.
   - A collection with `layout="group"` can be read from a file that also holds
     unrelated datasets.
 - `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
