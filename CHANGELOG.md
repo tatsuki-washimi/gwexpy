@@ -320,6 +320,207 @@
 
 - GWpy reads the stored numeric datasets independently. Its `TimeSeries.read` requires an explicit `path` for a multi-dataset file; GWpy does not restore GWexpy's uncertainty metadata.
 
+## [0.2.12] - 2026-12-29
+
+### Security
+
+- **Do not share GWF files that earlier releases wrote with the FrameL backend
+  from reversed arrays.** FrameL is the backend used by default when frameCPP is
+  not installed. A file written from a reversed array (a filter output, for
+  example) has only its first sample in place; the rest was read from memory
+  outside the array, so the file can contain unrelated data from the memory of
+  the process that wrote it. Write such files again from the source data, and do
+  not share the old ones. This was observed with synthetic data; we know of no
+  case where information was exposed through an actual file.
+  `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own
+  classes can still put unrelated memory into a file when the array is
+  reversed; convert it first with `.astype(sv.dtype.newbyteorder("="))`.
+
+### Changed
+
+- **Behavior change:** GWF output of a `TimeSeries` or `TimeSeriesDict` with
+  the FrameL backend now stores the values of the series. python-framel copies
+  the memory of an array as it is, so earlier releases wrote other values,
+  without an error, for strided arrays (`ts[::2]`, `.real` and `.imag` of complex
+  series), reversed arrays (the output of `filter()`, `bandpass()`,
+  `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings,
+  and of `resample(..., ftype="iir")`), and non-native-endian arrays (for
+  example data from FITS files, or from HDF5 or netCDF files that store
+  big-endian values). FrameL is the backend used by default when frameCPP is
+  not installed. For dtypes that FrameL cannot store, such as `bool` or `int8`,
+  a `TypeError` that names a type to convert to is now raised before the file is
+  opened. Previously a first channel of such a dtype raised `UnboundLocalError`.
+  A later one aborted the process and could leave a file with the values of
+  another channel under its name; right after a channel that is not written, it
+  stored the values of that channel without an error. As in GWpy, a
+  channel whose kind (the `type=` argument or, without it, the channel's
+  `_ctype`) is not `proc`, `adc`, or `sim` is not written and raises no error.
+  A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is
+  written but cannot be read back, as before. **Check GWF files that you wrote
+  from such arrays:** compare them with the source data, or write them again
+  (for reversed arrays, see "Security" above). GWpy's classes still behave as
+  before, so this differs from GWpy
+  (safety exception `gwf_framel_array_layout_safety`); `StateVector` and
+  `StateVectorDict` writes are not changed either.
+- Bruco reuses one process pool within a scan (#1154). Right-aligned rolling `min`
+  and `max` of eligible floating-point series use Bottleneck (#1129). Selected-channel
+  FLAC reads normalize only those channels after decoding (#1100), and
+  selected-channel Zarr reads make fewer metadata lookups (#1198).
+  `csd_matrix` stores each entry as it is computed, which lowers its peak memory
+  use (#1203). Eligible explicit CPU copies to PyTorch no longer go through an
+  extra NumPy array (#1158).
+- Reading a Parquet file as a series matrix now warns that this needs a reader
+  registered for the matrix class, instead of describing it as a lossy import
+  (#1188).
+
+### Fixed
+
+- **Behavior change:** `align_timeseries_collection` now places series by sample
+  number when they lie on one sample grid. This affects
+  `to_matrix()`, the statistics and other methods of `TimeSeriesDict` and
+  `TimeSeriesList` that use it (`mean`, `std`, `rms`, `min`, `max`, `pca`, ...)
+  and the matrix readers built on it. Grid times were compared with time stamps
+  in floating point, so at GPS times with sample intervals that are not exact in
+  binary (10, 100 or 1000 Hz, for example) existing samples became NaN, or a row
+  got the value of another sample, without a warning.
+  - On one sample grid, every `dt` is a multiple of the smallest one and divides
+    the coarsest one, and every `t0` is a whole number of the smallest `dt` from
+    the first grid time. This is judged from the stored float64 start times: a
+    remainder up to the float resolution (2 ULP: about 0.5 µs at current GPS
+    times, about 1 µs for 2^31 ≤ |t| < 2^32 s, from 2048) counts as
+    zero. Nominal times, before they were rounded to float64, can differ by more
+    (0.71 µs has been measured at GPS 1.3e9); a sample can then fill a cell that
+    was empty before, without a warning. The docstring of
+    `align_timeseries_collection` lists the other conditions; above about
+    260 kHz at current GPS times, for example, time stamps are matched as
+    before.
+  - A call that is not placed by sample number matches time stamps as before, so
+    a row holds the same values. The last-row rule below is a separate change
+    and applies to such a call too: its grid can be one row shorter. A new
+    `UserWarning`
+    estimates how many values are missing or taken from another sample. It does
+    not catch every case (see the known limitation), and it does not check the
+    values that `method` or `tolerance` fill in between samples.
+  - A call with a series whose `dt` looks read from `.times` (a whole number of
+    float steps at the start of the series, neither a multiple of 1/1024 s nor
+    one sample of a whole number of Hz; some rates whose sample interval is
+    exact in binary, such as 2048/3 Hz with 3/2048 s, look so too) is matched by
+    time stamp as before, with the same values and number of rows.
+  - The grid can be one row shorter: a last row added only by floating-point
+    round-off, at the excluded end time, is left out if all series are regular,
+    no `dt` looks read from `.times` and the float resolution is at most 1/8 of
+    the output `dt`. Otherwise it can remain (at MHz rates at GPS times, or with
+    a `dt` computed from time stamps, for example). For two series of 1004
+    samples at 100 Hz with `t0=0`, this row made `mean`, `std` and a full-length
+    `psd` of `to_matrix()` NaN.
+    What is judged is the time of that last row: it counts as the end time if it
+    is at most the float resolution (2 ULP of the start or end time of the range,
+    whichever is larger in absolute value) before it. In rare cases a
+    series has a sample in that row; it is left out with the row, and no value
+    moves to another row.
+  - Recompute results obtained from affected data, in particular with
+    `ignore_nan=True`, `fill_value=` or `method=`.
+  - **Known limitation:** a series built again after `.times` was read (a slice,
+    `crop`, `copy()`, `impute()`, `standardize()`; plotting and aligning read
+    `.times`), or made from a `times=` array, can carry a rounded `t0` and `dt`.
+    At GPS times with a `dt` not exact in binary it is not repaired (the whole
+    call is matched by time stamp), and not every such case is warned: a warning can be missing in particular when
+    `method=` or `tolerance=` fills the rows, or when the series are sampled at
+    rates that are not integer multiples of each other. Cut the part from the
+    original series by sample number,
+    `TimeSeries(x.value[i:i+n], t0=x.t0.value + i / rate, sample_rate=rate)`.
+    If the new `t0` equals a rounded time stamp of another series, count every
+    `t0` from a common reference time.
+    Series read from CSV or TXT at GPS times carry a rounded `dt` too (at 10,
+    100 or 1000 Hz, for example): files that start at different times can leave
+    a column all NaN. If a file is evenly sampled and you know its rate from
+    elsewhere, rebuild it with
+    `TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`;
+    pass `channel=x.channel` and any other metadata you have set yourself.
+- **Data loss:** writing HDF5 with `append=True` no longer replaces the whole
+  file. `TimeSeriesList`, `FrequencySeriesDict`, `FrequencySeriesList`,
+  `SpectrogramDict`, `SpectrogramList`, `HistogramDict`, `HistogramList` and
+  `Histogram` ignored the argument and deleted all existing content without a
+  warning. `append=True` now opens the file with mode `"a"`; a mode that creates
+  a file raises `ValueError`.
+  - Collections written with `append=True`, `mode="a"` or `mode="r+"` keep the
+    entries of the stored collection listed together with the new ones, as
+    `TimeSeriesDict` does. Before, `mode="a"` kept the data, but a mapping read
+    back only the new entries and a list normally raised `ValueError`. New list
+    items follow the stored ones. Entries that an earlier release had already left
+    out of the list stay in the file but are still not listed; read them by
+    path (`path="<name>"`, or `path="<name>/data"` with `layout="group"`).
+    `<name>` is the name in the file: `H1:A` is stored as `H1_A`.
+  - Series written one by one into groups, for example with `path="H1/psd"`,
+    are listed together with the new entries if each group holds one series.
+  - In these seven collection classes, a mapping key that already exists raises
+    `ValueError` before anything is written, also with
+    `append=True, overwrite=True`. To replace an entry, delete it from the file
+    first. A `layout` other than the stored one raises `ValueError` too, and so
+    does a name in the file that is taken by an object outside the stored
+    collection.
+  - Without `append` and `mode`, these classes and `Histogram` still replace an
+    existing file without a warning, as before. So does `overwrite=True` without
+    `append=True`, also together with `mode="a"` or `mode="r+"`.
+  - With `append=True`, writing to a file that lists a collection of another
+    kind raises `ValueError`. This does not cover `mode="a"` or `mode="r+"`
+    alone, a file written by `TimeSeriesDict` with default settings, which
+    stores no list, or appending a `TimeSeriesDict`: these writes normally
+    succeed and keep the data, but the first collection can then no longer be
+    read correctly as a collection. Use separate files.
+  - A collection with `layout="group"` can be read from a file that also holds
+    unrelated datasets.
+- `FrequencySeries.to_hdf5_dataset` now writes series that have an `epoch`
+  (stored as GPS seconds) instead of raising `TypeError` and leaving a partial
+  dataset behind.
+- `FrequencySeries.to_hdf5_dataset` now writes series longer than 8182 bins
+  instead of raising `OSError: object header message is too large` (these
+  datasets need HDF5 1.8 or later).
+- A failed `FrequencySeries.to_hdf5_dataset` now removes the partial dataset.
+  With `overwrite=True`, the existing entry is kept when the error is found
+  before writing, such as an invalid compression option or an unsupported
+  attribute value. If the write itself fails, for example on an I/O error, the
+  existing entry is lost, as before; if the disk is full, HDF5 may also leave
+  a file that cannot be opened.
+- `SpectrogramMatrix` built with a unit string (e.g. `unit="V"`) no longer
+  raises `TypeError` in `min`, `max`, `mean`, `std`, `var` and `median`.
+- `.T`, slicing and `TimeSeriesMatrix.crop` now work on an unpickled series
+  matrix instead of raising `AttributeError`. `meta.row_keys` and
+  `meta.col_keys` are restored from the matrix's row and column labels, also for
+  pickles written by earlier releases. The pickle format is unchanged, so keys
+  set on `meta` that differ from those labels are not preserved.
+- `Bruco.compute` no longer stops when GWpy cannot fetch an auxiliary channel
+  from any data source. It falls back to fetching the channels one by one, logs
+  a warning with the reason for each one that fails, and analyzes the rest. If
+  none of them can be fetched, the result is empty and only the warnings report
+  it. If the target channel cannot be fetched, the error is still raised and the
+  log now names the target.
+- `Bruco.compute` now passes its worker count to GWpy's `get()` as `parallel=`
+  instead of the deprecated `nproc=`. For GWOSC requests naming several
+  detectors, the number of threads now follows `parallel`.
+- When a parallel coherence job fails in `Bruco.compute`, for example because a
+  worker process dies, a warning now names the channels left out of the result.
+- `Bruco.compute` now also warns, once per batch, when the coherence of single
+  channels cannot be calculated (for example, data shorter than `fftlength`).
+- The channel list in one such warning stops at 10 names. The DEBUG log of the
+  `gwexpy.analysis.bruco` logger lists every channel left out, with its reason.
+
+## [0.2.11] - 2026-12-13
+
+### Fixed
+
+- Restore the full even-length Nyquist amplitude in transient IFFT, including padded transforms (#957). The default GWpy convention is unchanged.
+- Preserve exact Spectrogram HDF5 and Zarr time-series coordinates instead of silently imposing a uniform grid (#948, #949). Zarr channels with explicit coordinates require a reader that understands `xindex`. Incompatible matrix axes now raise an error.
+- Preserve explicit coordinates where supported in Control, Polars, SimPEG and ROOT conversions. ROOT variable-width histogram exports reject layouts whose bin centres cannot preserve the sample coordinates. For frequency axes in Hz, the LAL and PyCBC helpers check that the grid reconstructed from the emitted cadence matches the input within float64 roundoff. Convert non-Hz axes to Hz before export. PyCBC requires a zero first frequency (#950, #951).
+- Keep explicit GPS epochs across plot axes (#983).
+
+### Changed
+
+- Warn on coupling-factor and ASD unit fallbacks, propagate unexpected MetPy and xarray errors, and identify DTT XML sources in parse warnings (#961–963, #1027, #1028).
+- Accept `hdf5.ndscope` as an alias for `hdf.ndscope` with unchanged range handling (#1029).
+- Reduce temporary allocations in multi-file padding, audio and eligible TDMS reads (#966, #967, #970).
+- Document zero-variance significance and xarray unit parsing (#1026, #1030).
+
 ## [0.2.10] - 2026-11-14
 
 ### Changed
