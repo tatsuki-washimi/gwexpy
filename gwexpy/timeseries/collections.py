@@ -1650,7 +1650,9 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
                     stored_order = read_hdf5_order(h5f)
                     manifest_explicit = set(stored_order) | set(stored_keymap)
                     eligible = []
-                    for name in root_names:
+                    # A TimeSeriesList can list a dataset inside a group.
+                    nested = [n for n in stored_order if "/" in n and n in h5f]
+                    for name in [*root_names, *nested]:
                         if name.startswith(_ROLLBACK_PREFIX):
                             continue
                         link = h5f.get(name, getlink=True)
