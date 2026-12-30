@@ -1,6 +1,6 @@
 # Changelog
 
-Published on 2026-12-30 UTC: [PyPI 0.2.12](https://pypi.org/project/gwexpy/0.2.12/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12). The [Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) record was created on 2026-12-30 UTC with archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z it listed publication date 2026-12-29; the Release Owner decided to correct it to the actual publication date. As of the same time, no v0.2.12 conda-forge feedstock PR or package was observed, and the latest conda-forge package was v0.2.10.
+Published on 2026-12-30 UTC: [PyPI 0.2.12](https://pypi.org/project/gwexpy/0.2.12/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12). The [Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) record was created on 2026-12-30 UTC with archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z it listed publication date 2026-12-29; this was corrected to 2026-12-30, the actual publication date, at 2026-12-30T14:14:18Z. As of 2026-12-30T12:10:31Z, no v0.2.12 conda-forge feedstock PR or package was observed, and the latest conda-forge package was v0.2.10.
 
 The v0.2.12 heading below keeps the date in the release source, 2026-12-29; the services show the actual publication date as 2026-12-30 UTC.
 
