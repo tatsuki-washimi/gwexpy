@@ -48,12 +48,12 @@ class FrequencySeriesMatrix(  # type: ignore[misc]
     epoch : `float`, optional
         Time of the data the spectra were computed from (a keyword passed on
         to `~gwexpy.types.seriesmatrix.SeriesMatrix`).  It is independent of
-        the frequency axis.  Omitting it, or passing ``None`` or ``NaN``,
-        makes the matrix ``time_reference == "relative"`` (like a
-        `FrequencySeries` built without ``epoch``); the public ``epoch`` is
-        ``0.0`` when omitted and ``None`` when ``None`` was given, so
-        ``epoch == 0.0`` alone is not GPS 0.  A finite value (including an
-        explicit ``0.0``) is an absolute GPS time.  ``+Inf`` and ``-Inf``
+        the frequency axis.  Omitting it gives ``time_reference ==
+        "absolute"``, or keeps the state of a matrix passed as data; ``None``
+        or ``NaN`` gives ``"relative"``.  The public ``epoch`` is ``0.0`` when
+        omitted and ``None`` when ``None`` was given, so check
+        ``time_reference`` rather than ``epoch == 0.0``.  A finite value
+        (including ``0.0``) is an absolute GPS time.  ``+Inf`` and ``-Inf``
         raise `ValueError`.
 
     **kwargs

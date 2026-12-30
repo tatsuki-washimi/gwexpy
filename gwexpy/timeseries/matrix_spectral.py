@@ -236,6 +236,16 @@ class TimeSeriesMatrixSpectralMixin:
             If output='amp_phase' (default) or 'iq', returns (matrix1, matrix2).
             If output='complex', returns a single complex TimeSeriesMatrix.
 
+        Notes
+        -----
+        Each cell is processed by ``TimeSeries.lock_in`` and stays at its row
+        and column position, with the name, channel and unit of that scalar
+        result.  Row and column keys are regenerated (``row0``, ...,
+        ``col0``, ...), row and column metadata are reset, and the matrix
+        ``name`` and ``attrs`` are empty.  The source ``epoch`` is not carried
+        over: the outputs have ``epoch`` 0, while ``t0`` and the time axis match
+        ``TimeSeries.lock_in`` on each cell.
+
         """
         output = kwargs.get("output", "amp_phase")
         expect_tuple = output in ["amp_phase", "iq"]

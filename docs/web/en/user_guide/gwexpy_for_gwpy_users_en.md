@@ -4,9 +4,12 @@ For APIs corresponding to GWpy, default finite numerical results, selected
 samples, axes, and successful completion are governed by the
 [GWpy behavioral compatibility policy](https://tatsuki-washimi.github.io/gwexpy/docs/explanation/gwpy_compatibility_policy.html).
 Intentional divergence from these guarantees requires explicit user opt-in.
-The sole named, human-approved safety exception,
-`non_intersecting_window_safety`, covers a completely disjoint HDF5 read window
-and must satisfy every policy gate.
+There are two named, human-approved safety exceptions.
+`non_intersecting_window_safety` covers a completely disjoint HDF5 read window.
+`gwf_framel_array_layout_safety` covers GWF output with the FrameL backend:
+GWexpy stores the values of strided, reversed, and non-native-endian arrays
+(such as the output of `bandpass()`) that GWpy stores incorrectly without an
+error. Each must satisfy every policy gate.
 
 ## GWpy 4 legacy-proxy migration
 
@@ -111,7 +114,7 @@ Related pages:
 In GWpy-based code, the natural pattern is often “extract arrays, then call SciPy or Statsmodels directly.”  
 In GWexpy, part of that workflow is exposed as methods on the data object itself.
 
-### GWpy style
+### GWpy + SciPy style
 
 ```python
 import numpy as np
@@ -128,7 +131,7 @@ peaks, props = find_peaks(np.asarray(spec.value), height=0.2)
 from gwexpy.frequencyseries import FrequencySeries
 
 spec = FrequencySeries(...)
-peaks, props = spec.find_peaks(threshold=0.2)
+peaks, props = spec.find_peaks(height=0.2)
 ```
 
 The same direction applies to other added APIs in `gwexpy`, including:

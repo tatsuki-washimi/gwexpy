@@ -3,7 +3,7 @@
 Contract under test (``t0``/``epoch``/``x0`` name the time origin; ``times=``
 and ``xindex=`` give an explicit axis):
 
-* ``t0``/``epoch`` omitted, ``None`` or ``NaN`` -> ``time_reference == "relative"``
+* ``t0``/``epoch`` omitted -> ``"absolute"``; ``None``/``NaN`` -> ``"relative"``
   and the finite public ``t0 = 0 s``, ``epoch = 0.0`` are unchanged
 * a finite value (including an explicit ``0``/``0.0``) or an explicit axis ->
   ``"absolute"``

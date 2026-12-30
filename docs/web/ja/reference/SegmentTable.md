@@ -51,6 +51,9 @@ N 個の worker を使います。
 または正の worker 数を受け付けます。行ごとの処理は並行して実行されますが、
 結果の順序と `errors=` の状態処理は入力行に対応します。読み込む payload は
 指定列だけで、`crop` は追加で `span_col` を参照します。
+`add_series_column(name, loader=f)` に単一の callable を渡すと、そのセルを最初に
+読むときに行の `span` を引数として `f(segment)` を呼び、戻り値を payload として
+そのまま使います。loader の列を渡す場合は、引数なしの callable を行ごとに 1 つ用意します。
 `table.frame()` は逐次実行の遅延パイプラインを作ります。`define(...)` と
 `filter(...)` は新しい分岐を返し、`collect()`、`count()`、`report()` は
 呼び出すたびに分岐を実行します。テーブルの構造とセル状態はコピーし、

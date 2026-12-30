@@ -367,7 +367,23 @@ msgid ""
 "GWpy/GWexpy time axes:"
 msgstr "`dtype=\"quantity\"` は、GWpy/GWexpy の時刻軸と直接比較・差分計算したい場合に使えます："
 
-#: ../../how-to/time_utilities.md:183 761d515609554d1a8ce66596a322bb73
+#: ../../how-to/time_utilities.md:183
+msgid "Astropy `Time`"
+msgstr "Astropy `Time`"
+
+#: ../../how-to/time_utilities.md:185
+msgid ""
+"A scalar `Time` returns a `LIGOTimeGPS` rounded to microseconds, as in "
+"GWpy. A `Time` array returns a `float64` array (spacing about 0.24 µs at "
+"present-day GPS values). Neither keeps nanoseconds. If you need them, pass"
+" `datetime64[ns]` values (UTC)."
+msgstr ""
+"スカラー `Time` は GWpy と同じく、マイクロ秒に丸めた `LIGOTimeGPS` を返します。"
+"`Time` の配列は `float64` 配列を返します（現在の GPS 値では刻みが約 0.24 µs）。"
+"どちらもナノ秒は保たれません。ナノ秒が必要な場合は `datetime64[ns]`（UTC）で"
+"渡してください。"
+
+#: ../../how-to/time_utilities.md:187 761d515609554d1a8ce66596a322bb73
 msgid "Working with pandas (Vectorized)"
 msgstr "pandas での利用（ベクトル対応）"
 

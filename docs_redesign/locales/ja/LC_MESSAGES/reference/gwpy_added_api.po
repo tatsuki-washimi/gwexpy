@@ -278,9 +278,14 @@ msgstr "`TimeSeriesDict.to_matrix()` と `TimeSeriesList.to_matrix()`"
 #: ../../reference/gwpy_added_api.md 25ff0baad44c4b9a8eb7b80496be3ecf
 msgid ""
 "Aligns onto a common time grid through `align_timeseries_collection()`; "
-"exact axis equality is not required when alignment succeeds."
+"exact axis equality is not required when alignment succeeds. Series whose "
+"`t0` and `dt` put every sample on one grid are aligned by sample number, "
+"subject to further conditions in the `align_timeseries_collection()` "
+"docstring (a shared grid alone is not always enough). Otherwise time stamps "
+"are compared, and a value can be NaN or come from another sample; a "
+"`UserWarning` may report this."
 msgstr ""
-"`align_timeseries_collection()` によって共通の時間グリッドに整列します。整列が成功すれば、軸の厳密な一致は不要です。"
+"`align_timeseries_collection()` によって共通の時間グリッドに整列します。整列が成功すれば、軸の厳密な一致は不要です。`t0` と `dt` から全系列のサンプルが 1 つの格子に乗る場合は、サンプル番号で対応させます。ただし、ほかにも条件があり、格子が同じだけでは足りないことがあります（`align_timeseries_collection()` の docstring を参照）。それ以外は時刻の値を照合するため、値が NaN になったり別のサンプルの値になったりすることがあり、`UserWarning` が出る場合があります。"
 
 #: ../../reference/gwpy_added_api.md b723518455944557bc35b25ee2b5b32b
 msgid ""

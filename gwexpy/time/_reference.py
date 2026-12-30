@@ -13,16 +13,16 @@ A GWexpy time-axis container is in one of two states:
 Contract for constructor arguments (``t0``, ``epoch``, ``x0``):
 
 ====================  =======================================
-omitted, ``None``     relative
-``NaN``               relative
+omitted               absolute or inherited (fields: relative)
+``None``, ``NaN``     relative
 finite (incl. 0.0)    absolute (an explicit ``0.0`` is GPS 0)
 ``+Inf`` / ``-Inf``   ``ValueError``
 ====================  =======================================
 
-Assigning to ``t0``/``x0``/``epoch`` after construction accepts finite
-values (GWpy semantics, the state is unchanged) and raises ``ValueError`` for
-``NaN`` and ``±Inf``.  Moving between states is a separate, explicit
-operation (``with_epoch()``, v0.3.0 Step 7c).
+Inherited: from input of the same kind (series or matrix); a matrix built from
+a series or a list of series does not inherit.  Assigning a finite ``t0``/
+``x0``/``epoch`` later keeps the state; ``NaN``/``±Inf`` raise ``ValueError``.
+Use ``with_epoch()`` (v0.3.0 Step 7c) to move between states.
 
 The state is stored as one private key in the instance ``__dict__`` and only
 for ``"relative"``; a missing key means ``"absolute"``.  That is also the
@@ -124,12 +124,12 @@ def resolve_time_inputs(
     ----------
     candidates
         The constructor arguments that name the time origin (for example
-        ``{"t0": t0, "epoch": epoch, "x0": x0}``).  ``None`` means omitted.
+        ``{"t0": t0, "epoch": epoch, "x0": x0}``).  ``None`` means relative.
     explicit_axis
-        Retained for caller compatibility. Under #725 Option A, an explicit
-        time axis (``times=``/``xindex=``) without a finite ``t0``/``epoch``/
-        ``x0`` does not establish an absolute GPS reference and remains
-        ``"relative"`` (unless inherited from ``data``).
+        Retained for caller compatibility.  An explicit
+        time axis (``times=``/``xindex=``) does not change the state: with no
+        ``t0``/``epoch``/``x0`` it is ``"absolute"`` (or inherited from
+        ``data``), and ``None``/``NaN`` there still makes it ``"relative"``.
     inherit
         ``True`` when the data already carries a state (a series that has an
         axis); an omitted origin then keeps that state.
@@ -257,7 +257,7 @@ def check_time_setter_value(value: object, *, name: str) -> None:
         raise ValueError(
             f"{name} must be a finite time when assigned, got {value!r}. "
             "A non-finite value cannot be stored; to express an unknown "
-            "absolute time construct the object without t0/epoch (relative)."
+            "absolute time construct the object with epoch=None (relative)."
         )
 
 

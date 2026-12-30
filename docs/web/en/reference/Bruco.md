@@ -12,7 +12,11 @@ Use `Bruco` to scan a target channel against many auxiliary channels, rank coher
 
 ```python
 Bruco(target_channel, aux_channels, excluded_channels=None)
-Bruco.compute(start=None, duration=None, fftlength=2.0, overlap=1.0, ...)
+Bruco.compute(
+    start=None, duration=None, fftlength=2.0, overlap=1.0,
+    parallel=4, batch_size=100, top_n=5, block_size=None,
+    target_data=None, aux_data=None, preprocess_batch=None,
+)
 ```
 
 ## Minimal Example
@@ -103,7 +107,7 @@ result = bruco.compute(
     start=start_gps,
     duration=duration,
     batch_size=50,     # Number of channels to fetch at once
-    nproc=4            # Number of parallel processes
+    parallel=4         # Number of parallel jobs
 )
 ```
 
@@ -113,6 +117,8 @@ Since timing information (`t0`, `duration`) is taken from the data, the `start` 
 
 **A. Pass as a dictionary (all data pre-loaded)**
 ```python
+from gwexpy.timeseries import TimeSeries, TimeSeriesDict
+
 aux_dict = TimeSeriesDict.read(..., channels=my_channels)
 result = bruco.compute(
     aux_data=aux_dict  # Pass dictionary (start, duration auto-inferred)
@@ -124,6 +130,9 @@ When handling a large number of channels, you can pass data using a generator.
 Note: When using a generator, specifying `start` and `duration` is recommended since auto-inference is difficult. However, if `target_data` is provided, they are inferred from it.
 
 ```python
+start = start_gps
+end = start + duration
+
 def data_stream(channels):
     for ch in channels:
         yield TimeSeries.get(ch, start, end)
@@ -170,11 +179,18 @@ result = bruco.compute(
     aux_data=manual_dict
 )
 ```
-**Note**: If the timing (`t0`, `duration`) of data in `aux_data` does not fully cover the analysis interval specified by `start` and `duration`, a `ValueError` is raised.
+**Note**: `start` and `duration` do not crop `target_data` or `aux_data`. Samples are paired by position, counting from the first sample of each series, not by time. Crop every series to the analysis interval before passing it, so that all of them start at the same time.
+
+`compute()` checks the span of `aux_data` only partly (with a 0.1 s tolerance):
+
+- Dictionary: only the first entry is checked. A `ValueError` is raised if it starts after `start` or ends before `start + duration`.
+- Generator: a `ValueError` is raised only if a series does not cover the interval **and** is shorter than `fftlength`.
+
+In the other cases these checks raise no error: a series shorter than the target is compared over its own length only, so its coherence is biased high (with a single FFT segment it is 1 at every frequency). A series that starts at a different time gives wrong coherence values. A dictionary entry after the first that is shorter than `fftlength` is left out of the result.
 
 ### 3. Viewing and Saving Results
 
-`compute()` returns a `BruCoResult` object. Use this object to visualize results and create reports.
+`compute()` returns a `BrucoResult` object. Use this object to visualize results and create reports.
 
 #### Step 3.1: Plotting Coherence
 Displays the channels with the highest coherence at each frequency, color-coded.
@@ -184,7 +200,7 @@ fig_coh = result.plot_coherence()
 fig_coh.show()
 ```
 
-By default, coherence spectra are shown for the **top contributing channels (Top-K)**.
+By default, coherence spectra are shown for the **channels with the highest maximum coherence (Top-K)**.
 To display by rank as in the previous behavior, specify `ranks=[0, 1, ...]`.
 
 #### Step 3.2: Plotting Noise Projection
@@ -220,7 +236,7 @@ result.generate_report(output_dir="BruCo_report")
 
 ### Top-N Update Block Size
 
-`BruCoResult` Top-N updates process channels in blocks.
+`BrucoResult` Top-N updates process channels in blocks.
 The block size is determined in the following order:
 
 1. `block_size` argument (`int` or `"auto"`)
@@ -249,18 +265,19 @@ export GWEXPY_BRUCO_BLOCK_BYTES=41760000
 
 ### Benchmark
 
-Run a simple benchmark of `update_batch` with `scripts/BruCo_bench.py`:
+Run a simple benchmark of `update_batch` with `scripts/benchmarks/bruco_bench.py`:
 
 ```bash
-python scripts/BruCo_bench.py --n-bins 20000 --n-channels 300 --top-n 5 --block-size auto
+python scripts/benchmarks/bruco_bench.py --n-bins 20000 --n-channels 300 --top-n 5 --block-size auto
 ```
 
 Reference values (environment-dependent):
 
 ```
-elapsed_s=0.153
-ru_maxrss_kb=627808
-block_size_resolved=414
+[gwexpy_native]
+  mean_time_s=0.200429  std=0.003525
+  peak_rss_mb=623.9
+  block_size_resolved=414
 ```
 
 ## API Reference
@@ -272,12 +289,12 @@ block_size_resolved=414
 - `aux_channels`: List of auxiliary channel names for comparison.
 - `excluded_channels`: List of channel names to exclude from analysis.
 
-**`compute(self, start=None, duration=None, fftlength=2.0, overlap=1.0, nproc=4, batch_size=100, top_n=5, block_size=None, ...) -> BruCoResult`**
+**`compute(self, start=None, duration=None, fftlength=2.0, overlap=1.0, parallel=4, batch_size=100, top_n=5, block_size=None, ...) -> BrucoResult`**
 - `start`: GPS start time. Can be omitted if inferable from data (`target_data` or `aux_data` dict).
 - `duration`: Length of analysis data (seconds). Can be omitted if inferable.
 - `fftlength`: FFT length for spectral computation (seconds).
 - `overlap`: Overlap length (seconds).
-- `nproc`: Number of processes for parallel computation.
+- `parallel`: Number of parallel jobs for reading data and computing coherence.
 - `batch_size`: Number of channels to fetch at once.
 - `top_n`: Number of top channels to retain per frequency bin.
 - `block_size`: Block size for Top-N updates (`int` or `"auto"`).
@@ -285,24 +302,29 @@ block_size_resolved=414
 - `aux_data`: (`TimeSeriesDict` or `Iterable`) Pre-fetched auxiliary channel data.
 - `preprocess_batch`: (`Callable`) Callback function for batch preprocessing.
 
-### `BruCoResult`
+### `BrucoResult`
 
-**`plot_coherence(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_coherence(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - Plots the coherence spectrum.
-- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the top contributing channels.
+- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the channels with the highest maximum coherence.
 - `channels`: Specify particular channel names to plot.
 - `ranks`: Specify particular ranks (0=highest) to plot (legacy behavior).
 - `asd=True`: Display amplitude coherence ($\sqrt{C_{xy}^2}$).
 - `asd=False`: Display squared coherence ($C_{xy}^2$).
-- `coherence_threshold`: Displays a threshold line at the specified value (automatically converted to match the `asd` setting).
+- `coherence_threshold`: Draws a horizontal line at this value without conversion, so give an amplitude coherence when `asd=True` and a squared coherence when `asd=False`. No line is drawn for `0.0`.
 
-**`plot_projection(self, asd=True, coherence_threshold=0.0, channels=None, ranks=None)`**
+**`plot_projection(self, ranks=None, channels=None, max_channels=3, asd=True, coherence_threshold=0.0, save_path=None)`**
 - Plots the target ASD and noise projections.
-- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the top contributing channels.
+- **Default behavior**: When neither `channels` nor `ranks` is specified, automatically selects and plots the channels with the highest maximum coherence.
 - `channels`: Specify particular channel names to plot.
 - `ranks`: Specify particular ranks to plot (legacy behavior).
 - `asd=True`: Display as ASD (Amplitude Spectral Density). `False` for PSD.
-- `coherence_threshold`: Masks contributions at frequencies with coherence below this value as `NaN` (appears as gaps in the plot).
+- `coherence_threshold`: Masks contributions at frequencies with coherence below this value as `NaN` (appears as gaps in the plot). It is an amplitude coherence when `asd=True` and a squared coherence when `asd=False`.
 
-**`generate_report(self, output_dir="BruCo_report", asd=True)`**
-- Generates a report (HTML, PNG, CSV) in the specified directory.
+**`generate_report(self, output_dir, max_rows=2000, coherence_threshold=0.5, plot_ranks=3, asd=True) -> str`**
+- Generates a report (`index.html`, `projection.png`, `coherence.png`) in the specified directory and returns the path of `index.html`.
+- `output_dir`: Output directory (required).
+- `max_rows`: Maximum number of rows in the per-frequency table.
+- `coherence_threshold`: Coherence threshold for the plots, the projection and the list of significant peaks. It is an amplitude coherence when `asd=True`.
+- `plot_ranks`: Number of ranks to plot.
+- `asd`: `True` for ASD and amplitude coherence, `False` for PSD and squared coherence.

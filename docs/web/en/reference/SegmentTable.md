@@ -52,6 +52,10 @@ missing or masked source cells. `parallel=True` uses available CPU threads;
 threads), or a positive worker count. Their row operations run concurrently
 while output order and `errors=` status handling stay aligned with the input.
 Only the requested payload column is loaded, plus `span_col` for `crop`.
+`add_series_column(name, loader=f)` with a single callable calls `f(segment)`
+with each row's `span` when that cell is first read, and uses the return value
+as the payload. A sequence of loaders must contain one zero-argument callable
+per row.
 `table.frame()` creates a deferred, sequential pipeline. `define(...)` and
 `filter(...)` return new branches; `collect()`, `count()`, and `report()`
 execute each branch afresh. The frame snapshots table structure and cell

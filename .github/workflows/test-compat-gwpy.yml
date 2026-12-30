@@ -125,6 +125,15 @@ jobs:
             tests/test_gwpy4_proxy_contract.py tests/table/test_table.py tests/interop/test_interop_lal.py \
             2>&1 | tee "${RUNNER_TEMP}/gwpy-compat-evidence/proxy.log"
 
+      - name: Run GWpy drop-in replacement tests
+        timeout-minutes: 5
+        env:
+          GWEXPY_DROPIN_REQUIRE_GWF: "1"
+        run: |
+          pytest -q --junitxml="${RUNNER_TEMP}/gwpy-compat-evidence/dropin.xml" \
+            tests/compatibility/test_gwpy_dropin.py \
+            2>&1 | tee "${RUNNER_TEMP}/gwpy-compat-evidence/dropin.log"
+
       - name: Audit GWOSC live test selection
         # The inherited GWOSC inventory currently covers only GWpy 4.0.x.
         # Keep the 4.1.0 focused, proxy, and filtered timeseries tests running.

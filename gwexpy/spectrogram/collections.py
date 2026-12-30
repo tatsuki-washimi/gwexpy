@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import warnings
 from collections import UserDict, UserList
-from typing import SupportsIndex
+from typing import Any, SupportsIndex
 
 import h5py
 from astropy import units as u
@@ -17,9 +17,11 @@ from gwexpy.io.hdf5_collection import (
     detect_hdf5_layout,
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
-    normalize_layout,
+    is_hdf5_array_entry,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
@@ -35,6 +37,11 @@ from .provenance import ProvenanceSidecarError
 from .spectrogram import Spectrogram
 
 logger = logging.getLogger(__name__)
+
+
+def _is_spectrogram_hdf5_dataset(obj: Any) -> bool:
+    """Return whether an HDF5 object is a stored Spectrogram."""
+    return is_hdf5_array_entry(obj, ndim=2, axes=("xunit", "yunit"))
 
 
 def _epoch_seconds(series):
@@ -289,19 +296,29 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
     def write(self, target, *args, **kwargs):
         """Write list to file."""
         format = kwargs.get("format", "hdf5")
-        mode = kwargs.get("mode", "w")
         if format == "root" or (isinstance(target, str) and target.endswith(".root")):
             from gwexpy.interop import write_root_file
 
             return write_root_file(self, target, **kwargs)
         if format == "hdf5":
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", mode)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, s in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind="SpectrogramList",
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_spectrogram_hdf5_dataset,
+                    count=len(self),
+                )
+                for i, s in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(key, used=used)
                     if layout == LAYOUT_DATASET:
@@ -314,7 +331,7 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
                     h5f,
                     kind="SpectrogramList",
                     layout=layout,
-                    keymap={},
+                    keymap=keymap,
                     order=order,
                 )
         else:
@@ -733,19 +750,28 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
     def write(self, target, *args, **kwargs):
         """Write dictionary to file."""
         format = kwargs.get("format", "hdf5")
-        mode = kwargs.get("mode", "w")
         if format == "root" or (isinstance(target, str) and target.endswith(".root")):
             from gwexpy.interop import write_root_file
 
             return write_root_file(self, target, **kwargs)
         if format == "hdf5":
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", mode)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind="SpectrogramDict",
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_spectrogram_hdf5_dataset,
+                    keys=self,
+                )
                 for key, s in self.items():
                     safe = safe_hdf5_key(str(key))
                     name = unique_hdf5_key(safe, used=used)

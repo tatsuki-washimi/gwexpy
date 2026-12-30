@@ -129,14 +129,18 @@ msgstr "2\\. スペクトログラム概観"
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:50004
 #: 894891d07a344a7f9d4768d612419d62
 msgid ""
-"`ts.spectrogram2(fftlength, overlap)` returns a time–frequency PSD map. A 4 "
-"s FFT with a 2 s overlap gives returned times from 0 s to 118 s in 2 s "
-"steps. The plots use returned times in seconds, frequencies in hertz and PSD"
-" in strain²/Hz."
+"`ts.spectrogram2(fftlength, overlap)` returns a time–frequency PSD map. "
+"Subtract the spectrogram start time from the returned time labels to obtain "
+"elapsed seconds. This fixture uses a 4 s FFT with 2 s overlap and starts "
+"at t0=0 s. The output grid labels then run from 0 to 118 s in 2 s steps. "
+"The plots use returned times in seconds, frequencies in hertz and PSD in strain²/Hz."
 msgstr ""
-"`ts.spectrogram2(fftlength, overlap)` は時間–周波数 PSD マップを返します。4 秒の FFT と 2 "
-"秒の重なりでは返却時刻は 0 秒から 118 秒まで 2 "
-"秒刻みになります。プロットは返却時刻（秒）、周波数（Hz）、PSD（strain²/Hz）を使います。"
+"`ts.spectrogram2(fftlength, overlap)` は時間–周波数 PSD マップを返します。"
+"返された時刻ラベルからスペクトログラムの開始時刻を引いて経過秒数を求めます。"
+"この例は FFT 長 4 秒、オーバーラップ 2 秒で、開始時刻は t0=0 秒です。"
+"出力グリッドのラベルは 0 秒から 118 秒まで 2 秒刻みです。"
+"プロットでは時刻を秒、周波数を Hz、PSD を strain²/Hz で示します。"
+
 #: ../../how-to/spectral/advanced_peak_tracking.ipynb:70002
 #: 6f405389d3084e77aa18483a5411ef29
 msgid "3. Frame-by-Frame Peak Detection"
@@ -203,3 +207,16 @@ msgid ""
 msgstr ""
 "各トラックを返却された経過時間に対して周波数（Hz）でプロットします。`NaN` 値は線に目に見える隙間を残します。観測範囲はライン 1 が "
 "58.000–62.000 Hz、ライン 2 が 119.500–120.500 Hz です。"
+
+#: ../../how-to/spectral/advanced_peak_tracking.ipynb
+#: residual-evaluation
+msgid "7. Tracking Residuals"
+msgstr "7\\. 追跡残差"
+
+msgid ""
+"Compare each tracked peak with its configured synthetic frequency at the "
+"returned elapsed-time labels. The RMSE uses finite track values only, and "
+"missing detections remain gaps in the residual plot."
+msgstr ""
+"返却された経過時間ラベルで、追跡したピークを設定した合成周波数と比較します。"
+"RMSE は有限値のあるトラックだけから計算し、未検出箇所は残差プロットにも欠測として残します。"

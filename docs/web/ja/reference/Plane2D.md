@@ -64,7 +64,7 @@ plane_t = plane.swapaxes(0, 1)
 
 | メソッド | 説明 |
 |---------|------|
-| `mean()` / `std()` / `max()` / `min()` / `median()` | 統計量計算 |
+| `mean()` / `std()` / `max()` / `min()` / `median()` | 統計量計算。NaN は既定で伝播し、`ignore_nan=True` で除外 |
 | `abs()` | 要素ごとの絶対値 |
 
 ## データ操作

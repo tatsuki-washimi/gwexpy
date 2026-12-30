@@ -3,7 +3,7 @@
 Contract under test (``epoch`` is the only time origin of a FrequencySeries;
 the frequency axis is ``f0``/``df`` and never depends on the state):
 
-* ``epoch`` omitted, ``None`` or ``NaN`` -> ``time_reference == "relative"``
+* ``epoch`` omitted -> ``"absolute"``; ``None`` or ``NaN`` -> ``"relative"``
 * finite value, including an explicit ``0.0`` -> ``"absolute"``
 * ``+Inf`` / ``-Inf`` -> ``ValueError``
 * assignment accepts finite values (state unchanged) and rejects ``NaN``/``±Inf``

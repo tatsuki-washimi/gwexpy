@@ -12,7 +12,7 @@
 
 ```python
 Spectrogram(data, t0=None, dt=None, f0=None, df=None, ...)
-Spectrogram.percentile(q, axis="time")
+Spectrogram.percentile(percentile)
 ```
 
 ## 最小例
@@ -22,7 +22,7 @@ from gwexpy.spectrogram import Spectrogram
 import numpy as np
 
 sgm = Spectrogram(np.random.randn(16, 32), dt=1.0, df=1.0)
-med = sgm.percentile(50, axis="time")
+med = sgm.percentile(50)  # 時間方向のパーセンタイル（gwpy の FrequencySeries）
 ```
 
 ## 関連理論
@@ -119,7 +119,7 @@ gwexpy の pickle は可搬性を優先しており、unpickle 時に **GWpy 型
 
 | メソッド | 説明 |
 |---------|------|
-| `percentile()` | パーセンタイル計算 |
+| `percentile(percentile)` | 時間方向のパーセンタイルを gwpy の `FrequencySeries` で返す |
 | `bootstrap_asd()` | ブートストラップ ASD 推定 |
 | `rebin()` | 時間/周波数リビン |
 | `interpolate()` | 補間 |
@@ -132,7 +132,8 @@ gwexpy の pickle は可搬性を優先しており、unpickle 時に **GWpy 型
 | `angle()` | phase() のエイリアス |
 | `degree()` | 位相（度）、単位 'deg' を設定 |
 | `radian()` | 位相（ラジアン）、単位 'rad' を設定 |
-| `unwrap_phase()` | 位相アンラップ |
+
+位相を時間軸方向にアンラップするには、`radian(unwrap=True)` または `degree(unwrap=True)` を使います。
 
 ## 統計
 
@@ -153,10 +154,12 @@ gwexpy の pickle は可搬性を優先しており、unpickle 時に **GWpy 型
 | メソッド | 説明 |
 |---------|------|
 | `to_pandas()` | pandas 変換 |
-| `to_timeseries_list()` | 周波数ビンごとに TimeSeriesList へ変換 |
-| `to_frequencyseries_list()` | 時刻ビンごとに FrequencySeriesList へ変換 |
+| `to_timeseries_list()` | 周波数ビン（列）ごとの `TimeSeries` を並べた `TimeSeriesList` と周波数軸を返す |
+| `to_frequencyseries_list()` | 時刻ビン（行）ごとの `FrequencySeries` を並べた `FrequencySeriesList` と時間軸を返す |
 | `to_torch()` / `to_tensorflow()` / `to_jax()` / `to_cupy()` | ML フレームワーク変換 |
 | `to_xarray()` | xarray 変換 |
+
+データの形状は `(ntimes, nfreqs)` です。`to_timeseries_list()` は列を変換するたびに `UserWarning`（`xindex was given to TimeSeries(), x0 will be ignored`）を出しますが、値と時間軸は保たれます。
 
 ## 入出力
 

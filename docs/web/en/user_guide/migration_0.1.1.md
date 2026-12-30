@@ -4,7 +4,7 @@ This guide summarizes the breaking changes introduced in `v0.1.1` and provides m
 
 ## 1. Lorentzian Peak Parameters
 
-The `fwhm` (Full Width at Half Maximum) parameter in `gwexpy.noise.peaks.lorentzian_line()` has been renamed to `gamma` (Half Width at Half Maximum) to better align with the underlying mathematical implementation and typical spectral modeling conventions.
+The `fwhm` (Full Width at Half Maximum) parameter in `gwexpy.noise.peaks.lorentzian_line()` has been renamed to `gamma` to better align with the underlying mathematical implementation and typical spectral modeling conventions. `gamma` is the half-width at half power: at `f0 ± gamma` the ASD is 1/√2 of its peak and the PSD is half of its peak.
 
 ### How to Migrate
 If you were using `fwhm`, simply divide your value by 2 and pass it as `gamma`.

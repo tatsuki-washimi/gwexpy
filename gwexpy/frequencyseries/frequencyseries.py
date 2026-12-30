@@ -107,11 +107,11 @@ class FrequencySeries(
     epoch : `~gwpy.time.LIGOTimeGPS`, `float`, `str`, optional
         GPS epoch associated with these data,
         any input parsable by `~gwpy.time.to_gps` is fine.
-        Omitting it (or passing ``None`` or ``NaN``) makes the object
-        ``time_reference == "relative"``: no absolute time is known and
-        ``epoch`` keeps whatever finite value (or ``None``) GWpy reports.
-        A finite value, including an explicit ``0.0``, is an absolute GPS
-        time.  ``+Inf`` and ``-Inf`` raise `ValueError`.
+        Omitting it gives ``time_reference == "absolute"``, or keeps the state
+        of a `FrequencySeries` passed as data.  ``None`` or ``NaN`` gives
+        ``"relative"``: no absolute time is known.  A finite value, including
+        an explicit ``0.0``, is an absolute GPS time.  ``+Inf`` and ``-Inf``
+        raise `ValueError`.
 
     name : `str`, optional
         Descriptive title for this array.

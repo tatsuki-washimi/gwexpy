@@ -58,6 +58,30 @@ msgstr "**Pickle** (:term:`Pickle`) は便利ですが、信頼できないソ�
 msgid "For data sharing and long-term storage, prefer structured formats such as **HDF5**, **GWF**, or **Zarr**."
 msgstr "共同研究者との共有や長期保存には、**HDF5**、**GWF**、**Zarr** のような構造化された形式を優先してください。"
 
+msgid "**Data Warning: GWF Files That Earlier Releases Wrote with FrameL**"
+msgstr "**データの警告: 以前のリリースが FrameL で書いた GWF ファイル**"
+
+msgid "FrameL is the backend used by default when frameCPP is not installed. With it, earlier releases stored other values, without an error, for these arrays:"
+msgstr "frameCPP がインストールされていない場合、既定のバックエンドは FrameL です。以前のリリースは FrameL での書き込みで、次の配列をエラーを出さずに違う値で保存していました。"
+
+msgid "reversed arrays: the output of `filter()`, `bandpass()`, `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings, and of `resample(..., ftype=\"iir\")`"
+msgstr "逆順の配列: `filter()`、`bandpass()`、`lowpass()`、`highpass()`、`notch()`、`zpk()` の既定の設定での出力と、`resample(..., ftype=\"iir\")` の出力"
+
+msgid "strided arrays, such as `ts[::2]` and `.real` / `.imag` of complex series"
+msgstr "飛び飛びの配列: `ts[::2]`、複素数の系列の `.real` / `.imag` など"
+
+msgid "non-native-endian arrays, for example data from FITS files, or from HDF5 or netCDF files that store big-endian values"
+msgstr "非 native バイト順の配列: FITS ファイルのデータや、big-endian で値を保存している HDF5・netCDF ファイルのデータなど"
+
+msgid "**A file written from a reversed array has only its first sample in place; the rest was read from memory outside the array, so the file can contain unrelated data from the memory of the process that wrote it. Write such files again from the source data, and do not share the old ones.** This was observed with synthetic data; we know of no case where information was exposed through an actual file."
+msgstr "**逆順の配列から書いたファイルは、系列の値が正しい位置にあるのは先頭の1点だけで、残りは配列の外のメモリから読まれています。書き込んだプロセスの無関係なデータが含まれている可能性があるため、元のデータから書き直し、古いファイルは共有しないでください。** これは合成データで確認した動作です。実際のファイルから情報が漏れた事例は確認していません。"
+
+msgid "Compare files written from the other arrays with the source data. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes still behave as earlier releases did."
+msgstr "その他の配列から書いたファイルは、元のデータと比べて確かめてください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは、今も以前のリリースと同じ動作です。"
+
+msgid "`StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes can still put unrelated memory into a file when the array is reversed; convert it first with `.astype(sv.dtype.newbyteorder(\"=\"))`."
+msgstr "`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みでは、今も逆順の配列から無関係なメモリがファイルに入りえます。先に `.astype(sv.dtype.newbyteorder(\"=\"))` で変換してください。"
+
 #: ../../reference/io_capabilities.md:28
 #: 5bd19e694ae94b73b3f10ebb062559ca
 msgid "First: Decision Rules"
@@ -290,9 +314,8 @@ msgid "`.xml` is ambiguous, so **use `format=\"xml.diaggui\"` explicitly** for D
 msgstr "`.xml` は用途が曖昧なので、**DiagGUI XML では `format=\"xml.diaggui\"` を明示**してください。"
 
 #: ../../reference/io_capabilities.md:96
-#: 454aed276b654e088ff4cea5a035c10f
-msgid "`NDS2` and `GWOSC` are not file readers, so they use `fetch()` / `fetch_open_data()` instead of `.read()`."
-msgstr "`NDS2` と `GWOSC` はファイルではないため、`.read()` ではなく `fetch()` / `fetch_open_data()` を使います。"
+msgid "`NDS2` and `GWOSC` are network paths, so data is obtained with `fetch()` / `fetch_open_data()` instead of `.read()`. A local GWOSC HDF5 strain file can be read with `TimeSeries.read(path, format=\"hdf5.gwosc\")` (GWpy's reader); the format must be given explicitly."
+msgstr "`NDS2` と `GWOSC` はネットワーク経由の取得経路なので、データの取得には `.read()` ではなく `fetch()` / `fetch_open_data()` を使います。手元の GWOSC HDF5 strain ファイルは `TimeSeries.read(path, format=\"hdf5.gwosc\")`（GWpy の reader）で読めます。format の指定は必須です。"
 
 #: ../../reference/io_capabilities.md:99
 #: fbb3997c258d4921b90bbaac5890e9f1
@@ -673,6 +696,18 @@ msgstr "reader は必要な `root` extra の案内付きで `ImportError` を送
 msgid "<a id=\"io-formats-en-a\"></a>"
 msgstr "<a id=\"io-formats-en-a\"></a>"
 
+#: ../../reference/io_capabilities.md:140
+msgid "Saving Fields to HDF5"
+msgstr "Field を HDF5 に保存するときの注意"
+
+#: ../../reference/io_capabilities.md:142
+msgid "**Warning:** `.write(path, format=\"hdf5\")` on `ScalarField`, `VectorField`, `TensorField`, and `FieldDict` **replaces an existing file without asking**, and everything in it is lost. `append=True`, `mode=\"a\"`, `path=`, `compression=`, and other unrecognized keywords are silently ignored. Do not write to a file that holds other data. `overwrite=False` raises `FileExistsError` for an existing file instead."
+msgstr "**警告:** `ScalarField`、`VectorField`、`TensorField`、`FieldDict` の `.write(path, format=\"hdf5\")` は、**既存のファイルを確認なしに上書きし**、中身はすべて失われます。`append=True`、`mode=\"a\"`、`path=`、`compression=` などの認識されないキーワードは、黙って無視されます。別のデータがあるファイルには書き込まないでください。`overwrite=False` を指定すると、ファイルがある場合は `FileExistsError` になります。"
+
+#: ../../reference/io_capabilities.md:144
+msgid "To store several Fields in one file, put them in a `FieldDict` and write it once. `FieldDict.read()` requires the names of the Fields to load."
+msgstr "1 つのファイルに複数の Field を保存するには、`FieldDict` にまとめて一度で書き込みます。`FieldDict.read()` には、読み込む Field の名前を指定する必要があります。"
+
 #: ../../reference/io_capabilities.md:144
 #: e9210b5ab0a2450382432bc0401f0ea3
 msgid "A. GW Standards"
@@ -797,8 +832,8 @@ msgstr "ndscope 互換"
 
 #: ../../reference/io_capabilities.md:138
 #: d4d7a0a89d834a0fbe011054fdaa6afc
-msgid "`TimeSeriesDict` only. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "`TimeSeriesDict` 限定。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "The supported route is `TimeSeriesDict`. `TimeSeries.read` and `TimeSeriesMatrix.read` also load these files, outside the supported contract. `channels=` takes a list, for example `channels=[\"K1:B\"]`; without it `TimeSeries.read` returns the first channel by name. `TimeSeriesMatrix.read` loses units and, without warning, puts channels with different sample rates, start times or lengths on one grid at the lowest rate: faster channels are decimated (no anti-aliasing), the span is cut to the common overlap, and grid points with no matching sample become NaN. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "公式対応は `TimeSeriesDict` です。`TimeSeries.read` と `TimeSeriesMatrix.read` でも読めますが、公式対応の範囲外です。`channels=` には `channels=[\"K1:B\"]` のようにリストを渡します。省略すると `TimeSeries.read` は名前順で先頭のチャネルを返します。`TimeSeriesMatrix.read` は単位を失い、サンプルレート・開始時刻・長さが違うチャネルを、警告なしに最も低いレートの1つの格子へそろえます。速いチャネルは間引かれ（アンチエイリアスなし）、範囲は共通部分に切り詰められ、対応する標本がない格子点は NaN になります。別名: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:138
 #: ec7d50a0591e4f93921e7dfa5cd54dbc
@@ -907,6 +942,10 @@ msgstr "出力: `TimeSeries`, `TimeSeriesDict`, または取得した open data"
 msgid "**HDF5** is the safest general recommendation for structured GW data."
 msgstr "**HDF5** は安全で構造化しやすく、GW 系で最も無難な保存先です。"
 
+#: ../../reference/io_capabilities.md:177
+msgid "**`EventTable` HDF5:** pass `serialize_meta=True` to `write()` to keep column units, descriptions and masks, as in `events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)`. Without it, Astropy warns, units and descriptions are dropped, and masked entries come back as ordinary values (the mask is stored in a separate `<column>.mask` column). Pass the output file name as a `str`: with `format=\"hdf5\"`, a `Path` without a directory part, such as `Path(\"events.h5\")`, raises `TypeError` on write."
+msgstr "**`EventTable` の HDF5:** 列の単位・説明・mask を残すには、`events.write(\"events.h5\", format=\"hdf5\", path=\"events\", serialize_meta=True)` のように `write()` に `serialize_meta=True` を渡してください。指定しないと Astropy が警告を出し、単位と説明は失われ、mask された要素は通常の値として読み戻されます（mask は別の `<列名>.mask` 列に保存されます）。出力ファイル名は `str` で渡してください。`format=\"hdf5\"` を指定した場合、`Path(\"events.h5\")` のようにディレクトリ部分を持たない `Path` は、書き出しで `TypeError` になります。"
+
 #: ../../reference/io_capabilities.md:175
 #: 367b11f9e0ce4c59b9f7fbe164fcae33
 msgid "**GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries` and `TimeSeriesDict`. Files are merged in time-span order; contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap=\"pad\"` fills gaps, and `gap=\"ignore\"` concatenates without filling. Overlapping spans are rejected by default or with `gap=\"raise\"`, while `gap=\"ignore\"` concatenates files in span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap=\"raise\"` behavior rejects the request; use `pad=<value>` or `gap=\"pad\"` to fill the outer interval. `gap=\"ignore\"` never pads missing samples, including outer `start`/`end` ranges. When channel names are not supplied for multi-file reads, auto-discovery uses the first file and assumes the remaining files expose compatible channels."
@@ -914,8 +953,11 @@ msgstr "**GWF** は `TimeSeries` と `TimeSeriesDict` で `.gwf` ファイルの
 
 #: ../../reference/io_capabilities.md:176
 #: fa6bd93541d64728a120e6a901cb05f0
-msgid "**DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)`. See [Fourier Transform and Spectral Conventions](../explanation/spectral_conventions.md#spectral-conventions-en-tools) for why DiagGui/DTT labels its ASD display \"Power Spectrum\"."
-msgstr "**DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)` に揃えます。DiagGui/DTT が ASD 表示を \"Power Spectrum\" と呼ぶ理由については [フーリエ変換とスペクトルの規約](../explanation/spectral_conventions.md#spectral-conventions-en-tools)を参照してください。"
+msgid "**GWF writes with FrameL:** `TimeSeries.write()` and `TimeSeriesDict.write()` store the values of strided, reversed, and non-native-endian arrays by handing FrameL a contiguous, native-endian copy; the data in memory is not changed. Dtypes that FrameL cannot store, such as `bool`, `int8`, or `float16`, raise `TypeError` before the file is opened; convert them with `.astype()` first. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes are not covered: pass them `sv.astype(sv.dtype.newbyteorder(\"=\"))`, which is contiguous and native-endian. A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is written but cannot be read back, as before. As in GWpy, a channel whose kind (the `type=` argument or, without it, the channel's `_ctype`) is not `proc`, `adc`, or `sim` (in any letter case) is not written, and no error is raised. For files that earlier releases wrote, see the warning at the top of this page."
+msgstr "**FrameL での GWF 書き込み:** `TimeSeries.write()` と `TimeSeriesDict.write()` は、飛び飛び・逆順・非 native バイト順の配列を、連続で native バイト順のコピーにして FrameL に渡すため、系列の値のとおりに保存します。メモリ上のデータは変えません。FrameL が保存できない dtype（`bool`、`int8`、`float16` など）は、ファイルを開く前に `TypeError` になります。先に `.astype()` で変換してください。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みは対象外です。連続かつ native バイト順になる `sv.astype(sv.dtype.newbyteorder(\"=\"))` を渡してください。時間軸を反転した系列（`ts[::-1]`、負の `dt`）は、書けますが読み戻せません（以前と同じです）。GWpy と同じく、種類（`type=` 引数、指定がなければ channel の `_ctype`）が `proc`、`adc`、`sim`（大文字・小文字は問いません）のどれでもないチャンネルは書き込まれず、エラーにもなりません。以前のリリースで書いたファイルについては、このページ冒頭の警告を参照してください。"
+
+msgid "**DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)`. See [Fourier Transform and Spectral Conventions](#spectral-conventions-en-tools) for why DiagGui/DTT labels its ASD display \"Power Spectrum\"."
+msgstr "**DTTXML** は `products` によって出力型が変わります。public direct read は `TimeSeriesDict.read(..., format=\"xml.diaggui\", products=...)` に揃えます。DiagGui/DTT が ASD 表示を \"Power Spectrum\" と呼ぶ理由については [フーリエ変換とスペクトルの規約](#spectral-conventions-en-tools)を参照してください。"
 
 #: ../../reference/io_capabilities.md:177
 #: c299502fc15548be9bc1f26f7bc4a790
@@ -924,8 +966,8 @@ msgstr "周波数領域の DTTXML direct shim と registry adapter は implement
 
 #: ../../reference/io_capabilities.md:178
 #: a596289a2e934b10bd7f29475d0b94c8
-msgid "**root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode) are refused by default; `allow_unverified_normalization=True` keeps the stored values and label with a warning, and the mutually exclusive `assume_bin_rms_amplitude=True` divides them by `sqrt(df)` to give an ASD in `<unit>/sqrt(Hz)` under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key=\"name\"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled `<unit>/sqrt(Hz)` whatever dataDisplay's `hertz` option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged. For the background on these label and normalization differences, see the [dataDisplay case study](../explanation/spectral_conventions.md#spectral-conventions-en-datadisplay)."
-msgstr "**root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを読み込みます。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。プロットのタイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict`（インスタンスメソッド `SpectrogramDict().read(...)`）に対応します。保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。`FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻です。`<unit>/Hz` 表記のスペクトル（dataDisplay の `hertz` モード）は既定で拒否します。`allow_unverified_normalization=True` を指定すると、保存された数値と単位表記を警告付きで保持します。同時には指定できない `assume_bin_rms_amplitude=True` を指定すると、保存値が周波数 bin あたりの RMS 振幅（ASD × √df）であるという未検証の仮定のもとで `sqrt(df)` で割り、`<unit>/sqrt(Hz)` の ASD にします。変換前の単位表記、仮定、変換係数は provenance に記録します。PSD への変換は行いません。dB 表示と中央値正規化のプロットは拒否します。同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key=\"name\"` を指定してください。素のヒストグラムのコピーでは、時刻原点は整数の UTC 秒しか残っていないため、reader は警告を出します。FFTTIME の値は、dataDisplay の `hertz` オプションに関係なく常に `<unit>/sqrt(Hz)` と表記され、ファイルにこのオプションは記録されません。そのため FFTTIME を読み込むたびに、正規化が未検証であるという警告を出し、保存値はそのまま返します。これらの表記と正規化の違いの背景については、[dataDisplay の事例](../explanation/spectral_conventions.md#spectral-conventions-en-datadisplay)を参照してください。"
+msgid "**root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode) are refused by default; `allow_unverified_normalization=True` keeps the stored values and label with a warning, and the mutually exclusive `assume_bin_rms_amplitude=True` divides them by `sqrt(df)` to give an ASD in `<unit>/sqrt(Hz)` under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key=\"name\"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled `<unit>/sqrt(Hz)` whatever dataDisplay's `hertz` option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged. For the background on these label and normalization differences, see the [dataDisplay case study](#spectral-conventions-en-datadisplay)."
+msgstr "**root.datadisplay** は Virgo dataDisplay が保存した ROOT ファイルを読み込みます。canvas 形式（`gDDCanvas` 内の `VDyPlot` / `VDyPlot2`）と、`<plot>_<UTC 秒>` という名前の素の `TH1F` / `TH2F` コピーの両方に対応します。プロットのタイトル `<channel>__TIME`、`__FFT`、`__FFTTIME` は、それぞれ `TimeSeriesDict`、`FrequencySeriesDict`、`SpectrogramDict`（インスタンスメソッド `SpectrogramDict().read(...)`）に対応します。保存された軸と数値はそのまま保持し、サンプリング周波数の丸め、DC ビンの補完、スペクトルの再正規化は行いません。`FrequencySeries` の epoch は、dataDisplay が使った最新データの**終端**時刻です。`<unit>/Hz` 表記のスペクトル（dataDisplay の `hertz` モード）は既定で拒否します。`allow_unverified_normalization=True` を指定すると、保存された数値と単位表記を警告付きで保持します。同時には指定できない `assume_bin_rms_amplitude=True` を指定すると、保存値が周波数 bin あたりの RMS 振幅（ASD × √df）であるという未検証の仮定のもとで `sqrt(df)` で割り、`<unit>/sqrt(Hz)` の ASD にします。変換前の単位表記、仮定、変換係数は provenance に記録します。PSD への変換は行いません。dB 表示と中央値正規化のプロットは拒否します。同じチャンネルのプロットが複数あると `ValueError` になります。ヒストグラム名をキーにするには `key=\"name\"` を指定してください。素のヒストグラムのコピーでは、時刻原点は整数の UTC 秒しか残っていないため、reader は警告を出します。FFTTIME の値は、dataDisplay の `hertz` オプションに関係なく常に `<unit>/sqrt(Hz)` と表記され、ファイルにこのオプションは記録されません。そのため FFTTIME を読み込むたびに、正規化が未検証であるという警告を出し、保存値はそのまま返します。これらの表記と正規化の違いの背景については、[dataDisplay の事例](#spectral-conventions-en-datadisplay)を参照してください。"
 
 #: ../../reference/io_capabilities.md:179
 #: f3a8ac54ea32453ea0c0ac157dcec019
@@ -1157,6 +1199,10 @@ msgstr "WIN ヘッダ時刻にはタイムゾーンがないため、明示指�
 #: c01b484d21f04a97b0220619c7abe280
 msgid "WIN channels may start after the first packet or end before the last. Each channel keeps the `t0` of its first packet; internal gaps followed by reappearance, duplicate blocks in one packet, or sample-rate changes raise `ValueError`. Packet and channel payload lengths and decoded sample counts are bounded; cumulative deltas do not wrap at int32 bounds, and only a BCD year transition from `99` to `00` advances the century."
 msgstr "WIN channel は最初の packet より遅く始まることも最後より早く終わることもあります。各 channel は最初に現れた packet の `t0` を保ちます。開始後の内部 gap と再出現、同一 packet 内の重複 block、sample rate の変更は `ValueError` になります。packet と channel の payload 長、decode 後の sample 数は上限内で検証します。累積 delta は int32 境界で wrap せず、BCD 年は `99` から `00` への遷移だけで century を進めます。"
+
+#: ../../reference/io_capabilities.md:223
+msgid "**ATS (`format=\"ats\"`) does not decompress.** A `.gz`, `.bz2` or `.xz` file, given as a path or as a `gzip`, `bz2` or `lzma` file object, gives an error or wrong samples, sometimes without any warning. Decompress it to an `.ats` file first."
+msgstr "**ATS (`format=\"ats\"`) は圧縮ファイルを展開しません。** `.gz`・`.bz2`・`.xz` の path や、`gzip`・`bz2`・`lzma` のファイルオブジェクトを渡すと、誤ったサンプルを返すか（警告が出ないこともあります）、エラーになります。先に `.ats` ファイルへ展開してください。"
 
 #: ../../reference/io_capabilities.md:221
 #: a5e487eccec04ff9b2d578bc83e6d314
@@ -1541,8 +1587,8 @@ msgstr "実装済み（未掲載）"
 
 #: ../../reference/io_capabilities.md:325
 #: 8e8c6affdd1d453c8f586a08ac571aaf
-msgid "`TimeSeriesDict`-only HDF5 schema. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
-msgstr "`TimeSeriesDict` 限定の HDF5 スキーマ。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgid "HDF5 schema; the supported class is `TimeSeriesDict`. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "HDF5 スキーマ。公式対応は `TimeSeriesDict`。別名は `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../../reference/io_capabilities.md:325
 #: a02b3748ff744873896963afa1cf4e54

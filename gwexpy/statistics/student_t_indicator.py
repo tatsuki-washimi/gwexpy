@@ -89,8 +89,10 @@ def compute_student_t_nu(
     ``padded=True``. ``boundary="zeros"`` is what makes ``stft``'s
     relative time origin (``t[0] == 0``) coincide with the first sample of
     ``ts``, which is the assumption the GPS time axis reconstruction below
-    depends on. Segment center times carry the usual STFT systematic
-    offset of about half a ``stride`` relative to each segment's start.
+    depends on. STFT column times are segment centers, so each is later
+    than its segment's start by half the segment length (not half a
+    ``stride``).  Each output row takes the time of the central column of
+    its fit window; for an even ``window``, the later of the two.
     Adjacent STFT columns can be dependent when hops overlap. Explicit
     ``stride`` takes precedence over ``overlap``. Consecutive fit windows
     share ``window - 1`` columns even at nonoverlapping hops. Scalar count

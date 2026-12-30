@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from fractions import Fraction
 from numbers import Integral, Real
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, SupportsIndex, cast
+from typing import TYPE_CHECKING, Any, Literal, Self, SupportsIndex, cast
 
 import h5py
 
@@ -33,8 +33,10 @@ from gwexpy.io.hdf5_collection import (
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
     normalize_layout,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
@@ -1004,15 +1006,45 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return to_obspy(self, stats_extra=stats_extra, dtype=dtype)
 
     @classmethod
-    def from_obspy(cls, stream, *, unit=None, name_policy="id"):
+    def from_obspy(
+        cls,
+        stream,
+        *,
+        unit=None,
+        name_policy="id",
+        gap_policy: Literal["nan"] | None = None,
+    ):
         """Create a TimeSeriesDict from an obspy.Stream (or Trace).
 
-        Each Trace in the Stream becomes a TimeSeries, keyed by its name
-        (per ``name_policy``).
+        Each Trace becomes a TimeSeries, keyed by its name (per ``name_policy``).
+        A single Trace is returned as a one-entry dictionary.
+
+        Parameters
+        ----------
+        stream : obspy.Stream or obspy.Trace
+            Input stream or single trace.
+        unit : Unit, optional
+            Physical unit assigned to each TimeSeries.
+        name_policy : str, optional
+            ``'id'`` uses the full Trace.id; other values use
+            ``stats.channel``.
+        gap_policy : {None, 'nan'}, optional
+            ``None`` preserves the legacy conversion. ``'nan'`` converts masked
+            samples to NaN. When masked samples are present, NaN-capable dtypes
+            are preserved and masked integer data is promoted to float64. Valid
+            integer samples that cannot be represented exactly as float64 raise
+            ``ValueError``.
+
         """
         from gwexpy.interop import from_obspy
 
-        return from_obspy(cls, stream, unit=unit, name_policy=name_policy)
+        return from_obspy(
+            cls,
+            stream,
+            unit=unit,
+            name_policy=name_policy,
+            gap_policy=gap_policy,
+        )
 
     @classmethod
     def from_control(cls, response: Any, **kwargs) -> TimeSeriesDict:
@@ -1410,7 +1442,26 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return to_tmultigraph(self, name=name)
 
     def write(self, target: str, *args: Any, **kwargs: Any) -> Any:
-        """Write the collection to a supported target."""
+        """Write the collection to a supported target.
+
+        Parameters
+        ----------
+        target : `str`, `pathlib.Path`, or file-like
+            Where to write.
+        *args
+            Further arguments of the writer selected by ``format``.
+        **kwargs
+            ``format`` and the keyword arguments of that writer.
+
+        Notes
+        -----
+        GWF output with the FrameL backend: strided, reversed and
+        non-native-endian arrays are copied to contiguous, native-endian
+        arrays before they are written; the collection itself is not changed.
+        FrameL has no type for ``bool``, ``int8``, ``float16`` or extended
+        precision data; these raise `TypeError` before the file is opened.
+
+        """
         from ._gwf_io import _require_absolute_for_gwf_write
 
         _require_absolute_for_gwf_write(
@@ -1599,7 +1650,9 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
                     stored_order = read_hdf5_order(h5f)
                     manifest_explicit = set(stored_order) | set(stored_keymap)
                     eligible = []
-                    for name in root_names:
+                    # A TimeSeriesList can list a dataset inside a group.
+                    nested = [n for n in stored_order if "/" in n and n in h5f]
+                    for name in [*root_names, *nested]:
                         if name.startswith(_ROLLBACK_PREFIX):
                             continue
                         link = h5f.get(name, getlink=True)
@@ -1797,7 +1850,12 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         )
 
     def to_matrix(self, *, align="intersection", **kwargs):
-        """Convert the dictionary to a `TimeSeriesMatrix` with alignment."""
+        """Convert the dictionary to a `TimeSeriesMatrix` with alignment.
+
+        Series on one sample grid are placed by sample number; others are
+        matched by time stamp. See
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+        """
         from gwexpy.timeseries.preprocess import align_timeseries_collection
 
         # Ensure consistent order (keys sorted) or specific
@@ -1861,13 +1919,19 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         """Crop each TimeSeries in place and return ``self``.
 
         Accepts any time format supported by gwexpy.time.to_gps (str, datetime, pandas, obspy, etc).
+
+        Each entry is replaced by its cropped series; previously held series
+        objects are not modified. ``copy`` applies to sample buffers only:
+        with ``copy=False`` the new series share data with the originals.
+        Dictionary-level read provenance is kept, but per-entry read
+        provenance is not carried over to the cropped series.
         """
         for key, ts in self.items():
             self[key] = ts.crop(start=start, end=end, copy=copy)
         return self
 
     def append(self, other, *, copy=True, **kwargs) -> TimeSeriesDict:
-        """Append in place and return ``self``; ``copy`` only affects new keys."""
+        """Append in place and return ``self``; ``copy`` only affects new keys, ``inplace=False`` drops data for existing keys."""
         if isinstance(other, BaseTimeSeries):
             for ts in self.values():
                 ts.append(other, **kwargs)
@@ -1885,9 +1949,9 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return result
 
     def prepend(self, other, **kwargs) -> TimeSeriesDict:
-        """Prepend ``other`` to this mapping key by key.
+        """Prepend ``other`` key by key in place; ``copy()`` first to keep ``self``.
 
-        Returns self.
+        Returns ``self`` even if ``inplace=False``, which drops data for existing keys.
         """
         for key, series in other.items():
             if key in self:
@@ -1987,23 +2051,47 @@ class TimeSeriesDict(PlotMixin, DictMapMixin, PhaseMethodsMixin, BaseTimeSeriesD
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a grid time with no matching sample
+        gives NaN. Integer and float input is computed as float64.
+
+        A ``UserWarning`` from the alignment means values may be missing or
+        taken from another sample; ``ignore_nan=True`` does not repair that.
+        See the known limitation in
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
-        """Compute standard deviation. Vectorized via TimeSeriesMatrix."""
+        """Compute the standard deviation of each entry (``ddof=0`` by default).
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().std(**kwargs)
 
     def rms(self, **kwargs):
-        """Compute root-mean-square. Vectorized via TimeSeriesMatrix."""
+        """Compute the root-mean-square of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().rms(**kwargs)
 
     def min(self, **kwargs):
-        """Compute minimum. Vectorized via TimeSeriesMatrix."""
+        """Compute the minimum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().min(**kwargs)
 
     def max(self, **kwargs):
-        """Compute maximum. Vectorized via TimeSeriesMatrix."""
+        """Compute the maximum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().max(**kwargs)
 
     def correlation(self, other=None, **kwargs):
@@ -2080,6 +2168,31 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
                 channel=None)>]
 
     """
+
+    @classmethod
+    def from_obspy(
+        cls,
+        stream: Any,
+        *,
+        unit: Any | None = None,
+        name_policy: str = "id",
+        gap_policy: Literal["nan"] | None = None,
+    ) -> Self:
+        """Create a TimeSeriesList from an ObsPy Stream.
+
+        Each Trace is converted in stream order. ``gap_policy='nan'`` converts
+        masked samples to NaN using the same rules as TimeSeriesDict.
+        A single Trace is not accepted; use an ObsPy Stream.
+        """
+        from gwexpy.interop._optional import require_optional
+        from gwexpy.interop.obspy_ import _stream_to_tslist
+
+        obspy = require_optional("obspy")
+        if not isinstance(stream, obspy.Stream):
+            raise TypeError("TimeSeriesList.from_obspy() requires an obspy.Stream")
+        return _stream_to_tslist(
+            cls, stream, unit=unit, name_policy=name_policy, gap_policy=gap_policy
+        )
 
     def csd_matrix(
         self,
@@ -2486,6 +2599,10 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
     def to_matrix(self, *, align="intersection", **kwargs):
         """Convert list to TimeSeriesMatrix with alignment.
 
+        Series on one sample grid are placed by sample number; others are
+        matched by time stamp. See
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+
         Parameters
         ----------
         align : str, optional
@@ -2711,23 +2828,47 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
         return self.to_matrix().kurtosis(**kwargs)
 
     def mean(self, **kwargs):
-        """Compute mean. Vectorized via TimeSeriesMatrix."""
+        """Compute the mean of each entry over the common time range.
+
+        Returns an ndarray of shape ``(n, 1)``, one row per entry in
+        collection (insertion) order, without units. Entries are aligned as by
+        :meth:`to_matrix`: the common time range at the coarsest sample
+        interval, without interpolation, so a grid time with no matching sample
+        gives NaN. Integer and float input is computed as float64.
+
+        A ``UserWarning`` from the alignment means values may be missing or
+        taken from another sample; ``ignore_nan=True`` does not repair that.
+        See the known limitation in
+        :func:`~gwexpy.timeseries.preprocess.align_timeseries_collection`.
+        """
         return self.to_matrix().mean(**kwargs)
 
     def std(self, **kwargs):
-        """Compute standard deviation. Vectorized via TimeSeriesMatrix."""
+        """Compute the standard deviation of each entry (``ddof=0`` by default).
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().std(**kwargs)
 
     def rms(self, **kwargs):
-        """Compute root-mean-square. Vectorized via TimeSeriesMatrix."""
+        """Compute the root-mean-square of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().rms(**kwargs)
 
     def min(self, **kwargs):
-        """Compute minimum. Vectorized via TimeSeriesMatrix."""
+        """Compute the minimum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().min(**kwargs)
 
     def max(self, **kwargs):
-        """Compute maximum. Vectorized via TimeSeriesMatrix."""
+        """Compute the maximum of each entry.
+
+        The return layout and time alignment are the same as for :meth:`mean`.
+        """
         return self.to_matrix().max(**kwargs)
 
     def correlation(self, other=None, **kwargs):
@@ -2893,13 +3034,24 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
                 overwrite=overwrite,
             )
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, ts in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_timeseries_hdf5_dataset,
+                    count=len(self),
+                )
+                for i, ts in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(key, used=used)
                     if layout == LAYOUT_DATASET:
@@ -2912,7 +3064,7 @@ class TimeSeriesList(PlotMixin, ListMapMixin, PhaseMethodsMixin, BaseTimeSeriesL
                     h5f,
                     kind=type(self).__name__,
                     layout=layout,
-                    keymap={},
+                    keymap=keymap,
                     order=order,
                 )
             return target

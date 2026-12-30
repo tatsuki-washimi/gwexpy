@@ -90,11 +90,9 @@ because it can alter physical PSD and coherence values.
 
 ### Window Normalization Helper
 
-`get_window_normalized()` currently returns only the raw SciPy window array.
-Although its docstring mentions an ENBW return value, no tuple is returned in
-the current public behavior. This mismatch is a documented contract gap. A later
-PR should either update the docstring or introduce a new return contract with
-compatibility notes.
+`get_window_normalized()` returns only the raw SciPy window array and does not
+use its `mode` argument. Returning an ENBW value as well would be a new return
+contract and needs compatibility notes.
 
 ### Bruco And SpectralStats Baseline
 

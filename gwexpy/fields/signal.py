@@ -953,8 +953,8 @@ def compute_xcorr(
 
     Notes
     -----
-    The correlation is computed as ``correlate(a, b, mode)``, where
-    positive values in the output correspond to ``b`` leading ``a``.
+    The correlation is computed as ``correlate(a, b, mode)``. A positive
+    lag means that ``b`` leads ``a``.
 
     """
     from scipy.signal import correlate, get_window

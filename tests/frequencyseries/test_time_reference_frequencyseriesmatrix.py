@@ -3,7 +3,7 @@
 Contract under test (``epoch`` is the only time origin; the frequency axis is
 ``f0``/``df`` and never depends on the state):
 
-* ``epoch`` omitted, ``None`` or ``NaN`` -> ``time_reference == "relative"``
+* ``epoch`` omitted -> ``"absolute"``; ``None`` or ``NaN`` -> ``"relative"``
   and the public ``epoch`` is unchanged (``0.0`` omitted, ``None`` for ``None``)
 * a finite value, including an explicit ``0.0`` -> ``"absolute"``
 * ``+Inf`` / ``-Inf`` -> ``ValueError``

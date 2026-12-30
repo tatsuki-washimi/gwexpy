@@ -498,8 +498,8 @@ class TimeSeriesResamplingMixin(TimeSeriesAttrs):
             Grid alignment: 'ceil' or 'floor'.
         tolerance : float
             Tolerance for matching times.
-        max_gap : float
-            Maximum gap for interpolation.
+        max_gap : float or Quantity
+            Max distance to source sample (float: axis units); ignored if method=None.
         copy : bool
             Whether to copy data.
 

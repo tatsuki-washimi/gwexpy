@@ -69,7 +69,7 @@ Key Features
 
       Safe Log / Zero-division protection / NaN propagation detection
 
-      Automatic robustness for mission-critical scientific computing.
+      Stabilization utilities for selected operations; ``safe_log_scale()`` is called explicitly.
 
    .. grid-item-card:: 📊 Integrated Analysis Tools
       :text-align: center

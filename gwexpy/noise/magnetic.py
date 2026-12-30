@@ -107,13 +107,29 @@ def geomagnetic_background(
     frequencies : ndarray
         Target frequency array in Hz.
     amplitude_1hz : float
-        Amplitude at 1Hz, typically in pT/rtHz (default 10e-12 = 10pT).
-        Note: The user provided example says 10e-12 (10pT), assumed unit of result.
-        However, if user passes unit='pT...', amplitude should be consistent.
+        Amplitude at 1 Hz. Without ``unit``, the value is in pT/Hz^(1/2) unless
+        it is below 1e-9, in which case it is read as Tesla and multiplied by
+        1e12. The default ``10e-12`` therefore gives 10 pT/Hz^(1/2). With
+        ``unit``, the value is used as is in that unit.
     exponent : float
         Power-law exponent applied to the background spectrum.
     **kwargs
-        Additional keyword arguments passed to ``power_law``.
+        Additional keyword arguments passed to ``power_law``. Pass ``unit`` to
+        set the output unit, and give ``amplitude_1hz`` in that unit too: the
+        default ``10e-12`` is meant as Tesla and is not converted in that case.
+
+    Returns
+    -------
+    FrequencySeries
+        Amplitude spectral density, in pT/Hz^(1/2) by default or in ``unit``.
+
+    Notes
+    -----
+    Without ``unit``, only the number is examined: a value meant as pT but
+    below 1e-9 is multiplied by 1e12, and a value meant as Tesla but 1e-9 or
+    more is taken as pT. The conversion is reported by an INFO log, not a
+    warning. To avoid both cases, pass ``amplitude_1hz`` and ``unit``
+    together, for example ``amplitude_1hz=10.0, unit="pT / Hz^(1/2)"``.
 
     """
     if "unit" not in kwargs:

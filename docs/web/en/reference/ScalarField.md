@@ -93,7 +93,7 @@ Inverse spatial FFT for axes in `k` domain, restoring `real` domain.
 
 #### `filter(*args, **kwargs)`
 
-Apply a digital filter along the time axis (axis 0). Accepts filters designed with `gwpy.signal.filter_design`. By default, uses `filtfilt` for zero-phase distortion.
+Apply a digital filter along the time axis (axis 0). Accepts filters designed with `gwpy.signal.filter_design`. By default, uses `filtfilt` for zero-phase distortion. The only keyword arguments read are `analog`, `unit`, `normalize_gain` and `filtfilt`; others, including GWpy's `inplace`, are ignored without a warning. A new field is always returned.
 
 #### `resample(rate, **kwargs)`
 
@@ -106,6 +106,7 @@ These functions are available in `gwexpy.fields`:
 - `compute_psd(field, point_or_region, ...)`: Compute Welch PSD at spatial locations.
 - `coherence_map(field, ref_point, ...)`: Mapping coherence between a reference and a slice.
 - `compute_xcorr(field, point_a, point_b, ...)`: Cross-correlation between two points.
+  A positive lag means that `point_b` leads `point_a`.
 - `time_delay_map(field, ref_point, ...)`: Estimated time delay map.
 
 ### Demo Data Generation

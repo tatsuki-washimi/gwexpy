@@ -163,7 +163,13 @@ class SeriesMatrixIndexingMixin:
         return kwargs
 
     def __getitem__(self, key):
-        """Apply label-based or position-based indexing with metadata preservation."""
+        """Apply label-based or position-based indexing with metadata preservation.
+
+        A Series selected as a single cell holds the same ``Channel`` object as
+        the matrix, so editing an attribute of ``series.channel`` also changes
+        the matrix.  To keep them apart, first assign
+        ``copy.deepcopy(series.channel)`` to ``series.channel``.
+        """
         # 1. Expand key to full 3D coordinates
         expanded_key = _expand_key(key, 3)
         r, c, s = expanded_key

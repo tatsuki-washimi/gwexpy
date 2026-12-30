@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -132,15 +132,30 @@ def unique_hdf5_key(key: str, *, used: set[str]) -> str:
 
 
 def detect_hdf5_layout(h5f: h5py.File) -> str | None:
-    """Detect whether an HDF5 file stores entries as datasets or groups."""
+    """Detect whether an HDF5 file stores entries as datasets or groups.
+
+    A root holding both kinds, such as a collection stored next to unrelated
+    objects, is resolved by the collection manifest if there is one.
+    """
     if not h5f.keys():
         return None
     kinds = {type(h5f[k]).__name__ for k in h5f.keys()}
     if kinds == {"Dataset"}:
         return LAYOUT_DATASET
+    stored = _stored_hdf5_layout(h5f)
     if kinds == {"Group"}:
-        return LAYOUT_GROUP
-    return None
+        # A manifest can list datasets inside groups by their path.
+        nested = any("/" in name for name in read_hdf5_order(h5f))
+        return LAYOUT_DATASET if nested and stored == LAYOUT_DATASET else LAYOUT_GROUP
+    return stored if stored in {LAYOUT_DATASET, LAYOUT_GROUP} else None
+
+
+def _stored_hdf5_layout(h5f: h5py.File) -> str | None:
+    """Return the layout recorded in the collection manifest, if any."""
+    raw = h5f.attrs.get(LAYOUT_ATTR)
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8", "replace")
+    return None if raw is None else str(raw)
 
 
 def has_hdf5_collection_manifest(h5f: h5py.Group | h5py.File) -> bool:
@@ -205,6 +220,194 @@ def ensure_hdf5_file(
     if overwrite:
         mode = "w"
     return h5py.File(target, mode)
+
+
+def resolve_hdf5_write_mode(
+    mode: str | None, *, append: bool, overwrite: bool
+) -> tuple[str | None, bool]:
+    """Combine ``mode``, ``append`` and ``overwrite`` into ``(mode, overwrite)``.
+
+    ``append=True`` always keeps the existing file, also with
+    ``overwrite=True``, as `~gwexpy.timeseries.TimeSeriesDict` does.
+
+    Raises
+    ------
+    ValueError
+        If ``append=True`` is combined with a mode that creates a new file.
+
+    """
+    if not append:
+        return mode, overwrite
+    if mode is None:
+        mode = "a"
+    if mode not in {"a", "r+"}:
+        raise ValueError(f"append=True is incompatible with HDF5 mode {mode!r}")
+    return mode, False
+
+
+def is_hdf5_array_entry(obj: Any, *, ndim: int, axes: tuple[str, ...]) -> bool:
+    """Return whether ``obj`` is a dataset with ``ndim`` axes and axis units."""
+    return (
+        isinstance(obj, h5py.Dataset)
+        and obj.ndim == ndim
+        and all(axis in obj.attrs for axis in axes)
+    )
+
+
+def _hdf5_entries(
+    h5f: h5py.File, layout: str, is_entry: Callable[[Any], bool]
+) -> list[str]:
+    """Return the paths of the entries of a root without a manifest.
+
+    With the dataset layout, a group that holds only one dataset, as written
+    with ``path="H1/psd"``, is an entry too.  A read finds it by the name of
+    the group only if the root holds nothing but groups, so the path of the
+    dataset is returned.
+    """
+    paths = []
+    for name in h5f.keys():
+        # These are rollback copies of the transactional writers.
+        if name.startswith("__gwexpy_"):
+            continue
+        obj = h5f.get(name)
+        if layout == LAYOUT_GROUP:
+            if isinstance(obj, h5py.Group) and is_entry(obj.get("data")):
+                paths.append(name)
+        elif is_entry(obj):
+            paths.append(name)
+        else:
+            path = name
+            while isinstance(obj, h5py.Group) and len(obj) == 1:
+                (member,) = obj
+                path = f"{path}/{member}"
+                obj = obj.get(member)
+            # "<name>/data" is an entry of the group layout.
+            if (
+                path != f"{name}/data"
+                and isinstance(obj, h5py.Dataset)
+                and is_entry(obj)
+            ):
+                paths.append(path)
+    return paths
+
+
+def prepare_hdf5_collection(
+    h5f: h5py.File,
+    *,
+    kind: str,
+    layout: str | None,
+    mode: str | None,
+    append: bool,
+    is_entry: Callable[[Any], bool],
+    keys: Iterable[Any] | None = None,
+    count: int = 0,
+) -> tuple[str, set[str], dict[str, str], list[str]]:
+    """Return ``(layout, used, keymap, order)`` to start a collection write with.
+
+    A new file starts empty.  A file opened with ``"a"`` or ``"r+"`` starts
+    with the entries that it already holds, so that the manifest written
+    afterwards still lists them.  Nothing is written here: a request that
+    cannot be merged fails while the file is still unchanged.
+
+    Parameters
+    ----------
+    h5f : h5py.File
+        The open target file.
+    kind : str
+        Name of the collection class being written.
+    layout : str or None
+        Layout requested by the user; None follows the existing entries.
+    mode : str or None
+        Mode with which ``h5f`` was opened.
+    append : bool
+        Whether the user passed ``append=True``.  A file whose manifest lists
+        entries of another kind is then rejected.  With only ``mode="a"``, it
+        is written to as before, and the new manifest lists only the new
+        entries.
+    is_entry : callable
+        Tells whether an HDF5 object is an entry of this kind of collection.
+    keys : iterable, optional
+        Keys about to be written, for a mapping.
+    count : int, optional
+        Number of items about to be written, for a list.
+
+    Raises
+    ------
+    ValueError
+        If a key already exists, if its name in the file is taken by an object
+        that the new manifest would not list, or if the existing entries have
+        another layout or, with ``append=True``, another kind.
+
+    """
+    requested = normalize_layout(layout)
+    if mode not in {"a", "r+"}:
+        return requested, set(), {}, []
+
+    used = set(h5f.keys())
+    keys = None if keys is None else [str(key) for key in keys]
+
+    def reject_taken_names(order: list[str]) -> None:
+        # Writing under another name would hide the object without an error.
+        names = range(len(order), len(order) + count) if keys is None else keys
+        roots = {path.split("/")[0] for path in order}
+        for name in (safe_hdf5_key(str(name)) for name in names):
+            if name in used and name not in roots:
+                raise ValueError(
+                    f"HDF5 name already exists and is not an entry of this "
+                    f"collection: {name!r}"
+                )
+
+    listed = read_hdf5_order(h5f)
+    # An entry deleted from the file is still listed in the manifest.
+    order = [name for name in listed if name in h5f]
+    if listed:
+        stored = normalize_layout(_stored_hdf5_layout(h5f))
+        family = re.sub("(Dict|List)$", "", kind)
+        stored_kind = h5f.attrs.get(KIND_ATTR)
+        if isinstance(stored_kind, bytes):
+            stored_kind = stored_kind.decode("utf-8", "replace")
+        same_kind = re.sub("(Dict|List)$", "", str(stored_kind)) == family
+        if not same_kind and order:
+            same_kind = set(order) <= set(_hdf5_entries(h5f, stored, is_entry))
+        if not same_kind:
+            if append:
+                raise ValueError(
+                    f"cannot append a {kind} to an HDF5 file that holds a "
+                    f"{stored_kind}; write it to another file"
+                )
+            reject_taken_names([])
+            return requested, used, {}, []
+    else:
+        # Nothing is listed: keep the entries that a read would discover.
+        stored = requested
+        order = _hdf5_entries(h5f, requested, is_entry)
+        other = LAYOUT_GROUP if requested == LAYOUT_DATASET else LAYOUT_DATASET
+        other_order = _hdf5_entries(h5f, other, is_entry)
+        if order and other_order:
+            raise ValueError(
+                "cannot append to HDF5 entries stored with different layouts"
+            )
+        if other_order:
+            stored, order = other, other_order
+    if layout is not None and requested != stored:
+        raise ValueError(
+            "HDF5 merge layout does not match the existing entries: "
+            f"{requested!r} != {stored!r}"
+        )
+
+    stored_keymap = read_hdf5_keymap(h5f)
+    keymap = {name: stored_keymap.get(name, name.split("/")[0]) for name in order}
+    if keys is not None:
+        seen = set(keymap.values())
+        for key in keys:
+            if key in seen:
+                raise ValueError(f"HDF5 merge logical key already exists: {key!r}")
+            seen.add(key)
+    reject_taken_names(order)
+    if keys is None:
+        # A list item is read by its name when the file is read as a mapping.
+        used |= set(keymap.values())
+    return stored, used, keymap, order
 
 
 def normalize_layout(layout: str | None) -> str:

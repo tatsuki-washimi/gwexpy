@@ -444,12 +444,14 @@ class SegmentTable(
         name:
             Column name.  Must not already exist.
         data:
-            Sequence of concrete payload objects, one per row. Exclusive
-            with *loader* (but one of the two must be provided).
+            Sequence of concrete payload objects, one per row. At least one
+            of *data* and *loader* must be provided; if both are given,
+            *data* is used and *loader* is ignored.
         loader:
-            Either a sequence of zero-argument callables (one per row), or
-            a single callable that accepts the row index and returns a
-            zero-argument callable.
+            Either a single callable or a sequence of zero-argument callables
+            (one per row). A single callable is called as ``loader(segment)``
+            with the row's ``span`` when the cell is first read, and its
+            return value is used as the payload.
         kind:
             Payload kind.  Must be one of:
             ``"timeseries"``, ``"timeseriesdict"``,

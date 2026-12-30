@@ -209,6 +209,10 @@ mask = ts.times > threshold
 offset = ts.times - threshold
 ```
 
+### Astropy `Time`
+
+A scalar `Time` returns a `LIGOTimeGPS` rounded to microseconds, as in GWpy. A `Time` array returns a `float64` array (spacing about 0.24 µs at present-day GPS values). Neither keeps nanoseconds. If you need them, pass `datetime64[ns]` values (UTC).
+
 ### Working with pandas (Vectorized)
 
 - Purpose: convert multiple timestamps in one call
@@ -351,6 +355,10 @@ GWexpy containers (`TimeSeries`, `FrequencySeries`, `Spectrogram`, their `Matrix
 | Explicit `None` or `NaN` | `"relative"` | Explicitly marks the container as having no absolute GPS origin; public `t0` remains finite (e.g. `0 s`) for GWpy compatibility. |
 | Finite value (including `0.0`) | `"absolute"` | Origin is a known GPS time (`0.0` means GPS epoch `1980-01-06 00:00:00 UTC`). |
 | `+Inf` or `-Inf` | Raises `ValueError` | Infinite origins are rejected. |
+
+`ScalarField` does not follow the "Omitted" row: without `epoch` it is `"relative"`, even if `axis0` holds GPS times.
+
+Passing an object that has a state back to its own class without a new origin keeps the state (`ScalarField` excepted), but a matrix built directly from series does not inherit it, so use `to_matrix()` on a `TimeSeriesDict` or `TimeSeriesList` instead.
 
 Because a relative object still reports a finite `t0` (such as `0.0 s`) for GWpy compatibility, check `.time_reference` rather than `t0 == 0` to distinguish relative origin `0` from GPS epoch `0`.
 

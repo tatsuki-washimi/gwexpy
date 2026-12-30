@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING, Any, Literal, Optional, TypeVar
+from uuid import uuid4
 
 import numpy as np
 
@@ -121,6 +123,50 @@ def from_xarray_frequencyseries(
     )
 
 
+# An attribute stored in an HDF5 object header is limited to 64 KiB. A frequency
+# axis of this length takes half of that, so only longer ones need a trial write.
+_UNCHECKED_AXIS_LENGTH = 4096
+
+
+def _check_hdf5_write(
+    group: h5py.Group,
+    data: np.ndarray,
+    attrs: dict[str, Any],
+    create_kwargs: dict[str, Any],
+) -> dict[str, Any]:
+    """Try a write on an empty dataset in memory, leaving ``group`` untouched.
+
+    Errors in the creation options or attribute values are raised here. The
+    return value holds the extra options that the attributes need.
+    """
+    h5 = require_optional("h5py")
+    array = np.asarray(data)
+    with h5.File(
+        uuid4().hex,
+        "w",
+        driver="core",
+        backing_store=False,
+        libver=group.file.libver,
+    ) as memory:
+
+        def trial(name: str, **extra: Any) -> None:
+            dset = memory.create_dataset(
+                name, shape=array.shape, dtype=array.dtype, **create_kwargs, **extra
+            )
+            for key, value in attrs.items():
+                dset.attrs[key] = value
+
+        try:
+            trial("default")
+            return {}
+        except (OSError, RuntimeError):
+            pass
+        # A long frequency axis does not fit in the object header. Tracking
+        # attribute order lets HDF5 store it outside the header.
+        trial("tracked", track_order=True)
+        return {"track_order": True}
+
+
 def to_hdf5_frequencyseries(
     fs: FrequencySeries,
     group: h5py.Group,
@@ -131,39 +177,61 @@ def to_hdf5_frequencyseries(
 ) -> None:
     """Write a `FrequencySeries` to an HDF5 group."""
     require_optional("h5py")
-    if path in group:
-        if overwrite:
-            del group[path]
-        else:
-            raise OSError(f"{path} exists in group")
-    dset = group.create_dataset(
-        path, data=fs.value, compression=compression, compression_opts=compression_opts
-    )
-    dset.attrs["unit"] = str(fs.unit)
+    # Convert before touching the group, so that a failed conversion neither
+    # leaves a partial dataset nor removes the one being overwritten.
+    # Not ``to_gps``: it truncates some small-valued ``Time`` inputs by 1 s.
+    from gwexpy.fields._surface import _format_epoch_value
+
+    epoch_gps = _format_epoch_value(getattr(fs, "epoch", None))
+
+    existing = path in group
+    if existing and not overwrite:
+        raise OSError(f"{path} exists in group")
+
+    data = fs.value
+    attrs: dict[str, Any] = {"unit": str(fs.unit)}
     if getattr(fs, "name", None):
-        dset.attrs["name"] = fs.name
+        attrs["name"] = fs.name
     if getattr(fs, "channel", None):
-        dset.attrs["channel"] = str(fs.channel)
-    if getattr(fs, "epoch", None) is not None:
-        epoch_val = fs.epoch
-        if hasattr(epoch_val, "to"):
-            dset.attrs["epoch"] = float(epoch_val.to("s").value)
-        else:
-            dset.attrs["epoch"] = float(epoch_val)
-    if getattr(fs, "df", None) is not None:
-        df_val = fs.df
-        if hasattr(df_val, "to"):
-            dset.attrs["df"] = float(df_val.to("Hz").value)
-        else:
-            dset.attrs["df"] = float(df_val)
-    if getattr(fs, "f0", None) is not None:
-        f0_val = fs.f0
-        if hasattr(f0_val, "to"):
-            dset.attrs["f0"] = float(f0_val.to("Hz").value)
-        else:
-            dset.attrs["f0"] = float(f0_val)
-    dset.attrs["frequencies"] = fs.frequencies.value.tolist()
-    dset.attrs["frequency_unit"] = str(getattr(fs.frequencies, "unit", ""))
+        attrs["channel"] = str(fs.channel)
+    if epoch_gps is not None:
+        attrs["epoch"] = epoch_gps
+    for key in ("df", "f0"):
+        value = getattr(fs, key, None)
+        if value is not None:
+            if hasattr(value, "to"):
+                value = value.to("Hz").value
+            attrs[key] = float(value)
+    attrs["frequencies"] = fs.frequencies.value.tolist()
+    attrs["frequency_unit"] = str(getattr(fs.frequencies, "unit", ""))
+
+    create_kwargs: dict[str, Any] = {
+        "compression": compression,
+        "compression_opts": compression_opts,
+    }
+    # The old entry is deleted before the new one is written, so that HDF5 can
+    # reuse its space. Find the errors that can be found before that. A closed
+    # group is left to ``create_dataset``, which reports it.
+    long_axis = len(attrs["frequencies"]) > _UNCHECKED_AXIS_LENGTH
+    if group.id.valid and (existing or long_axis):
+        create_kwargs.update(_check_hdf5_write(group, data, attrs, create_kwargs))
+
+    if existing:
+        del group[path]
+
+    written = False
+    try:
+        dset = group.create_dataset(path, data=data, **create_kwargs)
+        for key, value in attrs.items():
+            dset.attrs[key] = value
+        written = True
+    finally:
+        if not written:
+            # Cleaning up can fail as well, for example after an I/O error. The
+            # error from the write is the one to report.
+            with suppress(KeyError, OSError, RuntimeError, ValueError):
+                if path in group:
+                    del group[path]
 
 
 def from_hdf5_frequencyseries(

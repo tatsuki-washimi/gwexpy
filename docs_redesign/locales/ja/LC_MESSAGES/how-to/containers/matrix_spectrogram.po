@@ -82,6 +82,17 @@ msgid ""
 "from the original spectrograms."
 msgstr "`SpectrogramMatrix` は元のスペクトログラムの時間軸や周波数軸の情報を保持しています。"
 
+#: ../../how-to/containers/matrix_spectrogram.ipynb:70004
+msgid ""
+"A single element such as `spec_matrix[0, 0]` holds the same `Channel` object"
+" as the matrix, so editing an attribute of its `channel` also changes the "
+"matrix. To detach it, `import copy`, then run `s = spec_matrix[0, 0]; "
+"s.channel = copy.deepcopy(s.channel)`."
+msgstr ""
+"`spec_matrix[0, 0]` のように取り出した 1 要素は行列と同じ `Channel` オブジェクトを持つため、その `channel` "
+"の属性を書き換えると行列側も変わります。切り離すには `import copy` し、`s = spec_matrix[0, 0]; s.channel = "
+"copy.deepcopy(s.channel)` のようにコピーを代入します。"
+
 #: ../../how-to/containers/matrix_spectrogram.ipynb:90002
 #: fd7b807eeb3345afad4ecebd8c963153
 msgid "3. Numerical Computation and Statistics"

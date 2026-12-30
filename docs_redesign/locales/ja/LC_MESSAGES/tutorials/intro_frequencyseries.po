@@ -109,11 +109,15 @@ msgstr "ピーク検出"
 #: ../../tutorials/intro_frequencyseries.ipynb:110003
 #: cfa222f43e544719beb58ef26ef339e0
 msgid ""
-"The `find_peaks()` method wraps `scipy.signal.find_peaks`, making it easy to"
-" extract peaks above a specific threshold."
+"The `find_peaks()` method wraps `scipy.signal.find_peaks` and, by default, "
+"searches the absolute amplitude. Use `height` to set a minimum amplitude. "
+"`threshold` is instead the minimum vertical difference between a peak and "
+"each of its two neighboring samples, so the `threshold=0.2` example below "
+"does not mean \"amplitude of at least 0.2\"."
 msgstr ""
 "`find_peaks()` メソッドは `scipy.signal.find_peaks` "
-"をラップしており、特定の閾値を超えるピークを簡単に抽出できます。"
+"をラップし、既定では絶対振幅を対象にピークを探します。振幅の下限は `height` で指定します。`threshold` "
+"はピークと両隣の各標本との縦方向の差の下限なので、下の例の `threshold=0.2` は「振幅 0.2 以上」という意味ではありません。"
 
 #: ../../tutorials/intro_frequencyseries.ipynb:130002
 #: 0dd04cae4b884214bac1748772733f50
