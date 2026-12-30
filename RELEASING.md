@@ -427,7 +427,13 @@ item is pending, failed, or blocked unless it depends on that item.
    version-specific record, DOI, version, publication date and archived source
    identity; record missing records as `pending_external` and mismatches as
    `blocked`. Preserve the approved Zenodo date disposition and frozen source
-   dates. Readbacks must distinguish observed success from a queued integration.
+   dates. When the Release Owner has the record's publication date corrected
+   after archiving, record a `human_decision` on the `zenodo` item with
+   `decision: CORRECT_PUBLICATION_DATE`, `record_id`, `doi`,
+   `observed_publication_date` (the replaced date) and `publication_date` (the
+   approved date). Later readbacks then accept that one date change; a different
+   date, DOI or archive still becomes `blocked`. Readbacks must distinguish
+   observed success from a queued integration.
 2. **Conda-forge.** Independently record feedstock PR URL/state/checks, recipe
    version/source hash, and actual channel package version/build/hash/upload
    time. PR creation or merge alone is not package availability. Do not assume
