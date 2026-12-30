@@ -20,9 +20,100 @@ msgstr "[0.3.0b2] - 2026-12-13"
 msgid "[0.3.0b1] - 2026-12-01"
 msgstr "[0.3.0b1] - 2026-12-01"
 
-# v0.2.10 publication record and pending conda-forge observation.
-msgid "Published on 2026-11-14 UTC: [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10). The [Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) lists publication date 2026-11-14 and archive `tatsuki-washimi/gwexpy-v0.2.10.zip`; the Release Owner's date disposition remains pending. As of 2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed, and the latest package was v0.2.9."
-msgstr "2026-11-14（UTC）に [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10) で公開されました。[Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) には公開日2026-11-14とアーカイブ `tatsuki-washimi/gwexpy-v0.2.10.zip` が記録されています。この日付に対するRelease Ownerの判断は保留中です。2026-11-14T16:51:37Z時点でv0.2.10のconda-forge feedstock PRとパッケージは確認されておらず、最新パッケージはv0.2.9でした。"
+# v0.2.12 publication record, summary and history.
+msgid "Published on 2026-12-30 UTC: [PyPI 0.2.12](https://pypi.org/project/gwexpy/0.2.12/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12). The [Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) record was created on 2026-12-30 UTC with archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z it listed publication date 2026-12-29; the Release Owner decided to correct it to the actual publication date. As of the same time, no v0.2.12 conda-forge feedstock PR or package was observed, and the latest conda-forge package was v0.2.10."
+msgstr "2026-12-30（UTC）に [PyPI 0.2.12](https://pypi.org/project/gwexpy/0.2.12/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12) で公開されました。[Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) のレコードは2026-12-30（UTC）に作成され、アーカイブ `tatsuki-washimi/gwexpy-v0.2.12.zip` を含みます。2026-12-30T12:10:31Z時点の公開日は2026-12-29で、Release Ownerは実際の公開日に直すことを決めています。同じ時点でv0.2.12のconda-forge feedstock PRとパッケージは確認されておらず、conda-forgeの最新パッケージはv0.2.10でした。"
+
+msgid "The v0.2.12 heading below keeps the date in the release source, 2026-12-29; the services show the actual publication date as 2026-12-30 UTC."
+msgstr "以下の v0.2.12 の見出しは、リリースのソースに記録された日付 2026-12-29 のままです。各サービスの記録では、実際の公開日は 2026-12-30（UTC）です。"
+
+msgid "[0.2.12] - 2026-12-29"
+msgstr "[0.2.12] - 2026-12-29"
+
+msgid "This maintenance release corrects silent errors in earlier releases: wrong values in files and results, and data lost from HDF5 files. Check the following results and files. The [release notes](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12) list the known problems."
+msgstr "以前のリリースで、エラーを出さずにファイルや結果の値が間違っていた問題と、HDF5 ファイルのデータが失われていた問題を直す保守リリースです。次の結果とファイルを確認してください。既知の問題は[日本語のリリースノート](https://github.com/tatsuki-washimi/gwexpy/blob/v0.2.12/release_notes/v0.2.12_ja.md)にあります。以下の詳細は、正本の `CHANGELOG.md` から主に英語で掲載します。"
+
+msgid "**GWF files written with FrameL**, the default when frameCPP is not installed: files written from strided, reversed or non-native-endian arrays can hold wrong values. Write files from reversed arrays, such as filter outputs, again from the source data, and do not share the old ones: they can contain unrelated memory of the process that wrote them."
+msgstr "**FrameL で書いた GWF ファイル**（frameCPP がない環境では FrameL が既定です）：飛び飛びの配列、逆順の配列、非 native バイト順の配列から書いたファイルは、値が違っている可能性があります。フィルターの出力など、逆順の配列から書いたファイルは元のデータから書き直し、古いものは共有しないでください。書き込んだプロセスの無関係なメモリが含まれている可能性があります。"
+
+msgid "**`to_matrix()` and the statistics of `TimeSeriesDict` and `TimeSeriesList`** at GPS times with sample intervals that are not exact in binary, such as 10, 100 or 1000 Hz: samples could become NaN or take the value of another sample without a warning. Recompute affected results."
+msgstr "**`to_matrix()` と、`TimeSeriesDict`・`TimeSeriesList` の統計**：GPS 時刻で標本間隔が 2 進数で正確に表せない場合（10、100、1000 Hz など）、標本が NaN になるか、別の標本の値が警告なしに入ることがありました。該当する結果は計算し直してください。"
+
+msgid "**HDF5 files written with `append=True`**: seven collection classes and `Histogram` ignored the argument and replaced the whole file. Check that these files still hold the data you need."
+msgstr "**`append=True` で書いた HDF5 ファイル**：7 つのコレクションのクラスと `Histogram` はこの引数を無視し、ファイル全体を置き換えていました。必要なデータがファイルに残っているか確認してください。"
+
+msgid "Security"
+msgstr "セキュリティ"
+
+msgid "**Do not share GWF files that earlier releases wrote with the FrameL backend from reversed arrays.** FrameL is the backend used by default when frameCPP is not installed. A file written from a reversed array (a filter output, for example) has only its first sample in place; the rest was read from memory outside the array, so the file can contain unrelated data from the memory of the process that wrote it. Write such files again from the source data, and do not share the old ones. This was observed with synthetic data; we know of no case where information was exposed through an actual file. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes can still put unrelated memory into a file when the array is reversed; convert it first with `.astype(sv.dtype.newbyteorder(\"=\"))`."
+msgstr "**以前のリリースが FrameL で逆順の配列から書いた GWF ファイルを共有しないでください。** FrameL は、frameCPP がインストールされていないときに既定で使われます。逆順の配列（フィルターの出力など）から書いたファイルでは、正しい位置にあるのは最初の標本だけです。残りは配列の外のメモリから読まれているため、書き込んだプロセスのメモリにあった無関係なデータがファイルに含まれている可能性があります。該当するファイルは元のデータから書き直し、古いものは共有しないでください。これは合成データで確認したもので、実際のファイルで情報が漏れた例は把握していません。`StateVector.write()`、`StateVectorDict.write()`、GWpy のクラスを直接使う書き込みでは、配列が逆順のとき、今も無関係なメモリがファイルに入る可能性があります。先に `.astype(sv.dtype.newbyteorder(\"=\"))` で変換してください。"
+
+# v0.2.12 immutable activity snapshot.
+msgid "v0.2.12 weekly development activity"
+msgstr "v0.2.12 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.12, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.12 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.12 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.12."
+msgstr "不変の v0.2.12 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別の非マージコミット数と編集行数を示し、リリースマーカーは v0.2.12 を含む到達可能な安定版タグを示します。"
+
+msgid "The snapshot ends at commit `99f8a51ce4228454a0e6ef4ff507b978372ed1e2`. It includes 2,393 non-merge commits. Both language versions use the same weekly data; its SHA-256 is `2ac612f4c4b7f608fbf6e1c453adbf6307949bf25cf82cb55bdb7ed0c767f6e3`. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "このスナップショットはコミット `99f8a51ce4228454a0e6ef4ff507b978372ed1e2` で終了します。非マージコミットを2,393件含みます。日英両言語版は同じ週次データを使用し、そのSHA-256は `2ac612f4c4b7f608fbf6e1c453adbf6307949bf25cf82cb55bdb7ed0c767f6e3` です。棒の高さは週ごとの合計の対数を示し、色付きセグメントはカテゴリごとの割合を示します。編集行数は追加行と削除行の合計で、生成ファイルとバイナリ差分は除外します。"
+
+# v0.2.11 publication record, summary and history.
+msgid "Published on 2026-12-15 UTC: [PyPI 0.2.11](https://pypi.org/project/gwexpy/0.2.11/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.11). The [Zenodo DOI 10.5281/zenodo.25260250](https://zenodo.org/records/25260250) record was created on 2026-12-15 UTC and lists publication date 2026-12-13 and archive `tatsuki-washimi/gwexpy-v0.2.11.zip`; the Release Owner's date disposition remains pending. The conda-forge feedstock [PR #21](https://github.com/conda-forge/gwexpy-feedstock/pull/21) for v0.2.11 was open at 2026-12-16T02:31:09Z; as of 2026-12-30T12:45:01Z, the latest conda-forge package was v0.2.10."
+msgstr "2026-12-15（UTC）に [PyPI 0.2.11](https://pypi.org/project/gwexpy/0.2.11/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.11) で公開されました。[Zenodo DOI 10.5281/zenodo.25260250](https://zenodo.org/records/25260250) のレコードは2026-12-15（UTC）に作成され、公開日2026-12-13とアーカイブ `tatsuki-washimi/gwexpy-v0.2.11.zip` が記録されています。この日付に対するRelease Ownerの判断は保留中です。v0.2.11のconda-forge feedstock [PR #21](https://github.com/conda-forge/gwexpy-feedstock/pull/21) は2026-12-16T02:31:09Z時点で未マージでした。2026-12-30T12:45:01Z時点で、conda-forgeの最新パッケージはv0.2.10でした。"
+
+msgid "The v0.2.11 heading below keeps the date in the release source, 2026-12-13; the services show the actual publication date as 2026-12-15 UTC."
+msgstr "以下の v0.2.11 の見出しは、リリースのソースに記録された日付 2026-12-13 のままです。各サービスの記録では、実際の公開日は 2026-12-15（UTC）です。"
+
+msgid "[0.2.11] - 2026-12-13"
+msgstr "[0.2.11] - 2026-12-13"
+
+msgid "This maintenance release restores the Nyquist amplitude of even-length transient IFFTs and preserves physical coordinates when data are saved, converted between libraries, or plotted against GPS time."
+msgstr "偶数長の過渡信号 IFFT で Nyquist 成分の振幅を正しく復元し、データの保存、ライブラリ間の変換、GPS 時刻での描画で物理座標を保つ保守リリースです。"
+
+msgid "Restore the full even-length Nyquist amplitude in transient IFFT, including padded transforms (#957). The default GWpy convention is unchanged."
+msgstr "偶数長の過渡信号 IFFT で、パディングした変換も含めて Nyquist 成分の振幅を正しく復元します（#957）。GWpy の既定の規約は変わりません。"
+
+msgid "Preserve exact Spectrogram HDF5 and Zarr time-series coordinates instead of silently imposing a uniform grid (#948, #949). Zarr channels with explicit coordinates require a reader that understands `xindex`. Incompatible matrix axes now raise an error."
+msgstr "Spectrogram の HDF5 と時系列の Zarr で、断りなく等間隔の格子に置き換えるのをやめ、正確な座標を保存します（#948、#949）。座標を明示した Zarr チャンネルを読むには、`xindex` を解釈できるリーダーが必要です。両立しない行列の軸はエラーになります。"
+
+msgid "Preserve explicit coordinates where supported in Control, Polars, SimPEG and ROOT conversions. ROOT variable-width histogram exports reject layouts whose bin centres cannot preserve the sample coordinates. For frequency axes in Hz, the LAL and PyCBC helpers check that the grid reconstructed from the emitted cadence matches the input within float64 roundoff. Convert non-Hz axes to Hz before export. PyCBC requires a zero first frequency (#950, #951)."
+msgstr "Control、Polars、SimPEG、ROOT への変換で、対応している場合は明示的な座標を保ちます。ROOT の可変幅ヒストグラムの書き出しは、ビン中心で標本の座標を保てない配置を拒否します。Hz 単位の周波数軸では、LAL と PyCBC のヘルパーが、書き出す間隔から復元した格子が float64 の丸めの範囲で入力と一致するか確かめます。Hz 以外の軸は、書き出す前に Hz へ変換してください。PyCBC では最初の周波数が 0 である必要があります（#950、#951）。"
+
+msgid "Keep explicit GPS epochs across plot axes (#983)."
+msgstr "描画の軸どうしで、明示した GPS epoch を保ちます（#983）。"
+
+msgid "Warn on coupling-factor and ASD unit fallbacks, propagate unexpected MetPy and xarray errors, and identify DTT XML sources in parse warnings (#961–963, #1027, #1028)."
+msgstr "結合係数と ASD の単位のフォールバックで警告を出し、MetPy と xarray の想定外のエラーをそのまま伝え、DTT XML の解析の警告に入力元を示します（#961–963、#1027、#1028）。"
+
+msgid "Accept `hdf5.ndscope` as an alias for `hdf.ndscope` with unchanged range handling (#1029)."
+msgstr "`hdf.ndscope` の別名として `hdf5.ndscope` を受け付けます。範囲の扱いは変わりません（#1029）。"
+
+msgid "Reduce temporary allocations in multi-file padding, audio and eligible TDMS reads (#966, #967, #970)."
+msgstr "複数ファイルのパディング、音声、条件を満たす TDMS の読み込みで、一時的なメモリ確保を減らします（#966、#967、#970）。"
+
+msgid "Document zero-variance significance and xarray unit parsing (#1026, #1030)."
+msgstr "分散が 0 のときの有意性と、xarray の単位の解釈を文書に記載します（#1026、#1030）。"
+
+# v0.2.11 immutable activity snapshot.
+msgid "v0.2.11 weekly development activity"
+msgstr "v0.2.11 の週次開発活動"
+
+msgid "Weekly GWexpy development activity through v0.2.11, showing non-merge commits and edited source lines by category."
+msgstr "v0.2.11 までの GWexpy の週次開発活動。カテゴリ別に、マージを除くコミット数と編集されたソース行数を示します。"
+
+msgid "Weekly activity through the immutable v0.2.11 release tag. The stacked bars group non-merge commits and edited source lines by category; release markers identify reachable stable tags, including v0.2.11."
+msgstr "不変の v0.2.11 リリースタグまでの週次活動です。積み上げ棒はカテゴリ別の非マージコミット数と編集行数を示し、リリースマーカーは v0.2.11 を含む到達可能な安定版タグを示します。"
+
+msgid "The snapshot ends at commit `e681f6ff1ebd4b0fd2bea94b88ce56240c74c599`. It includes 2,363 non-merge commits. Both language versions use the same weekly data; its SHA-256 is `72f71b7f837efe71b0f18b7706b05ca067a6d98045ecbb4fd35a32931f76592c`. Bar heights show the logarithm of each weekly total, while the coloured segments show category proportions; edited lines are additions plus deletions, excluding generated files and binary changes."
+msgstr "このスナップショットはコミット `e681f6ff1ebd4b0fd2bea94b88ce56240c74c599` で終了します。非マージコミットを2,363件含みます。日英両言語版は同じ週次データを使用し、そのSHA-256は `72f71b7f837efe71b0f18b7706b05ca067a6d98045ecbb4fd35a32931f76592c` です。棒の高さは週ごとの合計の対数を示し、色付きセグメントはカテゴリごとの割合を示します。編集行数は追加行と削除行の合計で、生成ファイルとバイナリ差分は除外します。"
+
+# v0.2.10 publication record and current conda-forge observation.
+msgid "Published on 2026-11-14 UTC: [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10). The [Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) lists publication date 2026-11-14 and archive `tatsuki-washimi/gwexpy-v0.2.10.zip`. The Release Owner accepted Zenodo's `publication_date` of 2026-11-14 at 2026-11-15T09:21:33Z. The conda-forge feedstock [PR #20](https://github.com/conda-forge/gwexpy-feedstock/pull/20) merged at 2026-11-15T09:21:58Z. As of 2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed, and the latest package was v0.2.9; at the separate 2026-11-15T10:35:15Z service observation, the noarch repodata still did not list the package. Verified on 2026-12-13 from the Anaconda release API and the current noarch repodata, the exact artifact `gwexpy-0.2.10-pyhc364b38_0.conda` (SHA-256 `7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7`) is now indexed. Version 0.2.10 is available on conda-forge."
+msgstr "2026-11-14（UTC）に [PyPI 0.2.10](https://pypi.org/project/gwexpy/0.2.10/) と [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10) で公開されました。[Zenodo DOI 10.5281/zenodo.24224264](https://zenodo.org/records/24224264) には公開日2026-11-14とアーカイブ `tatsuki-washimi/gwexpy-v0.2.10.zip` が記録されています。Release Ownerは2026-11-15T09:21:33Zに、Zenodoの`publication_date`として2026-11-14を承認しました。conda-forge feedstockの[PR #20](https://github.com/conda-forge/gwexpy-feedstock/pull/20)は2026-11-15T09:21:58Zにマージされました。2026-11-14T16:51:37Z時点ではv0.2.10のconda-forge feedstock PRとパッケージは確認されておらず、最新パッケージはv0.2.9でしたが、2026-11-15T10:35:15Zの別のサービス観測ではnoarch repodataにパッケージは依然として掲載されていませんでした。2026-12-13にAnaconda release APIと現在のnoarch repodataから確認したところ、正確な成果物 `gwexpy-0.2.10-pyhc364b38_0.conda`（SHA-256 `7f754791dc56e3c3e51469193df9ff70b2796575e03fa548b51d5774400d6bc7`）が現在インデックスされています。バージョン 0.2.10 は conda-forge で利用可能です。"
 
 # v0.2.9 publication record and current conda-forge observation.
 msgid "Published on 2026-11-07 UTC: [PyPI 0.2.9](https://pypi.org/project/gwexpy/0.2.9/) and [GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.9). The [Zenodo DOI 10.5281/zenodo.24025939](https://zenodo.org/records/24025939) lists publication date 2026-11-07 and archive `tatsuki-washimi/gwexpy-v0.2.9.zip`. The Release Owner accepted Zenodo's `publication_date` of 2026-11-07 at 2026-11-07T05:45:00Z. The conda-forge feedstock [PR #19](https://github.com/conda-forge/gwexpy-feedstock/pull/19) merged at 2026-11-07T05:45:59Z and its build succeeded. Version 0.2.9 is available on conda-forge."

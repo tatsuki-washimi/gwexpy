@@ -38,6 +38,9 @@ PUBLISHED_V026_HISTORY_ENTRY = (
 PUBLISHED_V028_VERSION = "0.2.8"
 PUBLISHED_V028_DATE = "2026-11-04"
 PUBLISHED_V028_HISTORY_ENTRY = f"[{PUBLISHED_V028_VERSION}] - {PUBLISHED_V028_DATE}"
+LATEST_RELEASE_VERSION = "0.2.12"
+SOURCE_V0212_HISTORY_ENTRY = "[0.2.12] - 2026-12-29"
+SOURCE_V0211_HISTORY_ENTRY = "[0.2.11] - 2026-12-13"
 SOURCE_V0210_VERSION = "0.2.10"
 SOURCE_V0210_METADATA_DATE = "2026-11-14"
 SOURCE_V0210_HISTORY_ENTRY = f"[{SOURCE_V0210_VERSION}] - {SOURCE_V0210_METADATA_DATE}"
@@ -206,7 +209,7 @@ def test_current_activity_matches_the_published_v024_tag() -> None:
         (REPO_ROOT / "docs_redesign/release_status.json").read_text(encoding="utf-8")
     )
     version = PUBLISHED_V024_VERSION
-    assert release_status["latest_release"] == SOURCE_V0210_VERSION
+    assert release_status["latest_release"] == LATEST_RELEASE_VERSION
     source = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
         encoding="utf-8"
     )
@@ -268,7 +271,7 @@ def test_v022_activity_snapshot_has_japanese_public_copy() -> None:
         assert message.string == translation
 
 
-def test_published_history_and_v0210_source_metadata_remain_distinct():
+def test_published_history_and_source_metadata_remain_distinct():
     """Keep actual publication facts distinct from frozen source metadata."""
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     citation = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
@@ -473,7 +476,7 @@ def test_published_history_and_v0210_source_metadata_remain_distinct():
     )
     assert "candidate records are historical" not in release_note_text.lower()
 
-    assert release_status["latest_release"] == SOURCE_V0210_VERSION
+    assert release_status["latest_release"] == LATEST_RELEASE_VERSION
     assert release_status["intro_examples_release"] == PUBLISHED_V024_VERSION
     for language in ("en", "ja"):
         public_changelog = (
@@ -527,7 +530,7 @@ def test_published_history_and_v0210_source_metadata_remain_distinct():
 
     # The redesign follows the actual publication readback while the frozen
     # source metadata retains its original planned date of 2026-11-03.
-    assert release_status["latest_release"] == SOURCE_V0210_VERSION
+    assert release_status["latest_release"] == LATEST_RELEASE_VERSION
     assert release_status["intro_examples_release"] == PUBLISHED_V024_VERSION
     assert PUBLISHED_V029_HISTORY_ENTRY in changelog
     assert PUBLISHED_V028_HISTORY_ENTRY in changelog
@@ -623,7 +626,7 @@ def test_japanese_inline_examples_preserve_matrix_and_pad_tokens() -> None:
     assert "pad= <値>" not in pad_messages[0].string
 
 
-def test_v029_history_and_v0210_release_status_are_current() -> None:
+def test_release_history_and_v0212_release_status_are_current() -> None:
     english = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
         encoding="utf-8"
     )
@@ -693,20 +696,22 @@ def test_v029_history_and_v0210_release_status_are_current() -> None:
     )
     roadmap_message = roadmap_catalogue.get(roadmap_msgid)
 
-    assert "v0.2.9 was published on 2026-11-07 UTC" in roadmap
-    assert "conda-forge feedstock [PR #19]" in roadmap
-    assert "Version 0.2.9 is available on conda-forge" in roadmap
-    assert "open for review" not in roadmap
+    assert "v0.2.12 was published on 2026-12-30 UTC" in roadmap
+    assert "v0.2.11 was published on 2026-12-15 UTC" in roadmap
+    assert "the latest conda-forge package was v0.2.10" in roadmap
     assert "tops at 0.2.4" not in roadmap
     assert roadmap_message is None
-    assert "Release Owner accepted Zenodo's `publication_date` of 2026-11-07" in roadmap
-    assert any(
-        isinstance(message.id, str)
-        and "v0.2.9 was published on 2026-11-07 UTC" in message.id
-        and "Release Ownerは2026-11-07T05:45:00Zに、Zenodoの`publication_date`として2026-11-07を承認しました"
-        in message.string
-        for message in roadmap_catalogue
-    )
+    for version, published in (("0.2.12", "2026-12-30"), ("0.2.11", "2026-12-15")):
+        assert any(
+            isinstance(message.id, str)
+            and message.id.startswith(f"v{version} was published on {published} UTC")
+            and message.string.startswith(f"v{version} は{published}（UTC）に")
+            for message in roadmap_catalogue
+        )
+    assert "Release Owner accepted Zenodo's `publication_date` of 2026-11-07" in english
+    assert "Release Owner accepted Zenodo's `publication_date` of 2026-11-14" in english
+    assert "decided to correct it to the actual publication date" in english
+    assert "Version 0.2.10 is available on conda-forge" in english
 
     installation = (REPO_ROOT / "docs_redesign/tutorials/installation.md").read_text(
         encoding="utf-8"
@@ -719,67 +724,86 @@ def test_v029_history_and_v0210_release_status_are_current() -> None:
     installation_messages = [
         message
         for message in installation_catalogue
-        if isinstance(message.id, str) and "The [v0.2.10 GitHub Release]" in message.id
+        if isinstance(message.id, str) and "The [v0.2.12 GitHub Release]" in message.id
     ]
     assert len(installation_messages) == 1
     installation_message = installation_messages[0]
     installation_text = " ".join(installation.split())
 
-    assert "The [v0.2.10 GitHub Release]" in installation_text
+    assert "The [v0.2.12 GitHub Release]" in installation_text
     assert (
-        "[PyPI package](https://pypi.org/project/gwexpy/0.2.10/)" in installation_text
+        "[PyPI package](https://pypi.org/project/gwexpy/0.2.12/)" in installation_text
     )
-    assert "publication date 2026-11-14" in installation_text
     assert (
-        "Release Owner's disposition of this Zenodo date is pending"
+        "no v0.2.12 conda-forge feedstock PR or package was observed"
         in installation_text
     )
-    assert (
-        "no v0.2.10 conda-forge feedstock PR or package was observed"
-        in installation_text
-    )
-    assert "the latest package was v0.2.9" in installation_text
-    assert "https://zenodo.org/records/24224264" in installation_text
-    assert "v0.2.10 GitHub Release" in installation_message.id
-    assert "https://zenodo.org/records/24224264" in installation_message.id
-    assert "v0.2.10" in installation_message.string
-    assert "この Zenodo 日付に対する Release Owner の判断は保留中です" in (
+    assert "the latest conda-forge package was v0.2.10" in installation_text
+    assert "https://zenodo.org/records/25791889" in installation_text
+    assert installation_message.id in installation_text
+    assert "https://zenodo.org/records/25791889" in installation_message.string
+    assert "2026-12-30（UTC）に公開されました" in installation_message.string
+    assert "v0.2.12 の conda-forge feedstock PR とパッケージは確認されておらず" in (
         installation_message.string
     )
-    assert "v0.2.10 の conda-forge feedstock PR とパッケージは確認されておらず" in (
-        installation_message.string
-    )
-    assert "最新パッケージは v0.2.9 でした" in installation_message.string
 
 
-def test_v029_activity_snapshot_matches_immutable_release_tag() -> None:
+@pytest.mark.parametrize(
+    ("version", "target_sha", "csv_sha", "commits"),
+    [
+        (
+            "0.2.9",
+            "4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e",
+            "2d793952c4aa6004257e280b76a757e8ef4532fdd586525be4d631d8afddcf3b",
+            2326,
+        ),
+        (
+            "0.2.10",
+            "d92c8e4e442fe3d187d160a757e6bcbae2af5288",
+            "47080227fb261910f88e77b282743979738e010933ef0a25978cd5d7a9ff26b9",
+            2353,
+        ),
+        (
+            "0.2.11",
+            "e681f6ff1ebd4b0fd2bea94b88ce56240c74c599",
+            "72f71b7f837efe71b0f18b7706b05ca067a6d98045ecbb4fd35a32931f76592c",
+            2363,
+        ),
+        (
+            "0.2.12",
+            "99f8a51ce4228454a0e6ef4ff507b978372ed1e2",
+            "2ac612f4c4b7f608fbf6e1c453adbf6307949bf25cf82cb55bdb7ed0c767f6e3",
+            2393,
+        ),
+    ],
+)
+def test_activity_snapshot_matches_immutable_release_tag(
+    version: str, target_sha: str, csv_sha: str, commits: int
+) -> None:
     static = REPO_ROOT / "docs_redesign/_static"
     source = (REPO_ROOT / "docs_redesign/about/changelog.md").read_text(
         encoding="utf-8"
     )
-    csv_path = static / "downloads/development-activity-v0.2.9-weekly.csv"
-    expected_sha = "2d793952c4aa6004257e280b76a757e8ef4532fdd586525be4d631d8afddcf3b"
+    csv_path = static / f"downloads/development-activity-v{version}-weekly.csv"
 
-    assert "## v0.2.9 weekly development activity" in source
-    assert "development-activity-v0.2.9.svg" in source
-    assert "development-activity-v0.2.9-weekly.csv" in source
-    assert hashlib.sha256(csv_path.read_bytes()).hexdigest() == expected_sha
+    assert f"## v{version} weekly development activity" in source
+    assert f"development-activity-v{version}.svg" in source
+    assert f"development-activity-v{version}-weekly.csv" in source
+    assert target_sha in source
+    assert csv_sha in source
+    assert f"It includes {commits:,} non-merge commits." in source
+    assert hashlib.sha256(csv_path.read_bytes()).hexdigest() == csv_sha
     with csv_path.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert {row["target_ref"] for row in rows} == {"v0.2.9"}
-    assert {row["target_sha"] for row in rows} == {
-        "4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e"
-    }
-    assert sum(int(row["commit_count"]) for row in rows) == 2326
+    assert {row["target_ref"] for row in rows} == {f"v{version}"}
+    assert {row["target_sha"] for row in rows} == {target_sha}
+    assert sum(int(row["commit_count"]) for row in rows) == commits
     for suffix in ("", "-ja"):
-        svg = (static / f"images/development-activity-v0.2.9{suffix}.svg").read_text(
-            encoding="utf-8"
-        )
-        assert (
-            "Target ref: v0.2.9; resolved SHA: 4af825bed6f37f38a0c2bd1776bbb2f4ee279a0e"
-            in svg
-        )
-        assert f"canonical CSV SHA-256: {expected_sha}" in svg
+        svg = (
+            static / f"images/development-activity-v{version}{suffix}.svg"
+        ).read_text(encoding="utf-8")
+        assert f"Target ref: v{version}; resolved SHA: {target_sha}" in svg
+        assert f"canonical CSV SHA-256: {csv_sha}" in svg
         if suffix:
             assert "週ごとのコミット数" in svg
             assert "Commits per week" not in svg
@@ -925,7 +949,9 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
     stable_headings = [
         h for h in rendered_headings if not Version(h.split("]")[0][1:]).is_prerelease
     ]
-    assert stable_headings[:6] == [
+    assert stable_headings[:8] == [
+        SOURCE_V0212_HISTORY_ENTRY,
+        SOURCE_V0211_HISTORY_ENTRY,
         SOURCE_V0210_HISTORY_ENTRY,
         PUBLISHED_V029_HISTORY_ENTRY,
         PUBLISHED_V028_HISTORY_ENTRY,
@@ -939,16 +965,18 @@ def test_redesign_changelog_includes_the_published_release_history() -> None:
         re.MULTILINE,
     )
     stable_releases = canonical_releases[
-        canonical_releases.index(SOURCE_V0210_HISTORY_ENTRY) :
+        canonical_releases.index(SOURCE_V0212_HISTORY_ENTRY) :
     ]
     assert all(
         Version(h.split("]")[0][1:]).is_prerelease
         for h in canonical_releases[
-            : canonical_releases.index(SOURCE_V0210_HISTORY_ENTRY)
+            : canonical_releases.index(SOURCE_V0212_HISTORY_ENTRY)
         ]
     )
-    assert stable_releases[0] == SOURCE_V0210_HISTORY_ENTRY
+    assert stable_releases[0] == SOURCE_V0212_HISTORY_ENTRY
     assert stable_releases[1:] == [
+        SOURCE_V0211_HISTORY_ENTRY,
+        SOURCE_V0210_HISTORY_ENTRY,
         PUBLISHED_V029_HISTORY_ENTRY,
         PUBLISHED_V028_HISTORY_ENTRY,
         PUBLISHED_V027_HISTORY_ENTRY,
@@ -1001,7 +1029,8 @@ def test_redesign_changelog_japanese_catalogue_translates_every_source_message()
         (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
-    assert SOURCE_V0210_HISTORY_ENTRY in release_entries
+    assert SOURCE_V0212_HISTORY_ENTRY in release_entries
+    assert SOURCE_V0211_HISTORY_ENTRY in release_entries
     for release in release_entries:
         release_message = catalogue.get(release)
         assert release_message is not None

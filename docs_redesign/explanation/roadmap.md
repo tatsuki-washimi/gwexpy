@@ -3,11 +3,11 @@
 This page provides the public roadmap entry point for GWexpy documentation and feature planning.
 It is intended as a lightweight overview rather than a release contract.
 
-*Last updated: 2026-11-14.*
+*Last updated: 2026-12-30.*
 
 ## How to Read This Page
 
-- **Released baseline**: the published v0.2.10 maintenance baseline and the v0.2.0 semantic contract
+- **Released baseline**: the published v0.2.12 maintenance baseline and the v0.2.0 semantic contract
 - **Directional themes**: areas we may improve in upcoming iterations
 - **Mid-term**: work we want to expose more broadly after the current docs and API cleanup
 - **Long-term**: exploratory directions that are useful but not yet scheduled
@@ -16,15 +16,15 @@ The roadmap is public, but priorities can change based on research needs, mainte
 
 ## Current Release Baseline
 
-- [v0.2.10](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10) is the current released maintenance baseline. It consolidates scientific-data integrity fixes across HDF5 and collection I/O, axes and timestamps, units and metadata, analysis outputs, and diagnostics while retaining existing public APIs and supported persistence schemas.
+- [v0.2.12](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12) is the current released maintenance baseline. It corrects silent errors in earlier releases: wrong values in GWF files written with FrameL, missing or misplaced samples in `to_matrix()` at GPS times, and HDF5 files replaced despite `append=True`. See the [changelog](../about/changelog.md) for the results and files to check.
 - v0.2.0 establishes the container-arithmetic baseline: predictable units,
   metadata propagation, and explicit failures instead of silent type downgrades
 - Exact timing, interoperable persistence, deterministic provenance, and public
-  GWpy compatibility were established in v0.2.0 and are retained by v0.2.10
+  GWpy compatibility were established in v0.2.0 and are retained by v0.2.12
 
-v0.2.10 was published on 2026-11-14 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.10/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.10). The [Zenodo version record](https://zenodo.org/records/24224264) lists DOI [10.5281/zenodo.24224264](https://doi.org/10.5281/zenodo.24224264), archive `tatsuki-washimi/gwexpy-v0.2.10.zip`, and metadata `publication_date` 2026-11-14. The Release Owner's disposition of this Zenodo date is pending. As of 2026-11-14T16:51:37Z, no v0.2.10 conda-forge feedstock PR or package was observed; the latest package was v0.2.9. Check each installation source for its available versions.
+v0.2.12 was published on 2026-12-30 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.12/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12). The [Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) record was created on 2026-12-30 UTC with archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z it listed publication date 2026-12-29; the Release Owner decided to correct it to the actual publication date. As of the same time, no v0.2.12 conda-forge feedstock PR or package was observed, and the latest conda-forge package was v0.2.10. Check each installation source for its available versions.
 
-v0.2.9 was published on 2026-11-07 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.9/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.9). The [Zenodo record](https://zenodo.org/records/24025939) lists version DOI [10.5281/zenodo.24025939](https://doi.org/10.5281/zenodo.24025939), archive `tatsuki-washimi/gwexpy-v0.2.9.zip`, and metadata `publication_date` 2026-11-07. The Release Owner accepted Zenodo's `publication_date` of 2026-11-07 at 2026-11-07T05:45:00Z. The conda-forge feedstock [PR #19](https://github.com/conda-forge/gwexpy-feedstock/pull/19) merged at 2026-11-07T05:45:59Z and its build succeeded. Version 0.2.9 is available on conda-forge. No next-minor release theme is committed; future work remains directional.
+v0.2.11 was published on 2026-12-15 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.11/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.11). The [Zenodo DOI 10.5281/zenodo.25260250](https://zenodo.org/records/25260250) record was created on 2026-12-15 UTC and lists publication date 2026-12-13 and archive `tatsuki-washimi/gwexpy-v0.2.11.zip`; the Release Owner's date disposition remains pending. The conda-forge feedstock [PR #21](https://github.com/conda-forge/gwexpy-feedstock/pull/21) for v0.2.11 was open at 2026-12-16T02:31:09Z; as of 2026-12-30T12:45:01Z, the latest conda-forge package was v0.2.10. The [changelog](../about/changelog.md) records earlier releases. No next-minor release theme is committed; future work remains directional.
 
 ## Directional Themes
 
