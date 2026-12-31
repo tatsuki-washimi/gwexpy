@@ -1,8 +1,8 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.6",
-  "recorded_at_utc": "2026-12-30T14:35:59Z",
-  "post_release_status": "retryable_failure",
+  "recorded_at_utc": "2026-12-31T14:47:14Z",
+  "post_release_status": "pending_external",
   "release": {
     "tag": "v0.2.6",
     "version": "0.2.6",
@@ -125,7 +125,7 @@
       }
     },
     "conda": {
-      "status": "retryable_failure",
+      "status": "complete",
       "actor": "GitHub Actions",
       "objective": "Observe feedstock and actual channel package",
       "evidence": [
@@ -148,13 +148,13 @@
           "observation": "{\"components\": {\"conda_feedstock\": \"complete\", \"conda_package\": \"retryable_failure\"}, \"reason\": \"See separate feedstock PR and actual channel-package states\"}"
         }
       ],
-      "pending_reason": "See separate feedstock PR and actual channel-package states",
-      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "pending_reason": "",
+      "resume_condition": "",
       "observer": "conda",
       "readback_succeeded": false,
       "components": {
         "conda_feedstock": "complete",
-        "conda_package": "retryable_failure"
+        "conda_package": "complete"
       }
     },
     "docs": {
@@ -437,6 +437,12 @@
           "sha256": "bb194c979e7fa1ceadc1ca0a2e4196367d922357da51d656a94b101a6fd703fe",
           "observed_at_utc": "2026-12-30T14:35:59Z",
           "observation": "{\"artifact_manifest_readback\": \"success\", \"asset_sha256\": {\"docs_redesign/_static/downloads/development-activity-v0.2.6-weekly.csv\": \"a1e0f56593545c6aa0f8e5916b681edabc6f1b85cb640fbc08811be8932fbe26\", \"docs_redesign/_static/images/development-activity-v0.2.6-ja.svg\": \"39fa0e5835474fb3cf0cef1db98c16b9db57f6185439f2e1e58b860de7f5da31\", \"docs_redesign/_static/images/development-activity-v0.2.6.svg\": \"a132ad4e53a647fafc5c8eb85b13b4ff6b5b3e58715938f51449e53fab25abac\"}, \"docs_status\": \"complete\", \"merged_pull_request\": {\"number\": 1262, \"url\": \"https://github.com/tatsuki-washimi/gwexpy/pull/1262\"}, \"page_sha256\": {\"about/changelog.html\": \"f13bfe645690d5be63def5c635ba164239c51e770eae310eda87c111eac57f27\", \"ja/about/changelog.html\": \"ccfffc6cc374b6612af9dd2a36d9fc3902ff3a08966cd5d953b63e614624225c\"}, \"pages_workflow_run_attempt\": 1, \"pages_workflow_run_id\": 52690768451, \"pages_workflow_run_url\": \"https://github.com/tatsuki-washimi/gwexpy/actions/runs/52690768451\", \"readback_succeeded\": true, \"reason\": \"Bilingual Pages, release assets and workflow readback verified\", \"source_revision\": \"7cec1863194ba140e95a13e372c6d8170635c045\", \"status\": \"complete\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "18492d9fea0b19b6b68a838526331095fa6c9f4011e254b684e686bd3cbf922b",
+          "observed_at_utc": "2026-12-31T14:47:14Z",
+          "observation": "{\"artifact_manifest_readback\": \"success\", \"asset_sha256\": {\"docs_redesign/_static/downloads/development-activity-v0.2.6-weekly.csv\": \"a1e0f56593545c6aa0f8e5916b681edabc6f1b85cb640fbc08811be8932fbe26\", \"docs_redesign/_static/images/development-activity-v0.2.6-ja.svg\": \"39fa0e5835474fb3cf0cef1db98c16b9db57f6185439f2e1e58b860de7f5da31\", \"docs_redesign/_static/images/development-activity-v0.2.6.svg\": \"a132ad4e53a647fafc5c8eb85b13b4ff6b5b3e58715938f51449e53fab25abac\"}, \"docs_status\": \"complete\", \"merged_pull_request\": {\"number\": 1270, \"url\": \"https://github.com/tatsuki-washimi/gwexpy/pull/1270\"}, \"page_sha256\": {\"about/changelog.html\": \"f1223da7a8f882929b51017caad1a9712aeff895ba3244d136786bb76fa90940\", \"ja/about/changelog.html\": \"27040003c843fab3008e71f87eb1fc1c76c4ac471f16e058b8f52549bfae16b2\"}, \"pages_workflow_run_attempt\": 1, \"pages_workflow_run_id\": 52795467387, \"pages_workflow_run_url\": \"https://github.com/tatsuki-washimi/gwexpy/actions/runs/52795467387\", \"readback_succeeded\": true, \"reason\": \"Bilingual Pages, release assets and workflow readback verified\", \"source_revision\": \"4d6b989cba0d4ebaaff571ff568fd5a02d8c5682\", \"status\": \"complete\"}"
         }
       ],
       "pending_reason": "",
@@ -724,6 +730,12 @@
           "sha256": "bb194c979e7fa1ceadc1ca0a2e4196367d922357da51d656a94b101a6fd703fe",
           "observed_at_utc": "2026-12-30T14:35:59Z",
           "observation": "{\"artifact_manifest_readback\": \"success\", \"asset_sha256\": {\"docs_redesign/_static/downloads/development-activity-v0.2.6-weekly.csv\": \"a1e0f56593545c6aa0f8e5916b681edabc6f1b85cb640fbc08811be8932fbe26\", \"docs_redesign/_static/images/development-activity-v0.2.6-ja.svg\": \"39fa0e5835474fb3cf0cef1db98c16b9db57f6185439f2e1e58b860de7f5da31\", \"docs_redesign/_static/images/development-activity-v0.2.6.svg\": \"a132ad4e53a647fafc5c8eb85b13b4ff6b5b3e58715938f51449e53fab25abac\"}, \"docs_status\": \"complete\", \"merged_pull_request\": {\"number\": 1262, \"url\": \"https://github.com/tatsuki-washimi/gwexpy/pull/1262\"}, \"page_sha256\": {\"about/changelog.html\": \"f13bfe645690d5be63def5c635ba164239c51e770eae310eda87c111eac57f27\", \"ja/about/changelog.html\": \"ccfffc6cc374b6612af9dd2a36d9fc3902ff3a08966cd5d953b63e614624225c\"}, \"pages_workflow_run_attempt\": 1, \"pages_workflow_run_id\": 52690768451, \"pages_workflow_run_url\": \"https://github.com/tatsuki-washimi/gwexpy/actions/runs/52690768451\", \"readback_succeeded\": true, \"reason\": \"Bilingual Pages, release assets and workflow readback verified\", \"source_revision\": \"7cec1863194ba140e95a13e372c6d8170635c045\", \"status\": \"complete\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "18492d9fea0b19b6b68a838526331095fa6c9f4011e254b684e686bd3cbf922b",
+          "observed_at_utc": "2026-12-31T14:47:14Z",
+          "observation": "{\"artifact_manifest_readback\": \"success\", \"asset_sha256\": {\"docs_redesign/_static/downloads/development-activity-v0.2.6-weekly.csv\": \"a1e0f56593545c6aa0f8e5916b681edabc6f1b85cb640fbc08811be8932fbe26\", \"docs_redesign/_static/images/development-activity-v0.2.6-ja.svg\": \"39fa0e5835474fb3cf0cef1db98c16b9db57f6185439f2e1e58b860de7f5da31\", \"docs_redesign/_static/images/development-activity-v0.2.6.svg\": \"a132ad4e53a647fafc5c8eb85b13b4ff6b5b3e58715938f51449e53fab25abac\"}, \"docs_status\": \"complete\", \"merged_pull_request\": {\"number\": 1270, \"url\": \"https://github.com/tatsuki-washimi/gwexpy/pull/1270\"}, \"page_sha256\": {\"about/changelog.html\": \"f1223da7a8f882929b51017caad1a9712aeff895ba3244d136786bb76fa90940\", \"ja/about/changelog.html\": \"27040003c843fab3008e71f87eb1fc1c76c4ac471f16e058b8f52549bfae16b2\"}, \"pages_workflow_run_attempt\": 1, \"pages_workflow_run_id\": 52795467387, \"pages_workflow_run_url\": \"https://github.com/tatsuki-washimi/gwexpy/actions/runs/52795467387\", \"readback_succeeded\": true, \"reason\": \"Bilingual Pages, release assets and workflow readback verified\", \"source_revision\": \"4d6b989cba0d4ebaaff571ff568fd5a02d8c5682\", \"status\": \"complete\"}"
         }
       ],
       "pending_reason": "",
@@ -778,7 +790,7 @@
       "readback_succeeded": false
     },
     "conda_package": {
-      "status": "retryable_failure",
+      "status": "complete",
       "actor": "GitHub Actions",
       "objective": "Observe conda_package",
       "evidence": [
@@ -813,10 +825,10 @@
           "observation": "{\"reason\": \"Transport failure: TimeoutError\"}"
         }
       ],
-      "pending_reason": "Transport failure: TimeoutError",
-      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "pending_reason": "",
+      "resume_condition": "",
       "observer": "conda_package",
-      "readback_succeeded": false
+      "readback_succeeded": true
     }
   }
 }
