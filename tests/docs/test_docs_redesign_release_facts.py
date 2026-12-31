@@ -710,6 +710,7 @@ def test_release_history_and_v0212_release_status_are_current() -> None:
         )
     assert "Release Owner accepted Zenodo's `publication_date` of 2026-11-07" in english
     assert "Release Owner accepted Zenodo's `publication_date` of 2026-11-14" in english
+    assert "this was corrected to 2026-12-15, the actual publication date" in english
     assert "this was corrected to 2026-12-30, the actual publication date" in english
     assert "Version 0.2.10 is available on conda-forge" in english
 
