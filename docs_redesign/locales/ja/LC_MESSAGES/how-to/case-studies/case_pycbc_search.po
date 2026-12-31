@@ -19,6 +19,9 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "The synthetic noise ASD has excess power at low frequencies and falls toward a flat high-frequency floor. This one-sided ASD estimate uses the 30 s quiet segment; frequency is in Hz and ASD is in strain / √Hz. Both axes are logarithmic, and DC is omitted."
+msgstr "合成ノイズの ASD は低周波で大きく、高周波側の平坦なノイズ床に向かって低下します。この片側 ASD は静穏な30秒区間から推定しています。横軸は周波数 [Hz]、縦軸は ASD [strain / √Hz] で、両軸は対数表示、DC は除外しています。"
+
 #: ../../how-to/case-studies/case_pycbc_search.ipynb:10002
 #: 0f686bd79fc040eb86cbdf0824503759
 msgid "PyCBC Interoperability: From gwexpy Preprocessing to GW Search"
@@ -307,8 +310,8 @@ msgstr "gwexpy でデータを読み込み／前処理（`read`、`whiten`、`cr
 
 #: ../../how-to/case-studies/case_pycbc_search.ipynb:140019
 #: 06711f7251b04e279828943b12f4dc19
-msgid "Estimate PSD with gwexpy (`ts.asd()`)"
-msgstr "gwexpy で PSD を推定（`ts.asd()`）"
+msgid "Estimate ASD with gwexpy (`ts.asd()`), then square it for the PyCBC PSD"
+msgstr "gwexpy で ASD を推定（`ts.asd()`）し、PyCBC PSD 用に二乗"
 
 #: ../../how-to/case-studies/case_pycbc_search.ipynb:140020
 #: 60bc531a04744cb4ac671e3445dbd2e9

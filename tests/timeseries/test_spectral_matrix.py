@@ -38,6 +38,37 @@ def test_csd_matrix_dict():
     np.testing.assert_allclose(c_ab.value, ref_csd.value, atol=1e-10)
 
 
+def test_csd_matrix_hermitian_lower_cell_preserves_conjugate_metadata():
+    t = np.arange(256) / 256 * u.s
+    ts_a = TimeSeries(
+        np.sin(2 * np.pi * 17 * t.value),
+        times=t,
+        name="A",
+        channel="H1:TEST-A",
+        unit=u.m,
+    )
+    ts_b = TimeSeries(
+        np.cos(2 * np.pi * 23 * t.value),
+        times=t,
+        name="B",
+        channel="H1:TEST-B",
+        unit=u.m,
+    )
+    collection = TimeSeriesDict({"a": ts_a, "b": ts_b})
+
+    matrix = collection.csd_matrix(fftlength=0.5, overlap=0)
+    upper = matrix.meta[0, 1]
+    expected_lower = ts_a.csd(ts_b, fftlength=0.5, overlap=0).conjugate()
+    if expected_lower.name:
+        expected_lower.name = upper.name
+    lower = matrix.meta[1, 0]
+
+    np.testing.assert_array_equal(matrix[1, 0].value, np.conjugate(matrix[0, 1].value))
+    assert lower.name == expected_lower.name
+    assert lower.channel == expected_lower.channel
+    assert lower.unit == expected_lower.unit
+
+
 def test_coherence_matrix_list():
     t = np.linspace(0, 1, 1000) * u.s
     s1 = np.random.randn(len(t))

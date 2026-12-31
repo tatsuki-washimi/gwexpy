@@ -129,6 +129,8 @@ discrete frequencies while the detector is locked.  Each frequency step
 typically lasts 30–120 s.
 
 We synthesise an injection campaign with 6 frequencies spanning 10–1000 Hz.
+
+The schedule shows the configured injection frequencies and time spans. Gaps between lines mark intervals with no injection.
 """),
     code("""\
 inj_freqs = np.array([10.0, 30.0, 100.0, 200.0, 500.0, 1000.0])
@@ -138,10 +140,14 @@ pcal_amp  = 3e-13  # PCal amplitude [m]  (typical photon calibrator level)
 # Build injection time series
 ts_inj = np.zeros(N)
 t_start = 10.0   # injection starts at GPS + 10 s
+injection_starts = []
+injection_ends = []
 
 for f0 in inj_freqs:
     i0 = int(t_start * fs_hz)
     i1 = int((t_start + step_dur) * fs_hz)
+    injection_starts.append(i0 / fs_hz)
+    injection_ends.append(i1 / fs_hz)
     # Convert metres to counts via calibration TF
     amp_counts = np.abs(cal_tf(f0)) * pcal_amp
     ts_inj[i0:i1] = amp_counts * np.sin(2*np.pi*f0 * t[i0:i1])
@@ -162,6 +168,16 @@ ax.set_xlabel("Time [s]")
 ax.set_ylabel("DARM [counts]")
 ax.set_title("Raw DARM signal with stepped-sine PCal injections")
 plt.tight_layout()
+plt.show()
+
+fig, ax = plt.subplots()
+ax.hlines(inj_freqs, injection_starts, injection_ends, linewidth=3)
+ax.set_yscale("log")
+ax.set_yticks(inj_freqs, labels=[f"{frequency:g} Hz" for frequency in inj_freqs])
+ax.set_xlim(left=0)
+ax.set_xlabel("Time from data start (s)")
+ax.set_ylabel("Injection frequency (Hz)")
+fig.tight_layout()
 plt.show()
 """),
     md("""\
@@ -402,6 +418,8 @@ print(f"RMS (カウント): {np.sqrt(np.mean(ts_raw.value**2)):.2f}")
 実際のキャリブレーション測定では、検出器がロック中に
 PCal 信号を複数の離散周波数で順次注入します。
 ここでは 10〜1000 Hz の 6 周波数をシミュレートします。
+
+図は、設定した注入周波数と注入区間を示します。線の間隔は、信号を注入していない時間です。
 """),
     code("""\
 inj_freqs = np.array([10.0, 30.0, 100.0, 200.0, 500.0, 1000.0])
@@ -410,10 +428,14 @@ pcal_amp  = 3e-13  # PCal 振幅 [m]
 
 ts_inj = np.zeros(N)
 t_start = 10.0
+injection_starts = []
+injection_ends = []
 
 for f0 in inj_freqs:
     i0 = int(t_start * fs_hz)
     i1 = int((t_start + step_dur) * fs_hz)
+    injection_starts.append(i0 / fs_hz)
+    injection_ends.append(i1 / fs_hz)
     amp_counts = np.abs(cal_tf(f0)) * pcal_amp
     ts_inj[i0:i1] = amp_counts * np.sin(2*np.pi*f0 * t[i0:i1])
     t_start += step_dur + 5.0
@@ -430,6 +452,16 @@ ax.set_xlabel("時間 [s]")
 ax.set_ylabel("DARM [カウント]")
 ax.set_title("ステップサイン PCal 注入を含む生 DARM 信号")
 plt.tight_layout()
+plt.show()
+
+fig, ax = plt.subplots()
+ax.hlines(inj_freqs, injection_starts, injection_ends, linewidth=3)
+ax.set_yscale("log")
+ax.set_yticks(inj_freqs, labels=[f"{frequency:g} Hz" for frequency in inj_freqs])
+ax.set_xlim(left=0)
+ax.set_xlabel("Time from data start (s)")
+ax.set_ylabel("Injection frequency (Hz)")
+fig.tight_layout()
 plt.show()
 """),
     md("""\

@@ -41,6 +41,33 @@ msgid ""
 " rather than proving the physical mechanism behind it."
 msgstr "ただし、この推定は伝達経路のモデルであって、物理機構そのものを証明するものではありません。"
 
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid "Preview the witness records"
+msgstr "witness 記録のプレビュー"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid ""
+"The two panels below show the first 0.5 s of each witness record on the "
+"same voltage scale. The horizontal axis is time since the start of that "
+"record: the background and injection records are separate recordings "
+"with different start times, so they do not share a common absolute "
+"time origin."
+msgstr ""
+"下の 2 パネルは、各 witness 記録の冒頭 0.5 秒を同じ電圧スケールで示しています。"
+"横軸は各記録の開始からの相対時間です。background 記録と injection 記録は"
+"開始時刻の異なる別々の記録なので、共通の絶対時刻の原点は共有しません。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid ""
+"The injection panel looks larger because the model adds band-limited "
+"noise (20-600 Hz) with a much larger amplitude to the witness channel. "
+"The 20-600 Hz values are the injection band used by the model, not a "
+"band edge you can read off this time-domain preview."
+msgstr ""
+"injection パネルが大きく見えるのは、モデルが witness チャンネルに振幅の大きな"
+"帯域制限雑音（20-600 Hz）を加えているためです。20-600 Hz はモデルの注入帯域であり、"
+"この時間領域プレビューから読み取れる帯域端ではありません。"
+
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:40002
 #: d8e74a038a6c42bd8261045f2e281ed0
 msgid "1. Estimate the coupling function"
@@ -49,12 +76,14 @@ msgstr "1\\. 結合関数を推定する"
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:40004
 #: 554ec629ad5f486cb8538b11bc2e5385
 msgid ""
-"The coupling function compares target excess to witness excess. If the "
-"witness injection does not produce significant target excess, the result "
-"becomes an upper limit rather than a direct estimate."
+"The coupling function compares target excess to witness excess. A bin "
+"receives an upper limit when the witness test passes with finite "
+"positive witness excess, the target test fails, and the target threshold "
+"PSD exceeds the target background PSD by a finite positive amount."
 msgstr ""
-"結合関数は target の excess と witness の excess を比で見ています。target 側に有意な excess "
-"が出なければ、推定値ではなく upper limit を返す帯域もあります。"
+"結合関数は target の excess と witness の excess を比で見ています。witness テストを満たし "
+"witness の超過が有限で正であり、target テストを満たさず、target のしきい値PSDが target の background "
+"PSDより有限で正の量だけ大きいbinに、上限値を返します。"
 
 #: ../../how-to/case-studies/case_coupling_analysis.ipynb:60002
 #: 23c17d77914a4784889d5d1abd3f9d41
@@ -68,3 +97,106 @@ msgid ""
 "estimate is. This matters when injection lines are intermittent or when the "
 "target channel barely rises above background."
 msgstr "しきい値の選び方を変えると、どこまで保守的に coupling を見積もるかが変わります。注入線が弱い帯域ほど、その違いが効きます。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid "3. Compare the valid masks on a common grid"
+msgstr "3\\. 共通グリッドで valid mask を比べる"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid ""
+"The plot below compares the Sigma and Percentile `valid_mask` arrays "
+"above on their shared 1 Hz frequency axis. Each bin falls in one of four "
+"states: both valid, Sigma only, Percentile only, or neither valid. "
+"Dashed lines mark the nominal 20 Hz and 600 Hz band edges and shading "
+"marks the nominal injection band. The legend gives the all-bin count for "
+"each state and the printed output gives the 20-600 Hz count for each "
+"state in this run."
+msgstr ""
+"下の図は、上の Sigma と Percentile の `valid_mask` 配列を共有する1 "
+"Hzの周波数軸で比べたものです。各binは、両方で有効、Sigma のみ、Percentile "
+"のみ、いずれも無効の4状態のいずれかです。破線は名目帯域端の20 Hzと600 "
+"Hzを示し、網掛けは名目注入帯域を示します。凡例は全binの件数を示し、出力はこの実行における20-600 Hzの件数を各状態について示します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb
+msgid ""
+"A valid bin passes the witness and target tests and has finite positive "
+"excess in both channels. Upper-limit bins use the separate upper-limit "
+"output. This synthetic run illustrates where the two selections agree. "
+"Agreement depends on the data and the thresholds applied, so this run "
+"gives no general ranking of the two strategies. The Percentile strategy "
+"here uses `factor=2.6`, matching the effective `percentile_factor=2.6` "
+"passed by `estimate_coupling`."
+msgstr ""
+"有効なbinは witness と target "
+"のテストを満たし、両チャンネルの超過が有限で正です。上限値のbinは別の上限出力を使います。この合成データの実行は、2つの選択が一致する場所を示します。一致はデータと適用するしきい値で決まるため、この実行から2つの戦略の一般的な順位は得られません。ここで "
+"Percentile 戦略は `factor=2.6` を使い、`estimate_coupling` が渡す実効値 "
+"`percentile_factor=2.6` と一致します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120002
+#: 999133b30da4408883fabb226657bbae
+msgid "4. Project the background witness onto the target"
+msgstr "4\\. 背景 witness を target へ投影する"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120004
+#: 06554f52072c4cf19140c5a801d785f7
+msgid ""
+"On the returned grid of the first `result` (2.0 s Hann Welch segments, no"
+" overlap, 0.5 Hz spacing), multiply each coupling function by the "
+"background witness ASD: the estimated projection is `cf × "
+"sqrt(psd_witness_bkg)`, the conditional upper-limit projection is `cf_ul "
+"× sqrt(psd_witness_bkg)`, and the known synthetic projection is "
+"`|cf_true| × sqrt(psd_witness_bkg)`. The witness ASD is in V/√Hz and the "
+"coupling functions are in 1/V, so every projected series is in 1/√Hz — "
+"the stored unit of the dimensionless-strain target ASD. The aggregate "
+"target background ASD, `sqrt(psd_target_bkg)`, is shown on the same axes."
+msgstr ""
+"最初の `result` が返す格子（2.0 s の Hann Welch セグメント、重複なし、0.5 Hz 刻み）上で、各結合関数に背景 "
+"witness ASD を掛けます。推定投影は `cf × sqrt(psd_witness_bkg)`、条件付き上限の投影は `cf_ul × "
+"sqrt(psd_witness_bkg)`、既知の合成投影は `|cf_true| × sqrt(psd_witness_bkg)` "
+"です。witness ASD の単位は V/√Hz、結合関数の単位は 1/V なので、投影系列はいずれも 1/√Hz となり、次元なし "
+"strain で格納された target ASD の格納単位と一致します。集約した target 背景 ASD "
+"`sqrt(psd_target_bkg)` を同じ軸に示します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120006
+#: c2019f4e48c345a1990634ceae57cd59
+msgid ""
+"A bin receives an upper-limit value only when all of the following hold "
+"for this first result: the witness injection PSD passes the default "
+"witness test (more than 25× its background PSD), the witness excess "
+"`psd_witness_inj - psd_witness_bkg` is finite and positive, the target "
+"injection PSD does not pass the default target test (more than 4× its "
+"background PSD), and the target threshold PSD (4× the target background "
+"PSD) exceeds the target background PSD by a finite positive amount. The "
+"cell below derives exactly this condition from the stored PSDs, checks "
+"that it reproduces the finite-positive `cf_ul` bins and does not overlap "
+"the valid bins, and only then applies the positive-frequency/positive-ASD"
+" mask needed for the log axes. The estimated curve is likewise drawn only"
+" on valid bins, with gaps left unconnected, and sparse upper-limit bins "
+"are additionally marked point by point."
+msgstr ""
+"bin が上限値を受け取るのは、この最初の `result` で次のすべてを満たす場合です。witness injection PSD "
+"が既定のwitness テスト（背景 PSD の 25 倍超）を通り、witness 超過 `psd_witness_inj - "
+"psd_witness_bkg` が有限で正であり、target injection PSD が既定のtarget テスト（背景 PSD の 4 "
+"倍超）を通らず、target しきい値 PSD（target 背景 PSD の 4 倍）が target 背景 PSD "
+"を有限で正の量だけ上回る場合です。下のセルはこの条件を格納された PSD から正確に導出し、有限で正の `cf_ul` bin "
+"を再現し、valid bin と重ならないことを検証してから、対数軸に必要な正の周波数／正の ASD のマスクを適用します。推定曲線も同様に "
+"valid bin でのみ描画し、欠落部を結ばず、まばらに分布する上限 bin も点で示します。"
+
+#: ../../how-to/case-studies/case_coupling_analysis.ipynb:120008
+#: 1dd583d255cb444fa97815cc9c1ac8f4
+msgid ""
+"Read the estimated curve against the dashed known synthetic projection: "
+"on the valid bins of this fixture the printed median estimated/known "
+"ratio is 0.998, with 16th and 84th percentiles of 0.932 and 1.065, so the"
+" estimate recovers the known scaling up to the bin-to-bin scatter of this"
+" synthetic record. The upper-limit curve is a conditional bound under the"
+" thresholds above, not a detection. The aggregate target ASD is shown for"
+" scale only: projecting the background witness does not subtract it from "
+"the target, whose background also contains the model detector background "
+"and finite-sample cross terms."
+msgstr ""
+"推定曲線を破線の既知の合成投影と比較します。この fixture の valid bin では、出力される推定／既知の比の中央値は 0.998 "
+"で、16 パーセンタイルは 0.932、84 パーセンタイルは 1.065 です。推定はこの合成記録のbin "
+"ごとのばらつきの範囲内で既知のスケーリングを再現します。上限曲線は上記のしきい値の下での条件付き上限であり、検出ではありません。集約した "
+"target ASD は大きさの目安として示しているだけです。背景 witness を投影しても target "
+"から差し引くことにはなりません。target の背景にはモデル検出器背景と有限標本の交差項も含まれます。"

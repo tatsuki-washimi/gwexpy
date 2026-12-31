@@ -92,8 +92,8 @@ msgid "Canonical name"
 msgstr "正規名"
 
 #: ../docs_redesign/reference/interop_capabilities.md 20ac87a9316445b6aeb3cd675c46c29f
-msgid "Legacy aliases"
-msgstr "旧 alias"
+msgid "Aliases"
+msgstr "別名"
 
 #: ../docs_redesign/reference/interop_capabilities.md 66d5326a9cea4ecb81023280dca92d7d
 msgid "Typical direct-I/O entry points"
@@ -148,8 +148,8 @@ msgid "`hdf.ndscope`"
 msgstr "`hdf.ndscope`"
 
 #: ../docs_redesign/reference/interop_capabilities.md ad707f347f3f4eab966fc723bbae42de
-msgid "`ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
-msgstr "`ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`"
+msgid "`ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
+msgstr "`ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`"
 
 #: ../docs_redesign/reference/interop_capabilities.md 029e1e51be6744fe8aea846c17934d5b
 msgid ""
@@ -399,8 +399,8 @@ msgid "Declared GWexpy extras"
 msgstr "GWexpy extras で宣言済み"
 
 #: ../docs_redesign/reference/interop_capabilities.md c49e728682d6461aa3d13a8aac77b02f
-msgid "`zarr`, `netCDF4`, `xarray`, `obspy`, `mth5`, `lalsuite`, `gwinc`, `control`, `pydub`"
-msgstr "`zarr`, `netCDF4`, `xarray`, `obspy`, `mth5`, `lalsuite`, `gwinc`, `control`, `pydub`"
+msgid "`zarr`, `netCDF4`, `xarray`, `obspy`, `mth5`, `lalsuite`, `gwinc`, `control`, `pydub`, `chronos-forecasting`"
+msgstr "`zarr`, `netCDF4`, `xarray`, `obspy`, `mth5`, `lalsuite`, `gwinc`, `control`, `pydub`, `chronos-forecasting`"
 
 #: ../docs_redesign/reference/interop_capabilities.md 9292264803ed43c089e4f1b4a0bf0ca7
 msgid ""
@@ -434,13 +434,14 @@ msgstr "bridge が直接 import する場合、または受け渡す source obje
 
 #: ../docs_redesign/reference/interop_capabilities.md:101 f52730821cd3467a82191d0cb7ea1076
 msgid ""
-"`gwexpy[all]` installs the declared GWexpy extras as a convenience bundle. It does "
-"not install every public interop backend; entries in the bare package row still "
-"require direct backend installs when the bridge imports the backend or when you need "
+"`gwexpy[all]` installs the standard non-GUI GWexpy extras as a convenience "
+"bundle, excluding the large `chronos` forecasting extra. It does not install "
+"every public interop backend; entries in the bare package row still require "
+"direct backend installs when the bridge imports the backend or when you need "
 "to create accepted source objects."
 msgstr ""
-"`gwexpy[all]` は GWexpy が宣言している extra をまとめて導入するための convenience bundle です。すべての public "
-"interop backend を導入するもの ではありません。個別 package install の行にある backend は、bridge が直接 import "
+"`gwexpy[all]` は GUI を除く標準的な GWexpy extra をまとめて導入します。大容量の `chronos` 予測 extra は含みません。public "
+"interop backend をすべて導入するものではありません。個別 package install の行にある backend は、bridge が直接 import "
 "する場合や受け渡す source object を作る場合に、個別に導入してください。"
 
 #: ../docs_redesign/reference/interop_capabilities.md:106 16ef908512bc4376973b810d55510742
@@ -976,8 +977,8 @@ msgid "Implemented, some paths still in progress"
 msgstr "実装済み（一部経路は対応中）"
 
 #: ../docs_redesign/reference/interop_capabilities.md 19ae252cd34343c7b7f05e619b8e199c
-msgid "`TH1 -> non-Histogram` is incomplete"
-msgstr "`TH1 -> non-Histogram` は未完"
+msgid "`TH1 -> TimeSeries/FrequencySeries` is supported; `TCanvas`/`TPad` traversal is not available"
+msgstr "`TH1 -> TimeSeries/FrequencySeries` に対応。`TCanvas`/`TPad` の走査は未対応"
 
 #: ../docs_redesign/reference/interop_capabilities.md ac0dbf0724eb4df18f05402194bca3d2
 msgid "[API](../reference/api/gwexpy.interop.root_)"
@@ -1051,6 +1052,18 @@ msgstr "[Interop API リファレンス](../reference/api/gwexpy.interop.gwinc_)
 #: ../docs_redesign/reference/interop_capabilities.md f8471f6961eb4d6590191465aa48ef7c
 msgid "[Finesse](https://finesse.ifosim.org/)"
 msgstr "[Finesse](https://finesse.ifosim.org/)"
+
+msgid "[Differometor](https://github.com/artificial-scientist-lab/Differometor)"
+msgstr "[Differometor](https://github.com/artificial-scientist-lab/Differometor)"
+
+msgid "`from_differometor_sensitivity()`, `from_differometor_noise_budget()`, `from_differometor_response()`"
+msgstr "`from_differometor_sensitivity()`, `from_differometor_noise_budget()`, `from_differometor_response()`"
+
+msgid "Caller-supplied arrays and explicit units; the response is a raw upper-sideband field. Install `differometor` separately to run the model."
+msgstr "呼び出し側が配列と単位を指定します。応答は未正規化の上側サイドバンドです。モデル実行には `differometor` を別途インストールしてください。"
+
+msgid "[API](../reference/api/gwexpy.interop.differometor_)"
+msgstr "[API](../reference/api/gwexpy.interop.differometor_)"
 
 #: ../docs_redesign/reference/interop_capabilities.md fb2d65327af6496ab5e1e16b4f12ac24
 msgid "`from_finesse_frequency_response()`, `from_finesse_noise()`"

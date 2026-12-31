@@ -20,7 +20,7 @@ from gwexpy.types.mixin import InteropMixin
 from ._typing import TimeSeriesAttrs
 
 if TYPE_CHECKING:
-    pass
+    from .collections import TimeSeriesDict
 
 
 class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
@@ -425,6 +425,7 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         *,
         unit: Any | None = None,
         name_policy: str = "id",
+        gap_policy: Literal["nan"] | None = None,
     ) -> Any:
         """Create TimeSeries from obspy.Trace.
 
@@ -439,7 +440,15 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         unit : Unit, optional
             Physical unit.
         name_policy : str
-            How to derive name: 'id', 'station', etc.
+            ``'id'`` uses the full Trace.id; other values use
+            ``stats.channel``.
+        gap_policy : {None, 'nan'}, optional
+            ``None`` preserves the legacy conversion. ``'nan'`` converts masked
+            samples in a Trace or one-trace Stream to NaN. Integer data with
+            masked samples is promoted to float64. Valid samples that cannot
+            be represented exactly as float64 raise ValueError. For collection
+            conversions, use ``TimeSeriesDict.from_obspy`` or
+            ``TimeSeriesList.from_obspy`` for Stream input.
 
         Returns
         -------
@@ -448,7 +457,9 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         """
         from gwexpy.interop import from_obspy
 
-        return from_obspy(cls, tr, unit=unit, name_policy=name_policy)
+        return from_obspy(
+            cls, tr, unit=unit, name_policy=name_policy, gap_policy=gap_policy
+        )
 
     @classmethod
     def from_obspy_trace(
@@ -1327,3 +1338,58 @@ class TimeSeriesInteropMixin(TimeSeriesAttrs, InteropMixin):
         from gwexpy.interop import to_pyroomacoustics_source
 
         return to_pyroomacoustics_source(self)
+
+    def to_timeseriesdict(self, include_quantiles: bool = True) -> TimeSeriesDict:
+        """Expand this series and its uncertainty metadata into a ``TimeSeriesDict``.
+
+        Each returned entry is an independent ``TimeSeries`` copy without
+        attached uncertainty metadata, preserving time-axis metadata (``t0``,
+        ``dt``, ``time_reference``, ``_gwex_t0_gps_ns``), physical units, and
+        channel/name metadata so callers can perform arbitrary manual error
+        propagation or pass individual components to GWpy APIs.
+
+        Parameters
+        ----------
+        include_quantiles : bool, optional
+            If ``True`` (default), include each stored quantile series under
+            keys formatted as ``f"q{level:g}"`` (e.g. ``"q0.1"``, ``"q0.5"``,
+            ``"q0.9"``).
+
+        Returns
+        -------
+        TimeSeriesDict
+            Dictionary containing ``"value"`` and, when present, ``"lower"``,
+            ``"upper"``, ``"estimate_mean"``, and quantile entries.
+
+        """
+        from gwexpy.types._uncertainty import (
+            UncertaintyMixin,
+            suppress_uncertainty_drop_warning,
+        )
+
+        from .collections import TimeSeriesDict
+
+        def _plain_copy(series: Any) -> Any:
+            with suppress_uncertainty_drop_warning():
+                copied = series.copy()
+            if isinstance(copied, UncertaintyMixin):
+                copied._clear_uncertainty()
+            return copied
+
+        result = TimeSeriesDict()
+        result["value"] = _plain_copy(self)
+        lower = getattr(self, "lower", None)
+        if lower is not None:
+            result["lower"] = _plain_copy(lower)
+        upper = getattr(self, "upper", None)
+        if upper is not None:
+            result["upper"] = _plain_copy(upper)
+        estimate_mean = getattr(self, "estimate_mean", None)
+        if estimate_mean is not None:
+            result["estimate_mean"] = _plain_copy(estimate_mean)
+        if include_quantiles:
+            quantiles = getattr(self, "quantiles", None)
+            if quantiles is not None:
+                for level, qseries in sorted(quantiles.items()):
+                    result[f"q{level:g}"] = _plain_copy(qseries)
+        return result

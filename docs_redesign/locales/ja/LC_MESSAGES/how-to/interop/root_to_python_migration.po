@@ -14,12 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10002
+#: ../../how-to/interop/root_to_python_migration.ipynb:10002
 #: df52eaf19aa3425d8a605d388503fec5
 msgid "Pure-Python Migration of Legacy ROOT Reverberation Time (RT60) Analysis"
 msgstr "レガシー ROOT 残響時間 (RT60) 解析の Pure-Python 移行"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10004
+#: ../../how-to/interop/root_to_python_migration.ipynb:10004
 #: 902b7ee04ac049d59276509b99eb6e2b
 #, python-brace-format
 msgid ""
@@ -34,30 +34,35 @@ msgstr ""
 "への依存を完全に排除し、`scipy.optimize.curve_fit` と `pandas` を用いた現代的な純粋 Python "
 "パイプラインを実証します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10006
+#: ../../how-to/interop/root_to_python_migration.ipynb:10006
 #: d1ee71f2c62b405d8410f05929a0b2d1
 msgid "Scientific and Computational Objectives"
 msgstr "科学的および計算上の目標"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10007
+#: ../../how-to/interop/root_to_python_migration.ipynb:10007
 #: 27fa3874a49247b783342f121c0cbdef
 msgid ""
 "**Zero External Legacy Dependency**: Execute end-to-end decay analysis "
 "without `ROOT`, `pyroot`, or external C++ libraries."
 msgstr "**外部レガシー依存ゼロ**: `ROOT`、`pyroot`、または外部 C++ ライブラリなしでエンドツーエンドの減衰解析を実行します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10008
+#: ../../how-to/interop/root_to_python_migration.ipynb:10008
 #: cd69697652b2435c8bf5aec464bce858
 msgid ""
-"**Reverberation Decay Model Semantics**: Model the energy decay as $y(t) = A "
-"\\cdot 1000^{(t_0 - t)/\\mathrm{RT}_{60}}$, representing a "
-"$-60\\,\\mathrm{dB}$ ($10^{-3}$) power drop over time $\\mathrm{RT}_{60}$."
+"**Reverberation Decay Model Semantics**: Model the signal amplitude as $"
+"y(t) = A_0 \\cdot 1000^{(t_0 - t)/\\mathrm{RT}_{60}}$, where $A_0=y(t_0)$."
+" After one $\\mathrm{RT}_{60}$, the decayed-to-reference amplitude ratio "
+"$y(t_0 + \\mathrm{RT}_{60})/A_0=10^{-3}$ corresponds to $-60\\,\\mathrm{dB}"
+"$ under $20\\log_{10}(A/A_0)$, where $A$ is the decayed amplitude. Since "
+"power is proportional to amplitude squared, the corresponding power rati"
+"o is $10^{-6}$."
 msgstr ""
-"**残響減衰モデルのセマンティクス**: 時間 $\\mathrm{RT}_{60}$ にわたる "
-"$-60\\,\\mathrm{dB}$（$10^{-3}$）のパワー低下を表す $y(t) = A \\cdot 1000^{(t_0 - "
-"t)/\\mathrm{RT}_{60}}$ としてエネルギー減衰をモデル化します。"
+"**残響減衰モデルの意味**: 信号振幅を $y(t) = A_0 \\cdot 1000^{(t_0 - t)/\\mathrm{RT}_{60}"
+"}$ （$A_0=y(t_0)$）でモデル化します。$\\mathrm{RT}_{60}$ 経過後の 減衰振幅と基準振幅の比 $y(t_0 + \\"
+"mathrm{RT}_{60})/A_0=10^{-3}$ は、 $20\\log_{10}(A/A_0)$（$A$ は減衰振幅）で $-60\\,"
+"\\mathrm{dB}$ に相当します。電力は振幅の二乗に比例するため、対応する電力比は $10^{-6}$ です。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10009
+#: ../../how-to/interop/root_to_python_migration.ipynb:10009
 #: 3adca81052b44b86a432345b26d29b99
 msgid ""
 "**Rebinning with Variance Propagation**: Downsample time series by pair-wise "
@@ -67,7 +72,7 @@ msgstr ""
 "**分散伝播を伴うリビン**: 測定の不確かさを厳密に合成（$\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_1^2"
 " + \\sigma_2^2}$）しながら、ペアごとの合算により時系列をダウンサンプリングします。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10010
+#: ../../how-to/interop/root_to_python_migration.ipynb:10010
 #: 69c0ab0a282c44c6b112cfdb264385f2
 msgid ""
 "**Multi-Trial Execution & Branching**: Process 160 synthetic trials (8 events"
@@ -78,24 +83,25 @@ msgstr ""
 "**多試行実行と条件分岐**: 基線減算（`ddof=0`）を伴う160回の合成試行（8イベント $\\times$ 20周波数帯域）を処理し、結果を "
 "`accepted`、`requires_likelihood_review`、および `rejected` に分類します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:10011
+#: ../../how-to/interop/root_to_python_migration.ipynb:10011
 #: 63c5825d76df498cb04a0ccfd6ac7f0d
 msgid ""
-"**Round-Trip Integrity**: Export structured CSV tables and verify exact "
-"round-trip schema and value recovery."
-msgstr "**往復完全性**: 構造化 CSV テーブルを出力し、厳密な往復スキーマと数値の復元を検証します。"
+"**CSV Validation Scope**: Check 160 trial rows, 20 band-summary rows, and "
+"non-missing values in trial columns `event_id`, `band_id`, `f_center_hz`, "
+"and `status`."
+msgstr "**CSV検証の範囲**: 試行テーブル160行、帯域サマリー20行、および試行テーブルの `event_id`、`band_id`、`f_center_hz`、`status` 列に欠損値がないことを確認します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:20002
+#: ../../how-to/interop/root_to_python_migration.ipynb:20002
 #: 8ad6c620900f48b6b0470cf0576da490
 msgid "Environment Setup"
 msgstr "環境のセットアップ"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:40002
+#: ../../how-to/interop/root_to_python_migration.ipynb:40002
 #: 90cc1a116eb6481cb89101fdc1763492
 msgid "1. Decay Model and Rebinning Semantics"
 msgstr "1. 減衰モデルとリビニングセマンティクス"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:40004
+#: ../../how-to/interop/root_to_python_migration.ipynb:40004
 #: 256dae1474a64032a223a28aa57dcce4
 msgid ""
 "We define the exponential $-60\\,\\mathrm{dB}$ reverberation decay model "
@@ -113,24 +119,32 @@ msgstr ""
 "0.05\\,\\mathrm{s}$ であり、標準フィッティング区間 $t \\in [0.05, 0.5]\\,\\mathrm{s}$ "
 "の全域にわたって有効な減衰データが提供されます。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:40009
+#: ../../how-to/interop/root_to_python_migration.ipynb:40009
 #: 2a901e21072546feba5bd1b331d41d6f
 msgid ""
-"Pairwise rebinning combines two consecutive time bins: $$t_{\\mathrm{rebin}} "
-"= \\frac{t_{2i} + t_{2i+1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + "
-"y_{2i+1}, \\quad \\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + "
-"\\sigma_{2i+1}^2}$$"
+"Pairwise rebinning combines two consecutive time bins: $$t_{\\mathrm{rebi"
+"n}} = \\frac{t_{2i} + t_{2i+1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + y"
+"_{2i+1}, \\quad \\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + \\sigma_{2"
+"i+1}^2}$$ This quadrature rule assumes independent (uncorrelated) input "
+"errors."
 msgstr ""
-"ペア単位のリビンは2つの連続する時間ビンを結合します： $$t_{\\mathrm{rebin}} = \\frac{t_{2i} + "
-"t_{2i+1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + y_{2i+1}, \\quad "
-"\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + \\sigma_{2i+1}^2}$$"
+"ペア単位のリビンは2つの連続する時間ビンを結合します： $$t_{\\mathrm{rebin}} = \\frac{t_{2i} + t_{2i+"
+"1}}{2}, \\quad y_{\\mathrm{rebin}} = y_{2i} + y_{2i+1}, \\quad \\sigma_{\\mat"
+"hrm{rebin}} = \\sqrt{\\sigma_{2i}^2 + \\sigma_{2i+1}^2}$$ この二乗和平方根による誤差伝播は、"
+"入力誤差が独立（無相関）であることを仮定します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60002
+#: ../../how-to/interop/root_to_python_migration.ipynb:60002
 #: 63339dacd7ac4819b1f682be6c000ce3
+
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:40010
+msgid "Read the upper panel as the decay model: the circle marks A at 0.1 s, and the diamond marks A/1000 at 0.6 s, so y/A = 10^-3 (-60 dB). In the lower panel, circles are the four input bins and diamonds are the pairwise sums at each midpoint; vertical bars show input and propagated ±σ. The lower horizontal axis is a unitless bin index, matching the four-bin verification fixture."
+msgstr "上段は減衰モデルを示します。丸印は 0.1 s の A、ひし形は 0.6 s の A/1000 で、y/A = 10^-3（-60 dB）です。下段は丸印が4つの入力ビン、ひし形が各ペアの中点に置いた和です。縦の誤差棒は入力と誤差伝播後の ±σ を示します。下段の横軸は、4-bin 検証 fixture に合わせた単位なしのビン番号です。"
+
 msgid "2. Multi-Trial Synthetic Simulation (160 Trials)"
 msgstr "2. 複数試行の合成シミュレーション (160試行)"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60004
+#: ../../how-to/interop/root_to_python_migration.ipynb:60004
 #: cb0213b07d1a4a41939c5dcdd7eafb49
 msgid ""
 "We simulate 8 acoustic events across 20 frequency bands (center frequencies "
@@ -139,7 +153,7 @@ msgstr ""
 "20周波数帯域（中心周波数 500 Hz〜1450 Hz、50 "
 "Hz刻み）にわたる8回の音響イベントをシミュレーションし、計160回の試行を生成します。各試行には以下が含まれます："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60006
+#: ../../how-to/interop/root_to_python_migration.ipynb:60006
 #: b85d973995b64ca88d28c73ff5d0eabf
 #, python-brace-format
 msgid ""
@@ -147,19 +161,19 @@ msgid ""
 "ddof=0)`."
 msgstr "`np.std(..., ddof=0)` を用いて $[-0.5, 0.0]\\,\\mathrm{s}$ から基線ノイズを推定します。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60007
+#: ../../how-to/interop/root_to_python_migration.ipynb:60007
 #: 1c6c3f36caae4ef89d31a98734f81b0d
 msgid ""
 "Pre-subtraction uncertainty $\\sigma = \\sqrt{\\sigma_{\\mathrm{bkg}}^2 + "
 "(0.05 y)^2}$."
 msgstr "引き算前の不確かさ $\\sigma = \\sqrt{\\sigma_{\\mathrm{bkg}}^2 + (0.05 y)^2}$。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60008
+#: ../../how-to/interop/root_to_python_migration.ipynb:60008
 #: 134c22f9c12e4147911c87e6c3326cc6
 msgid "Factor-of-2 rebinning."
 msgstr "2倍のリビン。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60009
+#: ../../how-to/interop/root_to_python_migration.ipynb:60009
 #: 832d782598734d22bbdadabbd760a14a
 #, python-brace-format
 msgid ""
@@ -169,12 +183,12 @@ msgstr ""
 "$t \\in [0.05, 0.5]\\,\\mathrm{s}$ にわたる `scipy.optimize.curve_fit` "
 "による非線形最小二乗フィッティング。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60010
+#: ../../how-to/interop/root_to_python_migration.ipynb:60010
 #: c97970a08705451986bc28d6b8a8fb56
 msgid "Legacy acceptance branching:"
 msgstr "レガシー合否判定分岐："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60011
+#: ../../how-to/interop/root_to_python_migration.ipynb:60011
 #: 5535809c1b44480a944bd44c9925725b
 msgid ""
 "**accepted**: $\\mathrm{RT}_{60} > 0.05\\,\\mathrm{s}$ and "
@@ -183,7 +197,7 @@ msgstr ""
 "**accepted（採択）**: $\\mathrm{RT}_{60} > 0.05\\,\\mathrm{s}$ かつ "
 "$\\sigma_{\\mathrm{RT}_{60}} / \\mathrm{RT}_{60} < 0.15$"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60012
+#: ../../how-to/interop/root_to_python_migration.ipynb:60012
 #: f5593b546e3148c293129f6d5d9e154c
 msgid ""
 "**requires_likelihood_review**: $\\mathrm{RT}_{60} < 2 "
@@ -192,85 +206,100 @@ msgstr ""
 "**requires_likelihood_review（尤度精査要）**: $\\mathrm{RT}_{60} < 2 "
 "\\sigma_{\\mathrm{RT}_{60}}$（低S/N比 / 制約不足）"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:60013
+#: ../../how-to/interop/root_to_python_migration.ipynb:60013
 #: 0230535b0f8d4aaeb5020c3461b6d814
 msgid "**rejected**: other unconstrained fits."
 msgstr "**rejected（棄却）**: その他の制約を満たさないフィット。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:80002
+#: ../../how-to/interop/root_to_python_migration.ipynb:60014
+msgid ""
+"The simulation cell displays two results: the sample-fit plot compares t"
+"he raw 10 ms trace, 20 ms rebinned points with uncertainties, and fitted"
+" decay; its lower panel shows residuals normalized by σ. The histogram c"
+"ompares fitted and injected RT60 values for accepted trials."
+msgstr ""
+"シミュレーションセルでは2つの結果を表示します。サンプルフィット図は、生の10 ms系列、誤差棒付き20 msリビン点、減衰フィットを比較し、下"
+"段は残差をσで規格化して示します。ヒストグラムは採択試行の推定RT60と注入した真値を比較します。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:80002
 #: 3f844b6408a8406f90f3ca09cef17819
 msgid "3. Band Aggregation and Summary Statistics"
 msgstr "3. 周波数帯域集約と要約統計量"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:80004
+#: ../../how-to/interop/root_to_python_migration.ipynb:80004
 #: 7e6e2d36f65543999aa4368dffae946e
 msgid ""
 "For each frequency band, we compute summary statistics over all accepted "
 "trials:"
 msgstr "各周波数帯域について、採択されたすべての試行にわたる要約統計量を算出します："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:80005
+#: ../../how-to/interop/root_to_python_migration.ipynb:80005
 #: 8b96777ae24c422695997c9ee856ceca
 msgid "Number of accepted events $N_{\\mathrm{acc}}$"
 msgstr "採択されたイベント数 $N_{\\mathrm{acc}}$"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:80006
+#: ../../how-to/interop/root_to_python_migration.ipynb:80006
 #: 111a1450b0f34ef79fece5dc2c5e3147
 msgid "Mean reverberation time $\\overline{\\mathrm{RT}}_{60}$"
 msgstr "平均残響時間 $\\overline{\\mathrm{RT}}_{60}$"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:80007
+#: ../../how-to/interop/root_to_python_migration.ipynb:80007
 #: e4f163d8cd004bedb4248a7e8a8d93bf
 msgid "Standard deviation $s_{\\mathrm{RT}_{60}}$"
 msgstr "標準偏差 $s_{\\mathrm{RT}_{60}}$"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:100002
+#: ../../how-to/interop/root_to_python_migration.ipynb:80007
+msgid ""
+"The plot after this table shows each band's mean RT60 in seconds against"
+" its center frequency in hertz; error bars are the sample standard devia"
+"tion among accepted trials, not a confidence interval."
+msgstr "この表の後の図は、各帯域の平均RT60（秒）を中心周波数（Hz）に対して示します。誤差棒は採択試行間の標本標準偏差であり、信頼区間ではありません。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:100002
 #: a4f7e1a93e394cfab13868d5fdca0e92
-msgid "4. Visual Diagnostics and Artifact Generation"
-msgstr "4. 診断可視化と成果物生成"
+msgid "4. Diagnostic Artifact Paths"
+msgstr "4. 診断図の成果物パス"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:100004
+#: ../../how-to/interop/root_to_python_migration.ipynb:100004
 #: 0adb736ee86f4c46879192c24134b5e5
-msgid "We generate three required diagnostic figures and display them inline:"
-msgstr "3つの必須診断図面を生成し、インライン表示します："
+msgid ""
+"The simulation and band-summary cells display their figures beside the c"
+"orresponding results. The saved PNG artifacts are:"
+msgstr "シミュレーションと帯域集計のセルは、対応する結果の直後に図を表示します。保存されるPNG成果物は次のとおりです："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:100005
+#: ../../how-to/interop/root_to_python_migration.ipynb:100005
 #: c0d6b69b567144e3b32379635dca51e4
-msgid ""
-"`figures/rt60_sample_fit.png`: Sample fit showing raw data, rebinned data, "
-"fitted model, and residual."
-msgstr "`figures/rt60_sample_fit.png`: 生データ、リビン後データ、フィットモデル、残差を示す代表的フィット図。"
+msgid "`figures/rt60_sample_fit.png`"
+msgstr "`figures/rt60_sample_fit.png`"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:100006
+#: ../../how-to/interop/root_to_python_migration.ipynb:100006
 #: 095376de16f245589763715b09479238
-msgid ""
-"`figures/rt60_distribution.png`: Histogram of fitted RT60 vs true values for "
-"accepted trials."
-msgstr "`figures/rt60_distribution.png`: 採択された試行における推定 RT60 と真値のヒストグラム。"
+msgid "`figures/rt60_distribution.png`"
+msgstr "`figures/rt60_distribution.png`"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:100007
+#: ../../how-to/interop/root_to_python_migration.ipynb:100007
 #: 458ffd3f5cc44f1bafd77010de401dd9
-msgid "`figures/rt60_by_band.png`: Mean RT60 with error bars across frequency bands."
-msgstr "`figures/rt60_by_band.png`: 周波数帯域ごとの誤差棒付き平均 RT60。"
+msgid "`figures/rt60_by_band.png`"
+msgstr "`figures/rt60_by_band.png`"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120002
+#: ../../how-to/interop/root_to_python_migration.ipynb:120002
 #: fe07b79228a940a182216d3cab2ff912
 msgid "5. Defensive Verification and Quality Metrics"
 msgstr "5. 防御的検証と品質指標"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120004
+#: ../../how-to/interop/root_to_python_migration.ipynb:120004
 #: 18fef18753a04efdb3eeb413cd3c5cc8
 msgid "We verify:"
 msgstr "以下の項目を検証します："
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120005
+#: ../../how-to/interop/root_to_python_migration.ipynb:120005
 #: 97811b1f6431446d9e3922e5d487326d
 msgid ""
 "**root_native_no_root_required**: Confirms CERN ROOT is not required or "
 "imported."
 msgstr "**root_native_no_root_required**: CERN ROOT が要求されず、インポートされていないことを確認。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120006
+#: ../../how-to/interop/root_to_python_migration.ipynb:120006
 #: ce8ba704ff0e4b1b87d3830b2952d63c
 #, python-brace-format
 msgid ""
@@ -278,27 +307,33 @@ msgid ""
 "\\mathrm{RT}_{60}$."
 msgstr "**rt60_model_semantics**: $t_0 + \\mathrm{RT}_{60}$ で厳密に -60 dB となる数学的整合性。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120007
+#: ../../how-to/interop/root_to_python_migration.ipynb:120007
 #: 219e4437c9174a7480a8466043a81bd9
-msgid "**rt60_rebin_semantics**: Quadrature error compounding."
-msgstr "**rt60_rebin_semantics**: 2乗和の平方根による誤差伝播。"
+msgid ""
+"**rt60_rebin_semantics**: Pairwise rebin uncertainty is the square root "
+"of the sum of the two input-bin variances, "
+"$\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_1^2 + \\sigma_2^2}$; "
+"the propagated uncertainty is not divided by 2."
+msgstr ""
+"**rt60_rebin_semantics**: ペアワイズ・リビニングの不確かさは、2つの入力ビンの分散和の平方根 "
+"$\\sigma_{\\mathrm{rebin}} = \\sqrt{\\sigma_1^2 + \\sigma_2^2}$ であり、伝播した不確かさを2で割ることはありません。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120008
+#: ../../how-to/interop/root_to_python_migration.ipynb:120008
 #: 0954661f496249a29815cac6ab236c07
 msgid "**rt60_known_truth**: Median relative error $< 5\\%$ for accepted fits."
 msgstr "**rt60_known_truth**: 採択されたフィットにおいて相対誤差の中央値 $< 5\\%$。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120009
+#: ../../how-to/interop/root_to_python_migration.ipynb:120009
 #: 20cd57b1eef644d8997610d502deb135
 msgid "**rt60_table_integrity**: Exactly 160 trials recorded."
 msgstr "**rt60_table_integrity**: 厳密に160回の試行が記録されていること。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120010
+#: ../../how-to/interop/root_to_python_migration.ipynb:120010
 #: ea9f1bb4640840e199556fe84b594410
 msgid "**rt60_legacy_selection**: At least 100 accepted trials."
 msgstr "**rt60_legacy_selection**: 少なくとも100回以上の試行が採択されていること。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120011
+#: ../../how-to/interop/root_to_python_migration.ipynb:120011
 #: 431124a3c8df487a82dd966f82123766
 msgid ""
 "**rt60_likelihood_branch**: At least 1 trial categorized into "
@@ -307,8 +342,47 @@ msgstr ""
 "**rt60_likelihood_branch**: 少なくとも1試行以上が `requires_likelihood_review` "
 "に分類されていること。"
 
-#: ../../../home/washimi/work/gwexpy-worktrees/docs-remediation-20260916/docs_redesign/how-to/interop/root_to_python_migration.ipynb:120012
+#: ../../how-to/interop/root_to_python_migration.ipynb:120012
 #: bb747456430d4c4194fda1d07be44114
-msgid "**rt60_export_roundtrip**: Round-trip validation of CSV tables."
-msgstr "**rt60_export_roundtrip**: CSV テーブルの往復検証。"
+msgid ""
+"**rt60_export_roundtrip**: Checks 160 trial rows, 20 band-summary rows, "
+"and non-missing values only in trial columns `event_id`, `band_id`, "
+"`f_center_hz`, and `status`."
+msgstr ""
+"**rt60_export_roundtrip**: 試行テーブル160行と帯域サマリー20行を確認し、試行テーブルでは `event_id`、`band_id`、`f_center_hz`、`status` の列のみ欠損値がないことを検証します。"
 
+#: ../../how-to/interop/root_to_python_migration.ipynb:140002
+msgid "Reading the fit selection plot"
+msgstr "RT60フィット選択プロットの読み方"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140004
+msgid ""
+"The plot shows `fit_rt60_s` on the x-axis and `error_rt60_s / "
+"fit_rt60_s` on the y-axis for all 160 synthetic trials across 20 "
+"frequency bands. Marker symbols identify each recorded `status`."
+msgstr ""
+"プロットは20の周波数帯域にわたる160件の合成試行について、横軸に `fit_rt60_s`、縦軸に `error_rt60_s / fit_rt60_s` を示します。マーカーは記録された `status` を表します。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140006
+msgid "Apply the selection rules in this order:"
+msgstr "選択規則を次の順で適用します："
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140007
+msgid "**accepted** requires `fit_rt60_s > 0.05 s` and `error_rt60_s / fit_rt60_s < 0.15`."
+msgstr "`fit_rt60_s > 0.05 s` かつ `error_rt60_s / fit_rt60_s < 0.15` の場合は **accepted** です。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140008
+msgid ""
+"Otherwise, **requires_likelihood_review** applies when `fit_rt60_s < "
+"2 * error_rt60_s`; for positive values this is above the plotted ratio "
+"of 0.5. This status is a review flag, not acceptance."
+msgstr ""
+"それ以外の場合、`fit_rt60_s < 2 * error_rt60_s` なら **requires_likelihood_review** です。正の値では、これは図の比率0.5より上の領域です。この状態はレビュー対象のフラグであり、採択を意味しません。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140009
+msgid "Remaining fits are **rejected**."
+msgstr "残りのフィットは **rejected** です。"
+
+#: ../../how-to/interop/root_to_python_migration.ipynb:140011
+msgid "Each comparison is strict. The 0.5 line shows the likelihood boundary; equality at 0.5 is not an explicit boundary case in the verification checks."
+msgstr "比較はいずれも厳密です。0.5の線は尤度レビューの境界を示しますが、0.5と等しいケースは検証チェックで明示的に試していません。"

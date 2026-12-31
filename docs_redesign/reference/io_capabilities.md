@@ -12,6 +12,8 @@ myst:
 
 # File I/O Supported Formats Guide
 
+For Virgo frames and dataDisplay products, see [Virgo data access](../how-to/virgo_data_access.md).
+
 This is the end-user I/O guide for `gwexpy`.
 This page only covers the public `.read()` / `.write()` / `fetch()` style APIs that users call directly to read, write, or fetch data.
 
@@ -23,6 +25,22 @@ It does **not** cover `to_*()` / `from_*()` conversions or object bridges to xar
 **Pickle** (:term:`Pickle`) is convenient, but reading Pickle files from untrusted sources is dangerous. A malicious Pickle file can execute arbitrary code on your system.
 
 For data sharing and long-term storage, prefer structured formats such as **HDF5**, **GWF**, or **Zarr**.
+:::
+
+:::{warning}
+**Data Warning: GWF Files That Earlier Releases Wrote with FrameL**
+
+FrameL is the backend used by default when frameCPP is not installed. With it, earlier releases stored other values, without an error, for these arrays:
+
+- reversed arrays: the output of `filter()`, `bandpass()`, `lowpass()`, `highpass()`, `notch()`, and `zpk()` with their default settings, and of `resample(..., ftype="iir")`
+- strided arrays, such as `ts[::2]` and `.real` / `.imag` of complex series
+- non-native-endian arrays, for example data from FITS files, or from HDF5 or netCDF files that store big-endian values
+
+**A file written from a reversed array has only its first sample in place; the rest was read from memory outside the array, so the file can contain unrelated data from the memory of the process that wrote it. Write such files again from the source data, and do not share the old ones.** This was observed with synthetic data; we know of no case where information was exposed through an actual file.
+
+Compare files written from the other arrays with the source data. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes still behave as earlier releases did.
+
+`StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes can still put unrelated memory into a file when the array is reversed; convert it first with `.astype(sv.dtype.newbyteorder("="))`.
 :::
 
 ## First: Decision Rules
@@ -93,7 +111,7 @@ ts = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 
 - `.read()` / `.write()` uses the gwpy-style I/O registry.
 - `.xml` is ambiguous, so **use `format="xml.diaggui"` explicitly** for DiagGUI XML data.
-- `NDS2` and `GWOSC` are not file readers, so they use `fetch()` / `fetch_open_data()` instead of `.read()`.
+- `NDS2` and `GWOSC` are network paths, so data is obtained with `fetch()` / `fetch_open_data()` instead of `.read()`. A local GWOSC HDF5 strain file can be read with `TimeSeries.read(path, format="hdf5.gwosc")` (GWpy's reader); the format must be given explicitly.
 
 (io-formats-en-supported-classes)=
 ## Supported Classes at a Glance
@@ -107,8 +125,9 @@ If the main question is whether a format is for a single channel or multiple cha
 | **TXT** | `TimeSeries` | `TimeSeriesDict` | Multi-channel direct I/O uses collection directories |
 | **nc / Zarr / GBD / TDMS** | `TimeSeries` | `TimeSeriesDict`, `TimeSeriesMatrix` | Includes matrix-style direct I/O |
 | **HDF5** | `TimeSeries`, `FrequencySeries`, and related classes | `TimeSeriesDict` and related collections | Also covers `Spectrogram`, `Histogram`, and `EventTable` |
-| **hdf.ndscope** | - | `TimeSeriesDict` | ndscope-compatible schema; aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
+| **hdf.ndscope** | - | `TimeSeriesDict` | ndscope-compatible schema; aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | **xml.diaggui** | - | `TimeSeriesDict` | Requires `products`; legacy alias: `dttxml` |
+| **root.datadisplay** | - | `TimeSeriesDict`, `FrequencySeriesDict`, `SpectrogramDict` | Read-only Virgo dataDisplay plots; requires `uproot` |
 | **NDS2 / GWOSC** | `TimeSeries` | - | Use `fetch()` / `fetch_open_data()` |
 | **ATS.MTH5** | `TimeSeries` | - | Partial single-path support |
 | **ROOT** | `EventTable` | - | Direct I/O is limited to EventTable |
@@ -132,6 +151,27 @@ on optional packages or optional metadata helpers.
 | **ATS.MTH5** | `mth5` | `seismic` | Reader raises `ImportError` with the required `seismic` extra in its install guidance. |
 | **nc / NetCDF4** | `xarray`, `netCDF4` | `netcdf4` | Reader/writer raises `ImportError` with the required `netcdf4` extra in its install guidance. |
 | **Zarr** | `zarr` | `zarr` | Reader/writer raises `ImportError` with the required `zarr` extra in its install guidance. |
+| **root.datadisplay** | `uproot` | `root` | Reader raises `ImportError` with the required `root` extra in its install guidance. |
+
+## Saving Fields to HDF5
+
+> **Warning:** `.write(path, format="hdf5")` on `ScalarField`, `VectorField`, `TensorField`, and `FieldDict` **replaces an existing file without asking**, and everything in it is lost. `append=True`, `mode="a"`, `path=`, `compression=`, and other unrecognized keywords are silently ignored. Do not write to a file that holds other data. `overwrite=False` raises `FileExistsError` for an existing file instead.
+
+To store several Fields in one file, put them in a `FieldDict` and write it once. `FieldDict.read()` requires the names of the Fields to load.
+
+```python
+import numpy as np
+from astropy import units as u
+from gwexpy.fields import FieldDict, ScalarField
+
+pressure = ScalarField(np.ones((8, 2, 2, 2)), unit=u.Pa)
+temperature = ScalarField(np.ones((8, 2, 2, 2)), unit=u.K)
+
+FieldDict({"pressure": pressure, "temperature": temperature}).write(
+    "fields.h5", format="hdf5", overwrite=False
+)
+restored = FieldDict.read("fields.h5", ["pressure", "temperature"], format="hdf5")
+```
 
 :::{raw} html
 <span id="io-formats-ja-a"></span>
@@ -148,8 +188,9 @@ If you are unsure, start with **HDF5**. Use **GWF** when you need external stand
 |---|:---:|---|---|---|
 | **GWF** (`.gwf`) | ○ / ○ | `TimeSeries.read()`, `TimeSeriesDict.read()`, `.write()` | Standard LIGO/KAGRA frame exchange | Standard format, via gwpy |
 | **HDF5** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeries.read()` / `.write()`, `TimeSeriesDict.read()` / `.write()`; other classes use `format="hdf5"` | Long-term storage with metadata | Native time-series HDF5 auto-identifies; prefer explicit format for other families |
-| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | `TimeSeriesDict` only. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
+| **hdf.ndscope** (`.h5`, `.hdf5`) | ○ / ○ | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope-compatible HDF5 | The supported route is `TimeSeriesDict`. `TimeSeries.read` and `TimeSeriesMatrix.read` also load these files, outside the supported contract. `channels=` takes a list, for example `channels=["K1:B"]`; without it `TimeSeries.read` returns the first channel by name. `TimeSeriesMatrix.read` loses units and, without warning, puts channels with different sample rates, start times or lengths on one grid at the lowest rate: faster channels are decimated (no anti-aliasing), the span is cut to the common overlap, and grid points with no matching sample become NaN. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | **xml.diaggui** (`.xml`, `.xml.gz`) | ○ / × | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT outputs | `products` is required; legacy alias: `dttxml` |
+| **root.datadisplay** (`.root`) | ○ / × | `TimeSeriesDict.read(..., format="root.datadisplay")`, `FrequencySeriesDict.read(...)`, `SpectrogramDict().read(...)` | Virgo dataDisplay plots (TIME / FFT / FFTTIME) | Requires `uproot` (`root` extra); never auto-identified |
 | **NDS2** | ○ / × | `TimeSeries.fetch()` | Detector data server access | Network path |
 | **GWOSC** | ○ / × | `TimeSeries.fetch_open_data()` | Open data access | Network path |
 
@@ -169,9 +210,12 @@ open_data = TimeSeries.fetch_open_data("H1", 1126259446, 1126259478)
 ```
 
 - **HDF5** is the safest general recommendation for structured GW data.
+- **`EventTable` HDF5:** pass `serialize_meta=True` to `write()` to keep column units, descriptions and masks, as in `events.write("events.h5", format="hdf5", path="events", serialize_meta=True)`. Without it, Astropy warns, units and descriptions are dropped, and masked entries come back as ordinary values (the mask is stored in a separate `<column>.mask` column). Pass the output file name as a `str`: with `format="hdf5"`, a `Path` without a directory part, such as `Path("events.h5")`, raises `TypeError` on write.
 - **GWF** reads accept a list or tuple of `.gwf` files for `TimeSeries` and `TimeSeriesDict`. Files are merged in time-span order; contiguous spans join normally, gaps raise by default, `pad=<value>` or `gap="pad"` fills gaps, and `gap="ignore"` concatenates without filling. Overlapping spans are rejected by default or with `gap="raise"`, while `gap="ignore"` concatenates files in span order and permits overlap concatenation. If `start` or `end` extends beyond available data, the default `gap="raise"` behavior rejects the request; use `pad=<value>` or `gap="pad"` to fill the outer interval. `gap="ignore"` never pads missing samples, including outer `start`/`end` ranges. When channel names are not supplied for multi-file reads, auto-discovery uses the first file and assumes the remaining files expose compatible channels.
-- **DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format="xml.diaggui", products=...)`.
+- **GWF writes with FrameL:** `TimeSeries.write()` and `TimeSeriesDict.write()` store the values of strided, reversed, and non-native-endian arrays by handing FrameL a contiguous, native-endian copy; the data in memory is not changed. Dtypes that FrameL cannot store, such as `bool`, `int8`, or `float16`, raise `TypeError` before the file is opened; convert them with `.astype()` first. `StateVector.write()`, `StateVectorDict.write()`, and writes of GWpy's own classes are not covered: pass them `sv.astype(sv.dtype.newbyteorder("="))`, which is contiguous and native-endian. A series whose time axis is reversed (`ts[::-1]`, negative `dt`) is written but cannot be read back, as before. As in GWpy, a channel whose kind (the `type=` argument or, without it, the channel's `_ctype`) is not `proc`, `adc`, or `sim` (in any letter case) is not written, and no error is raised. For files that earlier releases wrote, see the warning at the top of this page.
+- **DTTXML** changes behavior depending on `products`. Keep public direct reads on `TimeSeriesDict.read(..., format="xml.diaggui", products=...)`. See [Fourier Transform and Spectral Conventions](#spectral-conventions-en-tools) for why DiagGui/DTT labels its ASD display "Power Spectrum".
 - Frequency-domain DTTXML direct shims and registry adapters are implementation-only, not part of the public direct-I/O contract. Advanced internal users handling complex transfer functions can prefer `native=True` there.
+- **root.datadisplay** reads ROOT files saved by Virgo dataDisplay, both the canvas layout (`VDyPlot` / `VDyPlot2` objects inside `gDDCanvas`) and plain `TH1F` / `TH2F` copies named `<plot>_<UTC second>`. Plot titles `<channel>__TIME`, `__FFT` and `__FFTTIME` map to `TimeSeriesDict`, `FrequencySeriesDict` and `SpectrogramDict` (instance method `SpectrogramDict().read(...)`). Stored axes and values are kept as written: no sample-rate rounding, no added DC bin, and no spectral renormalization. The `FrequencySeries` epoch is the **end** of the latest data used by dataDisplay. Spectra labelled `<unit>/Hz` (dataDisplay's `hertz` mode) are refused by default; `allow_unverified_normalization=True` keeps the stored values and label with a warning, and the mutually exclusive `assume_bin_rms_amplitude=True` divides them by `sqrt(df)` to give an ASD in `<unit>/sqrt(Hz)` under the unverified assumption that they are RMS amplitudes per frequency bin (ASD × √df), recording the original label, the assumption and the factor in the provenance. No PSD conversion is applied; dB and median-normalized plots are refused. Plots that share a channel raise `ValueError`; pass `key="name"` to key by histogram name. Plain-histogram copies keep only the integer UTC second of the origin, and the reader warns about it. FFTTIME values are always labelled `<unit>/sqrt(Hz)` whatever dataDisplay's `hertz` option is, and the file does not record that option, so every FFTTIME read warns that the normalization is unverified and returns the stored values unchanged. For the background on these label and normalization differences, see the [dataDisplay case study](#spectral-conventions-en-datadisplay).
 - **NDS2 / GWOSC** are shown inside group A, but explicitly marked as `network path` rather than file formats.
 
 :::{raw} html
@@ -191,7 +235,7 @@ In practice, **MiniSEED** is the easiest starting point when you need to place a
 | **SAC** (`.sac`) | ○ / ○ | `TimeSeriesDict.read(..., format="sac")`, `.write(..., format="sac")` | Seismic waveform analysis | Via ObsPy |
 | **GSE2** (`.gse2`) | ○ / ○ | `TimeSeriesDict.read(..., format="gse2")`, `.write(..., format="gse2")` | Seismic waveform exchange | Via ObsPy |
 | **K-NET** (`.knet`) | ○ / × | `TimeSeriesDict.read(..., format="knet")` | Strong-motion records | Read-only |
-| **WIN / WIN32** (`.win`, `.cnt`) | ○ / × | `TimeSeriesDict.read(..., format="win")`, `TimeSeriesDict.read(..., format="win32")` | Japanese WIN datasets | Improved parser, read-only |
+| **WIN / WIN32** (`.win`, `.cnt`) | ○ / × | `TimeSeriesDict.read(..., format="win", timezone="Asia/Tokyo")` | Japanese WIN datasets | Explicit timezone required, read-only |
 | **ATS** (`.ats`) | ○ / × | `TimeSeries.read(..., format="ats")`, `TimeSeriesDict.read(..., format="ats")` | Metronix observation data | Native binary reader |
 | **ATS.MTH5** (`format="ats.mth5"`) | ○ / × | `TimeSeries.read(..., format="ats.mth5")` | Single MTH5-backed path | Partial support; requires `mth5>=0.6.8` |
 | **MTH5 standalone** (`.h5`) | In progress | Dedicated `format="mth5"` not yet exposed | Future general MTH5 direct I/O | **Not currently a public direct-I/O format**. The only direct path today is `ats.mth5` |
@@ -205,15 +249,16 @@ from gwexpy.timeseries.collections import TimeSeriesDict
 from gwexpy.timeseries import TimeSeries
 
 tsd = TimeSeriesDict.read("data.mseed", format="mseed", gap="pad")
-win = TimeSeriesDict.read("data.cnt", format="win32")
+win = TimeSeriesDict.read("data.cnt", format="win32", timezone="Asia/Tokyo")
 ats = TimeSeries.read("data.atss", format="ats.mth5")
 ```
 
 - **MiniSEED** pads gaps with `NaN` by default. Use `gap="raise"` if you want failures instead.
 - **K-NET** and **WIN / WIN32** are intentionally read-only.
 - ObsPy normalizes the K-NET header time from JST to UTC and applies the logger correction, so `t0` is 15 seconds earlier than the K-NET header Record Time. At the gwexpy boundary, K-NET timestamps are absolute UTC.
-- WIN header times are interpreted as UTC because the format header is timezone-naive; each top-level read reports that interpretation once. WIN packet times must advance by exactly one second; duplicate or backward packet times and global gaps raise `ValueError`.
+- WIN header times require an explicit timezone because the format is timezone-naive. WIN packet times must advance by exactly one second; duplicate or backward packet times and global gaps raise `ValueError`.
 - WIN channels may start after the first packet or end before the last. Each channel keeps the `t0` of its first packet; internal gaps followed by reappearance, duplicate blocks in one packet, or sample-rate changes raise `ValueError`. Packet and channel payload lengths and decoded sample counts are bounded; cumulative deltas do not wrap at int32 bounds, and only a BCD year transition from `99` to `00` advances the century.
+- **ATS (`format="ats"`) does not decompress.** A `.gz`, `.bz2` or `.xz` file, given as a path or as a `gzip`, `bz2` or `lzma` file object, gives an error or wrong samples, sometimes without any warning. Decompress it to an `.ats` file first.
 - **ATS.MTH5** is the limited current direct path and requires `mth5>=0.6.8`. It uses `mth5.read_file(..., file_type="metronix")`, requires non-empty one-dimensional channel data and valid start/rate/component/unit metadata, preserves raw values, and maps Ex/Ey to mV/km and Hx/Hy/Hz to nT. Use `TimeSeries.read`; `TimeSeriesDict` is rejected. Source timing and units are authoritative, so reader overrides are rejected rather than ignored.
 - **MTH5 standalone** is still in design/publication cleanup. Read this as **"`ats.mth5` has partial support"**, not as **"MTH5 direct I/O is generally complete."**
 
@@ -268,13 +313,16 @@ events = EventTable.read("events.root")
   without it, the legacy one-second fallback remains. Component streams that
   cross a leap second without a representable `second=60` row fail closed as a
   missing sample.
-- Numeric CSV timestamps retain the legacy GPS-second interpretation.
-  v0.1.14 does not add `time_scale=` or `time_unit=`; convert other scales
-  before reading.
+- Numeric CSV timestamps support explicit `time_scale="gps"`, `"unix"`, or
+  `"relative"` and `time_unit=`. Relative times stay relative without `epoch`
+  and become absolute when `epoch` is supplied.
+  Configured numeric columns require a scale; unconfigured auto-detection
+  retains GPS seconds with a deprecation warning.
 - **TXT** direct I/O is more limited: single-series paths are explicit `format="txt"`, and multi-channel paths use collection directories.
 - **Pickle** portability notes still exist in class references, but Pickle is not a published direct `.read()` / `.write()` format on this page.
 - **NetCDF4 / Zarr** are treated here only as **direct TimeSeries-style I/O**. Field/xarray bridges belong to interop. For NetCDF, `netcdf4` is a legacy format token alias for `nc`; `.netcdf4` is not a documented auto-identified extension alias.
 - **Zarr** direct I/O now expects per-array timing metadata explicitly. `sample_rate` is the primary key, `dt` is accepted as a fallback, and reads raise `ValueError` if neither is present unless you intentionally recover a legacy store with `sample_rate_override=...` or `dt_override=...`.
+- Direct Zarr and HDF5 collection reads accept `gap=` and `pad=` for the requested time window. Padding uses the same fill value for retained uncertainty series; the fill is not an uncertainty estimate.
 - **ROOT** object-level export/import belongs to interop. This page only covers EventTable direct I/O, which requires `uproot`.
 
 :::{raw} html
@@ -330,7 +378,7 @@ It tracks implementation status for contributors: formats that work but are not 
 
 | Format | Status | Notes |
 |---|---|---|
-| `hdf.ndscope` | Implemented, not yet prominent | `TimeSeriesDict`-only HDF5 schema. Legacy aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` |
+| `hdf.ndscope` | Implemented, not yet prominent | HDF5 schema; the supported class is `TimeSeriesDict`. Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` |
 | `ATS.MTH5` | Implemented with partial scope | Current public direct path backed by MTH5 |
 | `MTH5 standalone` | In progress | Dedicated `format="mth5"` is not exposed yet; not published as public direct I/O |
 

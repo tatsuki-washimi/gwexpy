@@ -78,7 +78,7 @@ Fit all transforms in sequence.
 fit_transform(self, x)
 ```
 
-Fit and transform in one step.
+Call `fit(x)` and then `transform(x)`. `fit` already transforms the data with each step, so the steps transform a second time to produce the returned output.
 
 ### `inverse_transform`
 

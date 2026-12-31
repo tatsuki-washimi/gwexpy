@@ -72,6 +72,7 @@ _ALLOWED_CONTRACT_CI_JOB_IDS = frozenset(job.value for job in ContractCIJobId)
 
 _OPTIONAL_CI_JOB_BY_FORMAT = {
     "root": ContractCIJobId.IO_ROOT.value,
+    "root.datadisplay": ContractCIJobId.IO_ROOT.value,
     "wav": ContractCIJobId.IO_AUDIO.value,
     "flac": ContractCIJobId.IO_AUDIO.value,
     "ogg": ContractCIJobId.IO_AUDIO.value,
@@ -94,6 +95,7 @@ _DEFAULT_BLOCKING_FORMATS = frozenset(
 _DEFAULT_FIXTURE_GENERATORS = {
     "gwf": "gwf",
     "hdf.ndscope": "hdf_ndscope",
+    "hdf.gwdama": "gwdama",
     "hdf5": "hdf5",
     "csv": "csv_txt",
     "txt": "csv_txt",

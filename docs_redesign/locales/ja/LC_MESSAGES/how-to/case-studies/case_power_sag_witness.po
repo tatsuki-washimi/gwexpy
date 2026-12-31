@@ -1,0 +1,137 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 09:00+0900\n"
+"PO-Revision-Date: 2026-12-15 09:00+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: GWexpy autonomy\n"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:2
+msgid "Power Sag and a Coupled Witness: 50 Hz ASD Ratios (Synthetic)"
+msgstr "電源電圧の低下と結合ウィットネス: 50 Hz ASD比（合成）"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:2
+msgid ""
+"This synthetic case study asks whether a short voltage sag at 50 Hz has "
+"a matching dip in a candidate witness channel. The voltage and one "
+"witness are scaled by 0.25 over a known half-open interval $[4, 6)$ s. "
+"A third channel contains the same 50 Hz tone but is deliberately not "
+"scaled. The coupling to the second channel was injected for this "
+"exercise: a matching dip in real field data would not by itself prove "
+"coupling."
+msgstr ""
+"この合成ケーススタディでは、50 Hz "
+"の短い電圧低下に対応する落ち込みが候補ウィットネスチャンネルにも現れるかを調べます。電圧と1つのウィットネスは、既知の半開区間 $[4, "
+"6)$ s において 0.25 倍されます。第3のチャンネルは同じ 50 Hz "
+"トーンを含みますが、意図的にスケーリングされません。第2チャンネルへの結合はこの演習のために注入されたものです。実際のフィールドデータで一致する落"
+"ち込みが見られても、それだけでは結合が証明されません。"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:10004
+msgid ""
+"The record lasts 12 s at $f_s = 256$ Hz. Analysis uses 1 s "
+"nonoverlapping segments, so segment starts are 0, 1, ..., 11 s and the "
+"sag covers exactly segments 4 and 5. All three channels are pure 50 Hz "
+"tones with different amplitudes and phases, which makes the expected "
+"ratios exact. This fixture tests segmentation, boundary handling, and "
+"normalization; it is not a model of field noise."
+msgstr ""
+"記録は $f_s = 256$ Hz で 12 s です。解析には重なりのない 1 s セグメントを用いるため、セグメント開始時刻は 0, "
+"1, ..., 11 s であり、低下はちょうどセグメント4と5を覆います。3チャンネルはいずれも振幅と位相の異なる純粋な 50 Hz "
+"トーンであり、期待される比は正確に得られます。このフィクスチャはセグメンテーション、境界処理、正規化を検証するものであり、フィールドノイズのモデル"
+"ではありません。"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:30008
+msgid "1. Per-segment ASD at 50 Hz"
+msgstr "1\\. 50 Hz におけるセグメントごとの ASD"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:30008
+msgid ""
+"`TimeSeries.spectrogram2` with a 1 s FFT length and no overlap returns "
+"one one-sided PSD row per 1 s segment, in V$^2$/Hz. The frequency "
+"spacing is $f_s/N = 256/256 = 1$ Hz, so 50 Hz is interior bin $k = 50$ "
+"of 129 bins (0 to 128): neither DC nor Nyquist. The amplitude spectral "
+"density (ASD) is the square root of the PSD, in "
+"$\\mathrm{V}/\\sqrt{\\mathrm{Hz}}$."
+msgstr ""
+"`TimeSeries.spectrogram2` は FFT 長 1 s、重なりなしで、1 s セグメントごとに1行の片側 PSD を "
+"V$^2$/Hz で返します。周波数間隔は $f_s/N = 256/256 = 1$ Hz であるため、50 Hz は 129 "
+"ビン（0〜128）の内部ビン $k = 50$ であり、DC でもナイキストでもありません。振幅スペクトル密度（ASD）は PSD "
+"の平方根であり、単位は $\\mathrm{V}/\\sqrt{\\mathrm{Hz}}$ です。"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:40010
+msgid ""
+"The baseline for each channel is the median ASD over the ten quiet "
+"segments (indices 0-3 and 6-11), computed from the actual valid segment "
+"values. Sag segments 4 and 5 are excluded from the baseline, so the "
+"expected ratios are 0.25 in segments 4-5 for the voltage and the "
+"injected coupled witness, 1 for the unmodulated witness everywhere, and "
+"1 elsewhere after recovery."
+msgstr ""
+"各チャンネルのベースラインは、10個の静かなセグメント（インデックス0〜3と6〜11）における ASD "
+"の中央値であり、実際に有効なセグメント値から計算します。低下セグメント4と5はベースラインから除外されるため、期待される比は、セグメント4〜5にお"
+"ける電圧と注入された結合ウィットネスで 0.25、未変調ウィットネスでは常に 1、その他の回復後のセグメントでは 1 です。"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:60014
+msgid "2. Independent periodic-Hann DFT oracle"
+msgstr "2\\. 独立な周期 Hann DFT オラクル"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:60014
+msgid ""
+"The check above is repeated with an explicit time-domain DFT. For "
+"segment length $N = 256$, the periodic Hann window is $w_n = "
+"\\tfrac{1}{2} - \\tfrac{1}{2}\\cos(2\\pi n/N)$ for $n = 0, \\ldots, "
+"N-1$, with $S_2 = \\sum_n w_n^2$. At an interior bin $k$ the one-sided "
+"PSD is $2|X_k|^2/(f_s S_2)$, where $X_k = \\sum_n w_n x_n e^{-2\\pi i k "
+"n/N}$, and the ASD is its square root."
+msgstr ""
+"上記の確認は、明示的な時間領域 DFT で繰り返されます。セグメント長 $N = 256$ に対する周期 Hann 窓は $w_n = "
+"\\tfrac{1}{2} - \\tfrac{1}{2}\\cos(2\\pi n/N)$（$n = 0, \\ldots, "
+"N-1$）であり、$S_2 = \\sum_n w_n^2$ とします。内部ビン $k$ における片側 PSD は "
+"$2|X_k|^2/(f_s S_2)$ であり、ここで $X_k = \\sum_n w_n x_n e^{-2\\pi i k n/N}$ "
+"です。ASD はその平方根です。"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:80018
+msgid "3. Controls"
+msgstr "3\\. 対照"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:80018
+msgid ""
+"Two controls guard against attributing a dip to the sag by "
+"construction. First, the unmodulated witness shares the 50 Hz tone but "
+"was not scaled, so its ratio must stay at 1 during the sag. Second, a "
+"no-sag run repeats the fixture without the envelope; every ratio must "
+"be 1. The panel below shows the no-sag ratios and the oracle residuals; "
+"the assertions in the following cell require 0.25 / 0.25 / 1 in "
+"segments 4-5 and recovery to 1 in all other segments."
+msgstr ""
+"2つの対照により、落ち込みを構成上 sag のせいにしないようにします。第1に、未変調ウィットネスは同じ 50 Hz "
+"トーンを共有しますがスケーリングされていないため、その比は低下時にも 1 "
+"のままです。第2に、低下なしの実行では包絡のない同じフィクスチャを繰り返します。すべての比は 1 "
+"にならなければなりません。以下のパネルは低下なしの比とオラクル残差を示し、次のセルのアサーシ"
+"ョンでは、セグメント4〜5で 0.25 / 0.25 / 1、その他のすべてのセグメントで 1 への回復が要求されます。"
+
+#: ../../how-to/case-studies/case_power_sag_witness.ipynb:110024
+msgid ""
+"In this fixture the voltage and injected coupled witness dip to 0.25 in "
+"the two sag segments and recover to 1, while the unmodulated witness "
+"and the no-sag run stay at 1. That pattern is the diagnostic signature "
+"exercised here. With real data, a coincident dip only motivates further "
+"checks (for example coherence and timing); it does not establish that "
+"the voltage caused the witness change."
+msgstr ""
+"このフィクスチャでは、電圧と注入された結合ウィットネスは2つの低下セグメントで 0.25 まで落ち込んで 1 "
+"に回復し、未変調ウィットネスと低下なし実行は 1 "
+"のままです。これがここで演習する診断シグネチャです。実データでは、一致する落ち込みはさらなる確認（たとえばコヒーレンスやタイミング）を促すだけであ"
+"り、電圧がウィットネスの変化を引き起こしたことを証明するものではありません。"

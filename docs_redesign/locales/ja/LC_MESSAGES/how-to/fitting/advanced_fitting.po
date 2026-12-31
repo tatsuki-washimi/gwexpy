@@ -114,12 +114,16 @@ msgstr "5\\. 複素数フィッティング (伝達関数)"
 #, python-brace-format
 msgid ""
 "You can also fit complex data such as transfer functions. The cost function "
-"$\\chi^2 = \\sum (Re_{diff})^2 + \\sum (Im_{diff})^2$ is minimized, fitting "
-"real and imaginary parts simultaneously. The result plots automatically "
-"become Bode plots (magnitude and phase)."
+"$\\chi^2 = \\sum ((Re_{diff})/\\sigma)^2 + \\sum ((Im_{diff})/\\sigma)^2$ is "
+"minimized, fitting real and imaginary parts simultaneously. The result plots "
+"automatically become Bode plots (magnitude and phase). The standardized "
+"residual panels below show the real and imaginary parts on the full fit grid. "
+"The RMS values summarize residual size over the fitted samples in this "
+"seeded example."
 msgstr ""
-"伝達関数などの複素数データに対してもフィッティングを行えます。 コスト関数として $\\chi^2 = \\sum (Re_{diff})^2 + "
-"\\sum (Im_{diff})^2$ を最小化し、実部と虚部を同時にフィットします。 結果のプロットは自動的にボード線図（振幅・位相）になります。"
+"伝達関数などの複素数データに対してもフィッティングを行えます。 コスト関数として $\\chi^2 = \\sum ((Re_{diff})/\\sigma)^2 + "
+"\\sum ((Im_{diff})/\\sigma)^2$ を最小化し、実部と虚部を同時にフィットします。 結果のプロットは自動的にボード線図（振幅・位相）になります。 "
+"標準化残差のパネルは、フィット全格子上の実部と虚部を示します。RMSは、このシード付き例でフィットしたサンプル全体における残差の大きさを表します。"
 
 #: ../../how-to/fitting/advanced_fitting.ipynb:140002
 #: b2e13b5dd2c6415c8c9a3bc0595b1356

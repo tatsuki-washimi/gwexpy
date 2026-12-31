@@ -8,19 +8,27 @@ from typing import Any, SupportsIndex, TypeVar, cast
 
 import h5py
 import numpy as np
+from astropy import units as u
 
 from gwexpy.io.hdf5_collection import (
     LAYOUT_DATASET,
     LAYOUT_GROUP,
+    SkippedHDF5Entries,
     detect_hdf5_layout,
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
-    normalize_layout,
+    is_hdf5_array_entry,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
+)
+from gwexpy.time._reference import (
+    inherit_time_reference,
+    require_uniform_time_reference,
 )
 from gwexpy.types.mixin._collection_mixin import (
     DictMapMixin,
@@ -35,6 +43,17 @@ from .frequencyseries import FrequencySeries, as_series_dict_class
 
 _FS = TypeVar("_FS", bound=FrequencySeries)
 logger = logging.getLogger(__name__)
+
+
+def _is_frequencyseries_hdf5_dataset(obj: Any) -> bool:
+    """Return whether an HDF5 object is a stored FrequencySeries."""
+    if not is_hdf5_array_entry(obj, ndim=1, axes=("xunit",)):
+        return False
+    try:
+        # A time axis marks a TimeSeries, which is stored the same way.
+        return not u.s.is_equivalent(obj.attrs["xunit"])
+    except (TypeError, ValueError):
+        return False
 
 
 class FrequencySeriesBaseDict(OrderedDict[str, _FS]):
@@ -230,6 +249,7 @@ class FrequencySeriesBaseDict(OrderedDict[str, _FS]):
                 keymap = read_hdf5_keymap(h5f)
                 order = read_hdf5_order(h5f)
                 keys = order or list(h5f.keys())
+                skipped = SkippedHDF5Entries(cls.__name__, source, len(keys))
                 out = cls()
                 if layout == LAYOUT_DATASET or layout is None:
                     for ds_name in keys:
@@ -238,10 +258,11 @@ class FrequencySeriesBaseDict(OrderedDict[str, _FS]):
                         except (KeyError, ValueError, TypeError, OSError) as e:
                             if manifest_backed:
                                 raise
-                            logger.debug("Skipping dataset %s: %s", ds_name, e)
+                            skipped.record(ds_name, e)
                             continue
                         orig_key = keymap.get(ds_name, ds_name)
                         out[orig_key] = fs
+                    skipped.report()
                     return out
                 if layout == LAYOUT_GROUP:
                     for grp_name in keys:
@@ -256,10 +277,11 @@ class FrequencySeriesBaseDict(OrderedDict[str, _FS]):
                             except (KeyError, ValueError, TypeError, OSError) as e2:
                                 if manifest_backed:
                                     raise e from e2
-                                logger.debug("Skipping group %s: %s", grp_name, e2)
+                                skipped.record(grp_name, e2, e)
                                 continue
                         orig_key = keymap.get(grp_name, grp_name)
                         out[orig_key] = fs
+                    skipped.report()
                     return out
         from .io.dttxml import _looks_like_dttxml, read_frequencyseriesdict_dttxml
 
@@ -267,22 +289,22 @@ class FrequencySeriesBaseDict(OrderedDict[str, _FS]):
             fmt is None and _looks_like_dttxml(source)
         ):
             return read_frequencyseriesdict_dttxml(source, *args, **kwargs)
-        from astropy.io import registry
+        from gwpy.io.registry import default_registry as io_registry
 
-        return registry.read(cls, source, *args, **kwargs)
+        return io_registry.read(cls, source, *args, **kwargs)
 
     def __reduce_ex__(self, protocol: SupportsIndex):
         return (dict, (dict(self),))
 
     def write(self, target, *args, **kwargs):
-        """Write the mapping through the Astropy I/O registry."""
+        """Write the mapping through the GWpy I/O registry."""
         from gwexpy._bootstrap import register_all
 
         register_all()
 
-        from astropy.io import registry
+        from gwpy.io.registry import default_registry as io_registry
 
-        return registry.write(self, target, *args, **kwargs)
+        return io_registry.write(self, target, *args, **kwargs)
 
 
 @as_series_dict_class(FrequencySeries)
@@ -501,6 +523,7 @@ class FrequencySeriesDict(DictMapMixin, FrequencySeriesBaseDict[FrequencySeries]
         if not keys:
             return FrequencySeriesMatrix(np.empty((0, 0, 0)))
 
+        require_uniform_time_reference(self.values())
         first = self[keys[0]]
         n_row = len(keys)
         n_samp = len(first)
@@ -516,7 +539,7 @@ class FrequencySeriesDict(DictMapMixin, FrequencySeriesBaseDict[FrequencySeries]
             data[i, 0] = fs.value
             meta_arr[i, 0] = MetaData(unit=fs.unit, name=fs.name, channel=fs.channel)
 
-        return FrequencySeriesMatrix(
+        matrix = FrequencySeriesMatrix(
             data,
             frequencies=first.frequencies,
             rows=keys,
@@ -524,12 +547,24 @@ class FrequencySeriesDict(DictMapMixin, FrequencySeriesBaseDict[FrequencySeries]
             meta=MetaDataMatrix(meta_arr),
             epoch=first.epoch.gps if hasattr(first.epoch, "gps") else first.epoch,
         )
+        # Mixed input states are rejected before the matrix inherits the
+        # common state from the first series (#725).
+        return inherit_time_reference(matrix, first)
 
     def to_tmultigraph(self, name: str | None = None) -> Any:
         """Convert to ROOT TMultiGraph."""
         from gwexpy.interop import to_tmultigraph
 
         return to_tmultigraph(self, name=name)
+
+    @classmethod
+    def from_differometor_noise_budget(
+        cls, frequencies: Any, components: Any, *, unit: Any
+    ) -> FrequencySeriesDict:
+        """Convert caller-supplied named noise ASD components."""
+        from gwexpy.interop import from_differometor_noise_budget
+
+        return from_differometor_noise_budget(cls, frequencies, components, unit=unit)
 
     # ===============================
     # 7. Finesse 3 Interop
@@ -694,13 +729,23 @@ class FrequencySeriesDict(DictMapMixin, FrequencySeriesBaseDict[FrequencySeries]
                 overwrite=overwrite,
             )
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_frequencyseries_hdf5_dataset,
+                    keys=self,
+                )
                 for key, fs in self.items():
                     safe = safe_hdf5_key(str(key))
                     name = unique_hdf5_key(safe, used=used)
@@ -719,9 +764,9 @@ class FrequencySeriesDict(DictMapMixin, FrequencySeriesBaseDict[FrequencySeries]
                     order=order,
                 )
             return target
-        from astropy.io import registry
+        from gwpy.io.registry import default_registry as io_registry
 
-        return registry.write(self, target, *args, **kwargs)
+        return io_registry.write(self, target, *args, **kwargs)
 
 
 class FrequencySeriesBaseList(PlotMixin, list[_FS]):
@@ -844,6 +889,7 @@ class FrequencySeriesBaseList(PlotMixin, list[_FS]):
                 manifest_backed = has_hdf5_collection_manifest(h5f)
                 layout = detect_hdf5_layout(h5f)
                 order = read_hdf5_order(h5f) or list(h5f.keys())
+                skipped = SkippedHDF5Entries(cls.__name__, source, len(order))
                 out_items: list[FrequencySeries] = []
                 if layout == LAYOUT_DATASET or layout is None:
                     for ds_name in order:
@@ -852,9 +898,10 @@ class FrequencySeriesBaseList(PlotMixin, list[_FS]):
                         except (KeyError, ValueError, TypeError, OSError) as e:
                             if manifest_backed:
                                 raise
-                            logger.debug("Skipping dataset %s: %s", ds_name, e)
+                            skipped.record(ds_name, e)
                             continue
                         out_items.append(fs)
+                    skipped.report()
                     return cls(out_items)
                 if layout == LAYOUT_GROUP:
                     for grp_name in order:
@@ -869,26 +916,27 @@ class FrequencySeriesBaseList(PlotMixin, list[_FS]):
                             except (KeyError, ValueError, TypeError, OSError) as e2:
                                 if manifest_backed:
                                     raise e from e2
-                                logger.debug("Skipping group %s: %s", grp_name, e2)
+                                skipped.record(grp_name, e2, e)
                                 continue
                         out_items.append(fs)
+                    skipped.report()
                     return cls(out_items)
-        from astropy.io import registry
+        from gwpy.io.registry import default_registry as io_registry
 
-        return registry.read(cls, source, *args, **kwargs)
+        return io_registry.read(cls, source, *args, **kwargs)
 
     def __reduce_ex__(self, protocol: SupportsIndex):
         return (list, (list(self),))
 
     def write(self, target, *args, **kwargs):
-        """Write the list through the Astropy I/O registry."""
+        """Write the list through the GWpy I/O registry."""
         from gwexpy._bootstrap import register_all
 
         register_all()
 
-        from astropy.io import registry
+        from gwpy.io.registry import default_registry as io_registry
 
-        return registry.write(self, target, *args, **kwargs)
+        return io_registry.write(self, target, *args, **kwargs)
 
 
 class FrequencySeriesList(ListMapMixin, FrequencySeriesBaseList[FrequencySeries]):
@@ -1119,13 +1167,24 @@ class FrequencySeriesList(ListMapMixin, FrequencySeriesBaseList[FrequencySeries]
                 overwrite=overwrite,
             )
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, fs in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_frequencyseries_hdf5_dataset,
+                    count=len(self),
+                )
+                for i, fs in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(key, used=used)
                     if layout == LAYOUT_DATASET:
@@ -1138,10 +1197,10 @@ class FrequencySeriesList(ListMapMixin, FrequencySeriesBaseList[FrequencySeries]
                     h5f,
                     kind=type(self).__name__,
                     layout=layout,
-                    keymap={},
+                    keymap=keymap,
                     order=order,
                 )
             return target
-        from astropy.io import registry
+        from gwpy.io.registry import default_registry as io_registry
 
-        return registry.write(self, target, *args, **kwargs)
+        return io_registry.write(self, target, *args, **kwargs)

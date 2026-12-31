@@ -28,7 +28,7 @@ SCRIPT = ROOT / "scripts/audit_gwpy_overrides.py"
 MANIFEST = (
     ROOT
     / "docs/developers/plans/manifests/"
-    / "audit-manifest-v0.2.3-gwpy-overrides.json"
+    / "audit-manifest-v0.3.0-gwpy-overrides.json"
 )
 WORKFLOW = ROOT / ".github/workflows/test-compat-gwpy.yml"
 SUPPORTED_GWPY = ("4.0.1", "4.0.2")
@@ -59,6 +59,9 @@ CASE_KEYS = {
 }
 OPTIONAL_CASE_KEYS = {"compatibility_exception"}
 NON_INTERSECTING_WINDOW_SAFETY = "non_intersecting_window_safety"
+GWF_FRAMEL_ARRAY_LAYOUT_SAFETY = "gwf_framel_array_layout_safety"
+TIMESERIES_WRITE = "gwexpy.timeseries.timeseries.TimeSeries/write"
+TIMESERIESDICT_WRITE = "gwexpy.timeseries.collections.TimeSeriesDict/write"
 TIMESERIESDICT_READ = "gwexpy.timeseries.collections.TimeSeriesDict/read"
 TIMESERIESDICT_READ_PARITY_REFERENCE = (
     "tests/io/test_gwpy_override_terminal_io.py::test_timeseriesdict_read_matches_gwpy"
@@ -380,7 +383,11 @@ def test_timeseriesdict_read_closure_records_narrow_safety_exception() -> None:
 
 def test_only_timeseriesdict_read_oracle_rows_carry_safety_exception() -> None:
     manifest = _load_manifest()
-    marked = [case for case in manifest["cases"] if "compatibility_exception" in case]
+    marked = [
+        case
+        for case in manifest["cases"]
+        if case.get("compatibility_exception") == NON_INTERSECTING_WINDOW_SAFETY
+    ]
 
     assert [
         (case["member_id"], case["gwpy_version"], case["compatibility_exception"])
@@ -401,6 +408,91 @@ def test_only_timeseriesdict_read_oracle_rows_carry_safety_exception() -> None:
         ]
         for case in marked
     )
+
+
+def _framel_layout_reference(public_class: str) -> str:
+    return (
+        "tests/io/test_gwpy_override_terminal_io.py"
+        "::test_gwf_framel_write_differs_from_gwpy_only_for_unsafe_arrays"
+        f"[{public_class}]"
+    )
+
+
+def test_only_series_write_rows_carry_the_framel_array_layout_exception() -> None:
+    manifest = _load_manifest()
+    marked = [
+        case
+        for case in manifest["cases"]
+        if case.get("compatibility_exception") == GWF_FRAMEL_ARRAY_LAYOUT_SAFETY
+    ]
+
+    assert [(case["member_id"], case["gwpy_version"]) for case in marked] == [
+        (member_id, version)
+        for member_id in (TIMESERIESDICT_WRITE, TIMESERIES_WRITE)
+        for version in SUPPORTED_GWPY
+    ]
+    for case in marked:
+        assert case["state"] == "fixed"
+        assert case["counterpart_present"] is True
+        public_class = case["public_class"].rsplit(".", 1)[-1]
+        assert case["evidence"]["behavior"][-1] == {
+            "reference": _framel_layout_reference(public_class)
+        }
+    assert {
+        case["compatibility_exception"]
+        for case in manifest["cases"]
+        if "compatibility_exception" in case
+    } == {NON_INTERSECTING_WINDOW_SAFETY, GWF_FRAMEL_ARRAY_LAYOUT_SAFETY}
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    [
+        pytest.param(
+            "wrong-member",
+            "compatibility_exception is only valid for the TimeSeries and",
+            id="wrong-member",
+        ),
+        pytest.param(
+            "missing-evidence",
+            "compatibility_exception lacks dedicated FrameL array layout evidence",
+            id="missing-evidence",
+        ),
+        pytest.param(
+            "other-observations",
+            "compatibility_exception lacks dedicated FrameL array layout observations",
+            id="other-observations",
+        ),
+        pytest.param(
+            "without-marker",
+            "FrameL array layout safety evidence requires compatibility_exception",
+            id="without-marker",
+        ),
+    ],
+)
+def test_framel_array_layout_exception_rejects_invalid_placement(
+    mutation: str, expected: str
+) -> None:
+    audit = _load_audit_module()
+    manifest = copy.deepcopy(_load_manifest())
+    member_id = TIMESERIES_WRITE
+    if mutation == "wrong-member":
+        member_id = TIMESERIES_WRITE.replace("/write", "/read")
+    case = next(case for case in manifest["cases"] if case["member_id"] == member_id)
+    if mutation == "wrong-member":
+        case["compatibility_exception"] = GWF_FRAMEL_ARRAY_LAYOUT_SAFETY
+    elif mutation == "missing-evidence":
+        case["evidence"]["behavior"].pop()
+    elif mutation == "other-observations":
+        case["observations"] = {
+            "gwexpy": {"outcome": "return"},
+            "gwpy": {"outcome": "return"},
+        }
+    else:
+        del case["compatibility_exception"]
+
+    with pytest.raises(audit.InventoryError, match=re.escape(expected)):
+        audit.validate_manifest(manifest)
 
 
 def test_hdf5_io_rows_record_dedicated_auto_route_evidence() -> None:
@@ -427,7 +519,8 @@ def test_v1_cases_without_optional_safety_marker_remain_structurally_valid() -> 
     legacy_case = next(
         case
         for case in manifest["cases"]
-        if case["member_id"] == "gwexpy.timeseries.collections.TimeSeriesDict/write"
+        if case["member_id"]
+        == "gwexpy.frequencyseries.frequencyseries.FrequencySeries/write"
         and case["gwpy_version"] == "4.0.1"
     )
 
@@ -817,6 +910,108 @@ def test_terminal_cadence_fixture_name_matches_selected_evidence_scope() -> None
         assert closure["fixture"] == "cadence-set-copy-and-slice"
 
 
+def test_time_reference_overrides_preserve_gwpy_finite_behavior() -> None:
+    import numpy as np
+    from astropy import units as u
+    from gwpy.frequencyseries import FrequencySeries as GwpyFrequencySeries
+    from gwpy.spectrogram import Spectrogram as GwpySpectrogram
+    from gwpy.timeseries import TimeSeries as GwpyTimeSeries
+    from gwpy.timeseries import TimeSeriesList as GwpyTimeSeriesList
+    from gwpy.types import Array as GwpyArray
+    from gwpy.types import Array2D as GwpyArray2D
+
+    from gwexpy.fields import ScalarField
+    from gwexpy.frequencyseries import BifrequencyMap, FrequencySeries
+    from gwexpy.spectrogram import Spectrogram
+    from gwexpy.timeseries import TimeSeries, TimeSeriesList
+    from gwexpy.types import Array, Array2D, Array3D, Array4D, Plane2D
+
+    gps = 1_400_000_000.0
+    values = np.arange(12.0).reshape(4, 3)
+    unit = u.m
+
+    actual_ts = TimeSeries(np.arange(4.0), t0=gps, dt=0.25, unit=unit)
+    expected_ts = GwpyTimeSeries(np.arange(4.0), t0=gps, dt=0.25, unit=unit)
+    actual_ts.epoch = gps + 4.0
+    expected_ts.epoch = gps + 4.0
+    np.testing.assert_array_equal(actual_ts.value, expected_ts.value)
+    assert actual_ts.t0 == expected_ts.t0
+    assert actual_ts.epoch == expected_ts.epoch
+    np.testing.assert_array_equal(actual_ts.times.value, expected_ts.times.value)
+
+    actual_fs = FrequencySeries(np.arange(4.0), f0=1.0, df=0.5, epoch=gps, unit=unit)
+    expected_fs = GwpyFrequencySeries(
+        np.arange(4.0), f0=1.0, df=0.5, epoch=gps, unit=unit
+    )
+    actual_fs.epoch = gps + 4.0
+    expected_fs.epoch = gps + 4.0
+    np.testing.assert_array_equal(actual_fs.value, expected_fs.value)
+    assert actual_fs.epoch == expected_fs.epoch
+    np.testing.assert_array_equal(
+        actual_fs.frequencies.value, expected_fs.frequencies.value
+    )
+
+    actual_sg = Spectrogram(values, t0=gps, dt=0.25, f0=1.0, df=0.5, unit=unit)
+    expected_sg = GwpySpectrogram(values, t0=gps, dt=0.25, f0=1.0, df=0.5, unit=unit)
+    np.testing.assert_array_equal(actual_sg.value, expected_sg.value)
+    assert actual_sg.epoch == expected_sg.epoch
+    assert actual_sg.t0 == expected_sg.t0
+    assert actual_sg.x0 == expected_sg.x0
+    np.testing.assert_array_equal(actual_sg.times.value, expected_sg.times.value)
+    np.testing.assert_array_equal(
+        actual_sg.frequencies.value, expected_sg.frequencies.value
+    )
+
+    for attribute, value in (
+        ("epoch", gps + 1.0),
+        ("t0", gps + 2.0),
+        ("x0", gps + 3.0),
+    ):
+        actual = actual_sg.copy()
+        expected = expected_sg.copy()
+        setattr(actual, attribute, value)
+        setattr(expected, attribute, value)
+        assert actual.epoch == expected.epoch
+        assert actual.t0 == expected.t0
+        assert actual.x0 == expected.x0
+        np.testing.assert_array_equal(actual.times.value, expected.times.value)
+
+    actual_joined = TimeSeriesList(
+        [
+            TimeSeries(np.arange(4.0), t0=gps, dt=0.25, unit=unit),
+            TimeSeries(np.arange(4.0), t0=gps + 1.0, dt=0.25, unit=unit),
+        ]
+    ).join(pad=0.0, gap="pad")
+    expected_joined = GwpyTimeSeriesList(
+        [
+            GwpyTimeSeries(np.arange(4.0), t0=gps, dt=0.25, unit=unit),
+            GwpyTimeSeries(np.arange(4.0), t0=gps + 1.0, dt=0.25, unit=unit),
+        ]
+    ).join(pad=0.0, gap="pad")
+    np.testing.assert_array_equal(actual_joined.value, expected_joined.value)
+    assert actual_joined.t0 == expected_joined.t0
+    assert actual_joined.epoch == expected_joined.epoch
+    np.testing.assert_array_equal(
+        actual_joined.times.value, expected_joined.times.value
+    )
+
+    for arr_cls, gwpy_cls, shape in (
+        (Array, GwpyArray, (4,)),
+        (Array2D, GwpyArray2D, (2, 2)),
+        (Array3D, GwpyArray, (2, 2, 2)),
+        (Array4D, GwpyArray, (2, 2, 2, 2)),
+        (Plane2D, GwpyArray2D, (2, 2)),
+        (BifrequencyMap, GwpyArray2D, (2, 2)),
+        (ScalarField, GwpyArray, (2, 2, 2, 2)),
+    ):
+        actual_arr = arr_cls(np.ones(shape), epoch=gps, unit=unit)
+        expected_arr = gwpy_cls(np.ones(shape), epoch=gps, unit=unit)
+        actual_arr.epoch = gps + 4.0
+        expected_arr.epoch = gps + 4.0
+        assert actual_arr.epoch == expected_arr.epoch
+        np.testing.assert_array_equal(actual_arr.value, expected_arr.value)
+
+
 @pytest.mark.parametrize(
     ("module_name", "class_name", "shape"),
     [
@@ -919,16 +1114,16 @@ def test_manifest_has_terminal_structural_population_and_canonical_json() -> Non
         "upstream_dependency_provenance": UPSTREAM_DEPENDENCY_PROVENANCE,
     }
     assert manifest["summary"] == {
-        "cases": 1150,
-        "constructors": 11,
-        "counterpart_absent_per_version": 441,
-        "counterpart_implementation_groups": 70,
-        "counterpart_present_per_version": 134,
+        "cases": 1354,
+        "constructors": 13,
+        "counterpart_absent_per_version": 522,
+        "counterpart_implementation_groups": 84,
+        "counterpart_present_per_version": 155,
         "differential-required": 0,
         "fixed": 224,
-        "GWexpy-only": 882,
-        "logical_members": 575,
-        "no-finding": 44,
+        "GWexpy-only": 1044,
+        "logical_members": 677,
+        "no-finding": 86,
         "public_roots": 16,
         "GWpy-fails": 0,
         "unreviewed": 0,
@@ -955,7 +1150,66 @@ def test_manifest_matches_current_source_mro_population() -> None:
     audit.validate_manifest(manifest)
     audit.validate_source_population(manifest, current)
     assert len(current["public_roots"]) == 16
-    assert len(current["members"]) == 575
+    assert len(current["members"]) == 677
+    assert len(manifest["cases"]) == 1354
+
+
+def test_current_manifest_preserves_reviewed_compatibility_cases() -> None:
+    historical_path = MANIFEST.with_name("audit-manifest-v0.2.3-gwpy-overrides.json")
+    historical = json.loads(historical_path.read_text(encoding="utf-8"))
+    current = _load_manifest()
+
+    def reviewed_cases(manifest: dict[str, Any]) -> dict[str, Any]:
+        cases = copy.deepcopy(manifest["cases"])
+        for case in cases:
+            case["evidence"].pop("oracle_projection_digest")
+        return {case["case_key"]: case for case in cases}
+
+    old_cases = reviewed_cases(historical)
+    new_cases = reviewed_cases(current)
+    layout_rows = {
+        f"{member_id}/{version}/native-write-route"
+        for member_id in (TIMESERIESDICT_WRITE, TIMESERIES_WRITE)
+        for version in SUPPORTED_GWPY
+    }
+    assert {
+        key for key, case in old_cases.items() if new_cases.get(key) != case
+    } == layout_rows
+    # Those rows gain the named exception, its evidence and a detail; nothing else.
+    for key in layout_rows:
+        expected = copy.deepcopy(old_cases[key])
+        expected["compatibility_exception"] = GWF_FRAMEL_ARRAY_LAYOUT_SAFETY
+        expected["evidence"]["behavior"].append(
+            {
+                "reference": _framel_layout_reference(
+                    expected["public_class"].rsplit(".", 1)[-1]
+                )
+            }
+        )
+        for library in ("gwexpy", "gwpy"):
+            expected["observations"][library]["detail"] = new_cases[key][
+                "observations"
+            ][library]["detail"]
+        assert new_cases[key] == expected
+
+    added = new_cases.keys() - old_cases.keys()
+    assert len(added) == 12
+    assert {
+        key
+        for key in added
+        if key.startswith("gwexpy.timeseries.collections.TimeSeriesList/from_obspy/")
+    } == {
+        f"gwexpy.timeseries.collections.TimeSeriesList/from_obspy/{oracle_version}/__counterpart_absent__"
+        for oracle_version in SUPPORTED_GWPY
+    }
+    assert all(new_cases[key]["state"] == "GWexpy-only" for key in added)
+    for oracle_version in SUPPORTED_GWPY:
+        old = historical["oracle_projections"][oracle_version]
+        new = current["oracle_projections"][oracle_version]
+        new_members = {item["member_id"]: item for item in new["members"]}
+        assert all(
+            new_members.get(item["member_id"]) == item for item in old["members"]
+        )
 
 
 def test_lazy_skymap_export_alias_is_associated_without_getattr(
@@ -1252,7 +1506,7 @@ def test_manifest_evidence_selector_set_is_frozen_and_recursion_safe() -> None:
 
     selectors = audit.manifest_evidence_selectors(_load_manifest())
 
-    assert len(selectors) == 62
+    assert len(selectors) == 67
     assert list(selectors) == sorted(selectors, key=lambda item: item.encode("utf-8"))
     assert {
         selector
@@ -1263,6 +1517,8 @@ def test_manifest_evidence_selector_set_is_frozen_and_recursion_safe() -> None:
         "::test_terminal_array_family_T_matches_gwpy",
         "tests/test_gwpy_override_inventory.py"
         "::test_terminal_plot_show_lifecycle_matches_gwpy",
+        "tests/test_gwpy_override_inventory.py"
+        "::test_time_reference_overrides_preserve_gwpy_finite_behavior",
     }
 
 
@@ -1361,16 +1617,16 @@ def test_evidence_junit_requires_exact_reviewed_count_and_no_skips(
 ) -> None:
     audit = _load_audit_module()
     accepted = tmp_path / "accepted.xml"
-    _write_evidence_junit(accepted, cases=396)
+    _write_evidence_junit(accepted, cases=401)
     audit.validate_evidence_junit(accepted)
 
     wrong_count = tmp_path / "wrong-count.xml"
-    _write_evidence_junit(wrong_count, cases=395)
-    with pytest.raises(audit.InventoryError, match="expected 396 cases, got 395"):
+    _write_evidence_junit(wrong_count, cases=400)
+    with pytest.raises(audit.InventoryError, match="expected 401 cases, got 400"):
         audit.validate_evidence_junit(wrong_count)
 
     skipped = tmp_path / "skipped.xml"
-    _write_evidence_junit(skipped, cases=396, skipped=1)
+    _write_evidence_junit(skipped, cases=401, skipped=1)
     with pytest.raises(audit.InventoryError, match="skipped=1"):
         audit.validate_evidence_junit(skipped)
 
@@ -1418,8 +1674,8 @@ def test_terminal_cli_can_execute_every_catalog_evidence_selector() -> None:
     )
 
     assert result.returncode == 0, result.stderr
-    assert "396 passed" in result.stdout
-    assert "evidence execution passed: selectors=62, cases=396" in result.stdout
+    assert "401 passed" in result.stdout
+    assert "evidence execution passed: selectors=67, cases=401" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -1489,10 +1745,12 @@ def test_golden_constructor_set_and_unified_io_counterparts_are_frozen() -> None
     }
     assert constructors == {
         ("gwexpy.fields.scalar.ScalarField", "__new__"),
+        ("gwexpy.frequencyseries.bifrequencymap.BifrequencyMap", "__new__"),
         ("gwexpy.frequencyseries.frequencyseries.FrequencySeries", "__new__"),
         ("gwexpy.plot.field.FieldPlot", "__init__"),
         ("gwexpy.plot.plot.Plot", "__init__"),
         ("gwexpy.plot.skymap.SkyMap", "__init__"),
+        ("gwexpy.spectrogram.spectrogram.Spectrogram", "__new__"),
         ("gwexpy.timeseries.timeseries.TimeSeries", "__new__"),
         ("gwexpy.types.array.Array", "__new__"),
         ("gwexpy.types.array2d.Array2D", "__new__"),
@@ -1653,12 +1911,13 @@ def test_terminal_transition_with_case_derived_summary_is_valid() -> None:
     case = _make_present_case_pending(manifest)
     _refresh_summary(audit, manifest)
     assert manifest["summary"]["differential-required"] == 1
+    no_finding_before = manifest["summary"]["no-finding"]
 
     _transition_pending_case(manifest, case=case)
     _refresh_summary(audit, manifest)
 
     audit.validate_manifest(manifest)
-    assert manifest["summary"]["no-finding"] == 45
+    assert manifest["summary"]["no-finding"] == no_finding_before + 1
     assert manifest["summary"]["differential-required"] == 0
 
 
@@ -1691,7 +1950,7 @@ def test_all_provisional_cases_can_reach_terminal_gate() -> None:
     for case in present_cases:
         _make_present_case_pending(manifest, case)
     _refresh_summary(audit, manifest)
-    assert manifest["summary"]["differential-required"] == len(present_cases) == 268
+    assert manifest["summary"]["differential-required"] == len(present_cases)
 
     for case in present_cases:
         _transition_pending_case(manifest, case=case)
@@ -2514,12 +2773,15 @@ def test_source_population_bytes_are_hash_seed_independent() -> None:
     assert outputs[0] == outputs[1]
 
 
-def test_workflow_runs_ordinary_inventory_check_in_each_existing_matrix_cell() -> None:
+def test_workflow_runs_inventory_only_for_supported_oracle_versions() -> None:
     workflow = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-    assert workflow["jobs"]["gwpy-compat"]["strategy"]["matrix"]["gwpy"] == [
+    matrix_versions = workflow["jobs"]["gwpy-compat"]["strategy"]["matrix"]["gwpy"]
+    assert matrix_versions == [
         "4.0.1",
         "4.0.2",
+        "4.1.0",
     ]
+    assert SUPPORTED_GWPY == ("4.0.1", "4.0.2")
     pull_request = workflow["on"]["pull_request"]
     assert set(pull_request["branches"]) >= {"main", "maint/0.2"}
     assert "paths" not in pull_request
@@ -2528,6 +2790,7 @@ def test_workflow_runs_ordinary_inventory_check_in_each_existing_matrix_cell() -
     inventory = next(
         step for step in steps if step.get("name") == "Check GWpy override inventory"
     )
+    assert inventory["if"] == "matrix.gwpy != '4.1.0'"
     assert inventory["timeout-minutes"] == "12"
     command = " ".join(inventory["run"].split())
     assert "scripts/audit_gwpy_overrides.py --check" in command

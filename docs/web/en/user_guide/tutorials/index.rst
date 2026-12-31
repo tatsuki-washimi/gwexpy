@@ -73,6 +73,8 @@ Next-generation API for scalar, vector, and tensor fields in 4D spacetime.
 - :doc:`Field API: ScalarField Signal Processing <field_scalar_signal>` :bdg-primary:`Intermediate` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Field API: Advanced Analysis Workflow <field_advanced_workflow>` :bdg-primary:`Intermediate` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Field API: Advanced Analysis Integration <field_advanced_integration>` :bdg-primary:`Intermediate` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Field API: GSI DEM to Spatial Spectrum <field_dem_spatial_spectrum>` :bdg-primary:`Intermediate` :bdg-secondary:`20 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Field API: Layered Geographic and Terrain Visualization <field_layered_visualization>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 
 IV. Advanced Signal Processing
 ------------------------------
@@ -86,13 +88,17 @@ Statistical analysis and advanced transforms.
 - :doc:`HHT: Analysis <advanced_hht>` :bdg-primary:`Advanced` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Time-Frequency Analysis: Interactive Comparison <time_frequency_analysis_comparison>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Time-Frequency Analysis: Method Selection Guide <time_frequency_comparison>` :bdg-primary:`Intermediate` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Spectral Analysis: ASD and Coherence <coherence_shared_signal>` :bdg-primary:`Intermediate` :bdg-secondary:`20 min` :bdg-info:`GWpy Users`
 - :doc:`Control Analysis: Discretization Basics <advanced_control_discretization>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Control Analysis: Resonance and Feedback Basics <advanced_control_basics>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Control Analysis: Plant Modeling from Measured Response <advanced_control_modeling>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Transfer Function Estimation: Known Response <transfer_function_known_response>` :bdg-primary:`Intermediate` :bdg-secondary:`20 min` :bdg-info:`Analysis Practitioners`
 - :doc:`ARIMA: Time Series Forecasting <advanced_arima>` :bdg-primary:`Advanced` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Correlation Analysis: Statistical Methods <advanced_correlation>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`ML Preprocessing: Individual Methods <ml_preprocessing_methods>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Linear Algebra: Gravitational Wave Analysis <advanced_linear_algebra>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Lomb–Scargle: Irregular Data <lombscargle_irregular>` :bdg-primary:`Intermediate` :bdg-secondary:`15 min` :bdg-info:`Analysis Practitioners`
+- :doc:`Zoom FFT: Selected Band <zoom_fft_selected_band>` :bdg-primary:`Intermediate` :bdg-secondary:`15 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Non-Gaussian Noise Analysis: Rayleigh and Gaussian-Chi <rayleigh_gauch_tutorial>` :bdg-primary:`Intermediate` :bdg-secondary:`30 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Coupling Analysis: Multi-Channel Coupling <advanced_coupling>` :bdg-primary:`Advanced` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
 - :doc:`Decomposition Analysis: PCA, ICA, and Eigenmodes <advanced_decomposition>` :bdg-primary:`Advanced` :bdg-secondary:`45 min` :bdg-info:`Analysis Practitioners`
@@ -165,11 +171,17 @@ Table-based analysis for time segments.
    advanced_control_discretization
    advanced_control_basics
    advanced_control_modeling
+   coherence_shared_signal
+   transfer_function_known_response
    advanced_arima
    advanced_correlation
    ml_preprocessing_methods
    advanced_linear_algebra
    field_advanced_integration
+   field_dem_spatial_spectrum
+   field_layered_visualization
+   lombscargle_irregular
+   zoom_fft_selected_band
    rayleigh_gauch_tutorial
    advanced_coupling
    advanced_decomposition

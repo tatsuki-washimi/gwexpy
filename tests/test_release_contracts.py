@@ -239,6 +239,11 @@ def test_release_contracts_cover_frozen_releases_and_v023_lane() -> None:
         "v0.2.5",
         "v0.2.6",
         "v0.2.7",
+        "v0.2.8",
+        "v0.2.9",
+        "v0.2.10",
+        "v0.2.11",
+        "v0.2.12",
     }
 
     v0113 = data["releases"]["v0.1.13"]
@@ -869,17 +874,24 @@ def test_existing_release_contracts_remain_legacy_and_unchanged() -> None:
         "v0.2.5",
         "v0.2.6",
         "v0.2.7",
+        "v0.2.8",
+        "v0.2.9",
+        "v0.2.10",
+        "v0.2.11",
+        "v0.2.12",
     }
     legacy_releases = {
         tag: contract
         for tag, contract in values.items()
-        if tag not in {"v0.2.6", "v0.2.7"}
+        if tag
+        not in {"v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10", "v0.2.11", "v0.2.12"}
     }
     assert all("promotion" not in contract for contract in legacy_releases.values())
     assert all(
         key not in contract
         for tag, contract in values.items()
-        if tag not in {"v0.2.6", "v0.2.7"}
+        if tag
+        not in {"v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10", "v0.2.11", "v0.2.12"}
         for key in (
             "tagger_date_policy",
             "source_metadata_date_policy",
@@ -1406,3 +1418,27 @@ def test_v023_configured_review_scope_paths_exist_in_source_tree(lane: str) -> N
     missing = [path for path in paths if not (ROOT / path).exists()]
 
     assert missing == []
+
+
+def test_v0211_uses_only_the_protected_maintenance_source() -> None:
+    contracts = load_contract_module()
+    entry = contracts.release_contract("v0.2.11")
+    assert entry["protected_refs"] == ["maint/0.2"]
+    assert entry["review_base_sha"] == "d92c8e4e442fe3d187d160a757e6bcbae2af5288"
+    assert entry["review_evidence_schema"] == "gwexpy-v0211-review-evidence-v2"
+    assert entry["promotion"]["release_go"]["issue_number"] == 1088
+    for refs in ([], ["main"], ["main", "maint/0.2"], ["release/v0.2.11-prep"]):
+        with pytest.raises(contracts.ReleaseContractError, match="protected refs"):
+            contracts._validate_contract("v0.2.11", {**entry, "protected_refs": refs})
+
+
+def test_v0212_uses_only_the_protected_maintenance_source() -> None:
+    contracts = load_contract_module()
+    entry = contracts.release_contract("v0.2.12")
+    assert entry["protected_refs"] == ["maint/0.2"]
+    assert entry["review_base_sha"] == "e681f6ff1ebd4b0fd2bea94b88ce56240c74c599"
+    assert entry["review_evidence_schema"] == "gwexpy-v0212-review-evidence-v2"
+    assert entry["promotion"]["release_go"]["issue_number"] == 1250
+    for refs in ([], ["main"], ["main", "maint/0.2"], ["release/v0.2.12-prep"]):
+        with pytest.raises(contracts.ReleaseContractError, match="protected refs"):
+            contracts._validate_contract("v0.2.12", {**entry, "protected_refs": refs})

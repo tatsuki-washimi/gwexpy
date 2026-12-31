@@ -26,7 +26,7 @@ def test_release_status_records_latest_published_and_example_releases() -> None:
     """Published-release metadata is independent from the development version."""
     status = json.loads(RELEASE_STATUS.read_text(encoding="utf-8"))
     assert status == {
-        "latest_release": "0.2.7",
+        "latest_release": "0.2.12",
         "intro_examples_release": "0.2.4",
     }
     assert _LEGACY_KEY not in status
@@ -40,10 +40,13 @@ def test_release_status_is_consumed_by_both_language_documents() -> None:
 
     install_source = INSTALLATION.read_text(encoding="utf-8")
     assert "GWexpy {{ latest_release }} is available on [PyPI]" in install_source
-    assert "The latest package on [conda-forge]" in " ".join(install_source.split())
-    assert "is v0.2.6;" in " ".join(install_source.split())
-    assert "https://zenodo.org/records/23828442" in install_source
-    assert "publication_date` 2026-11-03" in install_source
+    normalized_install_source = " ".join(install_source.split())
+    assert "v0.2.12 GitHub Release" in normalized_install_source
+    assert "https://zenodo.org/records/25791889" in install_source
+    assert "no v0.2.12 conda-forge feedstock PR or package was observed" in (
+        normalized_install_source
+    )
+    assert "the latest conda-forge package was v0.2.10" in normalized_install_source
 
     catalogue = (
         ROOT / "docs_redesign/locales/ja/LC_MESSAGES/about/documentation_version.po"
@@ -57,10 +60,12 @@ def test_release_status_is_consumed_by_both_language_documents() -> None:
         ROOT / "docs_redesign/locales/ja/LC_MESSAGES/tutorials/installation.po"
     ).read_text(encoding="utf-8")
     assert "GWexpy {{ latest_release }}" in install_catalogue
-    assert "conda-forge]" in install_catalogue
-    assert "最新パッケージはv0.2.6です" in install_catalogue
-    assert "https://zenodo.org/records/23828442" in install_catalogue
-    assert "publication_date` 2026-11-03" in install_catalogue
+    assert "v0.2.12 GitHub Release" in install_catalogue
+    assert "https://zenodo.org/records/25791889" in install_catalogue
+    assert "v0.2.12 の conda-forge feedstock PR とパッケージは確認されておらず" in (
+        install_catalogue
+    )
+    assert "conda-forge の最新パッケージは v0.2.10 でした" in install_catalogue
 
 
 def test_legacy_release_name_is_absent_from_live_docs_contract() -> None:

@@ -16,6 +16,7 @@ from gwexpy.io.dttxml_common import (
     ChannelInfo,
     _decode_dtt_stream,
     extract_xml_channels,
+    load_dttxml_native,
     load_dttxml_products,
 )
 from gwexpy.timeseries import TimeSeriesDict
@@ -562,3 +563,29 @@ class TestLoadDttxmlProducts:
         assert np.isclose(float(series.t0.value), gps_second)
         assert np.isclose(float(series.dt.value), dt)
         assert np.isclose(float(series.sample_rate.value), 1.0 / dt)
+
+    def test_native_malformed_xml_returns_empty_with_source_name_warning(
+        self, tmp_path
+    ):
+        bad_xml = tmp_path / "bad.xml"
+        bad_xml.write_text("this is not xml <unclosed")
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            result = load_dttxml_native(str(bad_xml))
+        assert result == {}
+        assert len(w) == 1
+        assert w[0].category is UserWarning
+        assert str(w[0].message).startswith(
+            f"Failed to parse DTT XML: {str(bad_xml)!r}:"
+        )
+
+    def test_native_empty_xml_with_products_ts_returns_empty_without_warning(
+        self, tmp_path
+    ):
+        empty_xml = tmp_path / "empty.xml"
+        empty_xml.write_text("<LIGO_LW></LIGO_LW>")
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            result = load_dttxml_native(str(empty_xml), products="TS")
+        assert result == {}
+        assert len(w) == 0

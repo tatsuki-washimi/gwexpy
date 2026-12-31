@@ -192,7 +192,17 @@ print(f"TimeSeriesMatrix shape: {tsm.shape}  (n_channels × 1 × n_samples)")
     code("""\
 # Run ICA
 n_components = len(channels)
-ica_sources, ica_model = tsm.ica(n_components=n_components, return_model=True)
+# Same FastICA method, deflation solver: components are extracted one at a
+# time (the line source first) and converge in ~27 iterations, whereas the
+# parallel solver stops at max_iter=200 unconverged. With a fixed
+# random_state the result is reproducible across runs and BLAS kernels.
+ica_sources, ica_model = tsm.ica(
+    n_components=n_components,
+    return_model=True,
+    algorithm="deflation",
+    fun="exp",
+    random_state=42,
+)
 
 sk = ica_model.sklearn_model
 print(f"ICA converged in {sk.n_iter_} iterations")
@@ -477,7 +487,16 @@ print(f"TimeSeriesMatrix の shape: {tsm.shape}  (チャンネル数 × 1 × サ
     code("""\
 # ICA の実行
 n_components = len(channels)
-ica_sources, ica_model = tsm.ica(n_components=n_components, return_model=True)
+# 手法は同じ FastICA で、ソルバーを deflation にする。成分を1つずつ (線スペクトル源を
+# 最初に) 取り出し約27反復で収束する。parallel ソルバーは max_iter=200 で未収束のまま
+# 止まる。random_state を固定すると、実行間・BLAS カーネル間で結果が再現する。
+ica_sources, ica_model = tsm.ica(
+    n_components=n_components,
+    return_model=True,
+    algorithm="deflation",
+    fun="exp",
+    random_state=42,
+)
 
 sk = ica_model.sklearn_model
 print(f"ICA 収束: {sk.n_iter_} 反復")

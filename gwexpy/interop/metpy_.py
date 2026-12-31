@@ -17,6 +17,8 @@ https://unidata.github.io/MetPy/latest/
 
 from __future__ import annotations
 
+import logging
+import tokenize
 from typing import Any, Literal
 
 from gwexpy.fields import ScalarField
@@ -24,7 +26,40 @@ from gwexpy.fields import ScalarField
 from ._optional import require_optional
 from .xarray_ import from_xarray_field
 
+logger = logging.getLogger(__name__)
+
 __all__ = ["from_metpy_dataarray"]
+
+
+def _convert_pint_unit_attr(da: Any, unit_str: Any, pint: Any) -> Any:
+    """Rewrite ``da.attrs["units"]`` in astropy notation when Pint can parse it.
+
+    Valid CF strings such as ``"m s-1"`` are not valid Pint expressions, so a
+    Pint failure is expected; the attribute is then kept for
+    :func:`from_xarray_field`, which warns when astropy cannot parse it either.
+    """
+    from gwexpy.utils.units import pint_unit_to_astropy_unit  # noqa: PLC0415
+
+    try:
+        ureg = pint.UnitRegistry()
+        astropy_unit = pint_unit_to_astropy_unit(ureg.Unit(unit_str))
+    except (
+        pint.errors.PintError,
+        ValueError,
+        TypeError,
+        ArithmeticError,
+        # Pint's expression parser raises these two for malformed strings
+        # such as "m/" and "m(".
+        AssertionError,
+        tokenize.TokenError,
+    ):
+        logger.debug(
+            "Pint could not convert unit %r; it is left for the astropy parser.",
+            unit_str,
+            exc_info=True,
+        )
+        return da
+    return da.assign_attrs(units=str(astropy_unit))
 
 
 def from_metpy_dataarray(
@@ -68,24 +103,17 @@ def from_metpy_dataarray(
 
     # Dequantify: strip Pint wrapper if present
     if dequantify and hasattr(da, "metpy"):
-        try:
-            da = da.metpy.dequantify()
-        except Exception:
-            pass  # already plain
+        da = da.metpy.dequantify()
 
     # Try to convert Pint unit string → astropy
     unit_str = da.attrs.get("units")
     if unit_str is not None:
         try:
             import pint  # noqa: PLC0415
-
-            from gwexpy.utils.units import pint_unit_to_astropy_unit  # noqa: PLC0415
-
-            ureg: pint.UnitRegistry = pint.UnitRegistry()
-            astropy_unit = pint_unit_to_astropy_unit(ureg.Unit(unit_str))
-            # Replace attrs so from_xarray_field can parse it
-            da = da.assign_attrs(units=str(astropy_unit))
-        except Exception:
-            pass  # leave as-is, from_xarray_field will try to parse
+        except ImportError:
+            # Pint is optional: plain arrays are parsed by from_xarray_field.
+            logger.debug("Pint is not installed; unit %r is kept.", unit_str)
+        else:
+            da = _convert_pint_unit_attr(da, unit_str, pint)
 
     return from_xarray_field(cls, da, axis0_domain=axis0_domain)

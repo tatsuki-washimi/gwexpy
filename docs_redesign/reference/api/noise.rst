@@ -45,3 +45,11 @@ Spectral peak models
    :members:
    :undoc-members:
    :show-inheritance:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`Noise generation basics <../../tutorials/intro_noise>`
+* :doc:`Multi-channel noise budget <../../how-to/case-studies/case_noise_budget>`

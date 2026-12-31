@@ -316,6 +316,7 @@ Suggested starting points
    :caption: 🗂 Formats & I/O
 
    user_guide/io_formats
+   user_guide/virgo_data_access
 
 .. toctree::
    :maxdepth: 2

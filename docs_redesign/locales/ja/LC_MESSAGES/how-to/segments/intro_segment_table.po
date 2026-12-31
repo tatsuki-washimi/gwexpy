@@ -100,3 +100,15 @@ msgid ""
 msgstr ""
 "`fetch()` や `materialize()` を使ってデータを明示的にロードできます。`to_pandas()` を使うと、通常の "
 "pandas DataFrame として扱えます。"
+
+msgid "Each bar spans the start and end of one segment. The three segments cover 0–12 s continuously, with boundaries at 3 s and 7 s."
+msgstr "横棒は各セグメントの開始時刻から終了時刻までを表します。3 本の区間は 0–12 秒を隙間なく覆い、境界は 3 秒と 7 秒にあります。"
+
+msgid "Registering the loaders leaves the payloads unloaded. Plotting row A calls only its loader and shows its 3 s voltage trace sampled at 32 Hz."
+msgstr "ローダーを登録した時点ではペイロードは未ロードです。行 A を描画すると、その行だけが読み込まれ、32 Hz でサンプリングした 3 秒間の電圧が表示されます。"
+
+msgid "The points show the durations computed with `apply()`. Segment C is longest at 5 s, followed by B at 4 s and A at 3 s."
+msgstr "点は `apply()` で求めた区間長です。C が 5 秒で最も長く、B は 4 秒、A は 3 秒です。"
+
+msgid "The time series cover the three consecutive spans. The line colors in the legend identify the segment for each voltage trace."
+msgstr "波形は連続する 3 区間を覆います。凡例の線の色は、各電圧波形がどの区間に属するかを示します。"

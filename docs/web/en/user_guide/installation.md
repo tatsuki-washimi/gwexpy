@@ -126,8 +126,10 @@ above.
 | `io` | `nptdms` | Reading LabVIEW TDMS formats. |
 | `netcdf4` | `netCDF4`, `xarray` | Reading and writing NetCDF4 time-series files via xarray. |
 | `zarr` | `zarr` | Reading and writing Zarr array stores. |
+| `root` | `uproot` | Reading Virgo dataDisplay ROOT outputs (`format="root.datadisplay"`) without PyROOT. |
 | `plotting` | `pygmt` | High-precision geographic mapping (GeoMap). |
 | `audio` | `pydub`, `tinytag` | Audio export, processing, and optional metadata extraction. |
+| `geospatial` | `rasterio`, `pyproj` | GeoTIFF field I/O and CRS projection; install separately from `all`. |
 | `seismic` | `obspy`, `mth5>=0.6.8`, `mtpy` | Seismic and magnetotelluric data, including the narrow `ats.mth5` reader. |
 | `control` | `control` (python-control) | Control systems and transfer functions. |
 

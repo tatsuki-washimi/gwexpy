@@ -9,12 +9,14 @@ myst:
 :::{note}
 GWexpy {{ latest_release }} is available on [PyPI](https://pypi.org/project/gwexpy/)
 and the [GitHub releases page](https://github.com/tatsuki-washimi/gwexpy/releases).
-The latest package on [conda-forge](https://anaconda.org/conda-forge/gwexpy) is
-v0.2.6; no v0.2.7 package was observed as of 2026-10-31 UTC. The [v0.2.7 Zenodo
-record](https://zenodo.org/records/23828442)
-was created on 2026-10-31 UTC and lists metadata `publication_date` 2026-11-03.
-The Release Owner's date disposition is pending. Check each install source for
-its available versions.
+The [v0.2.12 GitHub Release](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12)
+and [PyPI package](https://pypi.org/project/gwexpy/0.2.12/) were published on
+2026-12-30 UTC. The [Zenodo record](https://zenodo.org/records/25791889) lists
+version DOI [10.5281/zenodo.25791889](https://doi.org/10.5281/zenodo.25791889)
+and archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z,
+no v0.2.12 conda-forge feedstock PR or package was observed; the latest
+conda-forge package was v0.2.10. Check each install source for its available
+versions.
 :::
 
 GWexpy supports **Python 3.11 or later**. You can choose from several installation options (extras) depending on your analysis goals.
@@ -33,7 +35,8 @@ This table summarizes the commands; the sections below ([Minimal](#minimal), [Co
 | Minimal | `pip install gwexpy` | Numerical containers and basic arithmetic. Minimal dependencies. |
 | **Recommended** | `pip install "gwexpy[analysis,fitting,plotting]"` | Advanced statistics, curve fitting, and mapping features. |
 | GW Analysis | `pip install "gwexpy[gw,io]"` | Frame file support and official GW tools (NDS2 requires the Conda step below). |
-| Developer / Full | `pip install -e ".[dev,all]"` | Editable install from source with all declared non-GUI optional features, for contributors. |
+| Developer / Full | `pip install -e ".[dev,all]"` | Editable source install with the standard non-GUI extras. The large `chronos` forecasting extra is installed separately. |
+| Chronos Forecasting | `pip install "gwexpy[chronos]"` | Zero-shot Chronos-2 forecasting; installs a large ML runtime. |
 
 ## 1. Installation Steps
 
@@ -117,10 +120,19 @@ If you installed from [Quickstart](quickstart.md) and later discover you need GW
 | `io` | `nptdms` | Reading LabVIEW TDMS formats. |
 | `netcdf4` | `netCDF4`, `xarray` | Reading and writing NetCDF4 time-series files via xarray. |
 | `zarr` | `zarr` | Reading and writing Zarr array stores. |
+| `root` | `uproot` | Reading Virgo dataDisplay ROOT outputs (`format="root.datadisplay"`) without PyROOT. |
 | `plotting` | `pygmt` | High-precision geographic mapping (GeoMap). |
 | `audio` | `pydub`, `tinytag` | Audio export, processing, and optional metadata extraction. |
 | `seismic` | `obspy`, `mth5`, `mtpy` | Seismic and magnetotelluric data. |
 | `control` | `control` (python-control) | Control systems and transfer functions. |
+| `chronos` | `chronos-forecasting` | Zero-shot Chronos-2 forecasting. Installs a large ML runtime; the pinned model weights are downloaded on the first forecast (about 478 MB). |
+
+The `chronos` extra is intentionally excluded from `all` because it adds a
+large machine-learning runtime. Its pinned Chronos-2 model weights (about
+478 MB) are downloaded when forecasting is first used. In CPU-only
+environments, choose the CPU PyTorch wheel using the [official PyTorch
+installation selector](https://pytorch.org/get-started/locally/) before
+installing this extra.
 
 ---
 

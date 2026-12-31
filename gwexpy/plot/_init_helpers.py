@@ -219,6 +219,7 @@ def _extract_layout_and_fig_params(kwargs, separate, geometry, final_args, defau
         "sharey",
         "xscale",
         "yscale",
+        "epoch",
         "norm",
         "xlim",
         "ylim",
@@ -382,12 +383,28 @@ def _apply_layout_polish(fig, use_cl, use_tl):
             pass
 
 
+def _gps_scale_names():
+    """Return the names of the GPS-type x scales registered by gwpy."""
+    from gwpy.plot.gps import GPS_SCALES
+
+    return GPS_SCALES
+
+
 def _force_scales(fig, layout_kwargs):
-    """Force xscale/yscale on all axes if specified."""
+    """Force xscale/yscale on all axes if specified.
+
+    An explicit ``epoch`` is re-applied together with a GPS ``xscale`` so that
+    re-creating the scale does not fall back to the automatic epoch.
+    """
     if layout_kwargs.get("xscale"):
+        xscale = layout_kwargs["xscale"]
+        scale_kwargs = {}
+        epoch = layout_kwargs.get("epoch")
+        if epoch is not None and xscale in _gps_scale_names():
+            scale_kwargs["epoch"] = epoch
         for ax in fig.axes:
             try:
-                ax.set_xscale(layout_kwargs["xscale"])
+                ax.set_xscale(xscale, **scale_kwargs)
                 ax.autoscale_view()
             except (ValueError, TypeError):
                 pass

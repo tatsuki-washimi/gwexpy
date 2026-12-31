@@ -42,6 +42,8 @@ The `gwexpy.fitting` module provides advanced fitting functionality using iminui
 
 ## fit_series
 
+The fit can be wrong without a warning for very small data, without `p0` or `sigma`, with `limits` much wider than the value, or with GPS time on the x axis: see {ref}`the conditions for fit_series() <validated-en-fit-series>`.
+
 ```python
 fit_series(
     series,

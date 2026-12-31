@@ -141,6 +141,18 @@ msgstr "**測定**: サンプリング周波数 2048 Hz, 継続時間 60秒"
 msgid "The output signal will also include measurement noise."
 msgstr "出力信号には、測定に伴うノイズも付加します。"
 
+#: ../../how-to/case-studies/case_transfer_function.ipynb
+msgid "Simulated output: noisy measurement vs. noiseless response (0.20-0.24 s)"
+msgstr "シミュレーション出力: ノイズ付き測定とノイズなし応答 (0.20-0.24 秒)"
+
+#: ../../how-to/case-studies/case_transfer_function.ipynb
+msgid "The figure above shows the full 60 s input and noisy output. This detail overlays the output traces on the common window 0.20-0.24 s, after the startup transient: `output_data` (red markers, simulated measurement with noise) and `output_clean` (black, noiseless modelled response), both in V against `t`."
+msgstr "上の図は全60秒の入力とノイズ付き出力を示します。この詳細図は起動時過渡の後の共通区間 0.20-0.24 秒で出力の2トレースを重ねています。`output_data`（赤いマーカー、ノイズ付きシミュレーション測定値）と `output_clean`（黒、ノイズなしモデル応答）で、どちらも時刻 `t` に対する V です。"
+
+#: ../../how-to/case-studies/case_transfer_function.ipynb
+msgid "Only the added measurement noise separates them (standard deviation σ = 0.1 V; `output_data - output_clean` recovers that added noise). It is small beside the several-volt response in this interval, so the traces nearly overlap. The estimation below uses the full records; this window changes only the display."
+msgstr "両者を分けるのは加えられた測定ノイズだけです（標準偏差 σ = 0.1 V。`output_data - output_clean` でそのノイズが復元されます）。この区間の数Vの応答に比べて小さいため、トレースはほぼ重なります。以下の推定には全記録を使用し、この区間は表示だけを変更します。"
+
 #: ../../how-to/case-studies/case_transfer_function.ipynb:60002
 #: db600e63e66c42e981a1d73517d1a10b
 msgid "2. Transfer Function Estimation"

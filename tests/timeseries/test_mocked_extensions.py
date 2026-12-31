@@ -57,6 +57,15 @@ def test_ica_transform_mocked():
     assert mock_ica.called
 
 
+def test_sklearn_is_real_again_after_the_mocked_tests():
+    """Runs after the mocked tests above; a mock left behind breaks later tests."""
+    sklearn_decomposition = pytest.importorskip("sklearn.decomposition")
+    from gwexpy.timeseries import decomposition
+
+    assert decomposition.PCA is sklearn_decomposition.PCA
+    assert decomposition.FastICA is sklearn_decomposition.FastICA
+
+
 @pytest.mark.usefixtures("mock_optional_ml_stack")
 def test_mic_statistics_mocked():
     mock_minepy = sys.modules["minepy"]

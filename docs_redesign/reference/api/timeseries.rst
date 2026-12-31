@@ -6,6 +6,11 @@ Time Series
 Overview
 --------
 
+.. note::
+   For the mathematical definitions, units, and normalization conventions of
+   ``fft()`` (including ``mode="transient"``), ``psd()``, ``asd()``, ``csd()``,
+   and ``transfer_function()``, see :doc:`../../explanation/spectral_conventions`.
+
 .. autosummary::
    :toctree:
 
@@ -52,3 +57,11 @@ Module Contents
    :undoc-members:
    :show-inheritance:
    :exclude-members: TimeSeries
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`TimeSeries basics <../../tutorials/intro_timeseries>`
+* :doc:`Segment analysis pipeline <../../how-to/segments/intro_table>`

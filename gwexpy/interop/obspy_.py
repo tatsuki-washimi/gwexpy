@@ -13,6 +13,14 @@ from ._time import datetime_utc_to_gps, gps_to_datetime_utc
 
 
 def _ts_to_obspy_trace(ts, stats_extra=None, dtype=None):
+    from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
+
+    if get_time_reference(ts) == TIME_REFERENCE_RELATIVE:
+        raise ValueError(
+            "Cannot export a relative-time TimeSeries to ObsPy without an "
+            "explicit GPS epoch; anchor it with .with_epoch(epoch) first."
+        )
+
     obspy = require_optional("obspy")
     from .base import to_plain_array
 
@@ -47,9 +55,44 @@ def to_obspy_trace(ts, stats_extra=None, dtype=None):
     return _ts_to_obspy_trace(ts, stats_extra, dtype)
 
 
-def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id"):
+def _validate_obspy_gap_policy(gap_policy):
+    if gap_policy is not None and (
+        not isinstance(gap_policy, str) or gap_policy != "nan"
+    ):
+        raise ValueError("gap_policy must be None or 'nan'")
+
+
+def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id", gap_policy=None):
+    _validate_obspy_gap_policy(gap_policy)
     data = tr.data
     stats = tr.stats
+
+    if gap_policy == "nan" and np.ma.isMaskedArray(data):
+        mask = np.ma.getmaskarray(data)
+        if mask.any():
+            source = np.ma.getdata(data)
+            kind = source.dtype.kind
+            if kind in "iu":
+                limit = 2**53
+                if kind == "i":
+                    possibly_inexact = (source > limit) | (source < -limit)
+                else:
+                    possibly_inexact = source > limit
+                candidates = source[(~mask) & possibly_inexact]
+                for sample in candidates:
+                    integer = int(sample)
+                    if integer != float(integer):
+                        raise ValueError(
+                            "valid masked-integer samples must be exactly "
+                            "representable as float64 when gap_policy='nan'"
+                        )
+                dtype = np.dtype(np.float64)
+            elif kind in "fc":
+                dtype = source.dtype
+            else:
+                dtype = np.result_type(source.dtype, np.float64)
+
+            data = np.asarray(np.ma.filled(np.ma.asarray(data).astype(dtype), np.nan))
 
     t0 = datetime_utc_to_gps(stats.starttime.datetime)
     dt = 1.0 / stats.sampling_rate
@@ -59,26 +102,29 @@ def _from_obspy_trace_to_ts(cls, tr, unit=None, name_policy="id"):
     return cls(data, t0=t0, dt=dt, unit=unit, name=name)
 
 
-def from_obspy_trace(cls, tr, unit=None, name_policy="id"):
+def from_obspy_trace(cls, tr, unit=None, name_policy="id", gap_policy=None):
     """Legacy alias."""
     require_optional("obspy")
-    return _from_obspy_trace_to_ts(cls, tr, unit, name_policy)
+    return _from_obspy_trace_to_ts(cls, tr, unit, name_policy, gap_policy)
 
 
-def _stream_to_tsdict(cls, st, unit=None, name_policy="id"):
+def _stream_to_tsdict(cls, st, unit=None, name_policy="id", gap_policy=None):
     """Convert an Obspy Stream to a TimeSeriesDict-like collection.
 
     Each Trace becomes a TimeSeries, keyed by its name (per ``name_policy``).
-    Duplicate keys are made unique to avoid silently overwriting traces.
+    Repeated names receive incrementing suffixes, such as ``_1``.
     """
     require_optional("obspy")
+    _validate_obspy_gap_policy(gap_policy)
     from gwexpy.interop._registry import ConverterRegistry
 
     TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
     out = cls()
     used: dict[str, int] = {}
     for tr in st:
-        ts = _from_obspy_trace_to_ts(TimeSeries, tr, unit, name_policy)
+        ts = _from_obspy_trace_to_ts(
+            TimeSeries, tr, unit, name_policy, gap_policy=gap_policy
+        )
         key = ts.name if ts.name is not None else tr.id
         if key in used:
             used[key] += 1
@@ -89,15 +135,20 @@ def _stream_to_tsdict(cls, st, unit=None, name_policy="id"):
     return out
 
 
-def _stream_to_tslist(cls, st, unit=None, name_policy="id"):
+def _stream_to_tslist(cls, st, unit=None, name_policy="id", gap_policy=None):
     """Convert an Obspy Stream to a TimeSeriesList-like collection."""
     require_optional("obspy")
+    _validate_obspy_gap_policy(gap_policy)
     from gwexpy.interop._registry import ConverterRegistry
 
     TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
     out = cls()
     for tr in st:
-        out.append(_from_obspy_trace_to_ts(TimeSeries, tr, unit, name_policy))
+        out.append(
+            _from_obspy_trace_to_ts(
+                TimeSeries, tr, unit, name_policy, gap_policy=gap_policy
+            )
+        )
     return out
 
 
@@ -164,6 +215,14 @@ def _spec_to_obspy_stream(spec, **kwargs):
 
     Each frequency bin becomes a Trace.
     """
+    from gwexpy.time._reference import TIME_REFERENCE_RELATIVE, get_time_reference
+
+    if get_time_reference(spec) == TIME_REFERENCE_RELATIVE:
+        raise ValueError(
+            "Cannot export a relative-time Spectrogram to ObsPy without an "
+            "explicit GPS epoch; anchor it with .with_epoch(epoch) first."
+        )
+
     obspy = require_optional("obspy")
     from .base import to_plain_array
 
@@ -192,7 +251,7 @@ def _spec_to_obspy_stream(spec, **kwargs):
         # Time series for this frequency bin
         # data[:, i] because gwexpy Spectrogram is (n_times, n_freqs)
 
-        tr_data = data[:, i].astype(np.float64)  # Obspy likes float64 or 32
+        tr_data = np.array(data[:, i], copy=True, order="C")
 
         stats = {
             "network": "",
@@ -308,10 +367,23 @@ def to_obspy(data, **kwargs):
 
 
 def from_obspy(cls, data, **kwargs):
-    """Convert an Obspy object to a GWexpy object of type `cls`."""
+    """Convert an ObsPy object to a GWexpy object of type ``cls``.
+
+    For a ``Stream`` targeting ``TimeSeriesList``, ``gap_policy='nan'`` turns
+    masked samples into NaN, matching the opt-in available for
+    ``TimeSeriesDict`` targets. The option does not apply to Spectrogram
+    conversions.
+    """
     obspy = require_optional("obspy")
+    from gwexpy.timeseries.collections import TimeSeriesDict, TimeSeriesList
+
+    is_timeseries_dict = isinstance(cls, type) and issubclass(cls, TimeSeriesDict)
+    is_timeseries_list = isinstance(cls, type) and issubclass(cls, TimeSeriesList)
 
     if isinstance(data, obspy.Trace):
+        if is_timeseries_dict:
+            return _stream_to_tsdict(cls, [data], **kwargs)
+
         # Target cls determines interpretation
         if hasattr(cls, "frequencies"):  # FrequencySeries?
             # How to check if cls is FrequencySeries class without importing?
@@ -328,6 +400,10 @@ def from_obspy(cls, data, **kwargs):
             return _from_obspy_trace_to_ts(cls, data, **kwargs)
 
     if isinstance(data, obspy.Stream):
+        if is_timeseries_dict:
+            return _stream_to_tsdict(cls, data, **kwargs)
+        if is_timeseries_list:
+            return _stream_to_tslist(cls, data, **kwargs)
         if "Spectrogram" in cls.__name__:
             return _stream_to_spec(cls, data, **kwargs)
         if "Dict" in cls.__name__:

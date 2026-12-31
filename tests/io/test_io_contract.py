@@ -62,6 +62,7 @@ VALID_EXTRAS = {
     "audio",
     "io",
     "netcdf4",
+    "root",
     "seismic",
     "zarr",
 }

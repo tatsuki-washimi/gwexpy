@@ -7,6 +7,8 @@ myst:
 
 # Interop / Conversion Guide
 
+For Virgo frames and dataDisplay products, see the [Virgo data access guide](virgo_data_access.md).
+
 > **Page Role:** Guide
 
 This page is the dedicated **interop guide** for `gwexpy`.  
@@ -33,12 +35,32 @@ For local file formats and direct `.read()` / `.write()` / `fetch()` paths, see 
 These are the canonical direct-I/O format names used by `gwexpy`.
 Legacy aliases remain supported during the transition, but new examples should prefer the canonical spellings below.
 
-| Canonical name | Legacy aliases | Typical direct-I/O entry points | External package / schema |
+| Canonical name | Aliases | Typical direct-I/O entry points | External package / schema |
 | --- | --- | --- | --- |
 | `mseed` | `miniseed` | `TimeSeriesDict.read(..., format="mseed")`, `.write(..., format="mseed")` | ObsPy |
 | `nc` | `netcdf4` | `TimeSeries.read(..., format="nc")`, `TimeSeriesDict.read(..., format="nc")`, `TimeSeriesMatrix.read(..., format="nc")` | [netCDF4](https://unidata.github.io/netcdf4-python/), [xarray](https://docs.xarray.dev/) |
-| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
+| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
 | `xml.diaggui` | `dttxml` | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT XML |
+
+### Selecting physical quantities from a file
+
+```python
+from gwexpy.fields import FieldDict, ScalarField, list_fields
+
+available = list_fields("results.exo", format="exo.flow3d")
+pressure = ScalarField.read("results.exo", "pressure", format="exo.flow3d")
+fields = FieldDict.read("results.exo", ["velocity", "pressure"], format="exo.flow3d")
+```
+
+Use the second positional argument to select quantities.
+`FieldDict.read()` preserves the requested order, including explicit block-qualified names such as `fluid/pressure`.
+An unqualified name that expands to several keys uses the backend's block order.
+`start` and `end` select an inclusive axis-0 range for supported fields.
+
+For an in-memory xarray Dataset, including a Dataset with MetPy axis attributes, use
+`from_xarray_field(FieldDict, dataset)` from `gwexpy.interop`.
+Each variable retains its own shape and physical unit.
+Batch operations raise an error if a contained field type does not support the operation.
 
 ## At a Glance
 
@@ -182,11 +204,12 @@ Read the status carefully: some targets are full round-trips, some are mainly im
 
 | Target | API / Entry | Status | Notes | Details |
 | --- | --- | --- | --- | --- |
-| [ROOT](https://root.cern/) | `to_tgraph()`, `to_th1d()`, `to_th2d()`, `to_tmultigraph()`, `from_root()`, `write_root_file()` | Implemented, some paths still in progress | `TH1 -> non-Histogram` is incomplete | [API](../reference/api/gwexpy.interop.root_.rst) |
+| [ROOT](https://root.cern/) | `to_tgraph()`, `to_th1d()`, `to_th2d()`, `to_tmultigraph()`, `from_root()`, `write_root_file()` | Implemented, some paths still in progress | `TH1 -> TimeSeries/FrequencySeries` is supported; `TCanvas`/`TPad` traversal is not available | [API](../reference/api/gwexpy.interop.root_.rst) |
 | [ObsPy](https://docs.obspy.org/) | `to_obspy()`, `from_obspy()`, `to_obspy_trace()`, `from_obspy_trace()` | Public | seismic bridge | [API](../reference/api/gwexpy.interop.obspy_.rst) |
 | [LALSuite](https://lscsoft.docs.ligo.org/lalsuite/) | `to_lal_timeseries()`, `from_lal_timeseries()`, `to_lal_frequencyseries()`, `from_lal_frequencyseries()` | Public | GW time / frequency series | [API](../reference/api/gwexpy.interop.lal_.rst) |
 | [PyCBC](https://pycbc.org/) | `to_pycbc_timeseries()`, `from_pycbc_timeseries()`, `to_pycbc_frequencyseries()`, `from_pycbc_frequencyseries()` | Public | GW time / frequency series | [API](../reference/api/gwexpy.interop.pycbc_.rst) |
 | [GWINC](https://git.ligo.org/gwinc/pygwinc) | `from_gwinc_budget()` | Public | budget import | [API](../reference/api/gwexpy.interop.gwinc_.rst) |
+| [Differometor](https://github.com/artificial-scientist-lab/Differometor) | `from_differometor_sensitivity()`, `from_differometor_noise_budget()`, `from_differometor_response()` | Public | Caller-supplied arrays, units, and raw upper-sideband fields | [API](../reference/api/gwexpy.interop.differometor_.rst) |
 | [Finesse](https://finesse.ifosim.org/) | `from_finesse_frequency_response()`, `from_finesse_noise()` | Public | optics / response | [API](../reference/api/gwexpy.interop.finesse_.rst) |
 | [python-control](https://python-control.readthedocs.io/en/latest/) | `to_control_frd()`, `from_control_frd()`, `from_control_response()` | Public | FRD / response. Requires the `control` extra, for example `pip install "gwexpy[control]"`. FRD conversion is available from `FrequencySeries` / `FrequencySeriesDict`; time-response import is available via `TimeSeries.from_control()` / `TimeSeriesDict.from_control()`. | [API](../reference/api/gwexpy.interop.control_.rst) |
 | [SimPEG](https://simpeg.xyz/) | `to_simpeg()`, `from_simpeg()` | Public | geophysics | [API](../reference/api/gwexpy.interop.simpeg_.rst) |
@@ -217,6 +240,35 @@ Read the status carefully: some targets are full round-trips, some are mainly im
 | Harmonica | `from_harmonica_grid()` | Public | mainly import | [API](../reference/api/gwexpy.interop.harmonica_.rst) |
 | Exudyn | `from_exudyn_sensor()` | Public | mainly import | [API](../reference/api/gwexpy.interop.exudyn_.rst) |
 | OpenSees | `from_opensees_recorder()` | Public | mainly import | [API](../reference/api/gwexpy.interop.opensees_.rst) |
+
+(interop-en-axis-coordinates)=
+## Non-Uniform Axis Coordinates
+
+Some targets describe an axis only by an origin and a spacing. The converters
+below do not derive that spacing from the first interval of a non-uniform axis:
+
+- **Control FRD, Polars, SimPEG, ROOT `TGraph` → GWexpy**: the original
+  coordinates are kept as an explicit axis unless `x0`/`dx` reproduce every
+  sample exactly. A uniform axis whose values carry floating-point round-off
+  keeps the same `x0`/`dx` metadata and its exact samples.
+- **GWexpy → LAL / PyCBC frequency series**: LAL stores only `f0` and
+  `deltaF`; PyCBC stores only `delta_f`, with frequencies starting at 0 Hz.
+  An axis that is not uniform up to floating-point round-off raises
+  `ValueError`, and so does PyCBC export of a series whose first frequency is
+  not 0 (it would otherwise be shifted down by `f0`). Uniform series starting
+  at 0 Hz are converted as before.
+- **ROOT histograms**: a histogram is defined by its bin edges. A uniform
+  series maps to fixed-width bins, and fixed-width `TH1` input maps back to
+  `x0`/`dx`. A non-uniform series gets variable-width bins whose centres are
+  its samples (up to the round-off of the stored edges); if no increasing bin
+  edges can do that, `to_th1d()` and `to_th2d()` raise `ValueError`. Use
+  `to_tgraph()`, which stores the points themselves, for such one-dimensional
+  data. Variable-width `TH1` input maps to explicit bin-centre coordinates.
+  `Histogram.to_th1d()` and `Histogram.from_root()` require PyROOT (uproot is
+  not sufficient). Uncertainties travel as per-bin errors and are restored as
+  `sumw2` from `GetBinError`, so variances may differ by floating-point
+  rounding and off-diagonal covariance is not kept. A `Histogram` without
+  uncertainties also comes back with `sumw2`, taken from ROOT's default errors.
 
 (interop-en-priorities)=
 ## What to Prioritize First

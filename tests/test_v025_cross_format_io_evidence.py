@@ -142,6 +142,21 @@ def test_record_rejects_substituted_artifact_and_wrong_backend(
         )
 
 
+def test_rc_selects_registered_prerelease_payload(monkeypatch):
+    from types import SimpleNamespace
+
+    evidence = load_module()
+    helper = SimpleNamespace(
+        prerelease_rc_contract=lambda version: {
+            "payload_schema": "gwexpy-prerelease-payload-v1"
+        }
+    )
+    monkeypatch.setattr(evidence, "_promotion_module", lambda: helper)
+    evidence._select_version("0.3.0rc1")
+    assert evidence.PAYLOAD_SCHEMA == "gwexpy-prerelease-payload-v1"
+    assert evidence.AGGREGATE_SCHEMA == "gwexpy-cross-format-io-evidence-v1"
+
+
 def test_synthetic_future_resolves_schemas_from_contract(monkeypatch):
     from types import SimpleNamespace
 

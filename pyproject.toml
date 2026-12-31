@@ -115,6 +115,12 @@ netcdf4 = [
   "xarray",
 ]
 
+# ROOT file reading without PyROOT (Virgo dataDisplay outputs, format
+# "root.datadisplay"); upper-bounded to the tested uproot major version.
+root = [
+  "uproot>=5,<6",
+]
+
 # Zarr store I/O
 # Upper-bounded after the Zarr 3 API break (#368): pin the tested major range so
 # a future Zarr 4 cannot silently change store behaviour (see D1/D5).
@@ -133,6 +139,20 @@ audio = [
   "tinytag>=1.10",
 ]
 
+# Zero-shot time-series forecasting (large optional ML runtimes)
+chronos = [
+  "chronos-forecasting>=2.3.2,<3",
+]
+timesfm = [
+  "timesfm[torch]>=2.0.0,<4",
+]
+
+# Geospatial Field I/O and coordinate transformations
+geospatial = [
+  "rasterio",
+  "pyproj",
+]
+
 # Development tools
 dev = [
   "build",
@@ -141,6 +161,7 @@ dev = [
   "pytest",
   "pytest-forked",
   "pytest-cov",
+  "pytest-xdist",
   "nbmake",
   "nbval",
   "freezegun",
@@ -149,7 +170,8 @@ dev = [
   "types-PyYAML",
 ]
 
-# Convenience: install non-GUI optional features (flattened to avoid self-referential extras)
+# Convenience bundle of standard non-GUI extras; intentionally excludes the heavyweight chronos extra.
+# Flattened to avoid self-referential extras.
 all = [
   # analysis
   "scikit-learn",
@@ -186,6 +208,8 @@ all = [
   # netcdf4
   "netCDF4<2",
   "xarray",
+  # root
+  "uproot>=5,<6",
   # zarr
   "zarr>=2,<4",
   # plotting

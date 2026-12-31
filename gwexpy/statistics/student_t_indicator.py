@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import warnings
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -16,6 +15,7 @@ except ImportError as _exc:
 
 from ..spectrogram import Spectrogram
 from ..spectrogram.provenance import analysis_provenance
+from ._common import warn_at_user_call
 
 if TYPE_CHECKING:
     from ..timeseries import TimeSeries
@@ -70,15 +70,14 @@ def compute_student_t_nu(
     FFT convention SciPy (and GWpy's periodogram-based spectral estimates)
     already rely on elsewhere: a real signal's DC and (for even segment
     length) Nyquist bins have no distinct negative-frequency counterpart
-    to fold in, so they carry half the effective degrees of freedom of an
-    ordinary bin.
+    to fold in. The fit therefore uses ``window`` scalar values at DC and
+    even-length Nyquist, compared with ``2 * window`` scalar values at
+    interior bins and the terminal bin for odd segment lengths.
 
     Concretely: re/im independence is assumed for ``0 < f < Nyquist``. At
     DC and (when the segment length is even) Nyquist, a real-valued
     input's FFT coefficient is purely real, so only the real part is used
-    for those bins -- their fit uses ``window`` samples instead of
-    ``2 * window``, so their ``nu`` estimate has higher variance. ``ts``
-    must be real-valued: `scipy.signal.stft` silently ignores
+    for those bins. ``ts`` must be real-valued: `scipy.signal.stft` silently ignores
     ``return_onesided=True`` for complex input (switching to two-sided
     output), which breaks both the DC/Nyquist real-FFT assumption above
     and the frequency-bin count/`frange` handling below. There is
@@ -90,11 +89,14 @@ def compute_student_t_nu(
     ``padded=True``. ``boundary="zeros"`` is what makes ``stft``'s
     relative time origin (``t[0] == 0``) coincide with the first sample of
     ``ts``, which is the assumption the GPS time axis reconstruction below
-    depends on. Segment center times carry the usual STFT systematic
-    offset of about half a ``stride`` relative to each segment's start.
-    Specifying ``overlap`` correlates adjacent STFT columns, reducing the
-    effective number of independent samples per fit window below
-    ``window`` (or ``2 * window``).
+    depends on. STFT column times are segment centers, so each is later
+    than its segment's start by half the segment length (not half a
+    ``stride``).  Each output row takes the time of the central column of
+    its fit window; for an even ``window``, the later of the two.
+    Adjacent STFT columns can be dependent when hops overlap. Explicit
+    ``stride`` takes precedence over ``overlap``. Consecutive fit windows
+    share ``window - 1`` columns even at nonoverlapping hops. Scalar count
+    alone does not establish effective sample size or calibrated uncertainty.
 
     """
     if not np.isrealobj(ts.value):
@@ -126,7 +128,13 @@ def compute_student_t_nu(
             "between segments (a gapped analysis), not raise an error"
         )
 
-    if not isinstance(window, (int, np.integer)) or window <= 0:
+    # ``bool`` is a subclass of ``int``: ``window=True`` would otherwise be
+    # taken as a one-segment window.
+    if (
+        isinstance(window, (bool, np.bool_))
+        or not isinstance(window, (int, np.integer))
+        or window <= 0
+    ):
         raise ValueError(f"window must be a positive integer, got {window!r}")
 
     if frange is not None:
@@ -243,11 +251,10 @@ def compute_student_t_nu(
                 n_fit_failures += 1
 
     if n_fit_failures:
-        warnings.warn(
+        warn_at_user_call(
             f"compute_student_t_nu: stats.t.fit failed for "
             f"{n_fit_failures}/{n_out * n_freqs} bins; those nu values are NaN",
             RuntimeWarning,
-            stacklevel=2,
         )
 
     # Center times, shifted onto the GPS axis (relies on boundary="zeros"

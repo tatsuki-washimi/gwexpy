@@ -37,6 +37,8 @@ For algorithm-specific assumptions, see [Validated Algorithms](validated_algorit
 
 For implementation-level details of each spectral method, see the [API Reference](../reference/index.md).
 
+For the mathematical definitions, units and normalization of the FFT, PSD and ASD, the GWexpy transient-mode FFT, and how other analysis tools name the same quantities, see [Fourier Transform and Spectral Conventions](spectral_conventions.md).
+
 (prerequisites-gwpy-compatibility)=
 ## 4. GWpy Compatibility and GWexpy Extensions
 
@@ -53,6 +55,7 @@ For migration-oriented guidance, see [GWexpy for GWpy Users](gwexpy_for_gwpy_use
 - Hands-on learning: [Tutorial Index](../tutorials/index.md)
 - Spectral method implementation details: [API Reference](../reference/index.md)
 - Algorithm assumptions and validation basis: [Validated Algorithms](validated_algorithms.md)
+- FFT and spectrum definitions, units and cross-tool comparison: [Fourier Transform and Spectral Conventions](spectral_conventions.md)
 - GWpy migration: [GWexpy for GWpy Users](gwexpy_for_gwpy_users.md)
 
 (prerequisites-next-to-read)=

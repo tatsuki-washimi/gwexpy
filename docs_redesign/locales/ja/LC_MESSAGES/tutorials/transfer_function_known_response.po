@@ -1,0 +1,149 @@
+# Japanese translations for GWexpy.
+# Copyright (C) 2026 GWexpy Developers
+# This file is distributed under the same license as the GWexpy project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version:  GWexpy\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 15:34+0900\n"
+"PO-Revision-Date: 2026-12-04 15:34+0900\n"
+"Last-Translator: GWexpy documentation contributors\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:10002
+#: 72173bb7c5944c25bba25c8b07b4aada
+msgid "Transfer Function Estimation: Compare with a Known Response"
+msgstr "伝達関数の推定: 既知の応答との比較"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:10004
+#: a9d1cb509c494b5982ee893040833c2d
+msgid ""
+"**Goal:** Estimate a system response from an excitation and output, then "
+"compare both magnitude and phase with the known discrete-time response."
+msgstr "**目的:** 入力と出力からシステム応答を推定し、振幅と位相を既知の離散時間応答と比較します。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:10006
+#: e094b362f44f4d0ba30b1b93ea703331
+msgid ""
+"We use a seeded broadband voltage excitation and a first-order low-pass "
+"recurrence. GWexpy `TimeSeries.filter` applies that recurrence only to "
+"create the synthetic output fixture; GWexpy also performs the transfer-"
+"function estimate and plotting. Because input and output are both in "
+"volts, the response is dimensionless."
+msgstr ""
+"シードを固定した広帯域の電圧入力と、1 次ローパスの差分方程式を使います。GWexpy の `TimeSeries.filter` "
+"は合成出力を作るためにだけ差分方程式を適用し、伝達関数の推定と作図も GWexpy で行います。入力と出力はどちらも V "
+"なので、応答は無次元です。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:10008
+#: 6b77dca7b87f4ee9b6320b0b7b8edd94
+msgid ""
+"**Prerequisites:** GWexpy installed; basic familiarity with time series "
+"and frequency response. No external data are needed. Allow about 20 "
+"minutes."
+msgstr ""
+"**前提:** GWexpy がインストールされ、時系列と周波数応答の基本を理解していること。外部データは不要です。所要時間の目安は約 20 "
+"分です。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:30002
+#: 5bedb3325d344524ab4510ccd78165b4
+msgid "1. Create excitation and output"
+msgstr "1. 入力と出力を作る"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:30004
+#: 69ab3904f23842bfad5f15b30d021826
+msgid "The fixture implements the difference equation"
+msgstr "合成データには次の差分方程式を使います。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:30006
+#: af7c5e3118d84a7f8d919c48da2ce6a9
+#, python-brace-format
+msgid ""
+"y[n] = \\alpha y[n-1] + G(1-\\alpha)x[n], \\qquad \\alpha = e^{-2\\pi "
+"f_c/f_s}."
+msgstr ""
+"y[n] = \\alpha y[n-1] + G(1-\\alpha)x[n], \\qquad \\alpha = e^{-2\\pi "
+"f_c/f_s}."
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:30008
+#: eefe3258c9524ef88b1157c96bdb66a3
+msgid ""
+"Here $G=2$ is the DC gain, $f_c=12$ Hz is the continuous-time-equivalent "
+"pole-frequency parameter (the discrete -3 dB corner is near 12 Hz), and "
+"$f_s=256$ Hz is the sample rate. A fixed noise seed makes the input "
+"reproducible. The filtering step below creates the known output; it is "
+"not the GWexpy analysis step."
+msgstr ""
+"ここで $G=2$ は直流ゲイン、$f_c=12$ Hz は連続時間系に対応する極周波数パラメーター（離散系の -3 dB コーナーは 12 Hz"
+" 付近）、$f_s=256$ Hz "
+"はサンプルレートです。乱数シードを固定して入力を再現可能にします。後のフィルター処理は既知の出力を作るためのもので、GWexpy "
+"による解析ではありません。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:50002
+#: 030f012b84cf42e68dda2ea9ca13b34a
+msgid "2. Estimate and compare the response"
+msgstr "2. 応答を推定し、理論値と比べる"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:50004
+#: f02d4584aa1e4c1f900ee92268b830cb
+msgid "For the recurrence above, the known discrete frequency response is"
+msgstr "上の差分方程式に対応する既知の離散周波数応答は"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:50006
+#: 3f8def92e45740e4858160168f7630a4
+msgid ""
+"H(e^{j\\omega}) = \\frac{G(1-\\alpha)}{1-\\alpha e^{-j\\omega}}, \\qquad "
+"\\omega = 2\\pi f/f_s."
+msgstr ""
+"H(e^{j\\omega}) = \\frac{G(1-\\alpha)}{1-\\alpha e^{-j\\omega}}, \\qquad "
+"\\omega = 2\\pi f/f_s."
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:50008
+#: ed1b4e95275c4c5c91a494908d1dd140
+msgid ""
+"The estimate uses the steady-state Welch convention: cross spectrum "
+"divided by the input power spectrum, with the input as the reference and "
+"the output as the test channel. The oracle is evaluated on the estimate's"
+" own frequency bins. We use a 4 s Hann window with 2 s overlap on the 64 "
+"s record (0.25 Hz bins)."
+msgstr ""
+"推定には定常信号向けの Welch "
+"規約を使います。入力を基準チャンネル（分母）、出力を試験チャンネル（分子）とし、入力のパワースペクトルで相互スペクトルを割ります。理論値は推定が返す周波数ビン上で計算します。64"
+" 秒の記録に 4 秒の Hann 窓と 2 秒のオーバーラップを使い、ビン幅は 0.25 Hz とします。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:70002
+#: 8eef7564c2cf4954a84947a525fb6a83
+msgid "Interpretation"
+msgstr "解釈"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:70004
+#: eb054daea0554ed38e8dab483665ece5
+msgid ""
+"The magnitude falls smoothly above the discrete low-pass corner, which is"
+" near 12 Hz. Phase decreases through the corner and then turns back "
+"toward 0 near Nyquist, as expected for this first-order discrete-time "
+"pole; both curves follow the analytic response. The printed scalar is the"
+" median relative complex error over 2–80 Hz, so it checks magnitude and "
+"phase together across a band instead of selecting one bin."
+msgstr ""
+"離散ローパス系のコーナー（12 Hz 付近）を超えると、振幅は滑らかに低下します。位相はコーナー付近で低下し、その後はこの 1 "
+"次離散時間極の特性どおり、ナイキスト周波数に近づくと 0 に戻ります。どちらの曲線も解析解に沿います。表示したスカラーは 2–80 Hz "
+"における相対複素誤差の中央値で、1 つのビンを選ばずに帯域全体で振幅と位相の両方を評価します。"
+
+#: ../docs_redesign/tutorials/transfer_function_known_response.ipynb:70006
+#: 438c94dc37f446c19bb44cd61bd9fd5e
+msgid ""
+"This clean fixture isolates estimator conventions. Real measurements can "
+"include output noise, nonlinear behavior, timing offsets, and calibration"
+" uncertainty. In those cases, also inspect coherence and the measurement "
+"metadata before treating the transfer estimate as a plant model."
+msgstr "この合成例では推定規約を切り分けています。実測では出力ノイズ、非線形性、時刻ずれ、校正の不確かさが加わります。その場合は伝達関数をプラントモデルとして扱う前に、コヒーレンスと計測メタデータも確認してください。"

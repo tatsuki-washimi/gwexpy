@@ -1,0 +1,134 @@
+# Japanese translations for GWexpy.
+# Copyright (C) 2026 GWexpy Developers
+# This file is distributed under the same license as the GWexpy project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version:  GWexpy\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 15:34+0900\n"
+"PO-Revision-Date: 2026-12-04 15:34+0900\n"
+"Last-Translator: GWexpy documentation contributors\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:10002
+#: d297c7e550e64a86afeb38c8de725835
+msgid "Shared Signal: ASD and Coherence"
+msgstr "共有信号の解析: ASD とコヒーレンス"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:10004
+#: ec87af4a760945a59c8276a3b8971413
+msgid ""
+"**Goal:** Compare the one-sided amplitude spectral densities (ASDs) and "
+"magnitude-squared coherence of two voltage channels that contain a known "
+"shared component."
+msgstr "**目的:** 既知の共有成分を含む 2 つの電圧チャンネルについて、片側振幅スペクトル密度（ASD）と二乗コヒーレンスを比較します。"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:10006
+#: c353e9da1ec34b6a895a29e6d0031fb4
+msgid ""
+"We generate a band-limited shared signal and add independent sensor noise"
+" to each channel. GWexpy handles the time series, spectral estimates, and"
+" plots. The fixture is synthetic: shared coherence indicates common "
+"linear content, but it does not establish a causal path."
+msgstr ""
+"帯域制限した共有信号を生成し、各チャンネルに独立なセンサーノイズを加えます。時系列、スペクトル推定、作図には GWexpy "
+"を使います。データは合成したものです。共有コヒーレンスは共通する線形成分を示しますが、因果経路を特定するものではありません。"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:10008
+#: 2fad372cd46b47489756ab8b17ea96a4
+msgid ""
+"**Prerequisites:** GWexpy installed; basic familiarity with `TimeSeries` "
+"and frequency in hertz. No external data or optional packages are needed."
+" Allow about 20 minutes."
+msgstr ""
+"**前提:** GWexpy がインストールされ、`TimeSeries` と Hz "
+"の基本を理解していること。外部データや追加パッケージは不要です。所要時間の目安は約 20 分です。"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:30002
+#: c9ec5606a5794e04a8a735618a541b20
+msgid "1. Build two channels with a shared component"
+msgstr "1. 共有成分を含む 2 つのチャンネルを作る"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:30004
+#: a114f4c1532f43448d2427299daf9dd8
+msgid ""
+"A fixed seed makes all three noise series reproducible. The 20 Hz low-"
+"pass limits the shared source to the low-frequency band; the two "
+"independently seeded noise series are uncorrelated with it and with each "
+"other. Both channels are stored as `TimeSeries` objects in volts, with "
+"the same sample rate and time origin."
+msgstr ""
+"乱数シードを固定すると、3 つのノイズ時系列を再現できます。20 Hz "
+"のローパスで共有信号を低周波帯に制限し、独立したシードで作ったノイズを各チャンネルに加えます。両チャンネルは、サンプルレートと開始時刻が同じ、単位"
+" V の `TimeSeries` として保持します。"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:50002
+#: e07bcea6c24e4d2ead6e0e79ba11b292
+msgid "2. Estimate ASD and coherence"
+msgstr "2. ASD とコヒーレンスを推定する"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:50004
+#: 9b2a044b4be543b3aa93e839a1218b5d
+msgid ""
+"Use the same 4 s Hann-windowed segments and 2 s overlap for both "
+"estimates. This gives 0.25 Hz frequency bins. ASD is the square root of "
+"the one-sided power spectral density, so its unit is V/√Hz. Magnitude-"
+"squared coherence is"
+msgstr ""
+"両方の推定に 4 秒の Hann 窓と 2 秒のオーバーラップを使います。周波数ビン幅は 0.25 Hz です。ASD "
+"は片側パワースペクトル密度の平方根なので、単位は V/√Hz です。二乗コヒーレンスは"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:50006
+#: f356cbe0fd8f40cc8b9c89cdc48baec0
+msgid ""
+"\\gamma^2_{AB}(f) = \\frac{|S_{AB}(f)|^2}{S_{AA}(f)S_{BB}(f)}, \\qquad 0 "
+"\\leq \\gamma^2_{AB} \\leq 1."
+msgstr ""
+"\\gamma^2_{AB}(f) = \\frac{|S_{AB}(f)|^2}{S_{AA}(f)S_{BB}(f)}, \\qquad 0 "
+"\\leq \\gamma^2_{AB} \\leq 1."
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:50008
+#: f59ec772ed4645fcb2821235b34bbe5a
+msgid ""
+"A high value is expected where the shared component contributes strongly."
+" Above its low-pass band, the independent sensor noise should dominate "
+"and coherence should fall. Welch estimates have finite-sample scatter, so"
+" individual bins need not follow a perfectly smooth curve."
+msgstr ""
+"共有成分の寄与が強い帯域では高い値が期待されます。共有信号のローパス帯域より上では独立なセンサーノイズが支配的になり、コヒーレンスは低下するはずです。Welch"
+" 推定には有限の統計誤差があるため、個々のビンが滑らかな曲線に沿わなくても正常です。"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:70002
+#: 28c614f8759943298ce0e17e86e30615
+msgid "Interpretation"
+msgstr "解釈"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:70004
+#: 6f1c86ad945149a0aaa6ed8de67e34aa
+msgid ""
+"The two ASDs show the shared low-frequency contribution on top of each "
+"channel's independent noise. Coherence is high across much of the shared "
+"band and drops where the common component is suppressed. The finite "
+"filter roll-off and Welch averaging soften the transition near 20 Hz."
+msgstr ""
+"2 つの ASD "
+"には、各チャンネルの独立ノイズに加えて低周波の共有成分が現れます。共有帯域の多くでコヒーレンスは高く、共通成分が抑制されると低下します。フィルターの有限なロールオフと"
+" Welch 平均化により、20 Hz 付近の遷移はなだらかになります。"
+
+#: ../docs_redesign/tutorials/coherence_shared_signal.ipynb:70006
+#: f22d2ac42ecd4dad9b577fc031e003e5
+msgid ""
+"In measured data, high coherence points to shared linear structure; it "
+"does not by itself identify which channel drives the other or prove a "
+"physical coupling. Check timing, units, preprocessing, and the analysis "
+"band before drawing that conclusion."
+msgstr "実測データで高いコヒーレンスが見つかった場合、共通する線形構造の手掛かりになります。ただし、どちらのチャンネルが他方を駆動するか、物理的な結合があるかを単独で証明するものではありません。結論を出す前に、時刻合わせ、単位、前処理、解析帯域を確認してください。"

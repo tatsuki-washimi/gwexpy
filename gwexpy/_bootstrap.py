@@ -57,6 +57,10 @@ def register_all(*, include_io: bool = True) -> None:
         # frequencyseries/__init__.py does not import .io,
         # so we must trigger it explicitly here.
         import gwexpy.frequencyseries.io  # noqa: F401
+
+        # spectrogram/io/__init__.py is imported while Spectrogram itself is
+        # still initialising, so register the dataDisplay reader here.
+        import gwexpy.spectrogram.io.datadisplay_root  # noqa: F401
         import gwexpy.timeseries.io  # noqa: F401
 
         _io_bootstrapped = True

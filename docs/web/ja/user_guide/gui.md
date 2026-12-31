@@ -2,7 +2,7 @@
 
 ## 概要
 
-**ステータス:** 独立リポジトリへ移行完了 ([pyaggui](https://github.com/tatsuki-washimi/pyaggui))
+**ステータス:** 独立リポジトリへ移行完了 (`tatsuki-washimi/pyaggui`)
 
 旧GWexpyツリー内GUI実装（`gwexpy.gui`）はGWexpyから撤去され、独立リポジトリ **pyaggui** へ移行しました。
 
@@ -11,7 +11,7 @@ GWexpy は科学解析、物理データモデル、デジタル信号処理に�
 ## 関連GUIプロジェクト
 
 - **pyaggui**: 重力波データ探索および可視化のための独立した診断GUIアプリケーション。
-  - リポジトリ: [https://github.com/tatsuki-washimi/pyaggui](https://github.com/tatsuki-washimi/pyaggui)
+  - リポジトリ: `tatsuki-washimi/pyaggui`
   - 主な機能: マルチチャンネル時系列探索、スペクトル蓄積・平均化、スペクトログラム表示、NDSストリーミング。
 - **GWexpy Studio**: 次世代デスクトップ解析スタジオ（独立アプリケーションプロジェクト）。
 
@@ -27,7 +27,7 @@ python -m pip install .
 pyaggui
 ```
 
-動作要件、対応環境、Issue報告については [pyaggui リポジトリ](https://github.com/tatsuki-washimi/pyaggui) を参照してください。
+動作要件、対応環境、Issue報告については `tatsuki-washimi/pyaggui` リポジトリを参照してください。
 
 ## 関連項目
 

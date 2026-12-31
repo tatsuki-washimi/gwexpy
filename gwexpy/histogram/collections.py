@@ -8,12 +8,14 @@ from typing import Any, SupportsIndex, TypeVar, cast
 from gwexpy.io.hdf5_collection import (
     LAYOUT_DATASET,
     LAYOUT_GROUP,
+    SkippedHDF5Entries,
     detect_hdf5_layout,
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
-    normalize_layout,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
@@ -32,6 +34,13 @@ from .histogram import Histogram
 
 _H = TypeVar("_H", bound=Histogram)
 logger = logging.getLogger(__name__)
+
+
+def _is_histogram_hdf5_group(obj: Any) -> bool:
+    """Return whether an HDF5 object is a stored Histogram."""
+    import h5py
+
+    return isinstance(obj, h5py.Group) and "values" in obj and "edges" in obj
 
 
 class HistogramBaseDict(OrderedDict[str, _H]):
@@ -131,6 +140,7 @@ class HistogramBaseDict(OrderedDict[str, _H]):
                 keymap = read_hdf5_keymap(h5f)
                 order = read_hdf5_order(h5f)
                 keys = order or list(h5f.keys())
+                skipped = SkippedHDF5Entries(cls.__name__, source, len(keys))
                 out = cls()
                 if layout == LAYOUT_DATASET or layout is None:
                     for ds_name in keys:
@@ -141,10 +151,11 @@ class HistogramBaseDict(OrderedDict[str, _H]):
                         except (KeyError, ValueError, TypeError, OSError) as e:
                             if manifest_backed:
                                 raise
-                            logger.debug("Skipping dataset %s: %s", ds_name, e)
+                            skipped.record(ds_name, e)
                             continue
                         orig_key = keymap.get(ds_name, ds_name)
                         out[orig_key] = h
+                    skipped.report()
                     return out
                 if layout == LAYOUT_GROUP:
                     for grp_name in keys:
@@ -176,17 +187,18 @@ class HistogramBaseDict(OrderedDict[str, _H]):
                                     _H,
                                     Histogram.read(grp, format="hdf5", path="data"),
                                 )
-                            except (KeyError, ValueError, TypeError, OSError):
+                            except (KeyError, ValueError, TypeError, OSError) as e1:
                                 try:
                                     h = cast(
                                         _H,
                                         Histogram.read(grp, format="hdf5", path=None),
                                     )
                                 except (KeyError, ValueError, TypeError, OSError) as e:
-                                    logger.debug("Skipping group %s: %s", grp_name, e)
+                                    skipped.record(grp_name, e, e1)
                                     continue
                         orig_key = keymap.get(grp_name, grp_name)
                         out[orig_key] = h
+                    skipped.report()
                     return out
         from astropy.io import registry
 
@@ -202,13 +214,23 @@ class HistogramBaseDict(OrderedDict[str, _H]):
             return write_root_file(self, target, **kwargs)
 
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_histogram_hdf5_group,
+                    keys=self,
+                )
                 for key, h in self.items():
                     safe = safe_hdf5_key(str(key))
                     name = unique_hdf5_key(safe, used=used)
@@ -389,6 +411,7 @@ class HistogramBaseList(PlotMixin, list[_H]):
                     manifest_layout = manifest_layout.decode("utf-8")
                 layout = detect_hdf5_layout(h5f)
                 order = read_hdf5_order(h5f) or list(h5f.keys())
+                skipped = SkippedHDF5Entries(cls.__name__, source, len(order))
                 out_items: list[Histogram] = []
                 if layout == LAYOUT_DATASET or layout is None:
                     for ds_name in order:
@@ -397,9 +420,10 @@ class HistogramBaseList(PlotMixin, list[_H]):
                         except (KeyError, ValueError, TypeError, OSError) as e:
                             if manifest_backed:
                                 raise
-                            logger.debug("Skipping dataset %s: %s", ds_name, e)
+                            skipped.record(ds_name, e)
                             continue
                         out_items.append(h)
+                    skipped.report()
                     return cast(Any, cls)(out_items)
                 if layout == LAYOUT_GROUP:
                     for grp_name in order:
@@ -422,13 +446,14 @@ class HistogramBaseList(PlotMixin, list[_H]):
                         else:
                             try:
                                 h = Histogram.read(grp, format="hdf5", path="data")
-                            except (KeyError, ValueError, TypeError, OSError):
+                            except (KeyError, ValueError, TypeError, OSError) as e1:
                                 try:
                                     h = Histogram.read(grp, format="hdf5", path=None)
                                 except (KeyError, ValueError, TypeError, OSError) as e:
-                                    logger.debug("Skipping group %s: %s", grp_name, e)
+                                    skipped.record(grp_name, e, e1)
                                     continue
                         out_items.append(h)
+                    skipped.report()
                     return cast(Any, cls)(out_items)
         from astropy.io import registry
 
@@ -444,14 +469,24 @@ class HistogramBaseList(PlotMixin, list[_H]):
             return write_root_file(self, target, **kwargs)
 
         if fmt in ("hdf5", "h5", "hdf"):
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", None)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, h in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind=type(self).__name__,
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_histogram_hdf5_group,
+                    count=len(self),
+                )
+                for i, h in enumerate(self, start=len(order)):
                     safe = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(safe, used=used)
                     if layout == LAYOUT_DATASET:
@@ -459,7 +494,7 @@ class HistogramBaseList(PlotMixin, list[_H]):
                     else:
                         grp = h5f.require_group(name)
                         h.write(grp, format="hdf5", path="data")
-                    keymap[name] = str(i)
+                    keymap[name] = name
                     order.append(name)
                 write_hdf5_manifest(
                     h5f,

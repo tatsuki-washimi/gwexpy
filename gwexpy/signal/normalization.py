@@ -24,11 +24,13 @@ def get_enbw(window, fs, mode="standard"):
         The normalization mode.
         - 'standard': Industry standard ENBW = fs * (sum(w^2) / sum(w)^2).
         - 'dtt': DTT (diaggui) definition = (fs / N) * (1 / mean(w)^2).
+        Only the exact string 'dtt' selects DTT. Any other value (including
+        'DTT') is treated as 'standard' without a warning or an error.
 
     Returns
     -------
     enbw : float
-        The calculated ENBW in Hz.
+        The calculated ENBW in Hz, or 0.0 if the window sums to zero.
 
     """
     w = np.asarray(window)
@@ -60,10 +62,20 @@ def get_psd_normalization_factor(window, fs, mode="standard"):
     mode : {'standard', 'dtt'}, optional
         The normalization mode.
 
+        - 'standard': 1 / (fs * sum(w^2)), without the factor of 2 for a
+          one-sided spectrum.
+        - 'dtt': sum(w)^2 / (fs * N), the reciprocal of
+          ``get_enbw(window, fs, mode='dtt')``.
+
+        Only the exact string 'dtt' selects DTT. Any other value (including
+        'DTT') is treated as 'standard' without a warning or an error.
+
     Returns
     -------
     factor : float
-        The multiplier to apply to |FFT|^2.
+        'standard': multiplier for ``|FFT|^2``. 'dtt': multiplier for
+        ``|FFT / sum(w)|^2``, not for the raw ``|FFT|^2``. The resulting PSDs
+        differ in general. 0.0 if the window sums to zero.
 
     """
     w = np.asarray(window)
@@ -131,21 +143,23 @@ def convert_scipy_to_dtt(psd, window, is_one_sided=True):
 
 
 def get_window_normalized(window_name, n, mode="standard"):
-    """Get a window and its ENBW.
+    """Get the coefficients of a window.
 
     Parameters
     ----------
-    window_name : str
-        Name of the window (e.g., 'hann').
+    window_name : str or tuple
+        Window specification passed to `scipy.signal.get_window`
+        (e.g., 'hann' or ('tukey', 0.5)).
     n : int
         Length of the window.
-    mode : str
-        Normalization mode.
+    mode : str, optional
+        Accepted but not used; the returned window is the same for any value.
 
     Returns
     -------
     w : ndarray
-    enbw : float
+        The periodic window from `scipy.signal.get_window`, without any
+        normalization. Use `get_enbw` to compute its ENBW.
 
     """
     w = get_window(window_name, n)

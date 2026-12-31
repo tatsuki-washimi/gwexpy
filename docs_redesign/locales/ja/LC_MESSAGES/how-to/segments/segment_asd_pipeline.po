@@ -63,11 +63,15 @@ msgstr "`crop()` と `asd()` という便利な Sugar API を使って、全セ�
 
 #: ../../how-to/segments/segment_asd_pipeline.ipynb:50002
 #: e53d12495392499c816e811c0070f382
-msgid "Multi-channel Summary"
-msgstr "解析結果の集計"
+msgid "Band RMS"
+msgstr "帯域 RMS"
 
-#: ../../how-to/segments/segment_asd_pipeline.ipynb:50004
-#: c0d249783be44d66855adc90968a0639
-msgid ""
-"You can map custom functions (like calculating band RMS) using `map()`."
-msgstr "`map()` を使うことで、独自関数（例：特定の周波数帯域の RMS 計算）を適用してテーブルに結果を統合できます。"
+
+msgid "Four 16 s segments use independent realizations of unit-variance voltage noise sampled at 64 Hz. The first row illustrates the setup shared by all four rows. Its shaded 0–16 s segment is surrounded by 2 s of raw data on each side."
+msgstr "4 本の 16 秒区間に、分散が 1 V² の独立な電圧ノイズを 64 Hz でサンプリングして用います。図は 4 行に共通する構成を先頭行で示します。背景色を付けた 0–16 秒の区間の前後に、生データが 2 秒ずつあります。"
+
+msgid "After cropping away the padding, compare the four ASDs using the same 2 s FFT duration. Across most of the displayed 0.5–32 Hz range the curves fluctuate near the dashed one-sided white-noise reference, sqrt(2/64) ≈ 0.177 V/√Hz. The reference applies to interior frequency bins."
+msgstr "前後の余分なデータを切り落とし、FFT 長を 2 秒にそろえて 4 本の ASD を比較します。表示した 0.5–32 Hz の大部分では、曲線は破線で示した片側白色ノイズの理論値 sqrt(2/64) ≈ 0.177 V/√Hz の周りで変動します。この理論値は、直流とナイキスト周波数を除く周波数ビンに適用されます。"
+
+msgid "Use `map()` to estimate the voltage RMS in the 4 ≤ f < 16 Hz band. Integrating the squared ASD over the selected frequency bins produces an RMS in volts. The points lie near the dashed white-noise reference, sqrt(12/32) ≈ 0.612 V, obtained by integrating the one-sided power spectral density across the 12 Hz band."
+msgstr "`map()` を使い、4 ≤ f < 16 Hz の帯域で電圧の RMS を推定します。ASD の二乗を対象の周波数ビンにわたって積分すると、RMS を V 単位で求められます。各点は、破線で示した白色ノイズの理論値 sqrt(12/32) ≈ 0.612 V の近くにあります。この値は、片側パワースペクトル密度を幅 12 Hz の帯域で積分して求めます。"

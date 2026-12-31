@@ -19,7 +19,20 @@ from gwpy.frequencyseries import FrequencySeries as BaseFrequencySeries
 from gwexpy.fitting.mixin import FittingMixin
 from gwexpy.interop._optional import require_optional
 from gwexpy.interop._registry import ConverterRegistry
+from gwexpy.time._reference import (
+    TIME_INPUT_UNSET,
+    TIME_REFERENCE_RELATIVE,
+    TimeReferenceMixin,
+    check_time_setter_value,
+    get_time_reference,
+    inherits_time_reference,
+    mask_unset_signature_defaults,
+    rebuild_with_time_reference,
+    resolve_time_inputs,
+    set_time_reference,
+)
 from gwexpy.types._stats import StatisticalMethodsMixin
+from gwexpy.types._uncertainty import UNCERTAINTY_STATE_KEYS, UncertaintyMixin
 from gwexpy.types.mixin import RegularityMixin, SignalAnalysisMixin
 from gwexpy.types.mixin._plot_mixin import PlotMixin
 
@@ -31,7 +44,6 @@ if TYPE_CHECKING:
     except ImportError:
         pass
     from gwpy.detector import Channel
-    from gwpy.time import SupportsToGps
     from gwpy.typing import ArrayLike1D, UnitLike
 
 # Runtime fallback for SeriesType if not available from gwpy
@@ -46,6 +58,11 @@ except ImportError:
         FREQ = "freq"
 
 
+def _build_gwexpy_frequencyseries(data: Any, kwargs: dict[str, Any]) -> Any:
+    """Unpickle helper that rebuilds a GWexpy ``FrequencySeries`` (#725)."""
+    return FrequencySeries(data, **kwargs)
+
+
 # =============================
 # FrequencySeries
 # =============================
@@ -57,6 +74,8 @@ class FrequencySeries(
     RegularityMixin,
     FittingMixin,
     StatisticalMethodsMixin,
+    UncertaintyMixin,  # Optional uncertainty metadata & propagation hooks (#758)
+    TimeReferenceMixin,  # time_reference state of ``epoch`` (#725); before GWpy
     BaseFrequencySeries,
 ):
     """A data array holding some metadata to represent a frequency series.
@@ -88,6 +107,11 @@ class FrequencySeries(
     epoch : `~gwpy.time.LIGOTimeGPS`, `float`, `str`, optional
         GPS epoch associated with these data,
         any input parsable by `~gwpy.time.to_gps` is fine.
+        Omitting it gives ``time_reference == "absolute"``, or keeps the state
+        of a `FrequencySeries` passed as data.  ``None`` or ``NaN`` gives
+        ``"relative"``: no absolute time is known.  A finite value, including
+        an explicit ``0.0``, is an absolute GPS time.  ``+Inf`` and ``-Inf``
+        raise `ValueError`.
 
     name : `str`, optional
         Descriptive title for this array.
@@ -110,6 +134,15 @@ class FrequencySeries(
     advanced features such as frequency-domain differentiation/integration,
     histogramming, and seamless interoperability with Polars, Pandas,
     and ROOT (TGraph/TH1).
+
+    The ``epoch`` is the time of the data the spectrum was computed from; it
+    is independent of the frequency axis (``f0``/``df``).  ``time_reference``
+    (``"absolute"`` or ``"relative"``) tells whether ``epoch`` is a known GPS
+    time: ``epoch == Time(0, "gps")`` alone does not, because a relative
+    series keeps its finite ``epoch``.  The state is carried by slicing,
+    arithmetic, ``ifft`` and by ``TimeSeries.fft``/``psd``/``csd``/
+    ``coherence``.  Assigning ``NaN`` or ``±Inf`` to ``epoch`` raises
+    `ValueError`.
 
     Key methods:
 
@@ -138,6 +171,11 @@ class FrequencySeries(
                      channel=None)>
 
     """
+
+    #: ``epoch`` (``_epoch``) is the time origin of a FrequencySeries; its
+    #: ``_x0``/``_xindex`` are the *frequency* axis, so they must not decide
+    #: whether the timing state is still undecided (#725).
+    _time_reference_axis_attrs = ("_epoch",)
 
     def plot(
         self,
@@ -190,6 +228,7 @@ class FrequencySeries(
 
         return super().write(target, *args, **kwargs)
 
+    @mask_unset_signature_defaults
     def __new__(
         cls,
         data: ArrayLike1D,
@@ -198,7 +237,7 @@ class FrequencySeries(
         df: u.Quantity | float | None = None,
         frequencies: ArrayLike1D | None = None,
         name: str | None = None,
-        epoch: SupportsToGps | None = None,
+        epoch: Any = TIME_INPUT_UNSET,
         channel: Channel | str | None = None,
         **kwargs: Any,
     ) -> FrequencySeries:
@@ -212,7 +251,18 @@ class FrequencySeries(
         for key in ["fmin", "fmax"]:
             kwargs.pop(key, None)
 
-        return super().__new__(
+        # #725 (Plan I): omitted epoch -> absolute (GWpy-compatible default,
+        # public epoch remains None); explicit None/NaN -> relative; finite
+        # (including 0.0) -> absolute; +/-Inf -> ValueError.
+        epoch_omitted = epoch is TIME_INPUT_UNSET
+        time_reference, cleared = resolve_time_inputs(
+            {"epoch": epoch},
+            explicit_axis=False,
+            inherit=isinstance(data, TimeReferenceMixin),
+        )
+        effective_epoch = None if (epoch_omitted or cleared) else epoch
+
+        new = super().__new__(
             cls,
             data,
             unit=unit,
@@ -220,10 +270,38 @@ class FrequencySeries(
             df=df,
             frequencies=frequencies,
             name=name,
-            epoch=epoch,
+            epoch=effective_epoch,
             channel=channel,
             **kwargs,
         )
+        if time_reference is not None:
+            # Also clears a relative state inherited from ``data`` when an
+            # explicit finite epoch was given.
+            set_time_reference(new, time_reference)
+        return new
+
+    @property
+    def epoch(self) -> Any:
+        """GPS epoch of the data (``Time``) or ``None``; GWpy semantics.
+
+        ``time_reference`` says whether this is a known GPS time.  For a
+        ``"relative"`` series the value is only the finite (or missing)
+        projection GWpy reports, not an absolute time.  Assigning ``NaN`` or
+        ``±Inf`` raises `ValueError`; a finite assignment leaves
+        ``time_reference`` unchanged.
+        """
+        return BaseFrequencySeries.epoch.__get__(self, type(self))
+
+    @epoch.setter
+    def epoch(self, value: Any) -> None:
+        # Reject NaN/Inf here: GWpy's ``to_gps`` would otherwise fail with an
+        # unrelated ``RuntimeError`` (#725).
+        check_time_setter_value(value, name="epoch")
+        BaseFrequencySeries.epoch.__set__(self, value)
+
+    @epoch.deleter
+    def epoch(self) -> None:
+        BaseFrequencySeries.epoch.__delete__(self)
 
     def __array_finalize__(self, obj: Any) -> None:
         """Propagate gwexpy-specific attributes through NumPy operations.
@@ -243,8 +321,10 @@ class FrequencySeries(
         if obj is None:
             return
 
-        # Propagate custom _gwex_ attributes
+        # Propagate custom _gwex_ attributes (excluding uncertainty metadata).
         for key, val in getattr(obj, "__dict__", {}).items():
+            if key in UNCERTAINTY_STATE_KEYS:
+                continue
             if key.startswith("_gwex_") and key not in self.__dict__:
                 self.__dict__[key] = val
 
@@ -252,10 +332,22 @@ class FrequencySeries(
         """Provide pickle serialization support."""
         from gwexpy.io.pickle_compat import frequencyseries_reduce_args
 
-        return frequencyseries_reduce_args(self)
+        reduced = frequencyseries_reduce_args(self)
+        if get_time_reference(self) != TIME_REFERENCE_RELATIVE:
+            return reduced
+        # A relative series is rebuilt through GWexpy so that its state is
+        # restored; the GWpy-only payload would come back as a GWpy series
+        # with no state (an absolute one).  Absolute payloads keep their
+        # GWpy-only portability.
+        return rebuild_with_time_reference, (
+            _build_gwexpy_frequencyseries,
+            reduced[1],
+            TIME_REFERENCE_RELATIVE,
+        )
 
     # --- Phase and Angle ---
 
+    @inherits_time_reference
     def phase(self, unwrap: bool = False) -> FrequencySeries:
         """Calculate the phase of this FrequencySeries.
 
@@ -360,6 +452,7 @@ class FrequencySeries(
                 channel=getattr(self, "channel", None),
             )
 
+    @inherits_time_reference
     def degree(self, unwrap: bool = False) -> FrequencySeries:
         """Calculate the phase of this FrequencySeries in degrees.
 
@@ -390,6 +483,7 @@ class FrequencySeries(
 
     # --- Calculus ---
 
+    @inherits_time_reference
     def differentiate(self, order: int = 1) -> FrequencySeries:
         """Differentiate the FrequencySeries in the frequency domain.
 
@@ -441,6 +535,7 @@ class FrequencySeries(
             epoch=self.epoch,
         )
 
+    @inherits_time_reference
     def integrate(self, order: int = 1) -> FrequencySeries:
         """Integrate the FrequencySeries in the frequency domain.
 
@@ -498,6 +593,7 @@ class FrequencySeries(
 
     # --- dB / Logarithmic ---
 
+    @inherits_time_reference
     def to_db(self, ref: Any = 1.0, amplitude: bool = True) -> FrequencySeries:
         """Convert this series to decibels.
 
@@ -702,14 +798,42 @@ class FrequencySeries(
         )
 
     @classmethod
-    def from_hdf5_dataset(cls: type[FrequencySeries], group: Any, path: str) -> Any:
-        """Read FrequencySeries from HDF5 dataset."""
+    def from_hdf5_dataset(
+        cls: type[FrequencySeries],
+        group: Any,
+        path: str,
+        *,
+        frequencies: Any | None = None,
+    ) -> Any:
+        """Read a FrequencySeries from an HDF5 dataset.
+
+        Parameters
+        ----------
+        group : HDF5 group
+            Open group containing the dataset.
+        path : str
+            Dataset path within ``group``.
+        frequencies : array-like or `~astropy.units.Quantity`, optional
+            Provide a frequency axis only if none of ``frequencies``, ``df``,
+            ``f0``, ``xindex``, ``x0``, or ``dx`` is stored. Any of those
+            attributes, including a partial ``df``/``f0`` pair, raises
+            `ValueError`. Quantities must have frequency dimensions. A
+            nonempty ``frequency_unit`` converts a Quantity or assigns units
+            to numeric values. A missing or empty string keeps Quantity units
+            and gives numeric values the constructor's default frequency unit.
+            A falsey non-string ``frequency_unit`` raises `ValueError` on this
+            explicit-axis path. Fixed-width HDF5 byte strings are decoded as
+            UTF-8; empty bytes use the same default-unit behavior as an empty
+            string. The axis must be one-dimensional and match the data length.
+
+        """
         from gwexpy.interop import from_hdf5_frequencyseries
 
-        return from_hdf5_frequencyseries(cls, group, path)
+        return from_hdf5_frequencyseries(cls, group, path, frequencies=frequencies)
 
     # --- Time Calculus ---
 
+    @inherits_time_reference
     def ifft(
         self,
         *,
@@ -734,6 +858,24 @@ class FrequencySeries(
             Specify padding lengths for transient mode to override defaults.
         **kwargs : Any
             Additional arguments passed to parent ifft.
+
+        Returns
+        -------
+        `TimeSeries`
+            The unit is that of this series; ``dt`` follows from ``df`` and
+            the transform length.  ``epoch`` is this series' ``epoch`` and the
+            result keeps this series' ``time_reference`` (a relative
+            spectrum gives a relative time series, not GPS 0).
+
+        Notes
+        -----
+        Normalization: ``"gwpy"`` mode inverts ``TimeSeries.fft`` (GWpy
+        convention, ``rfft(x) / n`` with every bin except DC doubled).
+        ``"transient"`` mode inverts the transient amplitude spectrum
+        (``rfft(x) / n``, with interior positive bins doubled for even lengths
+        and all positive bins doubled for odd lengths). The inverse halves
+        interior bins only; DC and even-length Nyquist stay unchanged. Parity
+        includes zero padding in the effective transform length.
 
         """
         TimeSeries = ConverterRegistry.get_constructor("TimeSeries")
@@ -766,8 +908,8 @@ class FrequencySeries(
         n_freq = len(self)
         target_nfft = getattr(self, "_gwex_target_nfft", None) or (n_freq - 1) * 2
         spectrum = self.value.copy()
-        if spectrum.shape[-1] > 1:
-            spectrum[..., 1:] /= 2.0
+        interior_stop = -1 if target_nfft % 2 == 0 else None
+        spectrum[..., 1:interior_stop] /= 2.0
         time_data = np.fft.irfft(spectrum * target_nfft, n=target_nfft)
 
         # derive dt from df and nfft
@@ -814,6 +956,7 @@ class FrequencySeries(
             channel=self.channel,
         )
 
+    @inherits_time_reference
     def idct(self, type: int = 2, norm: str = "ortho", *, n: int | None = None) -> Any:
         """Compute the Inverse Discrete Cosine Transform (IDCT).
 
@@ -893,6 +1036,7 @@ class FrequencySeries(
             channel=self.channel,
         )
 
+    @inherits_time_reference
     def differentiate_time(self) -> Any:
         """Apply time differentiation in frequency domain.
 
@@ -926,6 +1070,7 @@ class FrequencySeries(
             epoch=self.epoch,
         )
 
+    @inherits_time_reference
     def integrate_time(self) -> Any:
         """Apply time integration in frequency domain.
 
@@ -968,6 +1113,7 @@ class FrequencySeries(
 
     # smooth() and find_peaks() are now inherited from SignalAnalysisMixin
 
+    @inherits_time_reference
     def quadrature_sum(self, other: Any) -> Any:
         """Compute sqrt(self^2 + other^2) assuming checking independence.
 
@@ -999,6 +1145,7 @@ class FrequencySeries(
             epoch=self.epoch,
         )
 
+    @inherits_time_reference
     def group_delay(self) -> Any:
         """Calculate the group delay of the series.
 
@@ -1031,6 +1178,7 @@ class FrequencySeries(
             epoch=self.epoch,
         )
 
+    @inherits_time_reference
     def rebin(self, width: float | u.Quantity) -> FrequencySeries:
         """Rebin the FrequencySeries to a new resolution.
 
@@ -1097,6 +1245,43 @@ class FrequencySeries(
         from gwexpy.interop import from_control_frd
 
         return from_control_frd(cls, frd, frequency_unit=frequency_unit)
+
+    @classmethod
+    def from_differometor_sensitivity(
+        cls, frequencies: Any, sensitivity: Any, *, unit: Any, name: str | None = None
+    ) -> FrequencySeries:
+        """Convert an explicitly supplied Differometor noise ASD array."""
+        from gwexpy.interop import from_differometor_sensitivity
+
+        return from_differometor_sensitivity(
+            cls, frequencies, sensitivity, unit=unit, name=name
+        )
+
+    @classmethod
+    def from_differometor_response(
+        cls,
+        frequencies: Any,
+        signal: Any,
+        port_index_map: Any,
+        *,
+        output: str | None = None,
+        outputs: Any = None,
+        inputs: Any = None,
+        unit: Any,
+    ) -> Any:
+        """Convert upper-sideband fields without inferring a transfer function."""
+        from gwexpy.interop import from_differometor_response
+
+        return from_differometor_response(
+            cls,
+            frequencies,
+            signal,
+            port_index_map,
+            output=output,
+            outputs=outputs,
+            inputs=inputs,
+            unit=unit,
+        )
 
     # --- Finesse 3 Interop ---
 
@@ -1697,6 +1882,10 @@ class FrequencySeries(
 
         return from_pyspeckit(cls, spectrum, **kwargs)
 
+
+# ``smooth`` lives in the shared SignalAnalysisMixin, which rebuilds its result
+# from ``epoch=self.epoch``; keep the timing-reference state of the source (#725).
+setattr(FrequencySeries, "smooth", inherits_time_reference(FrequencySeries.smooth))
 
 # Preserve the inherited Unified I/O docstring structure so Astropy can
 # append format tables during reader/writer registration.

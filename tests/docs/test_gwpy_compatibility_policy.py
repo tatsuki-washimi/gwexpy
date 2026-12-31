@@ -14,6 +14,7 @@ DOCS = ROOT / "docs_redesign"
 POLICY_RELATIVE_PATH = "explanation/gwpy_compatibility_policy.md"
 POLICY_TITLE = "GWpy Behavioral Compatibility Policy"
 SAFETY_EXCEPTION = "non_intersecting_window_safety"
+GWF_SAFETY_EXCEPTION = "gwf_framel_array_layout_safety"
 V023_HISTORICAL_SIGNOFF_CANDIDATE = "c7b79db7fee2e646069679a0efe3d65c7ed4e562"
 V023_CURRENT_SIGNOFF_CANDIDATE = "d55717e9aed9ef5c22bb5d8ed0df95e19a313545"
 V023_CURRENT_SIGNOFF_SOURCE = "ff47d66ce985c295193a8d8cd1acef3ddd61add1"
@@ -157,6 +158,32 @@ def test_canonical_policy_narrowly_gates_the_named_safety_exception() -> None:
     assert "explicit gwexpy-only opt-in or a named" in policy_lower
 
 
+def test_canonical_policy_narrowly_gates_the_gwf_array_layout_exception() -> None:
+    policy = " ".join(_read(f"docs_redesign/{POLICY_RELATIVE_PATH}").split())
+
+    assert f"`{GWF_SAFETY_EXCEPTION}`" in policy
+    for required in (
+        "Two exceptions are approved.",
+        "`TimeSeries` or `TimeSeriesDict`",
+        "with the FrameL backend",
+        "strided, reversed, or non-native-endian",
+        "raises `TypeError` before the file is opened",
+        "values of the earlier channel under the name of the later one",
+        "does not change the data written for a contiguous native-endian array",
+        "other backends or formats",
+        "`StateVector` writes",
+        "calls on GWpy objects",
+        "either exception beyond its subcase",
+    ):
+        assert required in policy
+
+
+def test_contributor_guide_names_the_gwf_array_layout_exception() -> None:
+    contributing = " ".join(_read("CONTRIBUTING.md").split())
+
+    assert f"`{GWF_SAFETY_EXCEPTION}`" in contributing
+
+
 def test_public_entry_points_link_to_the_canonical_policy() -> None:
     redesign_sources = {
         "README.md": "gwpy_compatibility_policy.html",
@@ -214,8 +241,10 @@ def test_public_policy_summaries_do_not_hide_the_safety_exception() -> None:
         detail = " ".join(_read(source).lower().split())
         for required in (
             SAFETY_EXCEPTION,
-            "sole named, human-approved safety exception",
+            GWF_SAFETY_EXCEPTION,
+            "two named, human-approved safety exceptions",
             "completely disjoint hdf5",
+            "framel backend",
             "every policy gate",
         ):
             assert required in detail, (source, required)
@@ -230,7 +259,9 @@ def test_public_policy_summaries_do_not_hide_the_safety_exception() -> None:
             assert required in summary, (source, required)
     japanese_detail = _read("docs/web/ja/user_guide/gwexpy_for_gwpy_users_ja.md")
     assert SAFETY_EXCEPTION in japanese_detail
+    assert GWF_SAFETY_EXCEPTION in japanese_detail
     assert "完全非交差の HDF5" in japanese_detail
+    assert "FrameL バックエンドでの GWF 出力" in japanese_detail
 
 
 def test_agent_and_contributor_rules_make_divergence_a_blocker() -> None:
@@ -260,6 +291,8 @@ def test_agent_and_contributor_rules_make_divergence_a_blocker() -> None:
         assert ".agent/AGENTS.md" in guidance
         assert "BLOCK" in guidance
         assert SAFETY_EXCEPTION in guidance
+        assert GWF_SAFETY_EXCEPTION in guidance
+    assert GWF_SAFETY_EXCEPTION in agents
 
 
 def test_policy_and_new_navigation_have_japanese_translations() -> None:

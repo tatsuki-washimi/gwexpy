@@ -14,3 +14,11 @@ stores without ``sample_rate`` or ``dt`` must be recovered explicitly with
    :members:
    :undoc-members:
    :show-inheritance:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`GBD format I/O case study <../../how-to/case-studies/case_gbd_format>`
+* :doc:`HDF5 metadata and provenance <../../how-to/case-studies/case_hdf5_provenance>`

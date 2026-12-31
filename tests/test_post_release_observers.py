@@ -1,6 +1,7 @@
 """Independent service readbacks and conservative owned transitions."""
 
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -416,6 +417,9 @@ def test_workflow_has_read_only_observation_and_daily_trusted_resume():
     )
     resolve = workflow["jobs"]["resolve"]["steps"]
     assert any("post_release.py observe" in step.get("run", "") for step in resolve)
+    classify = next(step for step in resolve if step.get("id") == "classify")
+    assert "prerelease-payload-" in classify["run"]
+    assert "is_prerelease_candidate != 'true'" in workflow["jobs"]["persist"]["if"]
     assert workflow["jobs"]["resolve"]["permissions"]["contents"] == "read"
     assert (
         "github.workflow_sha" in workflow["jobs"]["resume"]["steps"][0]["with"]["ref"]
@@ -430,6 +434,120 @@ def test_github_manifest_must_bind_record_distribution_identity(monkeypatch):
     r["release"]["distributions"][0]["sha256"] = "f" * 64
     with pytest.raises(ValueError, match="distribution"):
         observer.github(r)
+
+
+def corrected_zenodo_record(**decision):
+    """Observe 2026-11-03, then record an owner decision to list 2026-10-31."""
+    import post_release_observers as observer
+
+    r = record()
+    payload = dict(
+        id=999,
+        doi="10.5281/zenodo.999",
+        conceptdoi="10.5281/zenodo.19059422",
+        metadata=dict(version="0.2.7", publication_date="2026-11-03"),
+        files=[
+            dict(key="example/gwexpy-v0.2.7.zip", checksum="md5:" + "a" * 32, size=123)
+        ],
+    )
+    observer.update(
+        r,
+        "zenodo",
+        "complete",
+        "https://zenodo.org/records/999",
+        observer.zenodo(r, [payload]),
+        "2026-11-01T00:00:00Z",
+    )
+    r["items"]["zenodo"]["human_decision"] = {
+        "decision": "CORRECT_PUBLICATION_DATE",
+        "record_id": 999,
+        "doi": "10.5281/zenodo.999",
+        "observed_publication_date": "2026-11-03",
+        "publication_date": "2026-10-31",
+        **decision,
+    }
+    payload["metadata"]["publication_date"] = "2026-10-31"
+    return r, payload
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        {},
+        {
+            "decision": "correct_existing_record_publication_date",
+            "publication_date": None,
+            "approved_publication_date": "2026-10-31",
+        },
+    ],
+)
+def test_owner_approved_zenodo_date_correction_stays_complete(monkeypatch, decision):
+    import post_release_observers as observer
+
+    r, payload = corrected_zenodo_record(**decision)
+    monkeypatch.setattr(observer, "github", lambda _: {"readback_succeeded": True})
+    monkeypatch.setattr(observer, "zenodo_records", lambda *_: [payload])
+    monkeypatch.setattr(observer, "public_json", lambda _: {"files": []})
+    monkeypatch.setattr(
+        observer,
+        "feedstock",
+        lambda _: {"status": "pending_external", "reason": "Absent"},
+    )
+    for _ in range(2):
+        r = observer.observe(r)
+        item = r["items"]["zenodo"]
+        assert item["status"] == "complete"
+        assert item["readback_succeeded"] is True
+        dates = [
+            json.loads(e["observation"])["publication_date"] for e in item["evidence"]
+        ]
+        assert dates == ["2026-11-03", "2026-10-31"]
+    assert "correction applied" in item["evidence"][-1]["observation"]
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        {"decision": "ACCEPT_PUBLICATION_DATE"},
+        {"record_id": 998},
+        {"doi": "10.5281/zenodo.998"},
+        {"observed_publication_date": "2026-11-02"},
+        {"observed_publication_date": None},
+        {"publication_date": "2026-10-30"},
+    ],
+)
+def test_zenodo_date_change_needs_a_matching_owner_decision(decision):
+    import post_release_observers as observer
+
+    r, payload = corrected_zenodo_record(**decision)
+    with pytest.raises(ValueError, match="previously observed"):
+        observer.zenodo(r, [payload])
+
+
+def test_zenodo_date_correction_does_not_cover_an_archive_change():
+    import post_release_observers as observer
+
+    r, payload = corrected_zenodo_record()
+    payload["files"][0]["checksum"] = "md5:" + "b" * 32
+    with pytest.raises(ValueError, match="previously observed"):
+        observer.zenodo(r, [payload])
+
+
+def test_zenodo_date_correction_does_not_allow_a_return_to_the_old_date():
+    import post_release_observers as observer
+
+    r, payload = corrected_zenodo_record()
+    observer.update(
+        r,
+        "zenodo",
+        "complete",
+        "https://zenodo.org/records/999",
+        observer.zenodo(r, [payload]),
+        "2026-11-02T00:00:00Z",
+    )
+    payload["metadata"]["publication_date"] = "2026-11-03"
+    with pytest.raises(ValueError, match="previously observed"):
+        observer.zenodo(r, [payload])
 
 
 def test_zenodo_search_uses_anonymous_limit_and_filters_versions(monkeypatch):

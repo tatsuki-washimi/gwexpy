@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
+from astropy import units as u
 
 from .collections import FieldDict
 from .scalar import ScalarField
@@ -48,6 +49,8 @@ class VectorField(FieldDict):
 
     """
 
+    _is_gwexpy_field = True
+
     def __init__(
         self,
         components=None,
@@ -80,6 +83,86 @@ class VectorField(FieldDict):
 
         super().__init__(components, validate=validate)
         self.basis = basis
+
+    @staticmethod
+    def _validate_entry(key: Any, value: Any) -> None:
+        if not isinstance(value, ScalarField):
+            raise TypeError(
+                f"Key {key!r}: Expected ScalarField for VectorField component, "
+                f"got {type(value).__name__}."
+            )
+
+    @classmethod
+    def read(  # type: ignore[override]
+        cls,
+        source: Any,
+        name: str | None = None,
+        *,
+        format: str | None = None,
+        start: Any = None,
+        end: Any = None,
+        **kwargs: Any,
+    ) -> VectorField:
+        """Read a :class:`VectorField` from *source*.
+
+        Parameters
+        ----------
+        source : str, Path, file-like, or sequence of paths
+            Input file, archive, or dataset source.
+        name : str, optional
+            Vector quantity selector.
+        format : str, optional
+            Format identifier.
+        start, end : optional
+            Continuous range selection along axis 0 where supported.
+        **kwargs
+            Format-specific reader options.
+
+        """
+        from .io.core import read_vectorfield
+
+        return read_vectorfield(
+            source,
+            name=name,
+            format=format,
+            start=start,
+            end=end,
+            **kwargs,
+        )
+
+    def write(
+        self,
+        target: Any,
+        format: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Write this :class:`VectorField` to *target*.
+
+        Parameters
+        ----------
+        target : str, Path, file-like, or h5py.Group
+            Destination file path, stream, or HDF5 group.
+        format : str, optional
+            Output format identifier (e.g. ``'hdf5'``).
+        **kwargs
+            Format-specific writer options.
+
+        Notes
+        -----
+        With ``format="hdf5"`` (or ``"h5"``, ``"hdf.field"``), writing to a path
+        **replaces an existing file without asking**, and everything in it is
+        lost. ``append=True``, ``mode="a"``, ``path=``, ``compression=``, and
+        other unrecognized keywords are silently ignored. Do not write to a file
+        that holds other data. ``overwrite=False`` raises ``FileExistsError``
+        for an existing file instead.
+
+        To store several fields in one file, put them in a
+        :class:`~gwexpy.fields.FieldDict` and write it once.
+
+        """
+        from .io.core import write_vectorfield
+
+        return write_vectorfield(self, target, format=format, **kwargs)
 
     def copy(self) -> VectorField:
         """Return a copy of this VectorField."""
@@ -145,6 +228,7 @@ class VectorField(FieldDict):
         return ScalarField(
             np.sqrt(sq_sum),
             unit=first.unit,
+            epoch=first.epoch,
             axis0=first._axis0_index,
             axis1=first._axis1_index,
             axis2=first._axis2_index,
@@ -389,3 +473,82 @@ class VectorField(FieldDict):
         )
 
         return fp
+
+    # ------------------------------------------------------------------
+    # Coordinate Frames and Rotation (#556)
+    # ------------------------------------------------------------------
+
+    @property
+    def frame(self) -> Any:
+        """Coordinate frame / grid orientation geometry (:class:`~gwexpy.fields.GridGeometry`)."""
+        own = getattr(self, "_gwex_frame", None)
+        if own is not None:
+            return own
+        if self:
+            return getattr(next(iter(self.values())), "_gwex_frame", None)
+        return None
+
+    def assume_frame(self, frame: Any) -> VectorField:
+        """Return a copy with *frame* assigned to all components without rotation."""
+        from .frames import vector_assume_frame
+
+        return vector_assume_frame(self, frame)
+
+    def to_frame(
+        self,
+        frame: Any,
+        *,
+        require_orthogonal: bool = True,
+        strict_datum: bool = True,
+    ) -> VectorField:
+        r"""Passive basis and component transformation (:math:`v' = R v`) without spatial interpolation."""
+        from .frames import vector_to_frame
+
+        return vector_to_frame(
+            self,
+            frame,
+            require_orthogonal=require_orthogonal,
+            strict_datum=strict_datum,
+        )
+
+    def regrid_to_frame(
+        self,
+        frame: Any,
+        *,
+        resolution: float | tuple[float, float] | u.Quantity | None = None,
+        method: Literal["nearest", "bilinear", "cubic"] = "bilinear",
+        axis_names: tuple[str, str] | None = None,
+        strict_datum: bool = True,
+    ) -> VectorField:
+        r"""Explicitly resample onto *frame*'s grid and rotate components (:math:`v' = R v`)."""
+        from .frames import vector_regrid_to_frame
+
+        return vector_regrid_to_frame(
+            self,
+            frame,
+            resolution=resolution,
+            method=method,
+            axis_names=axis_names,
+            strict_datum=strict_datum,
+        )
+
+    def rotate_horizontal(
+        self,
+        angle: float | u.Quantity,
+        *,
+        center: tuple[float | u.Quantity, float | u.Quantity] | None = None,
+        resample: bool = False,
+        resolution: float | tuple[float, float] | u.Quantity | None = None,
+        method: Literal["nearest", "bilinear", "cubic"] = "bilinear",
+    ) -> VectorField:
+        r"""Rotate horizontally around the vertical (+z) axis by *angle* (:math:`v' = R v`)."""
+        from .frames import vector_rotate_horizontal
+
+        return vector_rotate_horizontal(
+            self,
+            angle,
+            center=center,
+            resample=resample,
+            resolution=resolution,
+            method=method,
+        )

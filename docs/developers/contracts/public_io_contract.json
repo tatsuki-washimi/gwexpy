@@ -24,6 +24,7 @@
         "fixture_generator_by_format": {
             "gwf": "gwf",
             "hdf.ndscope": "hdf_ndscope",
+            "hdf.gwdama": "gwdama",
             "hdf5": "hdf5",
             "csv": "csv_txt",
             "txt": "csv_txt",
@@ -109,7 +110,8 @@
             "aliases": [
                 "ndscope-hdf5",
                 "ndscope_hdf5",
-                "ndscopehdf5"
+                "ndscopehdf5",
+                "hdf5.ndscope"
             ],
             "public_api": {
                 "read": [
@@ -148,6 +150,48 @@
             "notes": [
                 "Public direct I/O is collection-first and TimeSeriesDict-only.",
                 "Single-series and matrix registry adapters are implementation convenience paths, not public contract surface."
+            ],
+            "optional_dependencies": [],
+            "extras": [],
+            "unavailable_behavior": {
+                "read": "available_in_base_install",
+                "write": "available_in_base_install"
+            }
+        },
+        {
+            "name": "hdf.gwdama",
+            "canonical": "hdf.gwdama",
+            "time_semantics": "absolute",
+            "epoch_arg": "none",
+            "timezone_arg": "not_accepted",
+            "aliases": ["gwdama", "gwdama-hdf5"],
+            "public_api": {
+                "read": ["TimeSeriesDict"],
+                "write": ["TimeSeriesDict"]
+            },
+            "direct_api": {
+                "read": [],
+                "write": []
+            },
+            "registry_api": {
+                "read": ["TimeSeries", "TimeSeriesDict", "TimeSeriesMatrix"],
+                "write": ["TimeSeries", "TimeSeriesDict", "TimeSeriesMatrix"]
+            },
+            "public_auto_identify": true,
+            "registry_auto_identify": true,
+            "required_args": {
+                "read": [],
+                "write": []
+            },
+            "trusted_only": false,
+            "metadata_requirements": [
+                "Dataset sample_rate or dt is required; missing t0 warns and defaults to 0.0.",
+                "Dataset, group, and root unknown HDF5 attrs are preserved on read/write round trip."
+            ],
+            "notes": [
+                "Public I/O is TimeSeriesDict-first; structure-based auto-identification works, while explicit format is recommended because HDF5 extensions are shared.",
+                "The h5py backend does not depend on the gwdama package.",
+                "The group selector scopes reads and writes; nested dataset paths are retained."
             ],
             "optional_dependencies": [],
             "extras": [],
@@ -409,7 +453,7 @@
                 "A finite positive sample_rate declares source cadence and is honoured for single-row input; without it, the legacy one-second fallback remains.",
                 "resample must be a finite positive target rate; output values are evaluated on the exact target-cadence grid for requested channels without relabelling source samples.",
                 "Absolute float64 time-axis rounding error and spacing must each be strictly below half the cadence; resampling is limited to 10000000 requested-channel output values across the complete top-level single- or multi-file read before allocation.",
-                "Numeric timestamps retain the legacy GPS-second interpretation; time_scale and time_unit are not part of the v0.1.14 contract.",
+                "Numeric CSV accepts time_scale and time_unit; configured numeric columns require a scale, while auto-detection without one retains legacy GPS seconds with a deprecation warning. Relative times stay relative without epoch and become absolute when epoch is supplied.",
                 "Broader registry adapters such as TimeSeriesMatrix, FrequencySeries, Spectrogram, and EventTable remain implementation surface only."
             ],
             "optional_dependencies": [],
@@ -570,6 +614,67 @@
             "unavailable_behavior": {
                 "read": "raises_import_error",
                 "write": "raises_import_error"
+            }
+        },
+        {
+            "name": "root.datadisplay",
+            "canonical": "root.datadisplay",
+            "time_semantics": "absolute",
+            "epoch_arg": "none",
+            "timezone_arg": "not_accepted",
+            "aliases": [],
+            "public_api": {
+                "read": [
+                    "TimeSeriesDict",
+                    "FrequencySeriesDict",
+                    "SpectrogramDict"
+                ],
+                "write": []
+            },
+            "direct_api": {
+                "read": [
+                    "SpectrogramDict"
+                ],
+                "write": []
+            },
+            "registry_api": {
+                "read": [
+                    "TimeSeries",
+                    "TimeSeriesDict",
+                    "FrequencySeries",
+                    "FrequencySeriesDict",
+                    "Spectrogram"
+                ],
+                "write": []
+            },
+            "public_auto_identify": false,
+            "registry_auto_identify": false,
+            "required_args": {
+                "read": [],
+                "write": []
+            },
+            "trusted_only": false,
+            "metadata_requirements": [
+                "Plot titles must follow dataDisplay's <channel>__<TYPE> convention; TIME, FFT and FFTTIME plots map to TimeSeries, FrequencySeries and Spectrogram.",
+                "Canvas (VDyPlot/VDyPlot2) plots take their origin from mTimeUTC, cross-checked against the GPS value in mTimeString; plain TH1F/TH2F copies take the integer UTC second from the <plot>_<UTC> key name and warn that the fraction was truncated by dataDisplay."
+            ],
+            "notes": [
+                "Read-only, uproot-based reader for Virgo dataDisplay ROOT outputs; no PyROOT or dataDisplay dictionary is needed.",
+                "Stored axes and values are kept unchanged: no sample-rate rounding, no added DC bin, no spectral renormalization; FFT epoch is the end of the latest data used.",
+                "Spectra labelled <unit>/Hz are refused by default. allow_unverified_normalization=True keeps the stored values and label with a warning; the mutually exclusive assume_bin_rms_amplitude=True divides them by sqrt(df) to give an ASD in <unit>/sqrt(Hz) under an unverified bin-RMS assumption and records the original label, assumption and factor in the provenance. dB and median-normalized plots are always refused.",
+                "FFTTIME values are always labelled <unit>/sqrt(Hz) whatever dataDisplay's hertz option is and the file does not record it, so every FFTTIME read warns that the normalization is unverified.",
+                "Plots sharing a key raise ValueError; key=\"name\" keys by histogram name. Never auto-identified because .root is shared with the EventTable reader.",
+                "SpectrogramDict uses the instance method SpectrogramDict().read(path, format=\"root.datadisplay\")."
+            ],
+            "optional_dependencies": [
+                "uproot"
+            ],
+            "extras": [
+                "root"
+            ],
+            "unavailable_behavior": {
+                "read": "raises_import_error",
+                "write": "not_public"
             }
         },
         {
@@ -1263,9 +1368,9 @@
         {
             "name": "win",
             "canonical": "win",
-            "time_semantics": "fixed_zone",
+            "time_semantics": "naive_civil",
             "epoch_arg": "none",
-            "timezone_arg": "rejected",
+            "timezone_arg": "required",
             "aliases": [
                 "win32"
             ],
@@ -1290,7 +1395,7 @@
             "public_auto_identify": true,
             "registry_auto_identify": true,
             "required_args": {
-                "read": [],
+                "read": ["timezone"],
                 "write": []
             },
             "trusted_only": false,
@@ -1305,7 +1410,7 @@
             "notes": [
                 "Published WIN direct I/O is read-only and collection-first through TimeSeriesDict.",
                 "The alias 'win32' must remain equivalent to canonical 'win' at the public-contract level.",
-                "WIN header time is interpreted as UTC and reported with one warning per top-level read, including multi-file reads.",
+                "WIN header time is localized with the explicitly supplied timezone, including multi-file reads.",
                 "Single-series and matrix registry adapters remain implementation conveniences."
             ],
             "optional_dependencies": [

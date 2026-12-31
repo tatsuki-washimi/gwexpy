@@ -64,7 +64,12 @@ msgstr "任意の数値メタデータ（例：SNR）に基づいて、各行の
 msgid "Overview Layouts"
 msgstr "俯瞰レイアウト"
 
-#: ../../how-to/segments/segment_visualization.ipynb:50004
-#: ff37c2fd60404584bfd98a83618f9278
-msgid "Use `segments()` to see the temporal layout of your table."
-msgstr "`segments()` を使用して、テーブルの時間的なレイアウトを確認します。"
+
+msgid "The ten synthetic voltage ASDs share the same 1–32 Hz grid and frequency dependence. Later segments have higher amplitudes by construction, so their curves sit above the earlier ones across the full range."
+msgstr "10 本の模擬電圧 ASD は、1–32 Hz の周波数グリッドと同じ周波数依存性を共有します。後の区間ほど振幅を大きく設定しているため、全周波数範囲で後の区間の曲線が上に並びます。"
+
+msgid "With the same curves, axis ranges, and drawing order, the color now represents signal-to-noise ratio (SNR), a dimensionless example metadata value assigned independently of ASD amplitude. The colors therefore no longer follow the vertical order of the curves."
+msgstr "曲線、軸の範囲、描画順をそろえ、色を信号対雑音比（SNR）に対応させます。この例では無次元の SNR を ASD の振幅と独立に割り当てたため、色の順序は曲線の上下関係と一致しません。"
+
+msgid "Each bar covers one 100 s segment. The row index increases with start time, and the ten segments cover 0–1000 s continuously."
+msgstr "各横棒は 100 秒の区間を表します。開始時刻が遅いほど行番号が大きく、10 本の区間は 0–1000 秒を隙間なく覆います。"

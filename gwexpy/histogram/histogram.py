@@ -419,13 +419,24 @@ class Histogram(
 
     @classmethod
     def from_root(cls, obj: Any) -> Histogram:
-        """Create a Histogram from a ROOT TH1 object."""
+        """Create a Histogram from a ROOT TH1 object.
+
+        Requires PyROOT; uproot is not sufficient. ``sumw2`` is the square of
+        ROOT's ``GetBinError``, so it may differ from the original variances
+        by floating-point rounding, and ROOT's default errors are used if the
+        TH1 has no explicit ones. No covariance matrix is restored.
+        """
         from gwexpy.interop.root_ import from_root
 
         return cast("Histogram", from_root(cls, obj))
 
     def to_th1d(self) -> Any:
-        """Convert this Histogram to a ROOT TH1D."""
+        """Convert this Histogram to a ROOT TH1D.
+
+        Requires PyROOT; uproot is not sufficient. Per-bin errors come from
+        the diagonal of ``cov`` or from ``sumw2``; off-diagonal covariance is
+        not stored.
+        """
         from gwexpy.interop.root_ import to_th1d
 
         return to_th1d(self)
@@ -443,10 +454,16 @@ class Histogram(
                 write_hdf5_dataset(self, target, path=path)
                 return target
 
-            from gwexpy.io.hdf5_collection import ensure_hdf5_file
+            from gwexpy.io.hdf5_collection import (
+                ensure_hdf5_file,
+                resolve_hdf5_write_mode,
+            )
 
-            mode = kwargs.pop("mode", None)
-            overwrite = kwargs.pop("overwrite", False)
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=bool(kwargs.pop("append", False)),
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
                 write_hdf5_dataset(self, h5f, path=path)
             return target

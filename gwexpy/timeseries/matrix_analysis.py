@@ -37,7 +37,12 @@ def _calc_correlation_direct(ts, target, meth):
             x0 = getattr(ts, "x0", getattr(ts, "t0", None))
             ts = GWExTimeSeries(ts.value, x0=x0, sample_rate=sr, name=ts.name)
         return ts.correlation(target, method=meth)
-    except (AttributeError, TypeError, ValueError):
+    except (AttributeError, TypeError, ValueError) as exc:
+        warnings.warn(
+            f"Correlation calculation failed for {getattr(ts, 'name', 'unknown')}: {exc}",
+            UserWarning,
+            stacklevel=4,
+        )
         logger.debug(
             "Correlation calculation failed for %s",
             getattr(ts, "name", "unknown"),
@@ -120,7 +125,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where: Any = True,
         **kwargs: Any,
     ) -> Any:
-        """Compute mean along the specified axis."""
+        """Compute mean along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar, without unit,
+        keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanmean if ignore_nan else np.mean
@@ -144,7 +155,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where=True,
         **kwargs,
     ):
-        """Compute standard deviation along the specified axis."""
+        """Compute standard deviation along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar, without unit,
+        keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanstd if ignore_nan else np.std
@@ -166,7 +183,34 @@ class TimeSeriesMatrixAnalysisMixin:
         ignore_nan: bool = False,
         **kwargs: Any,
     ) -> np.ndarray:
-        """Compute root-mean-square along the specified axis."""
+        """Compute root-mean-square along the specified axis.
+
+        By default, NaNs propagate within each reduced slice. Set
+        ``ignore_nan=True`` to omit NaNs. The reduction returns numerical RMS
+        values as a NumPy array or scalar, without unit, keys or time axis.
+        For complex data no magnitude is taken: the result is
+        ``sqrt(mean(x**2))`` and complex.  Use ``matrix.abs().rms()`` for the
+        RMS of the magnitude.
+
+        Parameters
+        ----------
+        axis : str, int, tuple of int or None
+            'time' (default), 'channel' (axis 0, the rows), an integer, a
+            tuple of integers, or None for all elements.
+        keepdims : bool, optional
+            If True, keep the reduced axes with length 1.
+        ignore_nan : bool, optional
+            If True, omit NaNs.  Default is False.
+        **kwargs
+            Passed to ``numpy.mean`` or ``numpy.nanmean``.
+
+        Notes
+        -----
+        ``FrequencySeriesMatrix.rms`` defaults to ``ignore_nan=True``; pass
+        ``ignore_nan`` explicitly to choose the same NaN treatment for either
+        matrix type.
+
+        """
         ax = self._resolve_axis(axis)
         func = np.nanmean if ignore_nan else np.mean
         # RMS does not support all kwargs in mean (like keepdims? No, mean supports keepdims)
@@ -184,7 +228,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where: Any = True,
         **kwargs: Any,
     ) -> Any:
-        """Compute minimum along the specified axis."""
+        """Compute minimum along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar with the input
+        dtype, without unit, keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanmin if ignore_nan else np.min
@@ -207,7 +257,13 @@ class TimeSeriesMatrixAnalysisMixin:
         where: Any = True,
         **kwargs: Any,
     ) -> Any:
-        """Compute maximum along the specified axis."""
+        """Compute maximum along the specified axis.
+
+        ``axis`` is 'time' (default), 'channel' (axis 0, the rows), an integer,
+        a tuple of integers, or None for all elements.  NaNs propagate unless
+        ``ignore_nan=True``.  Returns a NumPy array or scalar with the input
+        dtype, without unit, keys or time axis.
+        """
         ignore_nan = kwargs.pop("ignore_nan", False)
         ax = self._resolve_axis(axis)
         func = np.nanmax if ignore_nan else np.max
@@ -315,9 +371,9 @@ class TimeSeriesMatrixAnalysisMixin:
         if unwrap:
             phi = np.unwrap(phi, axis=-1)
 
-        new_mat = self.copy()
-        new_mat.value[:] = phi
+        new_mat = self._component_result(phi, name=self.name)
         new_mat.unit = u.rad
+        new_mat.meta.units = np.full(new_mat.meta.shape, u.rad, dtype=object)
         return new_mat
 
     def _vectorized_degree(self: Any, unwrap: bool = False) -> Any:
@@ -327,9 +383,9 @@ class TimeSeriesMatrixAnalysisMixin:
         if unwrap:
             phi = np.unwrap(phi, axis=-1, period=360.0)
 
-        new_mat = self.copy()
-        new_mat.value[:] = phi
+        new_mat = self._component_result(phi, name=self.name)
         new_mat.unit = u.deg
+        new_mat.meta.units = np.full(new_mat.meta.shape, u.deg, dtype=object)
         return new_mat
 
     def radian(self: Any, unwrap: bool = False) -> Any:
@@ -717,6 +773,9 @@ class TimeSeriesMatrixAnalysisMixin:
 
         import pandas as pd
 
+        if method not in ("pearson", "kendall", "mic", "distance", "fastmi"):
+            raise ValueError(f"Unknown correlation method: {method}")
+
         if parallel is None:
             parallel = os.cpu_count() or 1
 
@@ -761,12 +820,15 @@ class TimeSeriesMatrixAnalysisMixin:
                 df = df.sort_values("score", ascending=False, key=abs).reset_index(
                     drop=True
                 )
-                return df
             except Exception:
                 logger.debug(
                     "Vectorized Pearson correlation failed; falling back to loop.",
                     exc_info=True,
                 )
+            else:
+                if min_len < 2:
+                    raise ValueError("x and y must have length at least 2.")
+                return df
 
         if parallel > 1:
             parallel = min(parallel, num_channels)
@@ -801,7 +863,12 @@ class TimeSeriesMatrixAnalysisMixin:
                         i, j, name = futures[fut]
                         try:
                             score = fut.result()
-                        except (RuntimeError, TypeError, ValueError):
+                        except (RuntimeError, TypeError, ValueError) as exc:
+                            warnings.warn(
+                                f"Parallel correlation failed for {name}: {exc}",
+                                UserWarning,
+                                stacklevel=2,
+                            )
                             logger.debug(
                                 "Failed to retrieve parallel correlation result for %s",
                                 name,

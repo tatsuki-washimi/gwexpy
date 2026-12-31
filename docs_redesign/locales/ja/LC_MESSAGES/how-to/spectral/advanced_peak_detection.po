@@ -48,10 +48,8 @@ msgstr "**Peak Series**: ピーク点のみを抽出した新しい Series オ�
 
 #: ../../how-to/spectral/advanced_peak_detection.ipynb:10008
 #: 5164dbb37d404978b24cd6890c819770
-msgid ""
-"**Properties**: A dictionary of peak properties (such as prominence and "
-"width) returned by scipy"
-msgstr "**Properties**: scipy が返すピーク特性（プロミネンスや幅など）の辞書"
+msgid "**Properties**: A dictionary of peak properties returned by scipy for the requested conditions, for example prominence or width when requested"
+msgstr "**Properties**: 指定した条件に応じて scipy が返すピーク特性の辞書（例えばプロミネンスや幅が指定された場合）"
 
 #: ../../how-to/spectral/advanced_peak_detection.ipynb:30002
 #: 7fb34dc6f3e54e4b93a33b03d6f631d2
@@ -60,10 +58,25 @@ msgstr "1\\. FrequencySeries でのピーク検出"
 
 #: ../../how-to/spectral/advanced_peak_detection.ipynb:50002
 #: 5f8fe54136d7413cbf332f04fd2f2a9b
-msgid "2. Constraints Using Physical Units (Distance & Width)"
-msgstr "2\\. 物理単位による制約 (Distance & Width)"
+msgid "2. Constraints Using Physical Units (Distance)"
+msgstr "2\\. 物理単位による制約 (Distance)"
 
-#: ../../how-to/spectral/advanced_peak_detection.ipynb:70002
+#: ../../how-to/spectral/advanced_peak_detection.ipynb:80002
+#: advanced_peak_detection-009
+msgid "The zoom shows the seeded close pairs at 50/60 Hz and 120/125 Hz on a common amplitude axis. Orange circles are the threshold candidates retained after the 20 Hz distance constraint, and red crosses are the threshold candidates excluded by that constraint. The 60 Hz and 120 Hz peaks remain in these two windows, while the 300 Hz peak lies outside both windows."
+msgstr "拡大図は、合成データに加えた近接ピークのペアである 50/60 Hz と 120/125 Hz を共通の振幅軸で示しています。オレンジ色の丸は 20 Hz の間隔条件を適用した後も残ったしきい値候補、赤い×はその条件で除外されたしきい値候補です。60 Hz と 120 Hz のピークはこれら 2 つの範囲内に残り、300 Hz のピークはどちらの範囲外にあります。"
+
+#: ../../how-to/spectral/advanced_peak_detection.ipynb:80004
+#: advanced_peak_detection-009
+msgid "The default `find_peaks` method uses the absolute amplitude. The threshold is the required vertical difference between a candidate and each adjacent sample, so a candidate must stand at least 0.5 V/Hz above both neighbors. The current wrapper converts the 20 Hz distance to samples by dividing the distance in the axis unit by the 0.5 Hz spacing and truncating the result with `int`, giving 40 samples, and candidates closer than that distance are resolved in favor of the larger peak amplitude. That leaves 60, 120 and 300 Hz in the full spectrum."
+msgstr "既定の `find_peaks` メソッドは絶対振幅を使ってピークを探します。しきい値は候補と両隣の標本との間の縦方向の差に適用され、候補は両隣より少なくとも 0.5 V/Hz 高くなければなりません。現在のラッパーは、軸の単位で表した 20 Hz の間隔を 0.5 Hz の間隔で割って `int` で切り捨て、40 標本に変換します。その距離より近い候補については振幅の大きいピークが優先されます。そのため全スペクトルでは 60 Hz、120 Hz、300 Hz が残ります。"
+
+#: ../../how-to/spectral/advanced_peak_detection.ipynb:90002
 #: 4d32a51c6da5405097b970d264bbff99
 msgid "3. Peak Detection in TimeSeries"
 msgstr "3\\. TimeSeries でのピーク検出"
+
+#: ../../how-to/spectral/advanced_peak_detection.ipynb:110002
+#: advanced_peak_detection-010
+msgid "The time-domain search uses `distance=0.1 * u.s`. At a sample rate of 1024 Hz the current conversion truncates 0.1 s to 102 samples, about 99.6 ms. The retained pulses are at 0.5 s and about 1.2 s. The pulse placed at the nominal 0.55 s position is sample 563, at 0.5498046875 s, only 51 samples or about 49.8 ms after the 0.5 s pulse, and is suppressed by the distance condition."
+msgstr "時間領域の探索では `distance=0.1 * u.s` を使います。標本レート 1024 Hz では、現在の変換により 0.1 秒は 102 標本、約 99.6 ms に切り捨てられます。残るパルスは 0.5 秒と約 1.2 秒です。公称 0.55 秒の位置に置いたパルスは 563 番目の標本で時刻は 0.5498046875 秒であり、0.5 秒のパルスから 51 標本、約 49.8 ms しか離れていません。間隔条件で抑制されます。"

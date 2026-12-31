@@ -1,0 +1,59 @@
+# Japanese translations for GWexpy package.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 15:29+0900\n"
+"PO-Revision-Date: 2026-12-04 15:29+0900\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../prepared/how-to/interop/spicypy_welch.ipynb:10002
+#: 9b125759a8294d229665c41f7bd10361
+msgid "Welch ASD with GWexpy and spicypy"
+msgstr "GWexpy と spicypy による Welch ASD"
+
+#: ../prepared/how-to/interop/spicypy_welch.ipynb:10004
+#: ea5880982d5f494da44c912b30c94c89
+msgid ""
+"This example always plots a reproducible GWexpy time series. When `spicypy` "
+"is installed separately, it also checks conversion of the same data and "
+"compares Welch ASDs from the converted and directly constructed spicypy "
+"series. The optional branch never substitutes a GWexpy ASD for a spicypy "
+"result."
+msgstr "この例では、再現可能な GWexpy 時系列を常にプロットします。`spicypy` を別途インストールした環境では、同じデータの変換を検証し、変換後と直接作成した spicypy 時系列の Welch ASD を比較します。オプション分岐で spicypy の結果を GWexpy の ASD に置き換えることはありません。"
+
+#: ../prepared/how-to/interop/spicypy_welch.ipynb:10006
+#: 0772a2c39b174aafbf2c6b6c221aae57
+msgid ""
+"Install `spicypy` 1.2 in an environment compatible with GWexpy to run the "
+"conversion and ASD comparison. Without it, the GWexpy source plot still "
+"renders and the notebook reports that the spicypy section was not run."
+msgstr "変換と ASD の比較を実行するには、GWexpy と互換性のある環境に `spicypy` 1.2 をインストールしてください。未インストールの場合も GWexpy の入力データの図は表示され、spicypy の処理を実行していないことがノートブックに表示されます。"
+
+#: ../prepared/how-to/interop/spicypy_welch.ipynb:30002
+#: 22a7d86eca694ea397b2e309d7cbc447
+msgid ""
+"When `spicypy` is available, both paths below receive the same sampled "
+"signal and metadata. A missing top-level package skips only the external "
+"conversion; failures from an installed but broken spicypy environment still "
+"raise."
+msgstr "`spicypy` が利用可能な場合、以下の両方の経路に同じ標本化信号とメタデータを渡します。トップレベルのパッケージがない場合は外部変換だけを省略します。インストール済みの spicypy 環境に問題がある場合は、エラーをそのまま通知します。"
+
+#: ../prepared/how-to/interop/spicypy_welch.ipynb:50002
+#: 923b96172ae84a179f0a972682243a91
+msgid ""
+"The ASD figure is produced only by the installed spicypy branch. Welch "
+"averaging uses two-second segments, so the frequency spacing is 0.5 Hz. This "
+"is an ASD in displacement per square-root hertz; its square has units of "
+"power per hertz. The result is not a calibration of the synthetic signal."
+msgstr "ASD の図は spicypy をインストールした分岐でのみ生成します。2 秒区間で Welch 平均するため、周波数間隔は 0.5 Hz です。これは変位を平方根 Hz で割った ASD で、その二乗は Hz あたりのパワーの単位になります。この結果は合成信号の校正値ではありません。"

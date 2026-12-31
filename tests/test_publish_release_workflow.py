@@ -62,7 +62,13 @@ def test_all_actions_are_full_sha_pinned_and_publish_job_is_minimal():
         "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
     ]
     assert "id-token: write" in publish
-    assert workflow.count("id-token: write") == 2
+    assert workflow.count("id-token: write") == 3
+    prerelease_publish = workflow.split("\n  prerelease_publish_pypi:\n", maxsplit=1)[
+        1
+    ].split("\n  prerelease_pypi_readback:\n", maxsplit=1)[0]
+    assert "name: pypi" in prerelease_publish
+    assert "id-token: write" in prerelease_publish
+    assert "needs.prerelease_github_release.result == 'success'" in prerelease_publish
 
 
 def test_recovery_pypi_reconciliation_uses_the_workflow_control_revision():
@@ -595,6 +601,21 @@ def test_release_readback_validator_accepts_only_exact_uploaded_same_run_assets(
     )
     validator.validate_release_readback(**kwargs)
 
+    prerelease = {
+        **release,
+        "tag_name": "v0.3.0b1",
+        "name": "v0.3.0b1",
+        "prerelease": True,
+    }
+    validator.validate_release_readback(
+        **{**kwargs, "release": prerelease, "expected_tag": "v0.3.0b1"},
+        expected_prerelease=True,
+    )
+    with pytest.raises(validator.ReleaseReadbackError, match="state mismatched"):
+        validator.validate_release_readback(
+            **{**kwargs, "release": prerelease, "expected_tag": "v0.3.0b1"}
+        )
+
     wrong_notes = dict(kwargs, release={**release, "body": "different notes"})
     wrong_tag = dict(kwargs, release={**release, "tag_name": "v0.2.4"})
     wrong_target = dict(kwargs, release={**release, "target_commitish": "b" * 40})
@@ -1047,7 +1068,9 @@ def test_verify_pins_python_before_running_the_validator():
     break release verification while build/smoke stay pinned.
     """
     workflow = read_workflow()
-    verify = workflow.split("\n  verify:\n", maxsplit=1)[1].split("\n  build:\n")[0]
+    verify = workflow.split("\n  verify:\n", maxsplit=1)[1].split(
+        "\n  prerelease_verify:\n", maxsplit=1
+    )[0]
     setup_python = verify.index("actions/setup-python@")
     # The invocation path, not the bare script name: the latter also appears
     # in the explanatory comment above the setup-python step.
@@ -2045,7 +2068,7 @@ def test_promotion_workflow_invokes_the_tested_review_evidence_script():
     assert "python source/scripts/ci/integrate_release_evidence.py" in workflow
     assert "json.loads(raw)" not in workflow
     verify = workflow.split("\n  verify:\n", maxsplit=1)[1].split(
-        "\n  build:\n", maxsplit=1
+        "\n  prerelease_verify:\n", maxsplit=1
     )[0]
     assert "validate_release.py" in verify
     assert "verify_release_human_approval.py" in verify
@@ -2210,3 +2233,83 @@ def test_synthetic_future_compatibility_path_runs_junit_and_records_evidence(tmp
         if step.get("uses", "").startswith("actions/upload-artifact@")
     )
     assert upload["with"]["path"].endswith("/promotion-manifest.json")
+
+
+def test_beta_rc_jobs_are_separate_and_keep_stable_release_route_intact():
+    import yaml
+
+    workflow = yaml.safe_load(read_workflow())
+    jobs = workflow["jobs"]
+
+    assert "prerelease_verify" in jobs
+    assert "prerelease_build" in jobs
+    assert "prerelease_smoke" in jobs
+    assert "prerelease_formal_qualification" in jobs
+    assert "prerelease_qualification_evidence" in jobs
+    assert (
+        jobs["prerelease_formal_qualification"]["strategy"]["matrix"]["include"]
+        == jobs["qualify"]["strategy"]["matrix"]["include"]
+    )
+    for job in ("diaggui_qualification", "cross_format_io"):
+        assert (
+            jobs[f"prerelease_{job}"]["strategy"]["matrix"]
+            == jobs[job]["strategy"]["matrix"]
+        )
+        assert "release-candidate" in jobs[f"prerelease_{job}"]["if"]
+        assert f"prerelease_{job}" in jobs[f"prerelease_{job}_evidence"]["needs"]
+    assert (
+        "prerelease_formal_qualification"
+        in jobs["prerelease_qualification_evidence"]["needs"]
+    )
+    assert "prerelease_github_release" in jobs
+    assert "prerelease_publish_pypi" in jobs
+    assert "prerelease_pypi_readback" in jobs
+    assert "prerelease-candidate" in jobs["prerelease_verify"]["if"]
+    assert "refs/heads/main" in jobs["prerelease_verify"]["if"]
+    assert "prerelease_promotion_verify" in jobs["prerelease_github_release"]["needs"]
+    source_tag = next(
+        step
+        for step in jobs["prerelease_promotion_verify"]["steps"]
+        if step.get("id") == "source"
+    )
+    assert "grep -Fx 'type commit'" in source_tag["run"]
+    assert (
+        "prerelease_promotion_verify.result == 'success'"
+        in jobs["prerelease_github_release"]["if"]
+    )
+    smoke_steps = jobs["prerelease_smoke"]["steps"]
+    checkout = next(
+        step
+        for step in smoke_steps
+        if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert checkout["with"]["path"] == "control"
+    smoke = "\n".join(step.get("run", "") for step in smoke_steps)
+    assert "validate_release_payload.py --prerelease" in smoke
+    assert 'python -m venv "$smoke_dir/venv"' in smoke
+    assert (
+        'control/scripts/ci/bootstrap_trusted_pip.py --python "$smoke_dir/venv/bin/python"'
+        in smoke
+    )
+    assert '"$smoke_dir/venv/bin/python" -m pip install "${artifact[0]}"' in smoke
+    assert "\"$smoke_dir/venv/bin/python\" - <<'PY'" in smoke
+    assert (
+        "Path(gwexpy.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())"
+        in smoke
+    )
+    assert "github_release" not in jobs["prerelease_github_release"]["needs"]
+    assert "--prerelease" in jobs["prerelease_github_release"]["steps"][-1]["run"]
+    prerelease_release_steps = jobs["prerelease_github_release"]["steps"][-1]["run"]
+    assert "releases/generate-notes" in prerelease_release_steps
+    assert "tools/gen_release_notes.py" not in prerelease_release_steps
+    assert jobs["prerelease_publish_pypi"]["environment"]["name"] == "pypi"
+    assert (
+        "validate_prerelease_pypi_readback.py"
+        in jobs["prerelease_pypi_readback"]["steps"][-1]["run"]
+    )
+
+    assert "prerelease_verify" not in jobs["github_release_legacy"]["needs"]
+    assert "prerelease_verify" not in jobs["publish_legacy"]["needs"]
+    assert "--prerelease" not in "\n".join(
+        step.get("run", "") for step in jobs["github_release_legacy"]["steps"]
+    )

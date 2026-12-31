@@ -27,23 +27,22 @@ msgstr "制御解析: 共振とフィードバック"
 #: ../../how-to/control/advanced_control_basics.ipynb:20002
 #: e2cca86f003c495aa631edfe41219473
 msgid ""
-"This notebook turns the legacy control measurement tutorial into a public "
-"control-analysis entrypoint. The core question is how to recognize a "
-"resonant plant from time-series data before any controller is designed."
-msgstr ""
-"この notebook は legacy の計測・スペクトル解析チュートリアルを、公開 docs "
-"用に共振解析の入口として整理したものです。コントローラを設計する前に知りたいのは、**どこに共振があり、入力が本当に出力を説明しているか** です。"
+"This notebook recognizes a resonant plant from time-series data before any "
+"controller is designed."
+msgstr "この notebook では、コントローラを設計する前に、時系列データから共振プラントを識別します。"
 
 #: ../../how-to/control/advanced_control_basics.ipynb:20004
 #: 56884d0422e34ad6922e27e112dc9311
 msgid ""
-"We use a broadband drive, a second-order plant, ASD, coherence, and a "
-"measured transfer function. Those are the measurements that tell you whether"
-" the mode is real, where it sits, and whether the input truly explains the "
-"output."
+"It drives a second-order synthetic plant with a broadband signal and uses "
+"ASD, magnitude-squared coherence, and an estimated transfer function. The "
+"plant gives a deterministic response to the drive. `f0` is the "
+"natural-frequency parameter. `Q` affects the resonance width. The simulation "
+"is open-loop."
 msgstr ""
-"広帯域励振、2 "
-"次系のプラント、ASD、コヒーレンス、実測の伝達関数を用います。これらは、そのモードが実在するか、どの周波数にあるのか、入力が出力を本当に説明しているのかを教えてくれる測定量です。"
+"広帯域信号で 2 "
+"次系の合成プラントを励振し、ASD、二乗コヒーレンス、推定した伝達関数を用います。プラントはこの励振に対して決定的な応答を返します。`f0` "
+"は固有振動数パラメータです。`Q` は共振の幅に影響します。このシミュレーションは開ループです。"
 
 #: ../../how-to/control/advanced_control_basics.ipynb:40002
 #: 89dd104a33624dc9bffa6e9d26b43787
@@ -53,19 +52,42 @@ msgstr "1\\. 時間波形を見る"
 #: ../../how-to/control/advanced_control_basics.ipynb:40004
 #: 09191a24b1194fa2b8a63ff18a88a2dc
 msgid ""
-"A short zoom shows that the output is not just delayed input: it rings "
-"because energy is temporarily stored in the resonant mode."
-msgstr "短時間のズームでは、出力が単なる遅れた入力ではなく、共振モードにエネルギーが一時的に蓄えられていることが見えます。"
+"Both panels use the same first second `[0, 1)` on an elapsed-time axis. The "
+"upper panel shows the drive in V. The lower panel shows the resonant "
+"simulated response in m. The discrete simulation starts from zero initial "
+"conditions."
+msgstr ""
+"両パネルは経過時間軸で同じ最初の 1 秒 `[0, 1)` を使います。上のパネルは駆動（単位 V）です。下のパネルは共振するシミュレーション応答（単位 "
+"m）です。離散シミュレーションは初期条件 0 で始まります。"
 
 #: ../../how-to/control/advanced_control_basics.ipynb:60002
 #: 79121cdf2d1344fc9fe1cc6f9f61af5d
-msgid "2. ASD, coherence, and measured transfer function"
-msgstr "2\\. ASD・コヒーレンス・伝達関数"
+msgid "2. ASD, coherence, and estimated transfer function"
+msgstr "2\\. ASD・コヒーレンス・推定伝達関数"
 
 #: ../../how-to/control/advanced_control_basics.ipynb:60004
 #: 6176f640a03a4ba8a033bcf40136e8ef
 msgid ""
-"ASD shows where energy accumulates, coherence shows whether the drive really"
-" explains the response, and the transfer function combines both into the "
-"plant's complex frequency response."
-msgstr "ASD はどこにエネルギーが集まるか、コヒーレンスは入力がどこまで出力を説明しているか、伝達関数はその両方をまとめた複素応答です。"
+"The panels use the actual positive-frequency coordinates from each estimate. "
+"The drive ASD is in V/√Hz and the response ASD is in m/√Hz, so each has its "
+"own panel. The third panel shows magnitude-squared coherence. It describes "
+"the frequency-local linear association between drive and response. For this "
+"deterministic simulated response, it is close to one across much of the "
+"displayed band."
+msgstr ""
+"パネルでは、各推定が返す実際の正の周波数座標を用います。駆動 ASD の単位は V/√Hz、応答 ASD の単位は m/√Hz "
+"のため、各パネルに分けています。第 3 "
+"パネルは二乗コヒーレンスです。駆動と応答の周波数局所的な線形関連を示します。この決定的なシミュレーション応答では、表示帯域の大部分で 1 に近い値です。"
+
+#: ../../how-to/control/advanced_control_basics.ipynb:60006
+msgid ""
+"The bottom panel compares the magnitude of the estimate from 4 s segments "
+"with the known discrete ZOH model, evaluated on the estimate's frequency "
+"grid. One curve is the estimated transfer function `u.transfer_function(y)`. "
+"The other curve is the known discrete ZOH model. The example's physical "
+"magnitude is in m/V and follows the assigned channel units. The returned "
+"unit metadata is dimensionless in this example."
+msgstr ""
+"最下段では、4 秒区間から推定した大きさと既知の離散 ZOH モデルを、推定の周波数グリッドで評価して比較します。1 つの曲線は推定伝達関数 "
+"`u.transfer_function(y)` です。もう 1 つは既知の離散 ZOH モデルです。この例の物理的な大きさの単位 m/V "
+"は、割り当てられたチャンネル単位に従います。返される単位メタデータはこの例では無次元です。"

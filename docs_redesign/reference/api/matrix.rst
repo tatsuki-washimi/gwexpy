@@ -59,3 +59,11 @@ Spectrogram Matrix
    :undoc-members:
    :show-inheritance:
    :member-order: bysource
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`TimeSeriesMatrix basics <../../tutorials/matrix_timeseries>`
+* :doc:`FrequencySeriesMatrix basics <../../how-to/containers/matrix_frequencyseries>`

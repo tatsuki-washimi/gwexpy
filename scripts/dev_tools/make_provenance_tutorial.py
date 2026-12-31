@@ -1,5 +1,6 @@
-"""Generate HDF5 provenance / reproducible metadata tutorial notebooks (EN + JA)."""
+"""Update tracked provenance lessons and optionally emit standalone notebooks."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -61,6 +62,7 @@ import platform
 import tempfile
 
 import h5py
+import matplotlib.pyplot as plt
 import numpy as np
 
 import gwexpy
@@ -93,7 +95,24 @@ inj   = 5.0 * np.sin(2*np.pi * 50.0 * t)
 ts = TimeSeries(noise + inj, t0=t0, sample_rate=fs,
                 name="K1:LSC-DARM_OUT_DQ", unit="ct")
 print(f"TimeSeries: {len(ts)} samples @ {fs} Hz, t0={t0}")
+
+import matplotlib.pyplot as plt
+
+# Isolate the known 50 Hz injection from the coloured-noise background.
+window = int(0.25 * fs)
+fig, ax = plt.subplots(figsize=(9, 3))
+ax.plot(t[:window], inj[:window], label="50 Hz injected component")
+ax.set(xlabel="Time from start [s]", ylabel="Injected amplitude [ct]", title="Synthetic 50 Hz injection (first 0.25 s)", xlim=(0, 0.25))
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, alpha=0.3)
+fig.tight_layout()
+fig.subplots_adjust(bottom=0.32)
+plt.show()
 """),
+    md(
+        "The plot isolates the known 50 Hz injection from the coloured-noise "
+        "background, so its 5 ct amplitude and period are directly visible."
+    ),
     md("""\
 ## 2. Writing to HDF5 with Provenance Metadata
 
@@ -181,7 +200,22 @@ with h5py.File(hdf5_path, "a") as f:
 
     print("HDF5 file structure:")
     f.visititems(print_tree)
+
+# Visualize the derived ASD with physical frequency and amplitude units.
+freq_hz = asd.frequencies.value
+valid = (freq_hz >= 10) & (freq_hz <= 2000)
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.loglog(freq_hz[valid], asd.value[valid], label="DARM ASD")
+ax.set(xlabel="Frequency [Hz]", ylabel=f"ASD [{asd.unit}]", title="Derived DARM amplitude spectral density", xlim=(10, 2000))
+ax.legend()
+ax.grid(True, which="both", alpha=0.3)
+fig.tight_layout()
+plt.show()
 """),
+    md(
+        "The ASD shows how the synthetic signal amplitude is distributed "
+        "from 10 to 2000 Hz, in the time-series unit per square-root hertz."
+    ),
     md("""\
 ## 4. Reading Back and Verifying Provenance
 
@@ -370,6 +404,7 @@ import platform
 import tempfile
 
 import h5py
+import matplotlib.pyplot as plt
 import numpy as np
 
 import gwexpy
@@ -396,7 +431,26 @@ inj   = 5.0 * np.sin(2*np.pi * 50.0 * t)
 ts = TimeSeries(noise + inj, t0=t0, sample_rate=fs,
                 name="K1:LSC-DARM_OUT_DQ", unit="ct")
 print(f"TimeSeries: {len(ts)} サンプル @ {fs} Hz, t0={t0}")
+
+# 有色雑音には大きな低周波ドリフトがあるため、既知の 50 Hz 注入成分を表示します。
+window = int(0.25 * fs)
+fig, ax = plt.subplots(figsize=(9, 3))
+ax.plot(t[:window], inj[:window], label="50 Hz 注入成分")
+ax.set(
+    xlabel="開始からの時刻 [s]",
+    ylabel="注入振幅 [ct]",
+    title="合成 50 Hz 注入（先頭 0.25 秒）",
+    xlim=(0, 0.25),
+)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, alpha=0.3)
+fig.tight_layout()
+plt.show()
 """),
+    md(
+        "有色雑音から既知の 50 Hz 注入を分けて表示することで、 "
+        "振幅 5 ct と周期を読み取れます。"
+    ),
     md("""\
 ## 2. プロバナンス属性付きで HDF5 に書き込む
 
@@ -478,7 +532,27 @@ with h5py.File(hdf5_path, "a") as f:
 
     print("HDF5 ファイル構造:")
     f.visititems(print_tree)
+
+# 派生 ASD を周波数範囲と単位を明示して表示します。
+freq_hz = asd.frequencies.value
+valid = (freq_hz >= 10) & (freq_hz <= 2000)
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.loglog(freq_hz[valid], asd.value[valid], label="DARM ASD")
+ax.set(
+    xlabel="周波数 [Hz]",
+    ylabel=f"ASD [{asd.unit}]",
+    title="DARM の振幅スペクトル密度",
+    xlim=(10, 2000),
+)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=1, frameon=False)
+ax.grid(True, which="both", alpha=0.3)
+fig.tight_layout()
+plt.show()
 """),
+    md(
+        "ASD は合成信号の振幅が 10〜2000 Hz にどう分布するかを示します。 "
+        "単位は時系列の単位を √Hz で割ったものです。"
+    ),
     md("## 4. 読み戻してプロバナンスを検証する"),
     code("""\
 with h5py.File(hdf5_path, "r") as f:
@@ -620,12 +694,176 @@ def write_nb(cells, path):
     print(f"Written: {path}")
 
 
-if __name__ == "__main__":
+def _source(cell):
+    source = cell.get("source", "")
+    return "".join(source) if isinstance(source, list) else source
+
+
+def _find_cell(cells, marker, cell_type):
+    return next(
+        cell
+        for cell in cells
+        if cell["cell_type"] == cell_type and marker in _source(cell)
+    )
+
+
+def _as_lines(source):
+    lines = source.splitlines(keepends=True)
+    if source.endswith("\n") and lines:
+        lines[-1] = lines[-1].rstrip("\n")
+    return lines
+
+
+def _markdown_cell(source, cell_id, language=None):
+    metadata = {"tags": [f"lang-{language}"]} if language else {}
+    return {
+        "cell_type": "markdown",
+        "id": cell_id,
+        "metadata": metadata,
+        "source": _as_lines(source),
+    }
+
+
+def _sync_tracked_notebook(path, *, tagged_ja=False):
+    notebook = json.loads(path.read_text())
+    changed = False
+    stage_specs = (
+        (
+            "raw",
+            "fs   = 4096.0",
+            "50 Hz injected component",
+            "import matplotlib.pyplot as plt",
+            "The plot isolates the known 50 Hz injection",
+            "有色雑音から既知の 50 Hz 注入を分けて表示",
+            "md-plot-raw",
+        ),
+        (
+            "asd",
+            "# Compute ASD",
+            "Derived DARM amplitude spectral density",
+            "# Visualize the derived ASD",
+            "The ASD shows how the synthetic signal amplitude",
+            "ASD は合成信号の振幅が 10〜2000 Hz",
+            "md-plot-asd",
+        ),
+    )
+    for (
+        stage,
+        code_marker,
+        plot_marker,
+        plot_start,
+        en_marker,
+        ja_marker,
+        cell_id_prefix,
+    ) in stage_specs:
+        existing = notebook["cells"]
+        template_code = _source(_find_cell(EN_CELLS, plot_marker, "code"))
+        plot_code = template_code[template_code.index(plot_start) :].lstrip()
+        code_cell = _find_cell(existing, code_marker, "code")
+        if plot_marker not in _source(code_cell):
+            code_cell["source"] = _as_lines(
+                _source(code_cell).rstrip() + "\n\n\n" + plot_code
+            )
+            changed = True
+
+        existing = notebook["cells"]
+        markdown_spec = [
+            (
+                "en",
+                _source(_find_cell(EN_CELLS, en_marker, "markdown")),
+                en_marker,
+            )
+        ]
+        if tagged_ja:
+            ja_sources = {
+                "raw": "有色雑音から既知の 50 Hz 注入を分けて表示することで、振幅 5 ct と周期を読み取れます。",
+                "asd": "ASD は合成信号の振幅が 10〜2000 Hz にどう分布するかを示します。単位は時系列の単位を √Hz で割ったものです。",
+            }
+            markdown_spec.append(
+                (
+                    "ja",
+                    ja_sources[stage],
+                    ja_marker,
+                )
+            )
+        current_code = _find_cell(existing, plot_marker, "code")
+        insert_at = existing.index(current_code) + 1
+        for language, markdown, marker in markdown_spec:
+            if not any(marker in _source(cell) for cell in existing):
+                existing.insert(
+                    insert_at,
+                    _markdown_cell(
+                        markdown,
+                        f"{cell_id_prefix}-{language}",
+                        language if tagged_ja else None,
+                    ),
+                )
+                insert_at += 1
+                changed = True
+
+    if changed:
+        path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + "\n")
+    return changed
+
+
+def _sync_translation(path):
+    entries = (
+        (
+            "The plot isolates the known 50 Hz injection from the coloured-noise background, so its 5 ct amplitude and period are directly visible.",
+            "有色雑音から既知の 50 Hz 注入を分けて表示することで、振幅 5 ct と周期を読み取れます。",
+        ),
+        (
+            "The ASD shows how the synthetic signal amplitude is distributed from 10 to 2000 Hz, in the time-series unit per square-root hertz.",
+            "ASD は合成信号の振幅が 10〜2000 Hz にどう分布するかを示します。単位は時系列の単位を √Hz で割ったものです。",
+        ),
+    )
+    content = path.read_text()
+    additions = []
+    for msgid, msgstr in entries:
+        if f'msgid "{msgid}"' not in content:
+            additions.append(
+                "#: ../../how-to/case-studies/case_hdf5_provenance.ipynb\n"
+                f'msgid "{msgid}"\nmsgstr "{msgstr}"'
+            )
+    if additions:
+        updated = content.rstrip() + "\n\n" + "\n\n".join(additions) + "\n"
+        path.write_text(updated)
+
+
+def sync_tracked(root):
+    legacy = root / "docs/web/en/user_guide/tutorials/case_hdf5_provenance.ipynb"
+    redesign = root / "docs_redesign/how-to/case-studies/case_hdf5_provenance.ipynb"
+    translation = (
+        root
+        / "docs_redesign/locales/ja/LC_MESSAGES/how-to/case-studies/case_hdf5_provenance.po"
+    )
+    changes = [
+        _sync_tracked_notebook(legacy, tagged_ja=True),
+        _sync_tracked_notebook(redesign),
+    ]
+    before = translation.read_text()
+    _sync_translation(translation)
+    changes.append(before != translation.read_text())
+    print(f"Tracked notebook sync changed files: {sum(changes)}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--standalone-output-dir",
+        type=Path,
+        help="optional directory for separate EN/JA notebooks; never writes to tracked paths",
+    )
+    args = parser.parse_args()
     root = Path(__file__).parents[2]
-    write_nb(
-        EN_CELLS, root / "docs/web/en/user_guide/tutorials/case_hdf5_provenance.ipynb"
-    )
-    write_nb(
-        JA_CELLS, root / "docs/web/ja/user_guide/tutorials/case_hdf5_provenance.ipynb"
-    )
-    print("Done.")
+    if args.standalone_output_dir:
+        output = args.standalone_output_dir
+        output.mkdir(parents=True, exist_ok=True)
+        write_nb(EN_CELLS, output / "case_hdf5_provenance_en.ipynb")
+        write_nb(JA_CELLS, output / "case_hdf5_provenance_ja.ipynb")
+    else:
+        sync_tracked(root)
+
+
+if __name__ == "__main__":
+    main()

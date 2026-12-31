@@ -23,10 +23,20 @@ from typing import TYPE_CHECKING, Any
 
 import h5py
 import numpy as np
+from astropy import units as u
 from gwpy.io import hdf5 as gwpy_hdf5
 from gwpy.io.hdf5 import identify_hdf5
 from gwpy.io.registry import default_registry as io_registry
 from gwpy.spectrogram import Spectrogram as BaseSpectrogram
+from gwpy.types.io.hdf5 import write_hdf5_array
+
+from gwexpy.io import hdf5_time_reference as timing_hdf5
+from gwexpy.io.hdf5_series import (
+    IRREGULAR_AXIS_LIBVER,
+    needs_explicit_axis,
+    raise_for_attribute_limit,
+)
+from gwexpy.time._reference import get_time_reference, set_time_reference
 
 from ..provenance import (
     HDF5_PROVENANCE_ATTRIBUTE,
@@ -458,9 +468,22 @@ def _sidecar_provenance(
     return None if provenance is None else validated_provenance(provenance)
 
 
+class _SidecarSnapshot(tuple):
+    """Existing provenance snapshot plus the independent time sidecar."""
+
+    timing: tuple[bool, Any]
+
+    def __new__(cls, exists: bool, raw: Any, timing: tuple[bool, Any]):
+        obj = super().__new__(cls, (exists, raw))
+        obj.timing = timing
+        return obj
+
+
 def _sidecar_attr_snapshot(h5file: h5py.File) -> tuple[bool, Any]:
     key = HDF5_PROVENANCE_ATTRIBUTE
-    return key in h5file.attrs, h5file.attrs.get(key)
+    return _SidecarSnapshot(
+        key in h5file.attrs, h5file.attrs.get(key), timing_hdf5.snapshot(h5file)
+    )
 
 
 def _apply_sidecar_snapshot(h5file: h5py.File, snapshot: tuple[bool, Any]) -> None:
@@ -469,6 +492,8 @@ def _apply_sidecar_snapshot(h5file: h5py.File, snapshot: tuple[bool, Any]) -> No
         h5file.attrs[HDF5_PROVENANCE_ATTRIBUTE] = raw
     elif HDF5_PROVENANCE_ATTRIBUTE in h5file.attrs:
         del h5file.attrs[HDF5_PROVENANCE_ATTRIBUTE]
+    if isinstance(snapshot, _SidecarSnapshot):
+        timing_hdf5.restore(h5file, snapshot.timing)
 
 
 def _restore_sidecar_attr(h5file: h5py.File, snapshot: tuple[bool, Any]) -> None:
@@ -725,6 +750,11 @@ def _record_sidecar_snapshot(
     rollback.attrs["sidecar_snapshot_present"] = exists
     if exists:
         rollback.attrs["sidecar_snapshot"] = raw
+    if isinstance(snapshot, _SidecarSnapshot):
+        time_exists, time_raw = snapshot.timing
+        rollback.attrs["time_reference_snapshot_present"] = time_exists
+        if time_exists:
+            rollback.attrs["time_reference_snapshot"] = time_raw
 
 
 def _ensure_recovery_hard_link(
@@ -795,9 +825,24 @@ def _valid_recovery_sidecar_snapshot(
     try:
         marker = artifact.attrs.get("sidecar_snapshot_present", missing)
         snapshot = artifact.attrs.get("sidecar_snapshot", missing)
+        timing_marker = artifact.attrs.get("time_reference_snapshot_present", missing)
+        timing_snapshot = artifact.attrs.get("time_reference_snapshot", missing)
     except BaseException as error:
         errors.append(error)
         return False
+
+    if timing_marker is not missing or timing_snapshot is not missing:
+        if not isinstance(timing_marker, (bool, np.bool_)) or bool(timing_marker) != (
+            timing_snapshot is not missing
+        ):
+            errors.append(ProvenanceSidecarError("invalid time-reference snapshot"))
+            return False
+        if timing_snapshot is not missing:
+            try:
+                timing_hdf5._decode(timing_snapshot)
+            except BaseException as error:
+                errors.append(error)
+                return False
 
     if marker is missing:
         if snapshot is not missing:
@@ -1030,6 +1075,7 @@ def _write_to_open_container(
     try:
         dataset = writer(array, container, path=path, **kwargs)
         _commit_sidecar(h5file, dataset, array.provenance)
+        timing_hdf5.write_reference(dataset, get_time_reference(array))
     except BaseException as operation_error:
         event_errors: list[BaseException] = [operation_error]
         restoration_errors: list[BaseException] = []
@@ -1103,6 +1149,98 @@ def _write_to_open_container(
     return dataset
 
 
+class AnonymousStreamRollbackError(RuntimeError):
+    """Report a failed stream rollback and the saved original, if available."""
+
+    def __init__(self, recovery_path: str | None) -> None:
+        self.recovery_path = recovery_path
+        super().__init__(
+            f"anonymous HDF5 stream rollback failed; recovery file: {recovery_path}"
+        )
+
+
+def _copy_binary_stream(source: Any, target: Any) -> None:
+    """Copy a binary stream while detecting short or failed writes."""
+    while chunk := source.read(1024 * 1024):
+        remaining = memoryview(chunk)
+        while remaining:
+            count = target.write(remaining.tobytes())
+            if not isinstance(count, int) or count <= 0 or count > len(remaining):
+                raise OSError("short write while copying HDF5 stream")
+            remaining = remaining[count:]
+
+
+def _write_anonymous_stream(
+    array: Any,
+    target: Any,
+    path: str | None,
+    writer: Callable[..., h5py.Dataset],
+    kwargs: dict[str, Any],
+) -> h5py.Dataset:
+    """Stage an anonymous output and restore its original bytes on failure."""
+    if not callable(getattr(target, "seekable", None)) or not target.seekable():
+        raise ValueError("anonymous HDF5 output must be seekable")
+    if not all(
+        callable(getattr(target, method, None))
+        for method in ("read", "write", "truncate")
+    ):
+        raise ValueError("anonymous HDF5 output must be readable and writable")
+    original_position = target.tell()
+    fd, recovery_path = tempfile.mkstemp(prefix="gwexpy-spectrogram-recovery-")
+    keep_recovery = False
+    try:
+        with os.fdopen(fd, "w+b") as previous, tempfile.TemporaryFile() as stage:
+            try:
+                target.seek(0)
+                _copy_binary_stream(target, previous)
+                previous.flush()
+                os.fsync(previous.fileno())
+            finally:
+                target.seek(original_position)
+            if kwargs.get("append", False):
+                previous.seek(0)
+                _copy_binary_stream(previous, stage)
+                mode = "a"
+            else:
+                mode = "w"
+            stage.seek(0)
+            libver = (
+                IRREGULAR_AXIS_LIBVER
+                if mode == "w" and _spectrogram_needs_explicit_axes(array)
+                else None
+            )
+            with h5py.File(stage, mode, libver=libver) as handle:
+                result = _write_to_open_container(array, handle, path, writer, kwargs)
+            stage.seek(0)
+            try:
+                target.seek(0)
+                target.truncate()
+                _copy_binary_stream(stage, target)
+                target.truncate()
+                if callable(getattr(target, "flush", None)):
+                    target.flush()
+            except BaseException as operation_error:
+                try:
+                    previous.seek(0)
+                    target.seek(0)
+                    target.truncate()
+                    _copy_binary_stream(previous, target)
+                    target.truncate()
+                    target.seek(original_position)
+                    if callable(getattr(target, "flush", None)):
+                        target.flush()
+                except BaseException as rollback_error:
+                    keep_recovery = True
+                    raise AnonymousStreamRollbackError(
+                        recovery_path
+                    ) from rollback_error
+                raise operation_error
+            return result
+    finally:
+        if not keep_recovery and os.path.exists(recovery_path):
+            os.unlink(recovery_path)
+
+
 def _path_replacement_preflight(filepath: Path) -> tuple[bool, int | None]:
     """Reject links and retain regular-file mode bits for ``os.replace``."""
     try:
@@ -1144,7 +1282,10 @@ def _write_path_transaction(
     )
     os.close(descriptor)
     try:
-        with h5py.File(temporary_name, "w") as h5file:
+        libver = (
+            IRREGULAR_AXIS_LIBVER if _spectrogram_needs_explicit_axes(array) else None
+        )
+        with h5py.File(temporary_name, "w", libver=libver) as h5file:
             result = _write_to_open_container(array, h5file, path, writer, kwargs)
         if target_mode is not None:
             os.chmod(temporary_name, target_mode)
@@ -1155,10 +1296,192 @@ def _write_path_transaction(
             os.unlink(temporary_name)
 
 
+def _index_needs_explicit(index: Any) -> bool:
+    """Return whether an axis index needs explicit coordinate storage."""
+    if index is None:
+        return False
+    if not index.regular:
+        return True
+    try:
+        start = index[0]
+        step = index[1] - start
+        reconstructed = type(index).define(start, step, index.size)
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return True
+    return not np.array_equal(reconstructed.value, index.value)
+
+
+def _needs_explicit_y_axis(array: Any) -> bool:
+    """Return whether the spectrogram y-axis needs explicit coordinates."""
+    return _index_needs_explicit(getattr(array, "_yindex", None))
+
+
+def _spectrogram_needs_explicit_axes(array: Any) -> bool:
+    """Return whether either spectrogram axis needs explicit coordinates."""
+    return needs_explicit_axis(array) or _needs_explicit_y_axis(array)
+
+
+def _validate_and_build_explicit_axis_attrs(
+    array: Any,
+    axis: str,
+    combined: dict[str, Any],
+) -> None:
+    """Populate explicit axis attrs for *axis* ('x' or 'y') and validate conflicts."""
+    index = getattr(array, f"{axis}index")
+    unit_attr = getattr(array, f"{axis}unit")
+    index_key = f"{axis}index"
+    unit_key = f"{axis}unit"
+    origin_key = f"{axis}0"
+    delta_key = f"d{axis}"
+    index_values = np.asarray(index.value)
+
+    if delta_key in combined:
+        raise ValueError(
+            f"attrs[{delta_key!r}] cannot describe an explicit HDF5 {index_key}"
+        )
+    if index_key in combined and not np.array_equal(
+        np.asarray(combined[index_key]), index_values
+    ):
+        raise ValueError(
+            f"attrs[{index_key!r}] conflicts with the spectrogram coordinates"
+        )
+    if unit_key in combined:
+        try:
+            supplied_unit = u.Unit(combined[unit_key])
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f"attrs[{unit_key!r}] must match the spectrogram axis unit"
+            ) from exc
+        if supplied_unit != unit_attr:
+            raise ValueError(
+                f"attrs[{unit_key!r}] conflicts with the spectrogram axis unit"
+            )
+    if origin_key in combined:
+        supplied_origin = combined[origin_key]
+        try:
+            if hasattr(supplied_origin, "to_value"):
+                supplied_origin = supplied_origin.to_value(unit_attr)
+            if float(supplied_origin) != float(index_values[0]):
+                raise ValueError(
+                    f"attrs[{origin_key!r}] conflicts with the spectrogram coordinates"
+                )
+        except (TypeError, u.UnitConversionError) as exc:
+            raise ValueError(
+                f"attrs[{origin_key!r}] conflicts with the spectrogram coordinates"
+            ) from exc
+
+    combined[unit_key] = str(unit_attr)
+    combined[index_key] = index_values
+
+
+def _populate_regular_axis_attrs(
+    array: Any,
+    axis: str,
+    combined: dict[str, Any],
+) -> None:
+    """Populate regular affine attrs for *axis* ('x' or 'y') if not overridden."""
+    unit_key = f"{axis}unit"
+    origin_key = f"{axis}0"
+    delta_key = f"d{axis}"
+    aunit = getattr(array, unit_key)
+    combined.setdefault(unit_key, str(aunit))
+    combined.setdefault(origin_key, getattr(array, origin_key).to(aunit).value)
+    combined.setdefault(delta_key, getattr(array, delta_key).to(aunit).value)
+
+
+def _raise_for_spectrogram_attribute_limit(
+    array: Any,
+    container: h5py.Group | h5py.File,
+    path: str | None,
+    exc: OSError,
+    *,
+    x_explicit: bool,
+    y_explicit: bool,
+) -> None:
+    """Explain an attribute-size failure naming the explicit spectrogram axes.
+
+    Delegates the cleanup and the 'earliest'-format check to
+    :func:`raise_for_attribute_limit`, then rewrites its message so that a
+    long frequency (y) axis is not reported as the time (x) axis.
+    """
+    try:
+        raise_for_attribute_limit(array, container, path, exc)
+    except OSError as diagnosed:
+        if diagnosed is exc:
+            raise
+        axes = []
+        if x_explicit:
+            axes.append(f"time (x) axis, {array.xindex.size} samples")
+        if y_explicit:
+            axes.append(f"frequency (y) axis, {array.yindex.size} samples")
+        msg = (
+            f"Cannot store the explicit {' and '.join(axes)} of "
+            f"{type(array).__name__} {array.name!r} in an HDF5 file opened "
+            "with the 'earliest' format bound, which limits an attribute to "
+            "64 KiB. Pass a file path, or open the file with "
+            f"h5py.File(..., libver={IRREGULAR_AXIS_LIBVER!r})."
+        )
+        raise OSError(msg) from exc
+
+
+def _write_spectrogram_any_axis(
+    array: Any,
+    container: h5py.Group | h5py.File,
+    path: str | None = None,
+    *,
+    base_writer: Callable[..., h5py.Dataset],
+    **kwargs: Any,
+) -> h5py.Dataset:
+    """Write a Spectrogram preserving exact coordinates for irregular axes."""
+    x_explicit = needs_explicit_axis(array)
+    y_explicit = _needs_explicit_y_axis(array)
+    if not x_explicit and not y_explicit:
+        return base_writer(array, container, path=path, **kwargs)
+
+    combined = dict(kwargs.get("attrs") or {})
+    if x_explicit:
+        _validate_and_build_explicit_axis_attrs(array, "x", combined)
+    else:
+        _populate_regular_axis_attrs(array, "x", combined)
+    if y_explicit:
+        _validate_and_build_explicit_axis_attrs(array, "y", combined)
+    else:
+        _populate_regular_axis_attrs(array, "y", combined)
+
+    explicit_kwargs = {**kwargs, "attrs": combined}
+    try:
+        dataset = write_hdf5_array(array, container, path=path, **explicit_kwargs)
+    except OSError as exc:
+        _raise_for_spectrogram_attribute_limit(
+            array, container, path, exc, x_explicit=x_explicit, y_explicit=y_explicit
+        )
+        raise
+
+    if x_explicit:
+        for attr in ("dx", "x0"):
+            if attr in dataset.attrs:
+                del dataset.attrs[attr]
+    if y_explicit:
+        for attr in ("dy", "y0"):
+            if attr in dataset.attrs:
+                del dataset.attrs[attr]
+    return dataset
+
+
 def register_hdf5_provenance_io(cls: type[Any]) -> None:
     """Register HDF5 provenance hooks while retaining GWpy descriptors."""
     base_reader = io_registry.get_reader("hdf5", BaseSpectrogram)
     base_writer = io_registry.get_writer("hdf5", BaseSpectrogram)
+
+    def write_hdf5_spectrogram_any_axis(
+        array: Any,
+        container: h5py.Group | h5py.File,
+        path: str | None = None,
+        **kwargs: Any,
+    ) -> h5py.Dataset:
+        return _write_spectrogram_any_axis(
+            array, container, path=path, base_writer=base_writer, **kwargs
+        )
 
     def read_hdf5_spectrogram(
         source: Any, path: str | None = None, **kwargs: Any
@@ -1167,10 +1490,12 @@ def register_hdf5_provenance_io(cls: type[Any]) -> None:
             with _file_transaction(source):
                 with h5py.File(source, "r") as h5file:
                     provenance = _sidecar_provenance(h5file, path)
+                    state = timing_hdf5.read_reference(_dataset(h5file, path))
                     result = base_reader(h5file, path=path, **kwargs)
         elif isinstance(source, h5py.HLObject):
             with _file_transaction(source):
                 provenance = _sidecar_provenance(source, path)
+                state = timing_hdf5.read_reference(_dataset(source, path))
                 result = base_reader(source, path=path, **kwargs)
         else:
             source_name = getattr(source, "name", None)
@@ -1182,8 +1507,11 @@ def register_hdf5_provenance_io(cls: type[Any]) -> None:
             with _file_transaction(source_name):
                 with h5py.File(source, "r") as h5file:
                     provenance = _sidecar_provenance(h5file, path)
+                    state = timing_hdf5.read_reference(_dataset(h5file, path))
                     result = base_reader(h5file, path=path, **kwargs)
         result = result.view(cls)
+        if state is not None:
+            set_time_reference(result, state)
         if provenance is not None:
             result.provenance = provenance
         return result
@@ -1194,13 +1522,30 @@ def register_hdf5_provenance_io(cls: type[Any]) -> None:
         if isinstance(target, (str, Path)):
             _path_replacement_preflight(Path(target))
             with _file_transaction(target):
-                return _write_path_transaction(array, target, path, base_writer, kwargs)
+                return _write_path_transaction(
+                    array, target, path, write_hdf5_spectrogram_any_axis, kwargs
+                )
         if isinstance(target, (h5py.File, h5py.Group)):
             with _file_transaction(target):
                 return _write_to_open_container(
-                    array, target, path, base_writer, kwargs
+                    array, target, path, write_hdf5_spectrogram_any_axis, kwargs
                 )
-        return base_writer(array, target, path=path, **kwargs)
+        target_name = getattr(target, "name", None)
+        if isinstance(target_name, (str, Path)):
+            with _file_transaction(target_name):
+                mode = "a" if kwargs.get("append", False) else "w"
+                libver = (
+                    IRREGULAR_AXIS_LIBVER
+                    if mode == "w" and _spectrogram_needs_explicit_axes(array)
+                    else None
+                )
+                with h5py.File(target, mode, libver=libver) as handle:
+                    return _write_to_open_container(
+                        array, handle, path, write_hdf5_spectrogram_any_axis, kwargs
+                    )
+        return _write_anonymous_stream(
+            array, target, path, write_hdf5_spectrogram_any_axis, kwargs
+        )
 
     io_registry.register_reader("hdf5", cls, read_hdf5_spectrogram, force=True)
     io_registry.register_writer("hdf5", cls, write_hdf5_spectrogram, force=True)

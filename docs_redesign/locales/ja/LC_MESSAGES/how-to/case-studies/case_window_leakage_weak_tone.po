@@ -1,0 +1,75 @@
+# Japanese translation for the window leakage and weak tone case study.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 00:00+0900\n"
+"PO-Revision-Date: 2026-12-19 00:00+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:10002
+msgid "Window Leakage: A Weak On-Bin Tone Beside a Strong Off-Bin Tone"
+msgstr "窓漏れ: ビン外の強いトーンのそばにあるビン上の微弱トーン"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:10004
+msgid "**Goal:** Compare how rectangular and periodic Hann windows change the contribution of a strong off-bin tone at the same FFT bin as a weak on-bin tone. The analysis compares each component, their complex vector sum, an independent finite sum, and the public complex FFT."
+msgstr "**目的:** 矩形窓と周期 Hann 窓によって、ビン外の強いトーンがビン上の微弱トーンと同じ FFT ビンに与える寄与がどう変わるかを比較します。各成分、複素ベクトル和、独立した有限和、および公開 FFT の複素値を比較します。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:10006
+msgid "The synthetic voltage record has $f_s=256$ Hz and $N=256$ samples, giving a one-second observation and a 1 Hz FFT grid. A 1 V peak tone at 20.25 Hz has phase 0 rad. A 0.01 V peak tone at 32 Hz has phase $\\pi/3$ rad. The weak tone lies exactly on reference bin $k=32$, while the strong tone lies between bins."
+msgstr "合成電圧記録はサンプリング周波数 $f_s=256$ Hz、$N=256$ サンプルで、観測時間は1秒、FFT 格子間隔は1 Hzです。20.25 Hz、ピーク1 Vのトーンの位相は0 radです。32 Hz、ピーク0.01 Vのトーンの位相は $\\pi/3$ radです。微弱トーンは参照ビン $k=32$ 上にあり、強いトーンはビン間にあります。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:10008
+msgid "This is one deterministic, noise-free record. It uses no measured data or external fixture and makes no detection-accuracy or general window-performance claim."
+msgstr "これは決定論的で雑音のない1つの記録です。実測データや外部フィクスチャを使わず、検出精度や窓関数の一般的な性能も主張しません。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:20002
+msgid "Load the analysis dependencies"
+msgstr "解析用の依存パッケージを読み込む"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:20004
+msgid "The next cell imports the plotting, unit, and TimeSeries tools. The substantive cell below creates the finite voltage record and periodic windows, evaluates the public FFT against direct sums, and displays the measurements."
+msgstr "次のセルでは、プロット、単位、TimeSeries のツールをインポートします。その次の実質解析セルで有限長の電圧記録と周期窓を作成し、直接和と比較して公開 FFT を評価し、測定結果を表示します。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:40002
+msgid "Compare leakage, weak response, and their vector sum"
+msgstr "漏れ、微弱信号の応答、およびそれらのベクトル和を比較する"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:40004
+msgid "At the interior reference bin, the amplitude-normalized complex phasor is $P_k=2\\sum_n w_nx_ne^{-i2\\pi kn/N}/S_1$, where $S_1=\\sum_n w_n$. This sum keeps phase, so the combined result is the vector sum of the strong-tone leakage and the weak-tone response."
+msgstr "片側スペクトル内部の参照ビンでは、振幅正規化した複素フェーザは $P_k=2\\sum_n w_nx_ne^{-i2\\pi kn/N}/S_1$ です。ここで $S_1=\\sum_n w_n$ です。この和は位相を保つため、合成結果は強いトーンの漏れと微弱トーンの応答のベクトル和になります。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:40006
+msgid "`TimeSeries.fft` has no window argument. The code applies each window to the voltage samples before constructing a `TimeSeries`, then calls `fft(nfft=N, mode='gwpy')`. For an interior bin, that public FFT uses the $2/N$ one-sided convention, so multiplying its complex value by $N/S_1$ gives the same $2/S_1$ normalization as the independent finite sum. The resulting phasors retain volts as their unit."
+msgstr "`TimeSeries.fft` に窓引数はありません。コードでは `TimeSeries` を作る前に各窓を電圧サンプルへ適用し、その後 `fft(nfft=N, mode='gwpy')` を呼び出します。内部ビンで公開 FFT は片側スペクトルの $2/N$ 規約を使うため、複素値に $N/S_1$ を掛けると、独立した有限和と同じ $2/S_1$ の正規化になります。得られるフェーザの単位はボルトのままです。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:60002
+msgid "**Reading Figure 1.** The two stacked panels show the complex phasors at the same 32 Hz bin with equal aspect and shared real and imaginary axes spanning $-0.04$ to $0.04$ V. The orange segment ends at the exact strong-tone leakage phasor, marked by a small dot. The blue arrow from the origin is the weak tone alone, and the dark arrow is their combined value. The dashed arrow shows the weak phasor added to the leakage vector. Each panel labels its measured leakage magnitude, so the small Hann vector remains readable on the shared scale. The printed suppression and amplitude distortion come from these public FFT values, checked against the finite sums."
+msgstr "**図1の見方:** 2つの縦に並んだパネルは、同じ32 Hzビンの複素フェーザを示します。アスペクト比は等しく、実部と虚部の軸範囲を共通の $-0.04$ から $0.04$ V にしています。オレンジ色の線分は強いトーンの漏れフェーザの正確な座標で終わり、小さな点で示します。原点からの青い矢印は微弱トーン単独、濃色の矢印は合成値です。破線は漏れベクトルに微弱フェーザを加える矢印です。各パネルに実測した漏れの大きさを記し、共通スケールでも小さな Hann ベクトルを読み取れるようにしています。抑制量と振幅の歪みは、有限和との一致を確認した公開 FFT 値から算出します。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:60004
+msgid "The periodic Hann main lobe extends to its first nulls at about $\\pm2$ bins, or roughly 4 bins across. The two fixture frequencies are separated by 11.75 bins, so this example reports Hann sidelobe suppression at that selected offset. A weak line inside the main lobe can remain mixed with a nearby strong line."
+msgstr "周期 Hann の主ローブは最初の零点である約 $\\pm2$ ビンまで広がり、全幅はおよそ4ビンです。2つの周波数は11.75ビン離れているため、この例では選んだ周波数差における Hann のサイドローブ抑制量を示します。主ローブ内にある微弱線は、近くの強い線と混ざったままになることがあります。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:60006
+msgid "The reported distortion is the change in the 32 Hz bin magnitude relative to the weak-tone-only response. It is specific to the chosen amplitudes, phases, record, reference bin, and windows. It is not a detection threshold, SNR estimate, detector model, or general guarantee for other frequencies and records."
+msgstr "表示する歪みは、微弱トーン単独の応答に対する32 Hzビンの振幅変化です。選んだ振幅、位相、記録、参照ビン、窓に固有の値です。検出しきい値、SNR 推定、検出器モデル、または別の周波数や記録に対する一般的な保証ではありません。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:60008
+msgid "For single-tone off-bin amplitude loss, see [FFT tone scalloping](case_fft_tone_scalloping.ipynb). For the separate question of grid spacing and observation duration, see [FFT grid spacing and observation duration](case_fft_zero_padding_observation_span.ipynb). The local [spectral conventions](../../explanation/spectral_conventions.md) describe coherent-gain normalization and finite-record leakage."
+msgstr "単一トーンのビン外振幅低下については、[FFT トーンのスキャロッピング](case_fft_tone_scalloping.ipynb)を参照してください。格子間隔と観測時間に関する別の課題については、[FFT 格子間隔と観測時間](case_fft_zero_padding_observation_span.ipynb)を参照してください。ローカルの[スペクトル規約](../../explanation/spectral_conventions.md)では、コヒーレントゲイン正規化と有限長記録の漏れを説明しています。"
+
+#: ../../how-to/case-studies/case_window_leakage_weak_tone.ipynb:60010
+msgid "**Related API:** [Time Series API](../../reference/api/timeseries)"
+msgstr "**関連 API:** [時系列 API](../../reference/api/timeseries)"

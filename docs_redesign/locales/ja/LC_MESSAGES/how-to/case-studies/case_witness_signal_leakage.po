@@ -1,0 +1,68 @@
+# Japanese translations for the witness signal leakage case study.
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy\n"
+"PO-Revision-Date: 2026-12-17 00:00+0000\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A witness-based noise filter can subtract a real signal when that signal leaks into the witness. This case measures the bias with a **frozen, single-witness Wiener filter**. All data are synthetic."
+msgstr "ウィットネスを使うノイズフィルタは、実信号がウィットネスにも漏れると、その信号まで差し引くことがあります。この例では、**単一ウィットネスのウィーナーフィルタを固定**し、その偏りを測ります。データはすべて合成です。"
+
+msgid "Training and held-out records use independent draws. Within each record, the witness noise $x$ and the target innovation $\\epsilon$ are independent, while the target is intentionally coupled to the witness: $y=gx+\\epsilon$, with $g=0.65\\,\\mathrm{m/V}$. The held-out ON and OFF records reuse exactly the same witness and target-noise samples; ON adds the injection to the target and its known leak to the witness."
+msgstr "学習記録と held-out 記録には独立な乱数系列を使います。各記録では、ウィットネスノイズ $x$ とターゲットのイノベーション $\\epsilon$ は互いに独立ですが、ターゲットは $y=gx+\\epsilon$（$g=0.65\\,\\mathrm{m/V}$）としてウィットネスと意図的に結合しています。held-out の ON と OFF ではウィットネスとターゲットノイズのサンプルを完全に同一にし、ON だけでターゲットに注入信号、ウィットネスに既知の漏れを加えます。"
+
+msgid "The public [Wiener filtering case](case_wiener_filter.ipynb) provides the cross-spectral matrix convention and implementation provenance; the [noise-budget case](case_noise_budget.ipynb) shows the broader projected-noise workflow. This case asks a separate question from the Wiener case’s held-out joint-versus-diagonal comparison: how much of a known injection is removed when it leaks into a witness?"
+msgstr "公開されている[ウィーナーフィルタのケース](case_wiener_filter.ipynb)には、クロススペクトル行列の規約と実装例があります。[ノイズバジェットのケース](case_noise_budget.ipynb)では、投影ノイズを扱う全体的な流れを示しています。この例は Wiener ケースの held-out joint 対 diagonal 比較とは別の問い、つまり既知信号がウィットネスに漏れたとき注入信号の何割が差し引かれるかを扱います。"
+
+msgid "**Scope:** one stationary periodic tone, one witness, one rectangular 32 s record, and an 18–22 Hz analysis band. This controlled example does not model detector channels, calibration uncertainty, time-varying couplings, or transient edges."
+msgstr "**対象範囲:** 定常な周期トーンを1つ、ウィットネスを1つ、矩形窓の32秒記録、解析帯域18–22 Hzに限定した制御例です。検出器チャンネル、較正誤差、時間変動する結合、過渡信号の端点はモデル化していません。"
+
+msgid "1. Train the filter on noise only"
+msgstr "1\\. ノイズだけでフィルタを学習する"
+
+msgid "The training witness $x$ is unit-variance white noise in V. The independent target innovation $\\epsilon$ is Gaussian noise with standard deviation 0.25 m. The target is $y=gx+\\epsilon$, with the intentional coupling $g=0.65\\,\\mathrm{m/V}$. GWexpy estimates the Wiener transfer using identical Hann segments for $C_{xx}$ and $C_{yx}$, with $H=(C_{yx}C_{xx}^{-1})^*$. The filter is fit once on training noise only; no injection is present."
+msgstr "学習用ウィットネス $x$ は単位分散の白色ノイズ（V）です。独立なターゲットのイノベーション $\\epsilon$ は、標準偏差0.25 mのガウスノイズです。ターゲットは $y=gx+\\epsilon$ で、ウィットネスとの意図的な結合係数は $g=0.65\\,\\mathrm{m/V}$ です。GWexpy で、$C_{xx}$ と $C_{yx}$ に同じ Hann 区間を使い、$H=(C_{yx}C_{xx}^{-1})^*$ のウィーナー伝達関数を推定します。フィルタはノイズだけの学習記録で一度だけ適合し、注入信号は含めません。"
+
+msgid "Synthetic training inputs (first 0.5 s)"
+msgstr "合成した学習入力（先頭0.5秒）"
+
+msgid "**How to read this plot:** the upper panel shows the training witness in V; the lower panel shows the target in m. Separate axes keep unlike units on their own scales. The target contains the coupled term $0.65\\,\\mathrm{m/V}\\,x$ plus the independent innovation $\\epsilon$. These training samples alone estimate the filter."
+msgstr "**図の見方:** 上段は学習用ウィットネス（V）、下段はターゲット（m）です。異なる単位は別々の軸に示しています。ターゲットには結合成分 $0.65\\,\\mathrm{m/V}\\,x$ と独立なイノベーション $\\epsilon$ が含まれます。フィルタの推定には学習サンプルだけを使います。"
+
+msgid "2. Freeze the filter and make paired held-out records"
+msgstr "2\\. フィルタを固定し、対になる held-out 記録を作る"
+
+msgid "Held-out witness noise $x_h$ and target innovation $\\epsilon_h$ are new independent draws, also independent of training. The shared target noise is $y_h=gx_h+\\epsilon_h$. OFF is $(x_h,y_h)$. ON is $(x_h+\\lambda s,y_h+s)$, where $s=A\\cos(2\\pi f_0t+\\phi)$ is the target injection and $\\lambda$ is known witness leakage in V/m. The control uses $\\lambda=0$. The filter coefficients stay fixed for all probes and held-out records."
+msgstr "held-out のウィットネスノイズ $x_h$ とターゲットのイノベーション $\\epsilon_h$ は、新たに生成した互いに独立な系列で、学習記録とも独立です。共有するターゲットノイズは $y_h=gx_h+\\epsilon_h$ です。OFF は $(x_h,y_h)$、ON は $(x_h+\\lambda s,y_h+s)$ です。ここで $s=A\\cos(2\\pi f_0t+\\phi)$ はターゲット注入信号、$\\lambda$ は既知のウィットネス漏れ（V/m）です。対照では $\\lambda=0$ とします。すべてのプローブと held-out 記録でフィルタ係数を固定します。"
+
+msgid "Before applying the frozen filter to any held-out record, read its training-only coefficient at the selected Fourier bin. The independent prediction is the signed complex gain $G_{\\rm pred}=1-H(f_0)\\lambda$. Its magnitude is the recovered amplitude ratio and its argument is the phase shift. The predicted series is $|G_{\\rm pred}|A\\cos(2\\pi f_0t+\\phi+\\arg G_{\\rm pred})$. The same frozen matrix is then applied to each witness spectrum, and the projection is explicitly multiplied by the 18–22 Hz bin mask before inverse FFT. The mask is non-mutating: it gates the actual prediction, not a detached view of matrix coefficients."
+msgstr "フィルタを held-out 記録に適用する前に、学習だけで得た係数から選択したフーリエビンの応答を読み取ります。独立な予測は符号付き複素利得 $G_{\\rm pred}=1-H(f_0)\\lambda$ です。その絶対値は回収振幅比、偏角は位相シフトです。予測系列は $|G_{\\rm pred}|A\\cos(2\\pi f_0t+\\phi+\\arg G_{\\rm pred})$ です。その後、同じ固定行列を各ウィットネススペクトルに適用し、逆FFTの前に投影結果へ18–22 Hzのビンマスクを明示的に乗じます。このマスクは非破壊で、行列係数の切り離された参照ではなく実際の予測出力を制限します。"
+
+msgid "Held-out OFF noise subtraction and band-edge probes"
+msgstr "held-out OFF ノイズの差し引きと帯域端プローブ"
+
+msgid "**How to read this plot:** the held-out target noise, its band-limited fixed-filter prediction, and the OFF residual are shown in m. The notebook also sends unit-peak, bin-centred witness tones at 17.96875 Hz and 22.03125 Hz through the exact same public CSD-matrix projection path. Both are one FFT bin outside the closed 18–22 Hz band; their measured effective output response must be zero within the stated numerical tolerance."
+msgstr "**図の見方:** held-out ターゲットノイズ、帯域制限した固定フィルタの予測、OFF 残差を m 単位で示します。また、同じ公開 CSD 行列投影経路に、ピーク1 Vでビン中心にある17.96875 Hzと22.03125 Hzのウィットネストーンを入力します。両方とも閉区間18–22 Hzの1ビン外側であり、実効出力応答が指定した数値許容誤差内でゼロになることを確認します。"
+
+msgid "Observed result, interpretation, and limits"
+msgstr "観測結果、解釈、限界"
+
+msgid "For this fixed seed, $H(20.125\\,\\mathrm{Hz})=0.659317432-0.016638487i\\,\\mathrm{m/V}$. With $\\lambda=0.7\\,\\mathrm{V/m}$, the measured ON-minus-OFF complex gain is $0.538477798+0.011646941i$, matching $1-H(f_0)\\lambda$ within floating-point precision. Its amplitude ratio is 0.538603741 (about 0.539) and its phase shift is +1.239 degrees (about +1.24 degrees). In the $\\lambda=0$ control, the measured ratio is 1.000000000000 and the maximum sample error is $2.22\\times10^{-16}\\,\\mathrm{m}$."
+msgstr "この乱数シードでは、$H(20.125\\,\\mathrm{Hz})=0.659317432-0.016638487i\\,\\mathrm{m/V}$ です。$\\lambda=0.7\\,\\mathrm{V/m}$ のとき、測定した ON–OFF 複素利得は $0.538477798+0.011646941i$ で、$1-H(f_0)\\lambda$ の予測と浮動小数点精度内で一致します。振幅比は0.538603741（約0.539）、位相シフトは+1.239度（約+1.24度）です。$\\lambda=0$ の対照では測定比が1.000000000000、サンプルごとの最大誤差は $2.22\\times10^{-16}\\,\\mathrm{m}$ です。"
+
+msgid "The full-record rectangular phasor is $2N^{-1}\\sum_n z_n e^{-i2\\pi f_0t_n}$ at the exact 20.125 Hz bin of the 32 s, 256 Hz record. The tone completes an integer number of cycles, so this fixture has no onset/offset edge or spectral leakage. Plots show the first 0.5 s. This is a narrow synthetic consistency check, not a real-channel performance claim. Real analyses need measured transfer functions, calibration and timing checks, transient-appropriate windows, and uncertainty estimates."
+msgstr "全記録の矩形窓フェーザは、32秒・256 Hz記録の20.125 Hzという厳密なビンで $2N^{-1}\\sum_n z_n e^{-i2\\pi f_0t_n}$ として計算します。このトーンは整数周期で記録に収まるため、この例では開始・終了端の不連続やスペクトル漏れがありません。図には先頭0.5秒を表示します。これは狭い範囲の合成データによる整合性確認で、実チャンネルの性能主張ではありません。実データ解析では測定伝達関数、較正と時刻の確認、過渡信号に適した窓、誤差評価が必要です。"
+
+msgid "Witness signal leakage: injection bias from noise subtraction"
+msgstr "ウィットネスへの信号漏れ: ノイズ差し引きによる注入信号の偏り"
+
+msgid "Injection recovered from paired ON − OFF residuals"
+msgstr "対になる ON − OFF 残差から回収した注入信号"
+
+msgid "**How to read this plot:** the black dashed line is the injected reference; the green solid line with sparse circles is the zero-leak recovery at the same samples. Red solid circles show the nonzero-leak recovery; red dashed crosses show the analytic frozen-filter prediction at those exact samples. Circle and cross markers distinguish overlapping truth and estimate traces without shifting either one."
+msgstr "**図の見方:** 黒い破線は注入した基準信号、緑の実線と疎な丸印は同じサンプル位置での漏れなし回収信号です。赤い実線と丸印は非ゼロ漏れの回収信号、赤い破線と×印は同じサンプル位置での固定フィルタによる解析予測です。丸印と×印で一致する真値と推定値を区別し、どちらの系列もずらしていません。"

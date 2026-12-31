@@ -42,7 +42,7 @@ COLAB_BADGE_GENERATOR_LABEL_COUNTS = {
     Path("scripts/make_schumann_notebook.py"): {"en": 1, "ja": 1},
     Path("scripts/make_spectrogram_processing_notebook.py"): {"en": 1, "ja": 1},
     Path("scripts/make_violin_mode_notebook.py"): {"en": 1, "ja": 1},
-    Path("scripts/notebook_gen/make_arima_burst_notebook.py"): {"en": 0, "ja": 1},
+    Path("scripts/notebook_gen/make_arima_burst_notebook.py"): {"en": 1, "ja": 1},
 }
 COLAB_BADGE_GENERATOR_SECTION_MARKERS = {
     Path("scripts/make_bruco_advanced_notebook.py"): {

@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from .vector import VectorField
 
 import numpy as np
+from astropy import units as u
 
 from .collections import FieldDict
 from .scalar import ScalarField
@@ -54,6 +55,8 @@ class TensorField(FieldDict):
 
     """
 
+    _is_gwexpy_field = True
+
     def __init__(
         self,
         components: dict[tuple[int, ...], ScalarField] | np.ndarray | None = None,
@@ -85,6 +88,86 @@ class TensorField(FieldDict):
                 self.rank = 1  # Fallback for non-tuple keys
         else:
             self.rank = rank
+
+    @staticmethod
+    def _validate_entry(key: Any, value: Any) -> None:
+        if not isinstance(value, ScalarField):
+            raise TypeError(
+                f"Key {key!r}: Expected ScalarField for TensorField component, "
+                f"got {type(value).__name__}."
+            )
+
+    @classmethod
+    def read(  # type: ignore[override]
+        cls,
+        source: Any,
+        name: str | None = None,
+        *,
+        format: str | None = None,
+        start: Any = None,
+        end: Any = None,
+        **kwargs: Any,
+    ) -> TensorField:
+        """Read a :class:`TensorField` from *source*.
+
+        Parameters
+        ----------
+        source : str, Path, file-like, or sequence of paths
+            Input file, archive, or dataset source.
+        name : str, optional
+            Tensor quantity selector.
+        format : str, optional
+            Format identifier.
+        start, end : optional
+            Continuous range selection along axis 0 where supported.
+        **kwargs
+            Format-specific reader options.
+
+        """
+        from .io.core import read_tensorfield
+
+        return read_tensorfield(
+            source,
+            name=name,
+            format=format,
+            start=start,
+            end=end,
+            **kwargs,
+        )
+
+    def write(
+        self,
+        target: Any,
+        format: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Write this :class:`TensorField` to *target*.
+
+        Parameters
+        ----------
+        target : str, Path, file-like, or h5py.Group
+            Destination file path, stream, or HDF5 group.
+        format : str, optional
+            Output format identifier (e.g. ``'hdf5'``).
+        **kwargs
+            Format-specific writer options.
+
+        Notes
+        -----
+        With ``format="hdf5"`` (or ``"h5"``, ``"hdf.field"``), writing to a path
+        **replaces an existing file without asking**, and everything in it is
+        lost. ``append=True``, ``mode="a"``, ``path=``, ``compression=``, and
+        other unrecognized keywords are silently ignored. Do not write to a file
+        that holds other data. ``overwrite=False`` raises ``FileExistsError``
+        for an existing file instead.
+
+        To store several fields in one file, put them in a
+        :class:`~gwexpy.fields.FieldDict` and write it once.
+
+        """
+        from .io.core import write_tensorfield
+
+        return write_tensorfield(self, target, format=format, **kwargs)
 
     def copy(self) -> TensorField:
         """Return a copy of this TensorField."""
@@ -143,6 +226,7 @@ class TensorField(FieldDict):
         return ScalarField(
             res_val,
             unit=first.unit,
+            epoch=first.epoch,
             axis0=first._axis0_index,
             axis1=first._axis1_index,
             axis2=first._axis2_index,
@@ -295,6 +379,7 @@ class TensorField(FieldDict):
         return ScalarField(
             det_val,
             unit=first.unit**dim,
+            epoch=first.epoch,
             axis0=first._axis0_index,
             axis1=first._axis1_index,
             axis2=first._axis2_index,
@@ -342,6 +427,7 @@ class TensorField(FieldDict):
                     sym_field = ScalarField(
                         avg_val,
                         unit=first.unit,
+                        epoch=first.epoch,
                         axis0=first._axis0_index,
                         axis1=first._axis1_index,
                         axis2=first._axis2_index,
@@ -362,6 +448,7 @@ class TensorField(FieldDict):
                     sym_field = ScalarField(
                         avg_val,
                         unit=first.unit,
+                        epoch=first.epoch,
                         axis0=first._axis0_index,
                         axis1=first._axis1_index,
                         axis2=first._axis2_index,
@@ -462,3 +549,82 @@ class TensorField(FieldDict):
                     ax.axis("off")
 
         return fp
+
+    # ------------------------------------------------------------------
+    # Coordinate Frames and Rotation (#556)
+    # ------------------------------------------------------------------
+
+    @property
+    def frame(self) -> Any:
+        """Coordinate frame / grid orientation geometry (:class:`~gwexpy.fields.GridGeometry`)."""
+        own = getattr(self, "_gwex_frame", None)
+        if own is not None:
+            return own
+        if self:
+            return getattr(next(iter(self.values())), "_gwex_frame", None)
+        return None
+
+    def assume_frame(self, frame: Any) -> TensorField:
+        """Return a copy with *frame* assigned to all components without rotation."""
+        from .frames import tensor_assume_frame
+
+        return tensor_assume_frame(self, frame)
+
+    def to_frame(
+        self,
+        frame: Any,
+        *,
+        require_orthogonal: bool = True,
+        strict_datum: bool = True,
+    ) -> TensorField:
+        r"""Passive basis and component transformation (:math:`T' = R T R^{\mathsf T}`) without spatial interpolation."""
+        from .frames import tensor_to_frame
+
+        return tensor_to_frame(
+            self,
+            frame,
+            require_orthogonal=require_orthogonal,
+            strict_datum=strict_datum,
+        )
+
+    def regrid_to_frame(
+        self,
+        frame: Any,
+        *,
+        resolution: float | tuple[float, float] | u.Quantity | None = None,
+        method: Literal["nearest", "bilinear", "cubic"] = "bilinear",
+        axis_names: tuple[str, str] | None = None,
+        strict_datum: bool = True,
+    ) -> TensorField:
+        r"""Explicitly resample onto *frame*'s grid and rotate components (:math:`T' = R T R^{\mathsf T}`)."""
+        from .frames import tensor_regrid_to_frame
+
+        return tensor_regrid_to_frame(
+            self,
+            frame,
+            resolution=resolution,
+            method=method,
+            axis_names=axis_names,
+            strict_datum=strict_datum,
+        )
+
+    def rotate_horizontal(
+        self,
+        angle: float | u.Quantity,
+        *,
+        center: tuple[float | u.Quantity, float | u.Quantity] | None = None,
+        resample: bool = False,
+        resolution: float | tuple[float, float] | u.Quantity | None = None,
+        method: Literal["nearest", "bilinear", "cubic"] = "bilinear",
+    ) -> TensorField:
+        r"""Rotate horizontally around the vertical (+z) axis by *angle* (:math:`T' = R T R^{\mathsf T}`)."""
+        from .frames import tensor_rotate_horizontal
+
+        return tensor_rotate_horizontal(
+            self,
+            angle,
+            center=center,
+            resample=resample,
+            resolution=resolution,
+            method=method,
+        )

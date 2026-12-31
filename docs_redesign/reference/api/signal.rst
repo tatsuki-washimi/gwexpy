@@ -38,3 +38,11 @@ Window Functions
    :members:
    :undoc-members:
    :show-inheritance:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`Signal extraction from colored noise <../../how-to/case-studies/case_signal_extraction>`
+* :doc:`Lock-in detection <../../how-to/case-studies/case_lockin_detection>`

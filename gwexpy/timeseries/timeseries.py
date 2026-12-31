@@ -25,6 +25,22 @@ from astropy import units as u
 from numpy.typing import ArrayLike
 
 from gwexpy.fitting.mixin import FittingMixin
+from gwexpy.time._reference import (
+    TIME_INPUT_UNSET,
+    TIME_REFERENCE_RELATIVE,
+    TimeReferenceMixin,
+    check_time_setter_value,
+    get_time_reference,
+    inherits_time_reference,
+    rebuild_with_time_reference,
+    set_time_reference,
+)
+from gwexpy.types._uncertainty import (
+    UNCERTAINTY_STATE_KEYS,
+    UncertaintyMixin,
+    suppress_uncertainty_drop_warning,
+    warn_uncertainty_dropped,
+)
 from gwexpy.types.mixin import PhaseMethodsMixin, SignalAnalysisMixin
 from gwexpy.types.mixin._plot_mixin import PlotMixin
 
@@ -36,6 +52,7 @@ from ._epoch import (
     _EXACT_BUFFER_APPEND_DEPTH,
     _integer_gps_ns,
     _integral_dt_gps_ns,
+    _prepare_time_reference,
 )
 from ._gwf_io import (
     _GWF_BACKENDS,
@@ -108,6 +125,8 @@ class TimeSeries(
     StatisticsMixin,  # Statistical analysis & correlation
     FittingMixin,  # Fitting functionality
     PhaseMethodsMixin,  # Phase/Angle methods (radian, degree, phase, angle)
+    UncertaintyMixin,  # Optional uncertainty metadata & propagation hooks (#758)
+    TimeReferenceMixin,  # time_reference state (#725); before the GWpy base
     TimeSeriesCore,  # Core operations (tail, crop, append, find_peaks, RegularityMixin)
 ):
     """A data array holding some metadata to represent a time-series.
@@ -310,7 +329,31 @@ class TimeSeries(
         return super().read(source, *args, **kwargs)
 
     def write(self, target, *args, **kwargs):  # type: ignore[override]
-        """Write a `TimeSeries` through the registered I/O handlers."""
+        """Write a `TimeSeries` through the registered I/O handlers.
+
+        Parameters
+        ----------
+        target : `str`, `pathlib.Path`, or file-like
+            Where to write.
+        *args
+            Further arguments of the writer selected by ``format``.
+        **kwargs
+            ``format`` and the keyword arguments of that writer.
+
+        Notes
+        -----
+        GWF output with the FrameL backend: strided, reversed and
+        non-native-endian arrays are copied to a contiguous, native-endian
+        array before they are written; the series itself is not changed.
+        FrameL has no type for ``bool``, ``int8``, ``float16`` or extended
+        precision data; these raise `TypeError` before the file is opened.
+
+        """
+        from ._gwf_io import _require_absolute_for_gwf_write
+
+        _require_absolute_for_gwf_write(
+            target, kwargs.get("format"), [(repr(self.name or "TimeSeries"), self)]
+        )
         from gwexpy._bootstrap import register_all
 
         register_all()
@@ -400,6 +443,18 @@ class TimeSeries(
                     f"t0_ns cannot be combined with another epoch authority ({names})"
                 )
 
+        # #725, PR #928: omitted t0/epoch -> absolute; None/NaN -> relative;
+        # finite (including 0.0) -> absolute; +/-Inf -> ValueError.  NaN is
+        # removed here so it never reaches the axis.
+        time_reference = _prepare_time_reference(
+            data,
+            parent_args,
+            parent_kwargs,
+            t0=bound.arguments["t0"] if t0_supplied else TIME_INPUT_UNSET,
+            times_given=times_supplied,
+            exact_t0_ns=exact_t0_ns,
+        )
+
         should_coerce = True
         xunit = parent_kwargs.get("xunit", None)
         if xunit is not None:
@@ -465,6 +520,10 @@ class TimeSeries(
             replace_t0(float(u.Quantity(exact_t0_ns, u.ns).to_value(target_unit)))
 
         new = super().__new__(cls, data, *parent_args, **parent_kwargs)
+        if time_reference is not None:
+            # Also clears a relative state inherited from ``data`` when an
+            # explicit finite epoch was given.
+            set_time_reference(new, time_reference)
         if exact_t0_ns is not None:
             new._gwex_t0_gps_ns = exact_t0_ns
             try:
@@ -511,6 +570,26 @@ class TimeSeries(
 
         BaseTimeSeries.t0.__delete__(self)
         self.__dict__.pop("_gwex_t0_gps_ns", None)
+
+    @property
+    def epoch(self) -> Any:
+        """GWpy-compatible GPS epoch view (``Time``), unchanged in ``relative`` state.
+
+        For a ``time_reference == "relative"`` series this is still the finite
+        GWpy projection (``Time(0, gps)`` at origin 0), not a known GPS time.
+        """
+        from gwpy.timeseries import TimeSeries as BaseTimeSeries
+
+        return BaseTimeSeries.epoch.__get__(self, type(self))
+
+    @epoch.setter
+    def epoch(self, value: Any) -> None:
+        from gwpy.timeseries import TimeSeries as BaseTimeSeries
+
+        # Reject NaN/Inf here: GWpy's ``to_gps`` would otherwise fail first
+        # with an unrelated ``RuntimeError`` (#725).
+        check_time_setter_value(value, name="epoch")
+        BaseTimeSeries.epoch.__set__(self, value)
 
     @property
     def x0(self) -> Any:
@@ -574,6 +653,10 @@ class TimeSeries(
         """Set a GWpy epoch alias without desynchronizing exact authority."""
         from gwpy.timeseries import TimeSeries as BaseTimeSeries
 
+        # #725 (U-1): a non-finite assignment is rejected, never stored.
+        # A finite assignment keeps GWpy semantics and leaves the
+        # ``time_reference`` state unchanged.
+        check_time_setter_value(value, name=alias)
         exact_t0_ns = getattr(self, "_gwex_t0_gps_ns", None)
         if alias == "t0":
             BaseTimeSeries.t0.__set__(self, value)
@@ -614,34 +697,49 @@ class TimeSeries(
         """Copy this series without reconstructing its exact epoch from ``t0``."""
         from gwpy.timeseries import TimeSeries as BaseTimeSeries
 
-        result = BaseTimeSeries.copy(self, order=order)
+        with suppress_uncertainty_drop_warning():
+            result = BaseTimeSeries.copy(self, order=order)
         exact_t0_ns = getattr(self, "_gwex_t0_gps_ns", None)
         if exact_t0_ns is not None:
             result._gwex_t0_gps_ns = exact_t0_ns
         exact_dt_ns = getattr(self, "_gwex_dt_gps_ns", None)
         if exact_dt_ns is not None:
             result._gwex_dt_gps_ns = exact_dt_ns
+        if self._has_uncertainty() and isinstance(result, UncertaintyMixin):
+            self._copy_uncertainty_to(result, order=order)
         return result
 
     def __getitem__(self, item: Any) -> Any:
         """Preserve an exact epoch authority when a regular slice advances it."""
         exact = getattr(self, "_gwex_t0_gps_ns", None)
         exact_dt = getattr(self, "_gwex_dt_gps_ns", None)
+        has_uncertainty = self._has_uncertainty()
         slice_item = item[0] if isinstance(item, tuple) and len(item) == 1 else item
-        if exact is not None and isinstance(slice_item, slice):
+        is_slice = isinstance(slice_item, slice)
+        if (exact is not None or has_uncertainty) and is_slice:
             suppressed = _SUPPRESS_EXACT_FINALIZE_FROM.get()
-            token = _SUPPRESS_EXACT_FINALIZE_FROM.set(suppressed | {id(self)})
+            token = (
+                _SUPPRESS_EXACT_FINALIZE_FROM.set(suppressed | {id(self)})
+                if exact is not None
+                else None
+            )
             try:
-                result = super().__getitem__(item)
+                with suppress_uncertainty_drop_warning():
+                    result = super().__getitem__(item)
             finally:
-                _SUPPRESS_EXACT_FINALIZE_FROM.reset(token)
+                if token is not None:
+                    _SUPPRESS_EXACT_FINALIZE_FROM.reset(token)
         else:
             result = super().__getitem__(item)
-        if (
-            exact is None
-            or not isinstance(slice_item, slice)
-            or not isinstance(result, type(self))
-        ):
+
+        if has_uncertainty:
+            if is_slice and isinstance(result, type(self)) and result.ndim == 1:
+                self._slice_uncertainty_to(result, item)
+            elif not is_slice and isinstance(result, UncertaintyMixin):
+                result._clear_uncertainty()
+                warn_uncertainty_dropped("non-slice indexing", stacklevel=2)
+
+        if exact is None or not is_slice or not isinstance(result, type(self)):
             return result
 
         try:
@@ -660,15 +758,19 @@ class TimeSeries(
         """Finalize the array after creation (slicing, view casting).
 
         Ensures that attributes starting with `_gwex_` are propagated
-        from the parent object to the new view/instance.
+        from the parent object to the new view/instance, while excluding
+        uncertainty metadata keys that are governed by explicit propagation
+        and warn-and-drop hooks.
         """
         super().__array_finalize__(obj)
         if obj is None:
             return
 
-        # Propagate custom _gwex_ attributes.
+        # Propagate custom _gwex_ attributes (excluding uncertainty metadata).
         suppress_exact = id(obj) in _SUPPRESS_EXACT_FINALIZE_FROM.get()
         for key, val in getattr(obj, "__dict__", {}).items():
+            if key in UNCERTAINTY_STATE_KEYS:
+                continue
             if suppress_exact and key in _EXACT_STATE_KEYS:
                 continue
             if key.startswith("_gwex_") and key not in self.__dict__:
@@ -676,9 +778,23 @@ class TimeSeries(
 
     def __reduce_ex__(self, protocol: SupportsIndex):
         """Provide pickle serialization support."""
-        from gwexpy.io.pickle_compat import timeseries_reduce_args
+        from gwexpy.io.pickle_compat import (
+            _build_gwexpy_timeseries,
+            timeseries_reduce_args,
+        )
 
-        return timeseries_reduce_args(self)
+        reduced = timeseries_reduce_args(self)
+        if get_time_reference(self) != TIME_REFERENCE_RELATIVE:
+            return reduced
+        # A relative series is rebuilt through GWexpy so that its state is
+        # restored; the payload would otherwise carry an explicit
+        # ``epoch=0.0`` and come back as an absolute GPS 0.  (Absolute
+        # payloads keep their GWpy-only portability.)
+        return rebuild_with_time_reference, (
+            _build_gwexpy_timeseries,
+            reduced[1],
+            TIME_REFERENCE_RELATIVE,
+        )
 
     # Basic operations (tail, crop, append, find_peaks) are inherited from TimeSeriesCore
 
@@ -758,6 +874,64 @@ class TimeSeries(
     # ARIMA / Modeling Methods
     # =========================================================================
 
+    def forecast(
+        self,
+        backend: str = "chronos",
+        *,
+        horizon: float | int | u.Quantity,
+        quantiles: tuple[float, ...] | list[float] | None = None,
+        percentiles: tuple[float, ...] | list[float] | None = None,
+    ) -> TimeSeries:
+        """Forecast future samples with an optional pretrained backend.
+
+        Optional ML backends are loaded only
+        when this method is called; they are not imported by importing
+        :mod:`gwexpy`.
+
+        Parameters
+        ----------
+        backend : {"chronos", "timesfm", "chronos-bolt", "timestral"}, default="chronos"
+            Pretrained forecasting backend name.
+            Chronos-Bolt uses the ``chronos`` extra. Timestral requires its
+            separately installed upstream package and Python 3.10 or newer.
+        horizon : float, int, or Quantity
+            Forecast time span from the last observed sample in seconds (or an
+            Astropy time ``Quantity``). The number of predicted samples is
+            ``N_pred = floor(horizon / dt)`` (guarded against floating-point
+            undercounting). Currently raises ``ValueError`` when
+            ``0 < horizon < dt`` (``N_pred == 0``). For ``backend="timesfm"``,
+            the continuous quantile head supports at most 1024 predicted
+            samples.
+        quantiles : sequence of float, optional
+            Quantile levels strictly in ``(0, 1)`` containing ``0.5``.
+            Defaults to ``(0.1, 0.5, 0.9)``. For ``backend="timesfm"``, levels
+            must be a subset of ``(0.1, 0.2, ..., 0.9)``.
+        percentiles : sequence of float, optional
+            Percentile levels corresponding to quantiles multiplied by 100.
+            Cannot be supplied together with ``quantiles``.
+
+        Returns
+        -------
+        TimeSeries
+            Forecast series whose values are the 0.5 quantile (median), with
+            uncertainty metadata (``.lower``, ``.upper``, ``.quantiles``,
+            ``.center_kind``, ``.uncertainty_kind``, ``.interval_levels``)
+            attached directly. ``.estimate_mean`` is ``None`` for both
+            Chronos-2 and the initial TimesFM 2.5 adapter.
+
+        """
+        from ._forecast import SUPPORTED_BACKENDS, _resolve_percentiles, forecast_series
+
+        if backend not in SUPPORTED_BACKENDS:
+            raise ValueError(f"Unsupported forecast backend: {backend!r}")
+
+        return forecast_series(
+            self,
+            backend=backend,
+            horizon=horizon,
+            quantiles=_resolve_percentiles(quantiles, percentiles),
+        )
+
     def arima(
         self,
         order: tuple[int, int, int] = (1, 0, 0),
@@ -787,6 +961,13 @@ class TimeSeries(
         ArimaResult
             Object containing the fitted model, with methods .predict(), .forecast(), .plot().
 
+        Warnings
+        --------
+        Known limitation: results depend on the data amplitude. When the
+        residual standard deviation is far from 1 (checked range: about 0.1 to
+        100), they can be wrong without any warning. Normalize the data before
+        fitting; see :func:`gwexpy.timeseries.arima.fit_arima`.
+
         """
         from .arima import fit_arima
 
@@ -798,6 +979,10 @@ class TimeSeries(
         """Fit an AutoRegressive AR(p) model.
 
         Shortcut for .arima(order=(p, 0, 0)).
+
+        Known limitation: like :meth:`arima`, the result can be wrong without
+        any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
         """
         return self.arima(order=(p, 0, 0), **kwargs)
 
@@ -805,6 +990,10 @@ class TimeSeries(
         """Fit a Moving Average MA(q) model.
 
         Shortcut for .arima(order=(0, 0, q)).
+
+        Known limitation: like :meth:`arima`, the result can be wrong without
+        any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
         """
         return self.arima(order=(0, 0, q), **kwargs)
 
@@ -812,9 +1001,17 @@ class TimeSeries(
         """Fit an ARMA(p, q) model.
 
         Shortcut for .arima(order=(p, 0, q)).
+
+        Known limitation: like :meth:`arima`, the result can be wrong without
+        any warning when the residual standard deviation is far from 1.
+        Normalize the data before fitting.
         """
         return self.arima(order=(p, 0, q), **kwargs)
 
+
+# ``smooth`` lives in the shared SignalAnalysisMixin, which rebuilds its result
+# from ``t0=self.t0``; keep the timing-reference state of the source (#725).
+setattr(TimeSeries, "smooth", inherits_time_reference(TimeSeries.smooth))
 
 _timeseries_new = cast(Any, TimeSeries.__new__)
 _parent_timeseries_new_signature = inspect.signature(

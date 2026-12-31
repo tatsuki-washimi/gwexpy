@@ -185,11 +185,13 @@ msgstr "フィットパラメータ $(f_0, Q)$ からすべての関連量を導
 #: ../../how-to/case-studies/case_violin_mode.ipynb:80006
 #: c7d256f114a64165aca877435b7669ef
 msgid ""
-"Use these derived values as physics cross-checks: implausibly short ring-"
-"down times or mode frequencies that jump between harmonics usually indicate "
-"a poor fit, not a surprising suspension state."
+"The first fit to the synthetic ASD gives a linewidth of about 16.85 "
+"mHz and a ring-down time of 18.89 s. The frequency bins are spaced by "
+"10 mHz. The wide-band plot compares the ASD with the fitted excess "
+"plus the estimated local baseline."
 msgstr ""
-"導出量は報告値であるだけでなく物理クロスチェックにも使えます。極端に短いリングダウン時間や倍音間で飛び跳ねる周波数は、興味深い懸架状態ではなくフィット不良を示していることが多いです。"
+"合成 ASD への最初のフィットでは、線幅約 16.85 mHz とリングダウン時間 18.89 s が得られます。周波数ビン間隔は 10 "
+"mHz です。広帯域プロットは ASD と、フィットした過剰分に推定した局所ベースラインを加えた曲線を比較します。"
 
 #: ../../how-to/case-studies/case_violin_mode.ipynb:100002
 #: 21c8a1fa1cfc4b46b7b5d6095eaa807d
@@ -218,17 +220,15 @@ msgstr "バイオリンモード周波数は温度とともにゆっくりドリ
 
 #: ../../how-to/case-studies/case_violin_mode.ipynb:120008
 #: 0170deecfec240edb6aa1bcbb1110e6d
-#, python-format
 msgid ""
-"**Resolution guardrail**: the spectrogram bin width must be small enough for"
-" the claimed drift. A 4 s FFT gives only 0.25 Hz bins, so a 20 mHz drift is "
-"invisible to raw `argmax`. This example uses a 16 s FFT (`df = 62.5 mHz`) "
-"plus a quadratic sub-bin interpolation step, then checks that the recovered "
-"drift stays within about 20% of the injected drift."
+"**Resolution guardrail**: This example uses a 16 s FFT (`df = 62.5 "
+"mHz`) plus quadratic sub-bin interpolation. The full input drift is "
+"80.0 mHz over 120 s. The tracked range on the returned grid is 66.4 "
+"mHz over 0–112 s in 8 s steps."
 msgstr ""
-"**分解能のガードレール**: スペクトログラムのビン幅は、主張するドリフトに対して十分小さくなければなりません。4 秒 FFT ではビンが 0.25 "
-"Hz しかなく、20 mHz のドリフトは生の `argmax` では見えません。この例では 16 秒 FFT（`df = 62.5 "
-"mHz`）に加え、二次関数によるサブビン補間を行い、回復したドリフトが注入したドリフトの約 20% 以内に収まることを確認します。"
+"**分解能のガードレール**: この例では 16 秒 FFT（`df = 62.5 "
+"mHz`）と二次関数によるサブビン補間を使います。入力ドリフト全体は 120 s で 80.0 mHz です。返却格子上での追跡範囲は、8 "
+"s ステップで 0–112 s にわたり 66.4 mHz です。"
 
 #: ../../how-to/case-studies/case_violin_mode.ipynb:120010
 #: 29705138b0da4543a8ecd666ea63b5f8

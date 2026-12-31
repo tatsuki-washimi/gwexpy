@@ -112,14 +112,19 @@ class ArimaResult:
         )
 
     def forecast(
-        self, steps: int, *, alpha: float = 0.05
+        self, steps: int | None = None, *, horizon=None, alpha: float = 0.05
     ) -> tuple[TimeSeries, dict[str, TimeSeries]]:
         """Out-of-sample forecasts.
 
         Parameters
         ----------
-        steps : int
-            Number of steps to forecast into the future.
+        steps : int, optional
+            Number of steps to forecast into the future. Mutually exclusive
+            with ``horizon``.
+        horizon : float or astropy.units.Quantity, optional
+            Forecast duration in seconds or a time quantity. The number of
+            samples is floor(horizon / dt). A duration shorter than one
+            sample interval raises ValueError.
         alpha : float, default=0.05
             Significance level (default 0.05 means 95% confidence intervals).
 
@@ -159,6 +164,16 @@ class ArimaResult:
 
         """
         from .timeseries import TimeSeries
+
+        if (steps is None) == (horizon is None):
+            raise ValueError("Specify exactly one of steps or horizon")
+        if horizon is not None:
+            from astropy import units as u
+
+            from ._forecast import _horizon_to_steps, _normalize_horizon_seconds
+
+            dt = u.Quantity(self.dt, u.s)
+            steps = _horizon_to_steps(_normalize_horizon_seconds(horizon), dt)
 
         # statsmodels get_forecast handles out-of-sample
         pred_res = self.res.get_forecast(steps=steps)
@@ -339,6 +354,21 @@ def fit_arima(
     -----
     Common upstream warnings from pmdarima/statsmodels are suppressed to keep
     notebook output clean (e.g., convergence and verbose/disp deprecations).
+
+    Warnings
+    --------
+    Known limitation: the fit is not scale invariant. When the standard
+    deviation of the noise driving the series (roughly, the residual standard
+    deviation) is far from 1, coefficients, forecasts, intervals, standard
+    errors, likelihood and AIC can be wrong, and no warning is raised.
+    Agreement with the unit-scale result has been checked from about 0.1 to
+    100. A large offset can have the same effect. ``mle_retvals["converged"]``
+    does not reveal a wrong fit, and ``method="burg"`` does not avoid it
+    (wrong standard errors, intervals and forecasts for small amplitudes such
+    as strain). ``auto=True`` can select a different order. Until this is
+    fixed, subtract the mean, divide the data by its noise scale before
+    fitting, and convert the results back; the TimeSeries reference page has
+    an example.
 
     """
     if not STATSMODELS_AVAILABLE:

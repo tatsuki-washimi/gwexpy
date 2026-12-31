@@ -11,3 +11,11 @@ including ``MLPreprocessor``, ``standardize`` / ``StandardizationModel``,
    :members:
    :undoc-members:
    :show-inheritance:
+
+Related notebooks
+-----------------
+
+These notebooks demonstrate the API in context:
+
+* :doc:`ML preprocessing pipeline <../../how-to/case-studies/case_ml_preprocessing>`
+* :doc:`Process long time series in chunks <../../how-to/monitoring/chunked_long_data>`

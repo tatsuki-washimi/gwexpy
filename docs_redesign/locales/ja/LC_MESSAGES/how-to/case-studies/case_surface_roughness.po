@@ -1,0 +1,74 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, GWexpy Developers
+# This file is distributed under the same license as the GWexpy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 19:30+0900\n"
+"PO-Revision-Date: 2026-12-16 19:30+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Case study: a synthetic surface roughness scan"
+msgstr "ケーススタディ: 人工表面粗さプロファイルの比較"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Compare a smooth synthetic line profile with the same profile after adding a narrow scratch. The fixture is generated from scratch with a fixed random seed; it contains no measured data and supports no standards or instrument claims."
+msgstr "平滑な人工線プロファイルと、同じプロファイルに細い傷を加えたものを比較します。フィクスチャは固定乱数シードで一から生成し、実測データを含まず、規格適合や計測器に関する主張を行いません。"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Spatial grid and evaluation window"
+msgstr "空間格子と評価窓"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "The x grid has 10,001 equally spaced samples from 0 to 1,000 µm (0.1 µm spacing). Heights are in µm. Metrics use the inclusive 100–900 µm window. For each profile, the reference mean line is its arithmetic mean over that window; all height distributions and metrics below use deviations from that line."
+msgstr "x格子は0〜1,000 µmを0.1 µm間隔で分割した10,001点です。高さの単位はµmです。指標の計算には端点を含む100〜900 µmの窓を使います。各プロファイルの基準平均線は窓内の算術平均であり、以下の高さ分布と指標はすべて基準線からの偏差に基づきます。"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Reference line, height distributions, and metrics"
+msgstr "基準線、高さ分布、指標"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Ra is the arithmetic mean of absolute deviations from the reference mean line. Rq is their root-mean-square. We define p99 as the 99th percentile of absolute deviations from the reference mean line. This tail summary describes upper-tail height with limited sensitivity to a single sample. These are finite-window statistics for this synthetic grid. They do not make a standards-compliant measurement claim."
+msgstr "Raは基準平均線からの絶対偏差の算術平均です。Rqはその二乗平均平方根です。p99は基準平均線からの絶対偏差の99パーセンタイルと定義します。この裾の要約値は単一サンプルの影響を抑えながら上側の高さを示します。これらは人工格子の有限窓統計です。規格準拠の測定値を示すものではありません。"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Independent NumPy checks"
+msgstr "NumPyによる独立照合"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Recompute each reported statistic directly from the window samples with separate expressions. The control must match the smooth profile exactly, and the added scratch must increase each summary for this fixture."
+msgstr "報告する各統計量を窓内サンプルから別の式で再計算します。対照プロファイルは平滑プロファイルと完全一致し、このフィクスチャでは傷を加えたプロファイルの各要約値が増えることを確認します。"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Profile comparison"
+msgstr "プロファイルの比較"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Only the smooth and scratched traces appear here. We omit the no-scratch control because it exactly matches the smooth samples."
+msgstr "図には平滑と傷ありの2本だけを描きます。無傷対照は平滑サンプルと完全一致するため省略します。"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Distribution and finite-window summaries"
+msgstr "分布と有限窓の要約値"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "The plot shows the central range from −1 to 1 µm. Each density divides its bin count by all 8,001 evaluation samples and the bin width. Its integral equals the fraction inside the displayed range. The code reports the fraction outside that range. We define p99 as the 99th percentile of absolute deviations from the reference mean line. The summary panel reports Ra, Rq, and p99 in µm."
+msgstr "図には−1〜1 µmの中央範囲を示します。各密度はビンの件数を全8,001評価サンプル数とビン幅で割って求めます。積分値は表示範囲内の割合に一致します。コードは範囲外の割合も出力します。p99は基準平均線からの絶対偏差の99パーセンタイルと定義します。要約図にはRa、Rq、p99をµm単位で示します。"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "Scope and limitations"
+msgstr "対象範囲と制約"
+
+#: ../../how-to/case-studies/case_surface_roughness.ipynb
+msgid "This example is a reproducible synthetic comparison on one finite 1D grid. It does not model an instrument transfer function, filtering/cutoff convention, calibration uncertainty, areal texture, or any real surface. Choose those explicitly for an application; do not interpret these values as a standards-based roughness result."
+msgstr "この例は、有限な1次元格子上で再現可能な人工プロファイルを比較します。計測器の伝達関数、フィルタやカットオフ規約、校正不確かさ、面テクスチャ、実在の表面はモデル化していません。実際の用途ではそれらを明示し、ここでの値を規格に基づく粗さ結果として解釈しないでください。"

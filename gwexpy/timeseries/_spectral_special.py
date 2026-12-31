@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 from astropy import units as u
+from gwpy.time import LIGOTimeGPS
 
 from gwexpy.interop._optional import require_optional
 from gwexpy.interop._registry import ConverterRegistry
+from gwexpy.time._reference import inherits_time_reference
 
 from ._typing import TimeSeriesAttrs
 
 if TYPE_CHECKING:
-    pass
+    from .timeseries import TimeSeries
 
 
 # ---------------------------------------------------------------------------
@@ -523,6 +525,7 @@ def _create_stlt_container(result, times, frequencies, sigma, metadata):
 class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
     """Provide special spectral transform methods."""
 
+    @inherits_time_reference
     def laplace(
         self,
         *,
@@ -598,7 +601,8 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
         )
         n = len(data)
 
-        if frequencies is None:
+        frequencies_is_default = frequencies is None
+        if frequencies_is_default:
             freqs_val = np.fft.rfftfreq(n, d=dt_val)
             freqs_quant = u.Quantity(freqs_val, "Hz")
         else:
@@ -642,6 +646,7 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
         else:
             raise ValueError(f"Unknown normalize mode: {normalize}")
 
+        chunk_size_is_explicit = chunk_size is not None
         if chunk_size is None:
             max_elements = 10_000_000
             if n_freqs * n > max_elements:
@@ -652,13 +657,67 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
         real_exp = np.exp(-sigma_val * tau)
         data_weighted = data * real_exp
 
-        for i in range(0, n_freqs, chunk_size):
-            end = min(i + chunk_size, n_freqs)
-            f_chunk = freqs_val[i:end]
-            # Optimized: Using broadcasting with complex exponential
-            phase_chunk = (-2j * np.pi) * (f_chunk[:, None] * tau[None, :])
-            complex_exp_chunk = np.exp(phase_chunk)
-            out_data[i:end] = np.dot(complex_exp_chunk, data_weighted) * norm_factor
+        # FFT route (#1114): only the default grid with default chunking,
+        # native float32/float64 input whose decayed form is finite native
+        # float64, and a native complex64/complex128 output.  Everything
+        # else (explicit frequencies/chunk, complex or non-finite input,
+        # extreme amplitudes, non-finite FFT result) keeps the direct sum.
+        fft_used = False
+        if frequencies_is_default and not chunk_size_is_explicit:
+            try:
+                out_dtype_obj = np.dtype(out_dtype)
+            except TypeError:
+                out_dtype_obj = None
+            # N*dt must be finite and positive; tested by division so the
+            # check itself cannot overflow/warn.  When N*dt overflows,
+            # rfftfreq collapses to a zero-step grid ([0, 0, ...]) while
+            # rfft would still return genuine DFT bins, so also require a
+            # positive step for multi-bin grids (diff evaluated only on a
+            # finite grid, hence cannot overflow).
+            duration_finite_positive = bool(
+                dt_val > 0 and dt_val <= np.finfo(np.float64).max / n
+            )
+            grid_valid = bool(
+                np.all(np.isfinite(freqs_val))
+                and (n_freqs <= 1 or np.all(np.diff(freqs_val) > 0))
+            )
+            if (
+                out_dtype_obj is not None
+                and data.dtype in (np.dtype(np.float32), np.dtype(np.float64))
+                and out_dtype_obj in (np.dtype(np.complex64), np.dtype(np.complex128))
+                and data_weighted.dtype == np.dtype(np.float64)
+                and np.all(np.isfinite(data_weighted))
+                and duration_finite_positive
+                and grid_valid
+            ):
+                max_abs = float(np.max(np.abs(data_weighted)))
+                component_max = np.finfo(
+                    np.float32
+                    if out_dtype_obj == np.dtype(np.complex64)
+                    else np.float64
+                ).max
+                coeff_mag = max(1.0, abs(float(norm_factor)))
+                # Conservative bounds: FFT internals stay far from float64
+                # overflow, and normalised output components stay below
+                # half the output component range (cast cannot overflow).
+                if max_abs <= np.finfo(np.float64).max / (8.0 * n * n) and (
+                    max_abs <= component_max / (2.0 * n * coeff_mag)
+                ):
+                    spectrum = np.fft.rfft(data_weighted)
+                    if spectrum.shape == out_data.shape and np.all(
+                        np.isfinite(spectrum)
+                    ):
+                        out_data[:] = spectrum * norm_factor
+                        fft_used = bool(np.all(np.isfinite(out_data)))
+
+        if not fft_used:
+            for i in range(0, n_freqs, chunk_size):
+                end = min(i + chunk_size, n_freqs)
+                f_chunk = freqs_val[i:end]
+                # Optimized: Using broadcasting with complex exponential
+                phase_chunk = (-2j * np.pi) * (f_chunk[:, None] * tau[None, :])
+                complex_exp_chunk = np.exp(phase_chunk)
+                out_data[i:end] = np.dot(complex_exp_chunk, data_weighted) * norm_factor
 
         FrequencySeries = ConverterRegistry.get_constructor("FrequencySeries")
 
@@ -667,9 +726,15 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
         else:
             out_unit = self.unit
 
+        # Preserve the source's nanosecond GPS authority.  Passing
+        # ``self.epoch`` through Astropy here converts it to a floating GPS
+        # value before GWpy stores the result, which can floor integer epochs
+        # and discard sub-microsecond precision.
+        epoch_ns = cast("TimeSeries", self).t0_gps_ns
+        epoch = LIGOTimeGPS(*divmod(epoch_ns, 1_000_000_000))
         fs = FrequencySeries(
             out_data,
-            epoch=self.epoch,
+            epoch=epoch,
             unit=out_unit,
             name=f"{self.name}_laplace" if self.name else "laplace",
             channel=self.channel,
@@ -1016,6 +1081,7 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
         else:
             raise ValueError(f"Unknown output format: {output}")
 
+    @inherits_time_reference
     def emd(
         self,
         *,
@@ -1263,6 +1329,7 @@ class TimeSeriesSpectralSpecialMixin(TimeSeriesAttrs):
 
         return out_dict
 
+    @inherits_time_reference
     def hilbert_analysis(
         self,
         *,

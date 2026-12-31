@@ -117,6 +117,14 @@ msgstr "スライスは `TimeSeriesMatrix` を返す"
 msgid "Can also access via row/col labels"
 msgstr "row/col ラベルでもアクセスできる"
 
+#: ../../tutorials/matrix_timeseries.ipynb:50006
+msgid ""
+"A single element such as `tsm[0, 0]` holds the same `Channel` object as the "
+"matrix, so editing an attribute of its `channel` also changes the matrix. To "
+"detach it, `import copy`, then run `s = tsm[0, 0]; s.channel = "
+"copy.deepcopy(s.channel)`"
+msgstr "`tsm[0, 0]` のように取り出した 1 要素は行列と同じ `Channel` オブジェクトを持つため、その `channel` の属性を書き換えると行列側も変わる。切り離すには `import copy` し、`s = tsm[0, 0]; s.channel = copy.deepcopy(s.channel)` のようにコピーを代入する"
+
 #: ../../tutorials/matrix_timeseries.ipynb:70002
 #: 4b17e0634d0e41e19acc85536a9eb58d
 msgid "Sample Axis Editing"
@@ -158,6 +166,24 @@ msgid ""
 "separately."
 msgstr "Matrix内の欠損値 (NaN) を補完します。各チャンネルごとに適用されます。"
 
+#: ../../tutorials/matrix_timeseries.ipynb:120002
+msgid "Available and interpolated samples in `ch00`"
+msgstr "`ch00` の欠落していないサンプルと補完サンプル"
+
+#: ../../tutorials/matrix_timeseries.ipynb:120004
+msgid ""
+"The figure below zooms in on `ch00` around the missing samples. The blue "
+"line and markers are the available samples in the synthetic record, i.e. "
+"the samples in `tsm_miss` that were not set to NaN; the orange crosses are "
+"the 10 samples at indices 50-59 filled by linear interpolation in `tsm_imp`. "
+"`impute(method=\"interpolate\")` returns a new matrix, so the original `tsm` "
+"is unchanged and `tsm_miss` still contains the NaNs."
+msgstr ""
+"図は欠落サンプルの周辺を拡大した `ch00` です。青い線とマーカーは合成データで"
+"欠落していないサンプル（`tsm_miss` で NaN にしなかったサンプル）、橙の×印は "
+"`tsm_imp` で線形補完した index 50-59 の 10 点です。`impute(method=\"interpolate\")` "
+"は新しい行列を返すため、元の `tsm` は変わらず、`tsm_miss` には NaN が残ります。"
+
 #: ../../tutorials/matrix_timeseries.ipynb:130002
 #: 36595ae011be4ae1828165cbaa8d2c7c
 msgid "Preprocessing: Standardization and Whitening"
@@ -167,6 +193,26 @@ msgstr "前処理: 標準化と白色化"
 #: 7d9da87cdbd74d678b5f4bb09121571a
 msgid "Useful as preprocessing for multivariate analysis."
 msgstr "多変量解析の前処理として有用です。"
+
+#: ../../tutorials/matrix_timeseries.ipynb:140002
+#: matrix_timeseries-b19-caption-en
+msgid "Original and standardized `ch00`"
+msgstr "元の `ch00` と標準化後の `ch00`"
+
+#: ../../tutorials/matrix_timeseries.ipynb:140004
+#: matrix_timeseries-b19-caption-en
+msgid "The two panels show the first 0.25 s on the same time grid. For each matrix cell, `standardize(method=\"zscore\")` subtracts the mean and divides by the population standard deviation (`ddof=0`) computed over all 1024 samples."
+msgstr "2 つのパネルは、同じ時間グリッド上の先頭 0.25 秒を示します。各行列セルについて、`standardize(method=\"zscore\")` は全 1024 サンプルから計算した平均を引き、母標準偏差（`ddof=0`）で割ります。"
+
+#: ../../tutorials/matrix_timeseries.ipynb:140006
+#: matrix_timeseries-b24-caption-en
+msgid "Covariance before and after whitening"
+msgstr "白色化前後の共分散"
+
+#: ../../tutorials/matrix_timeseries.ipynb:140008
+#: matrix_timeseries-b24-caption-en
+msgid "Both panels use the sample covariance `np.cov(..., ddof=1)` across the 1024 time samples (dimensionless). The left panel flattens the standardized matrix in row-major order (`ch00`, `ch01`, `ch10`, `ch11`). Its diagonal is slightly above 1 because standardization used the population standard deviation (`ddof=0`). The right panel shows the four PCA-whitened components (`comp0`-`comp3`). PCA decorrelation and scaling approximately decorrelate them here. The largest absolute off-diagonal falls from about 0.87 to about 1e-14 in this run, close to floating-point precision. The diagonal stays near 1 (about 0.99995-1.00000) with small residual differences from the `eps=\"auto\"` regularization of the covariance eigenvalues. Together this gives an approximate identity covariance."
+msgstr "両パネルとも、1024 サンプルの時間方向についてサンプル共分散 `np.cov(..., ddof=1)` を計算しています（無次元）。左パネルは標準化行列を行優先順序（`ch00`、`ch01`、`ch10`、`ch11`）で平坦化したものです。対角要素は標準化で母標準偏差（`ddof=0`）を使ったためわずかに 1 を超えます。右パネルは PCA で白色化した 4 成分（`comp0`-`comp3`）です。PCA による無相関化とスケーリングにより、成分は近似的に無相関化されます。非対角要素の絶対値の最大値は約 0.87 からこの実行では約 1e-14 まで低下し、浮動小数点精度に近い値となります。対角要素は約 0.99995-1.00000 と 1 の近傍に留まり、小さな残差は `eps=\"auto\"` による共分散の固有値の正則化に由来します。以上により、共分散は近似的に単位行列となります。"
 
 #: ../../tutorials/matrix_timeseries.ipynb:150002
 #: 02d3936a52cd40fc91f3d797ef6dd4a3

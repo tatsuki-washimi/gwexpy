@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gwpy: ["4.0.1", "4.0.2"]
+        gwpy: ["4.0.1", "4.0.2", "4.1.0"]
     defaults:
       run:
         shell: bash -leo pipefail {0}
@@ -101,10 +101,13 @@ jobs:
           PY
 
       - name: Check GWpy override inventory
+        # The reviewed override inventory uses GWpy 4.0.x oracle versions.
+        # Keep GWpy 4.1.0 covered by the proxy and timeseries tests below.
+        if: matrix.gwpy != '4.1.0'
         timeout-minutes: 12
         run: |
           python scripts/audit_gwpy_overrides.py --check --require-terminal --execute-evidence \
-            --manifest docs/developers/plans/manifests/audit-manifest-v0.2.3-gwpy-overrides.json \
+            --manifest docs/developers/plans/manifests/audit-manifest-v0.3.0-gwpy-overrides.json \
             --oracle-python "$GWPY_VERSION=@current" \
             2>&1 | tee "${RUNNER_TEMP}/gwpy-compat-evidence/inventory.log"
 
@@ -122,7 +125,19 @@ jobs:
             tests/test_gwpy4_proxy_contract.py tests/table/test_table.py tests/interop/test_interop_lal.py \
             2>&1 | tee "${RUNNER_TEMP}/gwpy-compat-evidence/proxy.log"
 
+      - name: Run GWpy drop-in replacement tests
+        timeout-minutes: 5
+        env:
+          GWEXPY_DROPIN_REQUIRE_GWF: "1"
+        run: |
+          pytest -q --junitxml="${RUNNER_TEMP}/gwpy-compat-evidence/dropin.xml" \
+            tests/compatibility/test_gwpy_dropin.py \
+            2>&1 | tee "${RUNNER_TEMP}/gwpy-compat-evidence/dropin.log"
+
       - name: Audit GWOSC live test selection
+        # The inherited GWOSC inventory currently covers only GWpy 4.0.x.
+        # Keep the 4.1.0 focused, proxy, and filtered timeseries tests running.
+        if: matrix.gwpy != '4.1.0'
         run: |
           python scripts/ci/audit_gwosc_timeseries.py \
             --output "${RUNNER_TEMP}/gwpy-compat-evidence/gwosc-timeseries-audit.json" \

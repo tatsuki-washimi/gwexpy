@@ -70,11 +70,12 @@ from gwexpy.fields.signal import (
 ## 1. Synthetic Beam Profile Data
 
 We create a 4-D `ScalarField` representing the optical intensity of a
-laser beam measured at 64 spatial points across a 1 m × 1 m mirror surface
-at 100 time steps.
+laser beam measured at 32×32 sampled points (3 cm spacing in both x and y)
+across a 1 m × 1 m mirror surface at 100 time steps.
 
 The beam has a Gaussian profile with a slow random walk in centroid position
-— simulating thermal drift of the optic.
+— simulating thermal drift of the optic. The figure below shows a single
+snapshot at the initial time (t = 0 s), before any averaging.
 """),
     code("""\
 rng = np.random.default_rng(42)
@@ -116,13 +117,28 @@ sf = ScalarField(
 print(f"ScalarField shape: {sf.data.shape}")
 print(f"Axes: t={nt} steps, x={nx}, y={ny}, z=1")
 print(f"Units: {sf.unit}")
+
+# Single snapshot at the initial time (t = 0 s), before averaging
+initial_intensity = np.asarray(sf.data)[0, :, :, 0]    # (nx, ny) at t = 0 s
+
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.pcolormesh(x, y, initial_intensity.T, shading="nearest", cmap="inferno")
+ax.set_title("Initial Beam Intensity Snapshot (t = 0 s)")
+ax.set_xlabel("x [m]")
+ax.set_ylabel("y [m]")
+ax.set_aspect("equal")
+plt.colorbar(im, ax=ax, label="Intensity [W/m²]")
+plt.tight_layout()
+plt.show()
 """),
     md("""\
 ## 2. Mean Beam Profile and Variance Map
 
 Averaging over time reveals the mean beam shape.
 The variance map shows where intensity fluctuates most — typically at
-the beam edge where pointing jitter is amplified.
+the beam edge where pointing jitter is amplified. Unlike the single
+t = 0 s snapshot above, the mean combines all 100 time steps, while
+the variance map shows where intensity fluctuates over time.
 """),
     code("""\
 mean_profile = sf.data[:, :, :, 0].mean(axis=0)    # (nx, ny)
@@ -407,9 +423,10 @@ from gwexpy.fields.signal import (
     md("""\
 ## 1. 合成ビームプロファイルデータの生成
 
-1 m × 1 m のミラー面上の 32×32 点で測定されたレーザービームの
-光強度を表す 4 次元 `ScalarField` を作成します。
+1 m × 1 m のミラー面上の 32×32 サンプリング点（x・y とも間隔 3 cm）で
+測定されたレーザービームの光強度を表す 4 次元 `ScalarField` を作成します。
 熱ドリフトによるビーム重心のゆっくりした動きをシミュレートします。
+下の図では、平均前の初期時刻（t = 0 s）における単一スナップショットを表示します。
 """),
     code("""\
 rng = np.random.default_rng(42)
@@ -444,8 +461,27 @@ sf = ScalarField(
 print(f"ScalarField 形状: {sf.data.shape}")
 print(f"軸: t={nt}, x={nx}, y={ny}, z=1")
 print(f"単位: {sf.unit}")
+
+# Single snapshot at the initial time (t = 0 s), before averaging
+initial_intensity = np.asarray(sf.data)[0, :, :, 0]    # (nx, ny) at t = 0 s
+
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.pcolormesh(x, y, initial_intensity.T, shading="nearest", cmap="inferno")
+ax.set_title("Initial Beam Intensity Snapshot (t = 0 s)")
+ax.set_xlabel("x [m]")
+ax.set_ylabel("y [m]")
+ax.set_aspect("equal")
+plt.colorbar(im, ax=ax, label="Intensity [W/m²]")
+plt.tight_layout()
+plt.show()
 """),
-    md("## 2. 平均ビームプロファイルと分散マップ"),
+    md("""\
+## 2. 平均ビームプロファイルと分散マップ
+
+時間方向に平均すると平均的なビーム形状が得られます。
+分散マップは強度の揺らぎが最も大きい場所を示し、通常はポインティングジッタが増幅されるビーム端になります。
+上の t = 0 s の単一スナップショットとは異なり、平均は全 100 時間ステップを組み合わせたものであり、分散マップは強度が時間とともにどう揺らぐかを示します。
+"""),
     code("""\
 mean_profile = sf.data[:, :, :, 0].mean(axis=0)
 var_map      = sf.data[:, :, :, 0].var(axis=0)

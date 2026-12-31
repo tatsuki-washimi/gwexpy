@@ -30,11 +30,11 @@ For local file formats and direct `.read()` / `.write()` / `fetch()` paths, see 
 These are the canonical direct-I/O format names used by `gwexpy`.
 Legacy aliases remain supported during the transition, but new examples should prefer the canonical spellings below.
 
-| Canonical name | Legacy aliases | Typical direct-I/O entry points | External package / schema |
+| Canonical name | Aliases | Typical direct-I/O entry points | External package / schema |
 | --- | --- | --- | --- |
 | `mseed` | `miniseed` | `TimeSeriesDict.read(..., format="mseed")`, `.write(..., format="mseed")` | ObsPy |
 | `nc` | `netcdf4` | `TimeSeries.read(..., format="nc")`, `TimeSeriesDict.read(..., format="nc")`, `TimeSeriesMatrix.read(..., format="nc")` | [netCDF4](https://unidata.github.io/netcdf4-python/), [xarray](https://docs.xarray.dev/) |
-| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
+| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
 | `xml.diaggui` | `dttxml` | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT XML |
 
 ## Jump Links
@@ -95,13 +95,14 @@ directly.
 
 | Policy | Dependencies | Install guidance |
 | --- | --- | --- |
-| Declared GWexpy extras | `zarr`, `netCDF4`, `xarray`, `obspy`, `mth5`, `lalsuite`, `gwinc`, `control`, `pydub` | Install the matching extra from PyPI as described in the [Installation Guide](../tutorials/installation.md), for example `pip install "gwexpy[control]"`. |
+| Declared GWexpy extras | `zarr`, `netCDF4`, `xarray`, `obspy`, `mth5`, `lalsuite`, `gwinc`, `control`, `pydub`, `chronos-forecasting` | Install the matching extra from PyPI as described in the [Installation Guide](../tutorials/installation.md), for example `pip install "gwexpy[control]"`. Chronos forecasting uses the separately installed `chronos` extra because it adds a large ML runtime. |
 | Bare package installs | `ROOT`, `polars`, `dask`, `torch`, `tensorflow`, `jax`, `cupy`, `pycbc`, `finesse`, `simpeg`, `mne`, `neo`, `quantities`, `pyroomacoustics`, `specutils`, `pyspeckit`, `PySpice`, `skrf`, `pyOMA`, `multitaper`, `mtspec`, `pyuff`, `sdynpy`, `metpy`, `wrf-python`, `harmonica`, `emg3d`, `meshio` | Install the named backend directly when the bridge imports it or when you need it to create accepted source objects. |
 
-`gwexpy[all]` installs the declared GWexpy extras as a convenience bundle. It
-does not install every public interop backend; entries in the bare package row
-still require direct backend installs when the bridge imports the backend or
-when you need to create accepted source objects.
+`gwexpy[all]` installs the standard non-GUI GWexpy extras as a convenience
+bundle, excluding the large `chronos` forecasting extra. It does not install
+every public interop backend; entries in the bare package row still require
+direct backend installs when the bridge imports the backend or when you need
+to create accepted source objects.
 
 The xarray-backed interop bridges list the `netcdf4` extra because GWexpy does
 not currently publish a standalone `xarray` extra. If you only need in-memory
@@ -182,11 +183,12 @@ Read the status carefully: some targets are full round-trips, some are mainly im
 
 | Target | API / Entry | Status | Notes | Details |
 | --- | --- | --- | --- | --- |
-| [ROOT](https://root.cern/) | `to_tgraph()`, `to_th1d()`, `to_th2d()`, `to_tmultigraph()`, `from_root()`, `write_root_file()` | Implemented, some paths still in progress | `TH1 -> non-Histogram` is incomplete | [API](../reference/api/gwexpy.interop.root_) |
+| [ROOT](https://root.cern/) | `to_tgraph()`, `to_th1d()`, `to_th2d()`, `to_tmultigraph()`, `from_root()`, `write_root_file()` | Implemented, some paths still in progress | `TH1 -> TimeSeries/FrequencySeries` is supported; `TCanvas`/`TPad` traversal is not available | [API](../reference/api/gwexpy.interop.root_) |
 | [ObsPy](https://docs.obspy.org/) | `to_obspy()`, `from_obspy()`, `to_obspy_trace()`, `from_obspy_trace()` | Public | seismic bridge | [API](../reference/api/gwexpy.interop.obspy_) |
 | [LALSuite](https://lscsoft.docs.ligo.org/lalsuite/) | `to_lal_timeseries()`, `from_lal_timeseries()`, `to_lal_frequencyseries()`, `from_lal_frequencyseries()` | Public | GW time / frequency series | [API](../reference/api/gwexpy.interop.lal_) |
 | [PyCBC](https://pycbc.org/) | `to_pycbc_timeseries()`, `from_pycbc_timeseries()`, `to_pycbc_frequencyseries()`, `from_pycbc_frequencyseries()` | Public | GW time / frequency series | [API](../reference/api/gwexpy.interop.pycbc_) |
 | [GWINC](https://git.ligo.org/gwinc/pygwinc) | `from_gwinc_budget()` | Public | budget import | [API](../reference/api/gwexpy.interop.gwinc_) |
+| [Differometor](https://github.com/artificial-scientist-lab/Differometor) | `from_differometor_sensitivity()`, `from_differometor_noise_budget()`, `from_differometor_response()` | Public | Caller-supplied arrays and explicit units; the response is a raw upper-sideband field. Install `differometor` separately to run the model. | [API](../reference/api/gwexpy.interop.differometor_) |
 | [Finesse](https://finesse.ifosim.org/) | `from_finesse_frequency_response()`, `from_finesse_noise()` | Public | optics / response | [API](../reference/api/gwexpy.interop.finesse_) |
 | [python-control](https://python-control.readthedocs.io/en/latest/) | `to_control_frd()`, `from_control_frd()`, `from_control_response()` | Public | FRD / response. Requires the `control` extra, for example `pip install "gwexpy[control]"`. FRD conversion is available from `FrequencySeries` / `FrequencySeriesDict`; time-response import is available via `TimeSeries.from_control()` / `TimeSeriesDict.from_control()`. | [API](../reference/api/gwexpy.interop.control_) |
 | [SimPEG](https://simpeg.xyz/) | `to_simpeg()`, `from_simpeg()` | Public | geophysics | [API](../reference/api/gwexpy.interop.simpeg_) |

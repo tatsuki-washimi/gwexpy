@@ -196,6 +196,19 @@ msgid ""
 "diagonal components."
 msgstr "センサーとアクチュエータの位置が異なるため、対角成分（ACT1->SEN1）だけでなく、非対角成分にも強い応答が現れるはずです。"
 
+#: ../../how-to/case-studies/case_active_damping.ipynb:70002
+msgid "Actuator forces in the time domain (first 2 seconds)"
+msgstr "アクチュエータ力の時間領域波形 (最初の2秒)"
+
+#: ../../how-to/case-studies/case_active_damping.ipynb:70004
+msgid ""
+"The three actuator channels generated above (`u_data`, stored in `tsd_input`) "
+"are independent white-noise forces with seed 0 and a standard deviation of 1 "
+"N at a sampling rate of 64 Hz. The transfer-function estimate uses the full "
+"1024 s records; only the first 2 s are shown here so that the individual "
+"channels can be identified in the time domain."
+msgstr "上のセルで生成した3チャンネルのアクチュエータ力 `u_data` (`tsd_input`) の最初の2秒を示します。これらはシード0で生成した標準偏差1 Nのホワイトノイズを、サンプリング周波数64 Hzで駆動したものです。伝達関数行列の推定には全長1024秒の記録を使用しますが、ここでは短い区間だけを切り出して、各チャンネルを時間領域で確認できるようにしています。"
+
 #: ../../how-to/case-studies/case_active_damping.ipynb:80002
 #: f5cdfc18046e4a64a074a8870eef5bdc
 msgid "3 & 4. Modal Control Design"

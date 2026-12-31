@@ -14,7 +14,7 @@ Different physical and statistical assumptions require different strategies. Cho
 | :--- | :--- | :--- | :--- | :--- |
 | **`RatioThreshold`** | None (Scalar ratio) | PSDs only | Medium | Simple physical screening; fast computation. |
 | **`SigmaThreshold`** | **Gaussian** (Normal) Distribution | PSDs + `n_avg` | **Low** | Well-behaved, stationary noise; statistical significance testing. |
-| **`PercentileThreshold`** | **Empirical** Distribution | **Raw Background Time Series** | **High** | Real-world data with glitches, outliers, or non-stationary noise. |
+| **`PercentileThreshold`** | **Empirical** Distribution | PSD rows in `bkg_table`, or `raw_bkg` + `fftlength` | **High** | Real-world data with glitches, outliers, or non-stationary noise. |
 
 ---
 
@@ -45,11 +45,15 @@ $$ \text{Threshold} = \mu_{bkg} \left( 1 + \frac{\sigma}{\sqrt{N_{avg}}} \right)
 
 **Logic**: $P_{inj} > \text{factor} \times \text{Percentile}(P_{bkg}(t))$
 
-This strategy computes the **empirical distribution** of the background power at each frequency bin by analyzing the background time series segment-by-segment (spectrogram).
+This strategy computes the **empirical distribution** of background power at each frequency bin. Supply either a `SegmentTable` as `bkg_table` with a `psd` column, or `raw_bkg` with `fftlength` to build a spectrogram and take its percentile. For table rows, retained PSDs are converted to the injection PSD unit before the per-bin percentile is computed; incompatible units raise an error. The configured `factor` multiplies the resulting percentile.
+
+For `bkg_table`, frequency grids default to `freq_align="clip"`, which requires exact grid equality. With `freq_align="interpolate"`, the first injection frequency must be at or above the source minimum and the last at or below the source maximum. When median source bin spacing is positive, the maximum index-wise shift over the common prefix must be at most that spacing. Rows that fail alignment are skipped with a warning; if all rows are skipped, threshold calculation raises `ValueError`. The returned threshold is a NumPy array indexed by the injection PSD grid (its values use the injection PSD unit; the array has no attached unit). `check()` compares injection values with the threshold using strict `>`.
+
+For example, aligned rows `[2, 4, 6]` and `[4, 6, 8]` produce `[3, 5, 7]` at the 50th percentile with `factor=1`.
 
 * **Assumption**: The background distribution over time represents the noise variability.
 * **Pros**: **Robust**. Effectively handles outliers, glitches, and non-Gaussian tails.
-* **Cons**: Slower (requires computing a full spectrogram for the background).
+* **Cons**: The `raw_bkg` path computes a full background spectrogram.
 
 ---
 
@@ -91,3 +95,13 @@ results = analysis.compute(
 * **Do not treat `SigmaThreshold` as a physical upper limit.** It is a significance test. If you set `sigma=3`, you are asking "is this signal 3 standard deviations away from the noise mean?", not "is this the maximum possible coupling?".
 * **Check `n_avg`.** `SigmaThreshold` relies on the $1/\sqrt{N}$ reduction of variance. If your data segments are short ($N_{avg} \approx 1$), the Gaussian approximation fails.
 * **Glitches.** If your background data contains glitches (transients), `SigmaThreshold` will likely produce false positives because the mean/std are not representative of the tails. Use `PercentileThreshold`.
+
+## Failure Diagnostics
+
+When inference of the target/witness unit fails, the analysis logs a WARNING with the target name and exception and uses the `dimensionless` label. With Astropy 6.1.7, this label can produce an `UnrecognizedUnit` and emit a `UnitsWarning`.
+
+Exceptions raised by the target threshold check or threshold calculation propagate to the caller.
+
+When `CouplingResult.plot()` catches a failure calculating background percentiles, it logs a WARNING, draws the background mean and injection ASD curves, and omits the percentile band.
+
+Optionally, pass `drop_cf_units=True` to `estimate_coupling`, `CouplingFunctionAnalysis.compute`, `from_time_windows`, or `from_time_windows_batch` to relabel the CF and its upper limit as dimensionless without converting values. Axes, masks, and PSDs are unchanged, and the inferred CF unit is kept privately on the result. The default (`drop_cf_units=False`) uses the existing unit inference and its `dimensionless` fallback described above. When the inferred CF unit is valid, diagnostic plots still form physical projections from the privately stored unit.

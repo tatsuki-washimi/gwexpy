@@ -7,6 +7,8 @@ myst:
 
 # Interop / 変換ガイド
 
+Virgo の frame と dataDisplay product は [Virgo データアクセスガイド](virgo_data_access.md)を参照してください。
+
 > **ページ種別:** ガイド
 
 このページは、`gwexpy` の **interop 専用ガイド** です。  
@@ -33,12 +35,31 @@ myst:
 以下は `gwexpy` で使う direct I/O の正規名です。
 移行期間中は旧 alias も使えますが、新しい例では下の正規名を優先してください。
 
-| 正規名 | 旧 alias | 代表的な direct I/O 入口 | 外部パッケージ / スキーマ |
+| 正規名 | 別名 | 代表的な direct I/O 入口 | 外部パッケージ / スキーマ |
 | --- | --- | --- | --- |
 | `mseed` | `miniseed` | `TimeSeriesDict.read(..., format="mseed")`, `.write(..., format="mseed")` | ObsPy |
 | `nc` | `netcdf4` | `TimeSeries.read(..., format="nc")`, `TimeSeriesDict.read(..., format="nc")`, `TimeSeriesMatrix.read(..., format="nc")` | [netCDF4](https://unidata.github.io/netcdf4-python/), [xarray](https://docs.xarray.dev/) |
-| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
+| `hdf.ndscope` | `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope` | `TimeSeriesDict.read(..., format="hdf.ndscope")`, `.write(..., format="hdf.ndscope")` | ndscope HDF5 schema |
 | `xml.diaggui` | `dttxml` | `TimeSeriesDict.read(..., format="xml.diaggui", products="...")` | DiagGUI / DTT XML |
+
+### ファイルからの物理量の選択
+
+```python
+from gwexpy.fields import FieldDict, ScalarField, list_fields
+
+available = list_fields("results.exo", format="exo.flow3d")
+pressure = ScalarField.read("results.exo", "pressure", format="exo.flow3d")
+fields = FieldDict.read("results.exo", ["velocity", "pressure"], format="exo.flow3d")
+```
+
+第2位置引数に読み込む物理量名を指定します。
+`FieldDict.read()` は `fluid/pressure` のようなブロック修飾名も指定順に返します。
+ブロック名を省略した物理量が複数のブロックに対応する場合は、バックエンド内のブロック順で返します。
+軸0の範囲指定に対応するFieldでは、`start` と `end` を指定すると両端を含む範囲を選択できます。
+
+メモリ上のxarray Datasetは、`gwexpy.interop` の `from_xarray_field(FieldDict, dataset)` で変換します。
+MetPyの軸属性を持つDatasetも変換でき、変数ごとの形状と物理単位を保持します。
+一括演算に対応しないFieldが含まれる場合、その演算はエラーを返します。
 
 ## このページでわかること
 
@@ -169,11 +190,12 @@ xarray 系の interop bridge は、GWexpy が独立した `xarray` extra を公�
 
 | 連携先 | API / 入口 | 状態 | 補足 | 詳細 |
 | --- | --- | --- | --- | --- |
-| [ROOT](https://root.cern/) | `to_tgraph()`, `to_th1d()`, `to_th2d()`, `to_tmultigraph()`, `from_root()`, `write_root_file()` | 実装済み（一部経路は対応中） | `TH1 -> non-Histogram` は未完 | [API](../reference/api/gwexpy.interop.root_.rst) |
+| [ROOT](https://root.cern/) | `to_tgraph()`, `to_th1d()`, `to_th2d()`, `to_tmultigraph()`, `from_root()`, `write_root_file()` | 実装済み（一部経路は対応中） | `TH1 -> TimeSeries/FrequencySeries` に対応。`TCanvas`/`TPad` の走査は未対応 | [API](../reference/api/gwexpy.interop.root_.rst) |
 | [ObsPy](https://docs.obspy.org/) | `to_obspy()`, `from_obspy()`, `to_obspy_trace()`, `from_obspy_trace()` | 公開済み | seismic bridge | [API](../reference/api/gwexpy.interop.obspy_.rst) |
 | [LALSuite](https://lscsoft.docs.ligo.org/lalsuite/) | `to_lal_timeseries()`, `from_lal_timeseries()`, `to_lal_frequencyseries()`, `from_lal_frequencyseries()` | 公開済み | GW 時系列 / 周波数系列 | [API](../reference/api/gwexpy.interop.lal_.rst) |
 | [PyCBC](https://pycbc.org/) | `to_pycbc_timeseries()`, `from_pycbc_timeseries()`, `to_pycbc_frequencyseries()`, `from_pycbc_frequencyseries()` | 公開済み | GW 時系列 / 周波数系列 | [API](../reference/api/gwexpy.interop.pycbc_.rst) |
 | [GWINC](https://git.ligo.org/gwinc/pygwinc) | `from_gwinc_budget()` | 公開済み | budget import | [API](../reference/api/gwexpy.interop.gwinc_.rst) |
+| [Differometor](https://github.com/artificial-scientist-lab/Differometor) | `from_differometor_sensitivity()`, `from_differometor_noise_budget()`, `from_differometor_response()` | 公開済み | 呼び出し側が渡す配列・単位と未正規化の上側サイドバンド | [API](../reference/api/gwexpy.interop.differometor_.rst) |
 | [Finesse](https://finesse.ifosim.org/) | `from_finesse_frequency_response()`, `from_finesse_noise()` | 公開済み | optics / response | [API](../reference/api/gwexpy.interop.finesse_.rst) |
 | [python-control](https://python-control.readthedocs.io/en/latest/) | `to_control_frd()`, `from_control_frd()`, `from_control_response()` | 公開済み | FRD / response。`control` extra が必要です。例: `pip install "gwexpy[control]"`。FRD 変換は `FrequencySeries` / `FrequencySeriesDict` から利用でき、時間応答の取り込みは `TimeSeries.from_control()` / `TimeSeriesDict.from_control()` で行えます。 | [API](../reference/api/gwexpy.interop.control_.rst) |
 | [SimPEG](https://simpeg.xyz/) | `to_simpeg()`, `from_simpeg()` | 公開済み | geophysics | [API](../reference/api/gwexpy.interop.simpeg_.rst) |
@@ -204,6 +226,15 @@ xarray 系の interop bridge は、GWexpy が独立した `xarray` extra を公�
 | Harmonica | `from_harmonica_grid()` | 公開済み | import 中心 | [API](../reference/api/gwexpy.interop.harmonica_.rst) |
 | Exudyn | `from_exudyn_sensor()` | 公開済み | import 中心 | [API](../reference/api/gwexpy.interop.exudyn_.rst) |
 | OpenSees | `from_opensees_recorder()` | 公開済み | import 中心 | [API](../reference/api/gwexpy.interop.opensees_.rst) |
+
+(interop-ja-axis-coordinates)=
+## 等間隔でない軸の座標
+
+変換先によっては、軸を原点と間隔だけで表します。次の変換は、等間隔でない軸の最初の区間から間隔を決めることはしません。
+
+- **Control FRD、Polars、SimPEG、ROOT `TGraph` → GWexpy**: `x0`/`dx` が全標本を完全に再現する場合を除き、元の座標を明示的な軸として保持します。浮動小数点の丸め誤差を含む等間隔の軸は、同じ `x0`/`dx` のメタデータと正確な標本値の両方を保ちます。
+- **GWexpy → LAL / PyCBC の周波数系列**: LAL は `f0` と `deltaF` だけを持ち、PyCBC は `delta_f` だけを持って周波数が 0 Hz から始まります。浮動小数点の丸め誤差を超えて等間隔でない軸は `ValueError` になります。最初の周波数が 0 でない系列を PyCBC へ変換する場合も、全標本が `f0` だけずれてしまうため `ValueError` になります。0 Hz から始まる等間隔の系列は従来どおり変換します。
+- **ROOT のヒストグラム**: ヒストグラムはビン境界で定義されます。等間隔の系列は固定幅のビンに、固定幅の `TH1` は `x0`/`dx` に対応します。等間隔でない系列は、各標本が（保存されるビン境界の丸め誤差の範囲で）ビン中心になる可変幅のビンにします。そのような単調増加のビン境界が存在しない場合、`to_th1d()` と `to_th2d()` は `ValueError` を送出します。そのような 1 次元データには、点そのものを保存する `to_tgraph()` を使ってください。可変幅の `TH1` は、ビン中心を明示的な座標として読み込みます。`Histogram.to_th1d()` と `Histogram.from_root()` には PyROOT が必要です（uproot では代用できません）。不確かさはビンごとの誤差として受け渡し、`GetBinError` から `sumw2` を復元するため、分散は浮動小数点の丸め分だけ異なることがあり、共分散の非対角成分は保持されません。不確かさのない `Histogram` も、往復すると ROOT の既定誤差から作った `sumw2` が付きます。
 
 (interop-ja-priorities)=
 ## 優先的に見るべき対象

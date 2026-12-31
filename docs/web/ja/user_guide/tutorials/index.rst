@@ -73,6 +73,8 @@ III. 高次元フィールド（フィールドAPI）
 - :doc:`フィールドAPI: ScalarField の信号処理 <field_scalar_signal>` :bdg-primary:`中級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
 - :doc:`フィールドAPI: 高度解析ワークフロー <field_advanced_workflow>` :bdg-primary:`中級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
 - :doc:`フィールドAPI: 高度解析の統合 <field_advanced_integration>` :bdg-primary:`中級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
+- :doc:`フィールドAPI: 国土地理院 DEM の空間スペクトル <field_dem_spatial_spectrum>` :bdg-primary:`中級` :bdg-secondary:`20分` :bdg-info:`解析実務者`
+- :doc:`フィールドAPI: 地形・地図・物理場のレイヤー可視化 <field_layered_visualization>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 
 IV. 高度な信号処理
 ------------------
@@ -86,13 +88,17 @@ IV. 高度な信号処理
 - :doc:`HHT: 解析 <advanced_hht>` :bdg-primary:`上級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
 - :doc:`時間-周波数解析: インタラクティブ比較 <time_frequency_analysis_comparison>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 - :doc:`時間-周波数解析: 手法比較ガイド <time_frequency_comparison>` :bdg-primary:`中級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
+- :doc:`スペクトル解析: ASD とコヒーレンス <coherence_shared_signal>` :bdg-primary:`中級` :bdg-secondary:`20分` :bdg-info:`GWpyユーザー`
 - :doc:`制御解析: 離散化の基礎 <advanced_control_discretization>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 - :doc:`制御解析: 共振とフィードバックの基礎 <advanced_control_basics>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 - :doc:`制御解析: 実測応答からのプラントモデリング <advanced_control_modeling>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
+- :doc:`伝達関数推定: 既知応答との比較 <transfer_function_known_response>` :bdg-primary:`中級` :bdg-secondary:`20分` :bdg-info:`解析実務者`
 - :doc:`ARIMA: 時系列予測 <advanced_arima>` :bdg-primary:`上級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
 - :doc:`相関解析: 統計的手法 <advanced_correlation>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 - :doc:`ML 前処理: 個別手法 <ml_preprocessing_methods>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 - :doc:`線形代数: 重力波解析への応用 <advanced_linear_algebra>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
+- :doc:`Lomb–Scargle: 不等間隔データ <lombscargle_irregular>` :bdg-primary:`中級` :bdg-secondary:`15分` :bdg-info:`解析実務者`
+- :doc:`ズーム FFT: 選択した帯域 <zoom_fft_selected_band>` :bdg-primary:`中級` :bdg-secondary:`15分` :bdg-info:`解析実務者`
 - :doc:`非ガウス雑音解析: Rayleigh と Gaussian-Chi <rayleigh_gauch_tutorial>` :bdg-primary:`中級` :bdg-secondary:`30分` :bdg-info:`解析実務者`
 - :doc:`カップリング解析: マルチチャンネル結合 <advanced_coupling>` :bdg-primary:`上級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
 - :doc:`分解解析: PCA・ICA と固有モード <advanced_decomposition>` :bdg-primary:`上級` :bdg-secondary:`45分` :bdg-info:`解析実務者`
@@ -164,11 +170,17 @@ VII. セグメント解析
    advanced_control_discretization
    advanced_control_basics
    advanced_control_modeling
+   coherence_shared_signal
+   transfer_function_known_response
    advanced_arima
    advanced_correlation
    ml_preprocessing_methods
    advanced_linear_algebra
    field_advanced_integration
+   field_dem_spatial_spectrum
+   field_layered_visualization
+   lombscargle_irregular
+   zoom_fft_selected_band
    rayleigh_gauch_tutorial
    advanced_coupling
    advanced_decomposition

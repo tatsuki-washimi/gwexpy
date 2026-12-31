@@ -19,12 +19,12 @@ msgstr ""
 "Generated-By: Babel 2.17.0\n"
 
 #: docs_redesign/explanation/roadmap.md
-msgid "*Last updated: 2026-10-31.*"
-msgstr "*最終更新: 2026-10-31。*"
+msgid "*Last updated: 2026-12-30.*"
+msgstr "*最終更新: 2026-12-30。*"
 
 #: docs_redesign/explanation/roadmap.md
-msgid "**Released baseline**: the published v0.2.7 maintenance baseline and the v0.2.0 semantic contract"
-msgstr "**リリース済みの基準**：公開済みの v0.2.7 メンテナンス基準と v0.2.0 の semantic contract"
+msgid "**Released baseline**: the published v0.2.12 maintenance baseline and the v0.2.0 semantic contract"
+msgstr "**リリース済みの基準**：公開済みの v0.2.12 メンテナンス基準と v0.2.0 の semantic contract"
 
 #: docs_redesign/explanation/roadmap.md
 msgid "**Directional themes**: areas we may improve in upcoming iterations"
@@ -43,16 +43,19 @@ msgid "Exact timing, interoperable persistence, deterministic provenance, and pu
 msgstr "exact timing、相互運用可能な persistence、決定論的な provenance、公開 GWpy compatibility は v0.2.0 で提供済みです。"
 
 #: docs_redesign/explanation/roadmap.md
-msgid "[v0.2.7](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7) is the current released maintenance baseline. It raises `FileNotFoundError` before a missing local GWF path reaches a native reader in `TimeSeries` and `TimeSeriesDict`."
-msgstr "[v0.2.7](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7) は現在公開されているメンテナンス基準です。`TimeSeries` と `TimeSeriesDict` では、存在しないローカルGWFパスをnative readerに渡す前に `FileNotFoundError` を発生させます。"
+msgid "[v0.2.12](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12) is the current released maintenance baseline. It corrects silent errors in earlier releases: wrong values in GWF files written with FrameL, missing or misplaced samples in `to_matrix()` at GPS times, and HDF5 files replaced despite `append=True`. See the [changelog](../about/changelog.md) for the results and files to check."
+msgstr "[v0.2.12](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12) は現在公開されているメンテナンス基準です。以前のリリースがエラーを出さずに起こしていた問題を直しました。FrameL で書いた GWF ファイルの値の誤り、GPS 時刻での `to_matrix()` の標本の欠けや取り違え、`append=True` を指定しても HDF5 ファイル全体が置き換わる問題です。確認が必要な結果とファイルは[更新履歴](../about/changelog.md)を参照してください。"
 
 #: docs_redesign/explanation/roadmap.md
-msgid "Exact timing, interoperable persistence, deterministic provenance, and public GWpy compatibility were established in v0.2.0 and are retained by v0.2.7"
-msgstr "exact timing、相互運用可能な persistence、決定論的な provenance、公開 GWpy compatibility は v0.2.0 で確立され、v0.2.7 でも維持されています。"
+msgid "Exact timing, interoperable persistence, deterministic provenance, and public GWpy compatibility were established in v0.2.0 and are retained by v0.2.12"
+msgstr "exact timing、相互運用可能な persistence、決定論的な provenance、公開 GWpy compatibility は v0.2.0 で確立され、v0.2.12 でも維持されています。"
 
 #: docs_redesign/explanation/roadmap.md
-msgid "v0.2.7 was published on 2026-10-31 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.7/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7). The [Zenodo record](https://zenodo.org/records/23828442) was created on 2026-10-31 UTC and lists metadata `publication_date` 2026-11-03; the Release Owner's date disposition remains pending. As of 2026-10-31 UTC, no v0.2.7 feedstock PR or package was observed on conda-forge; version 0.2.6 remains available. No next-minor release theme is committed; future work remains directional."
-msgstr "v0.2.7 は2026-10-31（UTC）に [PyPI](https://pypi.org/project/gwexpy/0.2.7/) と [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.7) で公開されました。[Zenodoレコード](https://zenodo.org/records/23828442) は同日に作成され、メタデータの `publication_date` は2026-11-03です。この日付に関するリリース責任者の判断は未完了です。2026-10-31（UTC）時点でv0.2.7のfeedstock PRとパッケージはconda-forge上で確認されておらず、利用可能な最新はv0.2.6です。次のminor releaseのテーマは確定しておらず、今後の作業は方向性として扱います。"
+msgid "v0.2.12 was published on 2026-12-30 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.12/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12). The [Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) record was created on 2026-12-30 UTC with archive `tatsuki-washimi/gwexpy-v0.2.12.zip`. As of 2026-12-30T12:10:31Z it listed publication date 2026-12-29; this was corrected to 2026-12-30, the actual publication date, at 2026-12-30T14:14:18Z. As of 2026-12-30T12:10:31Z, no v0.2.12 conda-forge feedstock PR or package was observed, and the latest conda-forge package was v0.2.10. Check each installation source for its available versions."
+msgstr "v0.2.12 は2026-12-30（UTC）に [PyPI](https://pypi.org/project/gwexpy/0.2.12/) と [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.12) で公開されました。[Zenodo DOI 10.5281/zenodo.25791889](https://zenodo.org/records/25791889) のレコードは2026-12-30（UTC）に作成され、アーカイブ `tatsuki-washimi/gwexpy-v0.2.12.zip` を含みます。2026-12-30T12:10:31Z時点の公開日は2026-12-29でしたが、2026-12-30T14:14:18Zに実際の公開日である2026-12-30に修正されました。2026-12-30T12:10:31Z時点でv0.2.12のconda-forge feedstock PRとパッケージは確認されておらず、conda-forgeの最新パッケージはv0.2.10でした。各インストール元で利用可能なバージョンを確認してください。"
+
+msgid "v0.2.11 was published on 2026-12-15 UTC to [PyPI](https://pypi.org/project/gwexpy/0.2.11/) and [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.11). The [Zenodo DOI 10.5281/zenodo.25260250](https://zenodo.org/records/25260250) record was created on 2026-12-15 UTC with archive `tatsuki-washimi/gwexpy-v0.2.11.zip`. It first listed publication date 2026-12-13; this was corrected to 2026-12-15, the actual publication date, at 2026-12-30T16:24:42Z. The conda-forge feedstock [PR #21](https://github.com/conda-forge/gwexpy-feedstock/pull/21) for v0.2.11 was open at 2026-12-16T02:31:09Z; as of 2026-12-30T12:45:01Z, the latest conda-forge package was v0.2.10. The [changelog](../about/changelog.md) records earlier releases. No next-minor release theme is committed; future work remains directional."
+msgstr "v0.2.11 は2026-12-15（UTC）に [PyPI](https://pypi.org/project/gwexpy/0.2.11/) と [GitHub Releases](https://github.com/tatsuki-washimi/gwexpy/releases/tag/v0.2.11) で公開されました。[Zenodo DOI 10.5281/zenodo.25260250](https://zenodo.org/records/25260250) のレコードは2026-12-15（UTC）に作成され、アーカイブ `tatsuki-washimi/gwexpy-v0.2.11.zip` を含みます。公開日は当初2026-12-13でしたが、2026-12-30T16:24:42Zに実際の公開日である2026-12-15に修正されました。v0.2.11のconda-forge feedstock [PR #21](https://github.com/conda-forge/gwexpy-feedstock/pull/21) は2026-12-16T02:31:09Z時点で未マージでした。2026-12-30T12:45:01Z時点で、conda-forgeの最新パッケージはv0.2.10でした。それ以前のリリースは[更新履歴](../about/changelog.md)に記録しています。次のminor releaseのテーマは確定しておらず、今後の作業は方向性として扱います。"
 
 #: docs_redesign/explanation/roadmap.md
 msgid "Directional Themes"

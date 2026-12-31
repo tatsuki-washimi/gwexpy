@@ -14,6 +14,13 @@ except ImportError:
 
 from gwpy.timeseries import TimeSeries as BaseTimeSeries
 
+from gwexpy.time._reference import (
+    TIME_INPUT_UNSET,
+    TimeReferenceMixin,
+    inherits_time_reference,
+    resolve_time_inputs,
+    set_time_reference,
+)
 from gwexpy.types.mixin import PhaseMethodsMixin
 from gwexpy.types.seriesmatrix import SeriesMatrix
 from gwexpy.types.typing import ArrayLike, IndexLike
@@ -67,7 +74,13 @@ class TimeSeriesMatrix(  # type: ignore[misc]
         The sample rate of the data (1/dt).
 
     epoch : `float`, `~astropy.units.Quantity`, optional
-        The epoch of the data.
+        The epoch of the data.  Omitting ``t0`` and ``epoch`` (also when only
+        ``times`` is given) makes ``time_reference`` ``"absolute"``, or keeps
+        the state of a matrix passed as data.  ``None`` or ``NaN`` makes it
+        ``"relative"``: no absolute GPS time is known, and ``epoch == 0.0``
+        then does **not** mean GPS 0.  A finite value (including an explicit
+        ``0.0``) is an absolute GPS time.  ``+Inf`` and ``-Inf`` raise
+        `ValueError`.
 
     **kwargs
         Additional keyword arguments:
@@ -80,6 +93,13 @@ class TimeSeriesMatrix(  # type: ignore[misc]
     `TimeSeriesMatrix` supports element-wise signal processing (e.g.,
     `detrend`, `filter`, `resample`) and bivariate spectral methods
     (e.g., `csd`, `coherence`) between matrices.
+
+    `resample` (both a sample rate and a time-bin width) and `lock_in` rebuild
+    the matrix from the per-element results.  Row and column keys are
+    regenerated (``row0``, ..., ``col0``, ...), row and column metadata are
+    reset, and the matrix ``name`` and ``attrs`` are empty.  `lock_in` also
+    does not carry over ``epoch``: its outputs have ``epoch`` 0, while ``t0``
+    and the time axis match ``TimeSeries.lock_in`` on each cell.
 
     Key methods:
 
@@ -146,7 +166,12 @@ class TimeSeriesMatrix(  # type: ignore[misc]
 
     @classmethod
     def read(cls, source, *args: Any, **kwargs: Any):  # type: ignore[override]
-        """Read a `TimeSeriesMatrix` from a supported source."""
+        """Read a `TimeSeriesMatrix` from a supported source.
+
+        With ``format="hdf5"`` given explicitly, ``source`` may also be an open
+        binary file-like object.  The reader does not close it and does not
+        restore the stream position.
+        """
         from gwexpy._bootstrap import register_all
 
         register_all()
@@ -206,9 +231,9 @@ class TimeSeriesMatrix(  # type: ignore[misc]
         data: ArrayLike | BaseTimeSeries | TimeSeriesMatrix | None = None,
         times: IndexLike | None = None,
         dt: float | u.Quantity | None = None,
-        t0: float | u.Quantity | None = None,
+        t0: Any = TIME_INPUT_UNSET,
         sample_rate: float | u.Quantity | None = None,
-        epoch: float | u.Quantity | None = None,
+        epoch: Any = TIME_INPUT_UNSET,
         **kwargs: Any,
     ) -> TimeSeriesMatrix:
         """Create a new TimeSeriesMatrix.
@@ -234,11 +259,35 @@ class TimeSeriesMatrix(  # type: ignore[misc]
             if dt.unit != u.dimensionless_unscaled and phys != "time":
                 should_coerce = False
 
+        t0_omitted = t0 is TIME_INPUT_UNSET
+        epoch_omitted = epoch is TIME_INPUT_UNSET
+        raw_t0 = None if t0_omitted else t0
+        raw_epoch = None if epoch_omitted else epoch
+
         # 1. Enforce Mutual Exclusivity (GWpy rules)
-        if epoch is not None and t0 is not None:
+        if raw_epoch is not None and raw_t0 is not None:
             raise ValueError("give only one of epoch or t0")
         if sample_rate is not None and dt is not None:
             raise ValueError("give only one of sample_rate or dt")
+
+        # #725 (Plan I): omitted t0/epoch/x0 -> absolute (GWpy-compatible
+        # default); explicit None/NaN -> relative; finite (including 0.0) ->
+        # absolute; +/-Inf -> ValueError.  A matrix passed as ``data`` keeps
+        # its state when no origin is given (``time_reference is None``).
+        time_reference, cleared = resolve_time_inputs(
+            {
+                "t0": t0,
+                "epoch": epoch,
+                "x0": kwargs["x0"] if "x0" in kwargs else TIME_INPUT_UNSET,
+            },
+            explicit_axis=times is not None or kwargs.get("xindex") is not None,
+            inherit=isinstance(data, TimeReferenceMixin),
+        )
+        t0 = None if "t0" in cleared else raw_t0
+        epoch = None if "epoch" in cleared else raw_epoch
+        for cleared_name in cleared:
+            if cleared_name not in ("t0", "epoch"):
+                kwargs.pop(cleared_name, None)
 
         # 2. Map time-specific args to SeriesMatrix generic args
         if times is not None:
@@ -348,6 +397,9 @@ class TimeSeriesMatrix(  # type: ignore[misc]
             if t0 is not None:
                 obj._x0 = u.Quantity(kwargs["x0"], axis_unit)
 
+        if time_reference is not None:
+            set_time_reference(obj, time_reference)
+
         return cast("TimeSeriesMatrix", obj)
 
 
@@ -444,3 +496,36 @@ for _m in _TSM_UNIVARIATE_METHODS:
             return _wrapper
 
         setattr(TimeSeriesMatrix, _m, _make_univ_wrapper(_m))
+
+
+# Methods that rebuild a matrix from per-element results or from an explicit
+# ``epoch``/axis.  Each returned matrix keeps the ``time_reference`` state of
+# the matrix the method was called on, including the FrequencySeriesMatrix and
+# SpectrogramMatrix results of the spectral methods (#725).
+_TSM_TIME_REFERENCE_METHODS = (
+    *_TSM_TIME_DOMAIN_METHODS,
+    *_TSM_BIVARIATE_METHODS,
+    *_TSM_UNIVARIATE_METHODS,
+    "radian",
+    "degree",
+    "impute",
+    "standardize",
+    "whiten_channels",
+    "rolling_mean",
+    "rolling_std",
+    "rolling_median",
+    "rolling_min",
+    "rolling_max",
+    "crop",
+    "lock_in",
+    "fft",
+    "psd",
+    "asd",
+    "spectrogram",
+    "spectrogram2",
+    "q_transform",
+)
+for _m in _TSM_TIME_REFERENCE_METHODS:
+    _method = getattr(TimeSeriesMatrix, _m, None)
+    if _method is not None:
+        setattr(TimeSeriesMatrix, _m, inherits_time_reference(_method))

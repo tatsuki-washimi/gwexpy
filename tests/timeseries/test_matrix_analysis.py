@@ -122,6 +122,63 @@ def test_degree_unwrap():
     assert result.shape == tsm.shape
 
 
+@pytest.mark.parametrize(
+    "method, expected_unit",
+    [
+        ("radian", u.rad),
+        ("degree", u.deg),
+    ],
+)
+@pytest.mark.parametrize("unwrap", [False, True])
+def test_phase_transforms_update_per_element_units_and_preserve_metadata(
+    method, expected_unit, unwrap
+):
+    meta = MetaDataMatrix([[MetaData(unit=u.m, name="sensor", channel="H1:PHASE")]])
+    values = np.array([[[1.0 + 1.0j, 0.0 + 1.0j]]])
+    original = TimeSeriesMatrix(values, dt=0.1 * u.s, t0=2.0 * u.s, meta=meta)
+
+    result = getattr(original, method)(unwrap=unwrap)
+
+    expected_angles = np.angle(values, deg=(method == "degree"))
+    np.testing.assert_allclose(result.value, expected_angles)
+    assert np.issubdtype(result.value.dtype, np.floating)
+    assert result.unit == expected_unit
+    assert all(unit == expected_unit for unit in result.units.flat)
+    assert result[0, 0].unit == expected_unit
+    assert result[0, 0].name == "sensor"
+    assert str(result[0, 0].channel) == "H1:PHASE"
+    assert result.t0 == original.t0
+    # dt is recovered from xindex, so allow floating-point roundoff.
+    np.testing.assert_allclose(
+        result.dt.to_value(u.s), original.dt.to_value(u.s), rtol=0, atol=1e-15
+    )
+    assert original[0, 0].unit == u.m
+    np.testing.assert_array_equal(original.value, values)
+
+
+@pytest.mark.parametrize(
+    "method, expected_values, expected_unit",
+    [
+        ("radian", [np.pi, 0.0], u.rad),
+        ("degree", [180.0, 0.0], u.deg),
+    ],
+)
+def test_phase_transforms_promote_integer_values_to_real_angles(
+    method, expected_values, expected_unit
+):
+    values = np.array([[[-1, 1]]], dtype=np.int16)
+    original = TimeSeriesMatrix(values, dt=0.1 * u.s, t0=2.0 * u.s)
+
+    result = getattr(original, method)()
+
+    np.testing.assert_allclose(result.value, np.array(expected_values)[None, None, :])
+    assert np.issubdtype(result.value.dtype, np.floating)
+    assert result.unit == expected_unit
+    assert all(unit == expected_unit for unit in result.units.flat)
+    assert result[0, 0].unit == expected_unit
+    np.testing.assert_array_equal(original.value, values)
+
+
 def test_vectorized_taper():
     tsm = _make_tsm()
     result = tsm._vectorized_taper()
@@ -490,3 +547,66 @@ def test_partial_correlation_matrix_too_few_samples():
     tsm = TimeSeriesMatrix(data, dt=0.01 * u.s, t0=0.0 * u.s)
     with pytest.raises(ValueError, match="at least 2 samples"):
         tsm.partial_correlation_matrix()
+
+
+def test_correlation_vector_rejects_unknown_method():
+    matrix = _make_tsm(n_time=20)
+    target = TimeSeries(np.arange(20.0), dt=0.01 * u.s)
+    with pytest.raises(ValueError, match="Unknown correlation method: typo"):
+        matrix.correlation_vector(target, method="typo", parallel=1)
+
+
+def test_pearson_vector_rejects_single_sample_like_series():
+    matrix = _make_tsm(n_time=1)
+    target = TimeSeries([1.0], dt=0.01 * u.s)
+    with pytest.raises(ValueError, match="length at least 2"):
+        matrix.correlation_vector(target, method="pearson", parallel=1)
+
+
+def test_correlation_vector_warns_when_channel_calculation_fails(monkeypatch):
+    matrix = _make_tsm(n_time=20)
+    target = TimeSeries(np.arange(20.0), dt=0.01 * u.s)
+
+    def fail(self, other, method="pearson", **kwargs):
+        raise ValueError("channel calculation failed")
+
+    monkeypatch.setattr(TimeSeries, "correlation", fail)
+    with pytest.warns(UserWarning, match="channel calculation failed") as caught:
+        result = matrix.correlation_vector(target, method="kendall", parallel=1)
+    assert any(
+        w.filename == __file__
+        for w in caught
+        if "channel calculation failed" in str(w.message)
+    )
+    assert result["score"].isna().all()
+
+
+def test_parallel_correlation_warns_for_failed_future(monkeypatch):
+    import concurrent.futures
+
+    class Executor:
+        def __init__(self, max_workers):
+            self.count = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def submit(self, fn, *args):
+            future = concurrent.futures.Future()
+            if self.count == 0:
+                future.set_exception(RuntimeError("worker failed"))
+            else:
+                future.set_result(0.5)
+            self.count += 1
+            return future
+
+    monkeypatch.setattr(concurrent.futures, "ProcessPoolExecutor", Executor)
+    matrix = _make_tsm(n_rows=1, n_cols=32, n_time=20)
+    target = TimeSeries(np.arange(20.0), dt=0.01 * u.s)
+    with pytest.warns(UserWarning, match="worker failed"):
+        result = matrix.correlation_vector(target, method="kendall", parallel=2)
+    assert result["score"].isna().sum() == 1
+    assert (result["score"].dropna() == 0.5).all()

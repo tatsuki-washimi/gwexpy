@@ -4,6 +4,8 @@ Use a reader that matches the file's schema and the class of data it contains.
 The [I/O capability catalogue](../reference/io_capabilities.md) lists supported
 classes, formats, optional dependencies, time interpretation, and metadata retention.
 
+For Virgo frames and dataDisplay products, see [Virgo data access](virgo_data_access.md).
+
 ## Read an ndscope file
 
 ```python
@@ -15,6 +17,21 @@ data = TimeSeriesDict.read("measurement.h5", format="hdf.ndscope")
 Follow the [Commissioner tutorial](../tutorials/commissioner.md) for a downloadable
 sample, interval selection, ASD/coherence, and saved analysis conditions.
 
+## Read and write GWDama HDF5
+
+```python
+from gwexpy.timeseries import TimeSeriesDict
+
+data = TimeSeriesDict.read("archive.h5", format="hdf.gwdama", group="run1")
+data.write("copy.h5", format="hdf.gwdama", group="run1", overwrite=True)
+```
+
+Specifying the format is recommended because `.h5` and `.hdf5` are shared with other HDF5
+schemas. The reader scans nested groups when `group` is omitted. GWDama dataset
+attributes such as `sample_rate`, `t0`, `channel`, and `unit` are restored; other
+HDF5 attributes are retained for a read/write round trip. This support uses
+`h5py` and does not require the `gwdama` package.
+
 ## Read DiagGUI time-series products
 
 ```python
@@ -23,7 +40,9 @@ data = TimeSeriesDict.read("measurement.xml", format="xml.diaggui", products="TS
 
 Specify `products` explicitly. This example requires saved time-series data;
 a saved spectral or transfer-function result is a different product. See the
-[DTT workflow](case-studies/case_dttxml_calibration.ipynb) for response data.
+[DTT workflow](case-studies/case_dttxml_calibration.ipynb) for response data,
+and [Fourier Transform and Spectral Conventions](../explanation/spectral_conventions.md)
+for how DiagGui/DTT and Virgo dataDisplay name and normalize saved spectra.
 
 ## Preserve data and metadata
 

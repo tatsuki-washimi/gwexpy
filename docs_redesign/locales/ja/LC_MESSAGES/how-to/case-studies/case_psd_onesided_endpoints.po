@@ -1,0 +1,78 @@
+# Japanese translation for the one-sided PSD endpoint case study.
+# This file is distributed under the same license as the GWexpy package.
+msgid ""
+msgstr ""
+"Project-Id-Version: GWexpy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:00+0900\n"
+"PO-Revision-Date: 2026-12-18 00:00+0900\n"
+"Last-Translator: GWexpy Developers\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "One-sided PSD Endpoint Weights: Even Nyquist and Odd Highest Interior Bin"
+msgstr "片側 PSD の端点重み: 偶数長のナイキストと奇数長の最高周波数ビン"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "**Goal:** Isolate how a one-sided density periodogram weights the final positive-frequency bin when a full-length record has an even or odd sample count."
+msgstr "**目的:** 全長記録のサンプル数が偶数か奇数かによって、片側密度ピリオドグラムが最終正周波数ビンに与える重みを切り分けて確認します。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "Both records use $f_s=128$ Hz and the same deterministic voltage recipe, $x_n=2+\\cos(2\\pi k n/N)$ V, with $k=64$ and sample times $t_n=n/f_s$ starting at zero. The records contain exactly $N=128$ or $N=129$ samples. A DC level of 2 V is combined with a 1 V peak cosine."
+msgstr "どちらの記録も $f_s=128$ Hz、$k=64$、時刻 $t_n=n/f_s$（ゼロ始まり）を使い、同じ決定論的な電圧 $x_n=2+\\cos(2\\pi k n/N)$ V を作ります。サンプル数は $N=128$ または $N=129$ ちょうどです。DC レベル 2 V に、ピーク 1 V の余弦波を重ねます。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "With $N=128$, bin $k=64$ is the Nyquist bin at 64 Hz. With $N=129$, bin $k=64$ is the highest positive-frequency bin at $8192/129$ Hz; its distinct negative-frequency partner is bin 65."
+msgstr "$N=128$ では、ビン $k=64$ は 64 Hz のナイキストビンです。$N=129$ では、ビン $k=64$ は $8192/129$ Hz の最高正周波数ビンであり、異なる負周波数側の共役ビンは 65 です。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "Density scaling and endpoint weights"
+msgstr "密度スケーリングと端点の重み"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "For this single rectangular segment, the one-sided density periodogram is $P_k=c_k|X_k|^2/(f_s\\sum_n w_n^2)$, with $X_k=\\sum_n w_nx_n e^{-2\\pi i kn/N}$ and bin width $\\Delta f=f_s/N$. The boxcar has $w_n=1$, so the denominator is $f_sN$."
+msgstr "この矩形窓の単一セグメントでは、片側密度ピリオドグラムは $P_k=c_k|X_k|^2/(f_s\\sum_n w_n^2)$ です。ここで $X_k=\\sum_n w_nx_n e^{-2\\pi i kn/N}$、ビン幅は $\\Delta f=f_s/N$ です。ボックスカー窓では $w_n=1$ なので、分母は $f_sN$ になります。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "The one-sided weight $c_k$ is 1 at DC and at Nyquist when $N$ is even; it is 2 at other positive-frequency bins. Therefore the even record uses weights 1 at DC and Nyquist, while the odd record uses weights 1 at DC and 2 at its highest positive-frequency bin."
+msgstr "片側重み $c_k$ は DC で 1、$N$ が偶数の場合はナイキストでも 1 です。それ以外の正周波数ビンでは 2 です。したがって偶数長記録では DC とナイキストの重みが 1 になり、奇数長記録では DC が 1、最高正周波数ビンが 2 になります。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "The code calls public `TimeSeries.psd` with Welch, one full-length segment, zero overlap, `detrend=False`, `window=\"boxcar\"`, and `scaling=\"density\"`. It compares that result with the direct finite sum above, then checks the separate integrated DC and tone-bin contributions."
+msgstr "コードでは公開 API `TimeSeries.psd` を Welch 法、全長 1 セグメント、オーバーラップ 0、`detrend=False`、`window=\"boxcar\"`、`scaling=\"density\"` で呼び出します。結果を上記の直接有限和と比較し、DC ビンとトーンビンの積分寄与を個別に確認します。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "Measure both records"
+msgstr "2 つの記録を測定する"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "The frequency spacing is $f_s/N$: 1 Hz for $N=128$ and $128/129$ Hz for $N=129$. For these two records, the expected DC contribution is $P_0\\Delta f=4$ V$^2$. The $k=64$ contribution is 1 V$^2$ at the even Nyquist bin and 0.5 V$^2$ at the odd highest interior bin. The corresponding time-domain mean squares are 5 V$^2$ and 4.5 V$^2$."
+msgstr "周波数間隔は $f_s/N$ で、$N=128$ では 1 Hz、$N=129$ では $128/129$ Hz です。この 2 つの記録では、DC の寄与は $P_0\\Delta f=4$ V$^2$ です。$k=64$ の寄与は、偶数長のナイキストビンで 1 V$^2$、奇数長の最高内部ビンで 0.5 V$^2$ です。対応する時間領域の平均二乗値は 5 V$^2$ と 4.5 V$^2$ です。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "**Reading the figure.** The two panels use equivalent frequency and contribution axes. The markers stay at 0 Hz and the actual $k=64$ frequency returned by `TimeSeries.psd`; the labels show each one-sided weight and its integrated contribution in V$^2$. The assertions also check that the returned frequency locations are strictly increasing and unique, that the full array matches the exact $f_s/N$ grid, and that the sum of all bin contributions equals this record's time mean square."
+msgstr "**図の見方。** 2 つのパネルでは周波数軸と寄与軸に同じ範囲を使っています。マーカーは 0 Hz と `TimeSeries.psd` が返す実際の $k=64$ 周波数に置かれ、ラベルは片側重みと積分寄与 V$^2$ を示します。アサーションでは、周波数位置が狭義単調増加かつ一意であること、配列全体が正確な $f_s/N$ グリッドと一致すること、全ビン寄与の合計がこの記録の時間平均二乗値と等しいことも確認します。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "Scope and related references"
+msgstr "対象範囲と関連資料"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+msgid "This comparison covers only the two stated coherent records and the specified full-length boxcar Welch call. It illustrates the DC and final-bin weights and contributions for these inputs; it does not claim general estimator behavior. No zero-padding is used, and this is not a generic FFT-grid-spacing or Parseval demonstration."
+msgstr "この比較は、記載した 2 つのコヒーレントな記録と、指定した全長ボックスカー窓の Welch 呼び出しだけを対象とします。これらの入力に対する DC と最終ビンの重みおよび寄与を示すもので、推定器一般の挙動を主張するものではありません。ゼロパディングは使わず、一般的な FFT グリッド間隔や Parseval の実演でもありません。"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+#, python-brace-format
+msgid "**Related API:** [Time Series API](../../reference/api/timeseries)"
+msgstr "**関連 API:** [時系列 API](../../reference/api/timeseries)"
+
+#: ../../how-to/case-studies/case_psd_onesided_endpoints.ipynb
+#, python-brace-format
+msgid "**Related theory:** [Fourier Transform and Spectral Conventions](../../explanation/spectral_conventions.md)"
+msgstr "**関連理論:** [フーリエ変換とスペクトルの規約](../../explanation/spectral_conventions.md)"

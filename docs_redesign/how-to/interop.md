@@ -1,5 +1,7 @@
 # Convert scientific Python objects
 
+For Virgo frames and dataDisplay products, see [Virgo data access](virgo_data_access.md).
+
 Use `to_*()` and `from_*()` when converting an object already in memory.
 Use [file I/O](io_formats.md) when reading or writing a local file.
 The [conversion catalogue](../reference/interop_capabilities.md) records the
@@ -21,10 +23,33 @@ array-to-container workflow without requiring GWpy knowledge.
 
 ## Use a library-specific bridge
 
+### Differometor arrays
+
+Install `differometor` separately to run a model. Its frequency sweep is an
+input, and `run()` returns arrays without physical-unit metadata. Supply the
+unit appropriate for your model when converting the combined noise ASD:
+
+```python
+from gwexpy.frequencyseries import FrequencySeries, FrequencySeriesDict
+
+# frequencies and noise are arrays from the caller's Differometor run.
+asd = FrequencySeries.from_differometor_sensitivity(frequencies, noise, unit="m")
+budget = FrequencySeriesDict.from_differometor_noise_budget(
+    frequencies, {"thermal": thermal, "quantum": quantum}, unit="m"
+)
+```
+
+The budget components must be supplied by the caller; the converter does not
+decompose Differometor's combined noise. `from_differometor_response` selects
+one or more named upper-sideband field rows, without deriving a calibrated
+transfer function or inferring an input channel. Establish the normalization and unit
+from the model before interpreting the result physically.
+
 Follow the [interoperability tutorial](interop/intro_interop.ipynb) for worked
 pandas, xarray, and external-library conversions. Install the dependencies listed
 for the selected bridge and check which metadata survives the round trip.
 For migrating legacy ROOT macros (`TGraphErrors`, `TF1`) to pure Python without CERN ROOT dependencies, follow the [ROOT to Python Migration tutorial](interop/root_to_python_migration.ipynb).
+For a separately installed spicypy, the [Welch ASD example](interop/spicypy_welch.ipynb) checks the values, axes, units, and input metadata of a GWexpy-to-spicypy workflow.
 
 For control-system plots, use a measured or modelled **complex transfer response**
 with the correct input/output units. An ASD or PSD describes noise amplitude or

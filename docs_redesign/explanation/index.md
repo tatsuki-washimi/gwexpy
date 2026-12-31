@@ -77,6 +77,13 @@ Where precision matters and how GWexpy protects it.
 Validation assumptions and the evidence behind key algorithms.
 :::
 
+:::{grid-item-card} {octicon}`graph;1.5em;sd-mr-1` Fourier transform & spectral conventions
+:link: spectral_conventions
+:link-type: doc
+
+Definitions, units and normalizations of FFT, PSD and ASD, GWexpy's transient FFT, and how analysis tools name them.
+:::
+
 :::{grid-item-card} {octicon}`shield-check;1.5em;sd-mr-1` Verification & quality
 :link: verification_and_quality
 :link-type: doc
@@ -103,6 +110,7 @@ roadmap
 
 physics_models
 numerical_stability
+spectral_conventions
 validated_algorithms
 verification_and_quality
 ```

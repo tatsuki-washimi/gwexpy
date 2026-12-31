@@ -109,6 +109,34 @@ msgstr ""
 "3 自由度チェーン懸架系（KAGRA TypeB 中間質量ステージの簡略モデル）を シミュレートします。FRF 行列 `H[i,j](f)` は DOF"
 " *j* への力に対する DOF *i* の応答を表します。"
 
+#: ../../how-to/control/advanced_modal_analysis.ipynb
+msgid "Cross-responses to the same input"
+msgstr "同じ入力に対する交差応答"
+
+#: ../../how-to/control/advanced_modal_analysis.ipynb
+msgid ""
+"Both curves use the same DOF 0 force (`reference = 0`): `H[1,0]` is the "
+"DOF 1 response and `H[2,0]` is the DOF 2 response.  The dashed lines "
+"mark the simulated model frequencies (0.38, 0.55 and 0.72 Hz).  Compare "
+"the relative peak heights: a resonance can be weak in one response and "
+"stronger in the other, which is why the off-diagonal FRF entries matter."
+msgstr ""
+"両方の曲線とも同じ DOF 0 への力（`reference = 0`）を使っています。"
+"`H[1,0]` は DOF 1 の応答、`H[2,0]` は DOF 2 の応答です。破線は"
+"シミュレーションのモデル周波数（0.38 Hz、0.55 Hz、0.72 Hz）を示します。"
+"ピークの相対的な高さを比べると、ある共振が一方の応答では弱く、"
+"もう一方では強く見えることが分かります。これが非対角 FRF 要素が"
+"重要な理由です。"
+
+#: ../../how-to/control/advanced_modal_analysis.ipynb
+msgid ""
+"The `m/N` label is the illustrative scale assigned when the "
+"`FrequencySeriesMatrix` is constructed below, not a calibrated "
+"measurement."
+msgstr ""
+"`m/N` ラベルは、以下で `FrequencySeriesMatrix` を構築するときに割り当てられる"
+"例示用のスケールであり、較正済みの測定値ではありません。"
+
 #: ../../how-to/control/advanced_modal_analysis.ipynb:60002
 #: e62bd9a4da47455a9ea2a24787395147
 msgid "2. Wrap the FRF in a gwexpy FrequencySeriesMatrix"

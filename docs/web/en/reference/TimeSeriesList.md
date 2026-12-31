@@ -506,7 +506,8 @@ Returns a new TimeSeriesList.
 max(self, *args, **kwargs)
 ```
 
-Compute maximum for each TimeSeries. Returns list of scalars.
+Compute the maximum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mean`
 
@@ -514,7 +515,92 @@ Compute maximum for each TimeSeries. Returns list of scalars.
 mean(self, *args, **kwargs)
 ```
 
-Compute mean for each TimeSeries. Returns list of scalars.
+Compute the mean of each entry. Returns an ndarray of shape `(n, 1)` with one
+row per entry in list order. The result has no units; take them from the
+entries.
+
+The entries are aligned as by `to_matrix()` first: only the common time range is
+used, sampled at the coarsest sample interval, without interpolation, so a
+grid time with no matching sample gives NaN. Integer and float input is
+computed as float64.
+
+Samples are placed by sample number when `t0` and `dt` put every entry on one
+sample grid: every `dt` is a multiple of the smallest one and divides the
+coarsest one, and every `t0` is a whole number of that smallest `dt` from the
+first grid time. This is judged from the stored float64 start times: a remainder
+up to the float resolution (2 ULP: about 0.5 µs at current GPS times, about 1 µs
+for 2^31 ≤ |t| < 2^32 s, from 2048) counts as zero. Nominal times, before they
+were rounded to float64, can differ by more (0.71 µs has been measured at GPS
+1.3e9); a sample can then fill a cell that time-stamp matching leaves empty,
+without a warning. A coarser entry whose samples fall between the grid times is
+still NaN there. The docstring of `align_timeseries_collection` lists further
+conditions.
+
+The grid stops before the end time of the range. A last row added only by
+floating-point round-off is left out if all entries are regular, no `dt` looks
+read from `.times` (see below) and the float resolution is at most 1/8 of the
+output `dt`; otherwise it can remain (at MHz rates at GPS times, for example).
+What is judged is the time of that row: it counts as the end time, which is
+excluded, if it is at most the float resolution (here 2 ULP of the start or end
+time of the range, whichever is larger in absolute value) before it. A sample in
+that row is left out with it: the result is then one row shorter, and no value
+moves to another row.
+
+Otherwise (entries not on one sample grid, or a float resolution above 1/8 of
+the smallest `dt`, as above about 260 kHz at current GPS times), every entry
+is matched by time stamp, as by `TimeSeries.asfreq`; with sample intervals that
+are not exact in binary (10, 100 or 1000 Hz, for example), especially at GPS
+times, a sample can then be missed or another sample used. A `UserWarning` then
+estimates how many values are missing or taken from another sample, and names the
+entries. It does not check the values that `method` or `tolerance` fill in
+between samples, and it does not catch every case (see below).
+
+**Known limitation:** reading `.times` (plotting and aligning do it too) stores
+time stamps rounded to float precision, and a series built from it afterwards (a
+slice, `crop`, `copy()`, `impute()`, `standardize()`) takes its `t0` and `dt`
+from them; so can a series made from a `times=` array. At GPS times such a series
+no longer lies on the sample grid, and a `crop` can start one sample off. If the
+`dt` of an entry looks read from `.times` (some rates whose sample interval is
+exact in binary, such as 2048/3 Hz with 3/2048 s, look so too), every entry is
+matched by time stamp.
+Values can then be NaN or come from another sample. This is not always warned, in
+particular with `method=` or `tolerance=`, or when the sample rates are not
+integer multiples of each other. Cut the part from the original series `ts` by
+sample number instead (`rate` is its sample rate in Hz, `n` the number of
+samples):
+
+```python
+i = round((start - ts.t0.value) * rate)
+part = TimeSeries(
+    ts.value[i : i + n],
+    t0=ts.t0.value + i / rate,
+    sample_rate=rate,
+    unit=ts.unit,
+    name=ts.name,
+)
+```
+
+If the warning remains, the new start equals a rounded time stamp of another
+entry. Count every `t0` from a common reference time then, for example
+`t0=i / rate` for this part and `t0=ts.t0.value - reference` for the others.
+
+Series read from CSV or TXT at GPS times also carry a rounded `dt`: files that
+start at different times can leave a column all NaN. If a file is evenly sampled
+and you know its rate from elsewhere, rebuild it with
+`TimeSeries(x.value, t0=x.t0.value, sample_rate=rate, name=x.name, unit=x.unit)`.
+Pass `channel=x.channel` and any other metadata you have set yourself.
+
+`ignore_nan=True` does not repair a warned result: it silently drops the missed
+samples and can return wrong values. `to_matrix(fill_value=...)` fills them with
+that value, which can make statistics badly wrong. Statistics of each entry over
+its own time range need no alignment:
+
+```python
+means = [ts.value.mean() for ts in tsl]
+```
+
+For `std` or `rms` of small-amplitude float32 data, use `ts.value.astype(float)`
+in this example.
 
 ### `min`
 
@@ -522,7 +608,8 @@ Compute mean for each TimeSeries. Returns list of scalars.
 min(self, *args, **kwargs)
 ```
 
-Compute minimum for each TimeSeries. Returns list of scalars.
+Compute the minimum of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `mix_down`
 
@@ -640,7 +727,8 @@ Returns a new TimeSeriesList.
 rms(self, *args, **kwargs)
 ```
 
-Compute RMS for each TimeSeries. Returns list of scalars.
+Compute the RMS of each entry. The return layout and time alignment are the
+same as for [`mean`](#mean).
 
 ### `rolling_max`
 
@@ -734,7 +822,8 @@ Run state_segments on each element (returns list of SegmentLists).
 std(self, *args, **kwargs)
 ```
 
-Compute standard deviation for each TimeSeries. Returns list of scalars.
+Compute the standard deviation of each entry (`ddof=0` by default). The return
+layout and time alignment are the same as for [`mean`](#mean).
 
 ### `stlt`
 
@@ -766,6 +855,10 @@ Returns a new TimeSeriesList.
 ```python
 to_matrix(self, *, align='intersection', **kwargs)
 ```
+
+Series on one sample grid are aligned by sample number. Otherwise a value can be
+missing or come from another sample; see the warning and the known limitation
+under [`mean`](#mean).
 
 Convert list to TimeSeriesMatrix with alignment.
 

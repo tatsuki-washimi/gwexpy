@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import warnings
 from collections import UserDict, UserList
-from typing import SupportsIndex
+from typing import Any, SupportsIndex
 
 import h5py
 from astropy import units as u
@@ -13,15 +13,22 @@ from gwexpy.interop._optional import require_optional
 from gwexpy.io.hdf5_collection import (
     LAYOUT_DATASET,
     LAYOUT_GROUP,
+    SkippedHDF5Entries,
     detect_hdf5_layout,
     ensure_hdf5_file,
     has_hdf5_collection_manifest,
-    normalize_layout,
+    is_hdf5_array_entry,
+    prepare_hdf5_collection,
     read_hdf5_keymap,
     read_hdf5_order,
+    resolve_hdf5_write_mode,
     safe_hdf5_key,
     unique_hdf5_key,
     write_hdf5_manifest,
+)
+from gwexpy.time._reference import (
+    inherit_time_reference,
+    require_uniform_time_reference,
 )
 from gwexpy.types.mixin import PhaseMethodsMixin
 from gwexpy.types.mixin._plot_mixin import PlotMixin
@@ -30,6 +37,24 @@ from .provenance import ProvenanceSidecarError
 from .spectrogram import Spectrogram
 
 logger = logging.getLogger(__name__)
+
+
+def _is_spectrogram_hdf5_dataset(obj: Any) -> bool:
+    """Return whether an HDF5 object is a stored Spectrogram."""
+    return is_hdf5_array_entry(obj, ndim=2, axes=("xunit", "yunit"))
+
+
+def _epoch_seconds(series):
+    """GPS seconds of ``series.epoch`` (``0.0`` if it has none), for a Matrix.
+
+    A SpectrogramMatrix stores its ``epoch`` as a raw number; the timing state
+    is carried separately (``inherit_time_reference``), so a relative series
+    gives a relative matrix and the epoch is not reset to ``0.0`` (#725).
+    """
+    epoch = getattr(series, "epoch", None)
+    if epoch is None:
+        return 0.0
+    return float(getattr(epoch, "gps", epoch))
 
 
 def _resolve_crop_compat_args(*args, **kwargs):
@@ -209,6 +234,9 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
                 manifest_backed = has_hdf5_collection_manifest(h5f)
                 layout = detect_hdf5_layout(h5f)
                 order = read_hdf5_order(h5f) or list(h5f.keys())
+                # ``read`` extends the receiver in place, so judge this call's
+                # candidates rather than the size of the resulting list.
+                skipped = SkippedHDF5Entries(type(self).__name__, source, len(order))
                 if layout == LAYOUT_DATASET or layout is None:
                     for ds_name in order:
                         try:
@@ -220,7 +248,8 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
                         except (KeyError, ValueError, TypeError, OSError) as e:
                             if manifest_backed:
                                 raise
-                            logger.debug("Skipping dataset %s: %s", ds_name, e)
+                            skipped.record(ds_name, e)
+                    skipped.report()
                     self.extend(new_list)
                     return self
                 if layout == LAYOUT_GROUP:
@@ -242,7 +271,8 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
                             except (KeyError, ValueError, TypeError, OSError) as e2:
                                 if manifest_backed:
                                     raise e from e2
-                                logger.debug("Skipping group %s: %s", grp_name, e2)
+                                skipped.record(grp_name, e2, e)
+                    skipped.report()
                     self.extend(new_list)
                     return self
             _h5py = require_optional("h5py")
@@ -266,19 +296,29 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
     def write(self, target, *args, **kwargs):
         """Write list to file."""
         format = kwargs.get("format", "hdf5")
-        mode = kwargs.get("mode", "w")
         if format == "root" or (isinstance(target, str) and target.endswith(".root")):
             from gwexpy.interop import write_root_file
 
             return write_root_file(self, target, **kwargs)
         if format == "hdf5":
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", mode)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
-                for i, s in enumerate(self):
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind="SpectrogramList",
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_spectrogram_hdf5_dataset,
+                    count=len(self),
+                )
+                for i, s in enumerate(self, start=len(order)):
                     key = safe_hdf5_key(str(i))
                     name = unique_hdf5_key(key, used=used)
                     if layout == LAYOUT_DATASET:
@@ -291,7 +331,7 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
                     h5f,
                     kind="SpectrogramList",
                     layout=layout,
-                    keymap={},
+                    keymap=keymap,
                     order=order,
                 )
         else:
@@ -445,6 +485,7 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
         if not self:
             return SpectrogramMatrix(np.empty((0, 0, 0)))
 
+        require_uniform_time_reference(self)
         s0 = self[0]
         shape0 = s0.shape
         times0 = s0.times
@@ -487,13 +528,17 @@ class SpectrogramList(PhaseMethodsMixin, UserList):
         meta_matrix = MetaDataMatrix(meta_arr)
 
         global_unit = s0.unit if all(s.unit == s0.unit for s in self) else None
-        return SpectrogramMatrix(
-            arr,
-            times=times0,
-            frequencies=freqs0,
-            meta=meta_matrix,
-            name=None,
-            unit=global_unit,
+        return inherit_time_reference(
+            SpectrogramMatrix(
+                arr,
+                times=times0,
+                frequencies=freqs0,
+                meta=meta_matrix,
+                name=None,
+                unit=global_unit,
+                epoch=_epoch_seconds(s0),
+            ),
+            s0,
         )
 
     def to_torch(self, *args, **kwargs) -> list:
@@ -620,14 +665,33 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
             self[k] = v
 
     def read(self, source, *args, **kwargs):
-        """Read dictionary from HDF5 file keys -> dict keys."""
+        """Read dictionary from HDF5 file keys -> dict keys.
+
+        ``format="root.datadisplay"`` instead reads the dataDisplay
+        ``FFTTIME`` plots of a ROOT file; see
+        :func:`gwexpy.spectrogram.io.datadisplay_root.read_spectrogramdict_datadisplay`.
+        """
         format = kwargs.get("format", "hdf5")
+        if format == "root.datadisplay":
+            from .io.datadisplay_root import read_spectrogramdict_datadisplay
+
+            if args:
+                raise TypeError(
+                    "format='root.datadisplay' takes channels=... as a keyword, "
+                    f"not {len(args)} positional argument(s)"
+                )
+            reader_kwargs = {k: v for k, v in kwargs.items() if k != "format"}
+            self.update(read_spectrogramdict_datadisplay(source, **reader_kwargs))
+            return self
         if format == "hdf5":
             with h5py.File(source, "r") as h5f:
                 manifest_backed = has_hdf5_collection_manifest(h5f)
                 layout = detect_hdf5_layout(h5f)
                 keymap = read_hdf5_keymap(h5f)
                 order = read_hdf5_order(h5f) or list(h5f.keys())
+                # ``read`` updates the receiver in place, so judge this call's
+                # candidates rather than the size of the resulting dict.
+                skipped = SkippedHDF5Entries(type(self).__name__, source, len(order))
                 if layout == LAYOUT_DATASET or layout is None:
                     for ds_name in order:
                         try:
@@ -637,10 +701,11 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
                         except (KeyError, ValueError, TypeError, OSError) as e:
                             if manifest_backed:
                                 raise
-                            logger.debug("Skipping dataset %s: %s", ds_name, e)
+                            skipped.record(ds_name, e)
                             continue
                         key = keymap.get(ds_name, ds_name)
                         self[key] = s
+                    skipped.report()
                     return self
                 if layout == LAYOUT_GROUP:
                     for grp_name in order:
@@ -659,10 +724,11 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
                             except (KeyError, ValueError, TypeError, OSError) as e2:
                                 if manifest_backed:
                                     raise e from e2
-                                logger.debug("Skipping group %s: %s", grp_name, e2)
+                                skipped.record(grp_name, e2, e)
                                 continue
                         key = keymap.get(grp_name, grp_name)
                         self[key] = s
+                    skipped.report()
                     return self
             _h5py = require_optional("h5py")
             with _h5py.File(source, "r") as f:
@@ -684,19 +750,28 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
     def write(self, target, *args, **kwargs):
         """Write dictionary to file."""
         format = kwargs.get("format", "hdf5")
-        mode = kwargs.get("mode", "w")
         if format == "root" or (isinstance(target, str) and target.endswith(".root")):
             from gwexpy.interop import write_root_file
 
             return write_root_file(self, target, **kwargs)
         if format == "hdf5":
-            overwrite = bool(kwargs.pop("overwrite", False))
-            mode = kwargs.pop("mode", mode)
-            layout = normalize_layout(kwargs.pop("layout", "gwpy"))
-            used: set[str] = set()
-            keymap: dict[str, str] = {}
-            order: list[str] = []
+            append = bool(kwargs.pop("append", False))
+            mode, overwrite = resolve_hdf5_write_mode(
+                kwargs.pop("mode", None),
+                append=append,
+                overwrite=bool(kwargs.pop("overwrite", False)),
+            )
+            requested_layout = kwargs.pop("layout", None)
             with ensure_hdf5_file(target, mode=mode, overwrite=overwrite) as h5f:
+                layout, used, keymap, order = prepare_hdf5_collection(
+                    h5f,
+                    kind="SpectrogramDict",
+                    layout=requested_layout,
+                    mode=mode,
+                    append=append,
+                    is_entry=_is_spectrogram_hdf5_dataset,
+                    keys=self,
+                )
                 for key, s in self.items():
                     safe = safe_hdf5_key(str(key))
                     name = unique_hdf5_key(safe, used=used)
@@ -898,6 +973,7 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
         if not vals:
             return SpectrogramMatrix(np.empty((0, 0, 0)))
 
+        require_uniform_time_reference(vals)
         s0 = vals[0]
         shape0 = s0.shape
         times0 = s0.times
@@ -940,14 +1016,18 @@ class SpectrogramDict(PlotMixin, PhaseMethodsMixin, UserDict):
         meta_matrix = MetaDataMatrix(meta_arr)
 
         global_unit = s0.unit if all(s.unit == s0.unit for s in vals) else None
-        return SpectrogramMatrix(
-            arr,
-            times=times0,
-            frequencies=freqs0,
-            rows=keys,
-            meta=meta_matrix,
-            name=None,
-            unit=global_unit,
+        return inherit_time_reference(
+            SpectrogramMatrix(
+                arr,
+                times=times0,
+                frequencies=freqs0,
+                rows=keys,
+                meta=meta_matrix,
+                name=None,
+                unit=global_unit,
+                epoch=_epoch_seconds(s0),
+            ),
+            s0,
         )
 
     def to_torch(self, *args, **kwargs) -> dict:

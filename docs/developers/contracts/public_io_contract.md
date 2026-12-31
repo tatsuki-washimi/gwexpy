@@ -101,10 +101,12 @@ timezone values are rejected before any epoch-type branch.
 |---|---|---|---|
 | `gwf` | absolute | none | not accepted |
 | `hdf.ndscope` | absolute | none | not accepted |
+| `hdf.gwdama` | absolute | none | not accepted |
 | `hdf5` | absolute | none | not accepted |
 | `xml.diaggui` | absolute | override | epoch localize only |
 | `csv` | absolute default; see routes below | none | component localize |
 | `txt` | absolute | none | not accepted |
+| `root.datadisplay` | absolute | none | not accepted |
 | `sdb` | absolute | none | rejected |
 | `wav` | relative | override | not accepted |
 | `flac` | relative | override | not accepted |
@@ -159,13 +161,17 @@ An absolute float64 time axis is accepted only when both its rounding error and
 local spacing are strictly below half the cadence. A top-level single- or
 multi-file read is limited to 10,000,000 requested-channel resampled output
 values in total before allocation.
-Numeric timestamps retain the legacy GPS-second interpretation; v0.1.14 does
-not add `time_scale=` or `time_unit=`.
+Numeric CSV accepts `time_scale=` and `time_unit=`. Configured numeric columns
+require a scale; auto-detection without one retains legacy GPS seconds with a
+deprecation warning. Relative times stay relative without `epoch` and become
+absolute when `epoch` is supplied.
 
 ### `hdf.ndscope`
 
 - Public contract: `TimeSeriesDict` read/write only.
 - Registry surface: adapters for `TimeSeries` and `TimeSeriesMatrix` may exist.
+- Aliases: `ndscope-hdf5`, `ndscope_hdf5`, `ndscopehdf5`, `hdf5.ndscope`. The canonical
+  `hdf.ndscope` and the alias `hdf5.ndscope` resolve to the same registered handlers.
 - Timing metadata: writers emit canonical `rate_hz` and `gps_start` group
   attributes. Readers also accept external files that use `sample_rate` in
   place of `rate_hz`; when both are present, their values must agree. A
@@ -183,6 +189,24 @@ not add `time_scale=` or `time_unit=`.
   rather than being masked by a fall-through to another reader.
 - Reason: the ndscope schema is collection-oriented, and public docs already
   present it as a `TimeSeriesDict`-first HDF5 family.
+
+### `hdf.gwdama`
+
+- Public contract: `TimeSeriesDict` read/write with `format="hdf.gwdama"`.
+- Aliases: `gwdama`, `gwdama-hdf5`. The implementation uses base dependency
+  `h5py` and does not import the `gwdama` package.
+- Layout: 1-D datasets may appear at the root or within arbitrarily nested
+  groups. Dataset attributes include `sample_rate` (or `dt`), `t0`, `channel`,
+  and `unit`. `group=` selects a subtree for reading or writing.
+- Sampling metadata: missing both `sample_rate` and `dt` raises `ValueError`;
+  missing `t0` warns and uses 0.0. Conflicting sampling attributes are rejected.
+  Unknown dataset, group, and root attributes survive a read/write round trip.
+- Format detection: the registry identifier checks for a GWDama structure or
+  GWexpy marker. Auto-identification works for the public `TimeSeriesDict`
+  reader; explicit format is recommended because `.h5` and `.hdf5` are shared
+  with native HDF5 and NDScope.
+- Registry adapters for `TimeSeries` and `TimeSeriesMatrix` are implementation
+  conveniences outside the public contract.
 
 ### `xml.diaggui`
 
@@ -299,8 +323,8 @@ not add `time_scale=` or `time_unit=`.
   and validated. Malformed, truncated, or overlong payloads fail before an
   oversized read, and cumulative delta decoding does not wrap at int32 bounds.
 - Only a BCD year transition from `99` to `00` advances the supplied century.
-  WIN header time is interpreted as UTC and emits one warning per top-level
-  read, including a multi-file read.
+  WIN header time is localized using the required `timezone`, including a
+  multi-file read.
 - Reason: these formats are intentionally documented as collection-first and
   read-only.
 

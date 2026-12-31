@@ -26,7 +26,20 @@ class _DuplicateJSONKey(ValueError):
     """Raised by the JSON hook when an object has ambiguous keys."""
 
 
-def _release_contract(version: str) -> dict[str, Any]:
+def _release_contract(version: str, *, prerelease: bool = False) -> dict[str, Any]:
+    if prerelease:
+        path = Path(__file__).with_name("prerelease_contract.py")
+        spec = importlib.util.spec_from_file_location("prerelease_contract", path)
+        if spec is None or spec.loader is None:
+            raise ReleasePayloadError("pre-release contract loader is unavailable")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        try:
+            contract = module.load_contract()
+        except module.PrereleaseContractError as exc:
+            raise ReleasePayloadError(str(exc)) from exc
+        return {"payload_schema": contract["payload_schema"]}
     path = Path(__file__).with_name("release_contract.py")
     spec = importlib.util.spec_from_file_location("release_contract", path)
     if spec is None or spec.loader is None:
@@ -152,11 +165,15 @@ def _parse_manifest(
 
 
 def validate_payload(
-    payload_dir: Path | str, manifest_path: Path | str, expected_version: str
+    payload_dir: Path | str,
+    manifest_path: Path | str,
+    expected_version: str,
+    *,
+    prerelease: bool = False,
 ) -> Payload:
     """Require exactly the manifest's one wheel and one source distribution."""
     payload = Path(payload_dir)
-    contract = _release_contract(expected_version)
+    contract = _release_contract(expected_version, prerelease=prerelease)
     source_sha, version, wheel_spec, sdist_spec = _parse_manifest(
         Path(manifest_path), expected_version, str(contract["payload_schema"])
     )
@@ -173,12 +190,17 @@ def validate_payload(
 
 
 def write_manifest(
-    payload_dir: Path | str, output: Path | str, version: str, source_sha: str
+    payload_dir: Path | str,
+    output: Path | str,
+    version: str,
+    source_sha: str,
+    *,
+    prerelease: bool = False,
 ) -> None:
     """Create a manifest only when a newly-built directory has exactly two files."""
     if not SOURCE_SHA.fullmatch(source_sha):
         raise ReleasePayloadError("source_sha must be a full SHA")
-    contract = _release_contract(version)
+    contract = _release_contract(version, prerelease=prerelease)
     entries = _regular_entries(Path(payload_dir))
     wheels = [path for name, path in entries.items() if name.endswith(".whl")]
     sdists = [path for name, path in entries.items() if name.endswith(".tar.gz")]
@@ -208,6 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--expected-version", required=True)
     parser.add_argument("--write-manifest", action="store_true")
+    parser.add_argument("--prerelease", action="store_true")
     parser.add_argument("--source-sha")
     parser.add_argument("--kind", choices=("wheel", "sdist"))
     args = parser.parse_args(argv)
@@ -218,11 +241,22 @@ def main(argv: list[str] | None = None) -> int:
                     "--source-sha is required with --write-manifest"
                 )
             write_manifest(
-                args.payload_dir, args.manifest, args.expected_version, args.source_sha
+                args.payload_dir,
+                args.manifest,
+                args.expected_version,
+                args.source_sha,
+                prerelease=args.prerelease,
             )
         result = validate_payload(
-            args.payload_dir, args.manifest, args.expected_version
+            args.payload_dir,
+            args.manifest,
+            args.expected_version,
+            prerelease=args.prerelease,
         )
+        if args.source_sha is not None and result.source_sha != args.source_sha:
+            raise ReleasePayloadError(
+                "payload manifest source_sha does not match expected source"
+            )
     except ReleasePayloadError as exc:
         parser.error(str(exc))
     if args.kind:

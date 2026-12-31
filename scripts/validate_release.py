@@ -17,6 +17,9 @@ from typing import cast
 RELEASE_TAG_PATTERN = re.compile(
     r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"
 )
+POST_RELEASE_AUDIT_MANIFEST = re.compile(
+    r"^docs/developers/plans/manifests/audit-manifest-.+-post-release\.yaml$"
+)
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 V023_EMPTY_REVIEW_EVIDENCE_PLACEHOLDER = b"""\
@@ -89,10 +92,10 @@ review_evidence_json: |
 """
 
 
-def _v027_empty_review_evidence_placeholder(review_base_sha: str) -> bytes:
-    """Build the exact empty v2 evidence wrapper for a frozen v0.2.7 base."""
+def _empty_v2_review_evidence_placeholder(schema: str, review_base_sha: str) -> bytes:
+    """Build the exact empty v2 evidence wrapper for a frozen review base."""
     document = {
-        "schema": "gwexpy-v027-review-evidence-v2",
+        "schema": schema,
         "source_sha": "",
         "review_base_sha": review_base_sha,
         "changed_path_map": {
@@ -117,6 +120,13 @@ def _v027_empty_review_evidence_placeholder(review_base_sha: str) -> bytes:
     encoded = json.dumps(document, indent=2, ensure_ascii=False)
     indented = "\n".join(f"  {line}" for line in encoded.splitlines())
     return f"review_evidence_json: |\n{indented}\n".encode()
+
+
+def _v027_empty_review_evidence_placeholder(review_base_sha: str) -> bytes:
+    """Keep the v0.2.7 placeholder helper for existing release tests."""
+    return _empty_v2_review_evidence_placeholder(
+        "gwexpy-v027-review-evidence-v2", review_base_sha
+    )
 
 
 class ReleaseValidationError(ValueError):
@@ -498,7 +508,19 @@ def validate_s_to_r(
     """Bind Terra's reviewed S to R through only coordinator-owned deltas."""
     root = Path(repo_root).resolve()
     if (
-        expected_tag in {"v0.2.3", "v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7"}
+        expected_tag
+        in {
+            "v0.2.3",
+            "v0.2.4",
+            "v0.2.5",
+            "v0.2.6",
+            "v0.2.7",
+            "v0.2.8",
+            "v0.2.9",
+            "v0.2.10",
+            "v0.2.11",
+            "v0.2.12",
+        }
         and reviewed_commit == source_sha
     ):
         raise ReleaseValidationError(
@@ -521,6 +543,10 @@ def validate_s_to_r(
         "--",
     )
     paths = _parse_git_name_only_paths(changed)
+    # v0.2.11 and later allow only their exact contract paths; the historical blanket
+    # post-release exclusion must not admit another version's audit YAML.
+    if expected_tag not in {"v0.2.11", "v0.2.12"}:
+        paths = {path for path in paths if not POST_RELEASE_AUDIT_MANIFEST.match(path)}
     contract = _release_contract(expected_tag)
     if expected_tag == "v0.2.3":
         _validate_v023_review_source_placeholder(
@@ -535,7 +561,14 @@ def validate_s_to_r(
             str(contract["review_evidence_path"]),
             expected_tag,
         )
-    elif expected_tag == "v0.2.7":
+    elif expected_tag in {
+        "v0.2.7",
+        "v0.2.8",
+        "v0.2.9",
+        "v0.2.10",
+        "v0.2.11",
+        "v0.2.12",
+    }:
         try:
             source = _git_bytes(
                 root,
@@ -544,14 +577,19 @@ def validate_s_to_r(
             )
         except ReleaseValidationError as exc:
             raise ReleaseValidationError(
-                "v0.2.7 reviewed source must contain the exact empty review evidence placeholder"
+                f"{expected_tag} reviewed source must contain the exact empty review evidence placeholder"
             ) from exc
-        placeholder = _v027_empty_review_evidence_placeholder(
-            str(contract["review_base_sha"])
+        review_base_sha = str(contract["review_base_sha"])
+        placeholder = (
+            _v027_empty_review_evidence_placeholder(review_base_sha)
+            if expected_tag == "v0.2.7"
+            else _empty_v2_review_evidence_placeholder(
+                str(contract["review_evidence_schema"]), review_base_sha
+            )
         )
         if source != placeholder:
             raise ReleaseValidationError(
-                "v0.2.7 reviewed source must contain the exact empty review evidence placeholder"
+                f"{expected_tag} reviewed source must contain the exact empty review evidence placeholder"
             )
     allowed_paths = set(cast(list[str], contract["s_to_r_allowed_paths"]))
     if not paths <= allowed_paths:
@@ -590,7 +628,18 @@ def validate_release(
     contract = _release_contract(expected_tag)
     artifact_prefix = str(contract["artifact_prefix"])
     if (
-        expected_tag in {"v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7"}
+        expected_tag
+        in {
+            "v0.2.4",
+            "v0.2.5",
+            "v0.2.6",
+            "v0.2.7",
+            "v0.2.8",
+            "v0.2.9",
+            "v0.2.10",
+            "v0.2.11",
+            "v0.2.12",
+        }
         and review_evidence is None
     ):
         raise ReleaseValidationError(f"{expected_tag} requires release review evidence")
