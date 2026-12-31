@@ -1,8 +1,8 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.7",
-  "recorded_at_utc": "2026-12-30T14:36:35Z",
-  "post_release_status": "blocked",
+  "recorded_at_utc": "2026-12-31T00:35:33Z",
+  "post_release_status": "complete",
   "release": {
     "tag": "v0.2.7",
     "version": "0.2.7",
@@ -88,7 +88,7 @@
       "readback_succeeded": true
     },
     "zenodo": {
-      "status": "blocked",
+      "status": "complete",
       "actor": "Zenodo record owner",
       "objective": "Observe version DOI, archive identity and approved date disposition",
       "evidence": [
@@ -127,12 +127,24 @@
           "sha256": "e06df0f017cf61aed046c0a3abb0b846a583d71729816e59f03e4453af30a808",
           "observed_at_utc": "2026-11-21T14:50:33Z",
           "observation": "{\"reason\": \"Transport failure: TimeoutError\"}"
+        },
+        {
+          "url": "https://github.com/tatsuki-washimi/gwexpy/pull/1269",
+          "sha256": null,
+          "observed_at_utc": "2026-12-31T00:35:33Z",
+          "observation": "The conflict was the owner-approved date correction itself. Since #1269 the observer accepts a date change that matches the recorded decision; record ID, DOI and archive are unchanged."
+        },
+        {
+          "url": "https://zenodo.org/api/records?q=conceptrecid%3A19059422&all_versions=true&size=25",
+          "sha256": "f70daec25a7aacac0cfa85a45599dc67b5ba158f661c8e6d175d9e0e35b97b4b",
+          "observed_at_utc": "2026-12-31T00:35:33Z",
+          "observation": "{\"conceptdoi\": \"10.5281/zenodo.19059422\", \"created\": \"2026-10-31T04:10:57.546637+00:00\", \"doi\": \"10.5281/zenodo.23828442\", \"files\": [{\"checksum\": \"md5:75f547e33441daf8a0bceea62262f24b\", \"id\": \"6be4ff61-6755-4c7b-8367-e4e5579a7fd5\", \"key\": \"tatsuki-washimi/gwexpy-v0.2.7.zip\", \"links\": {\"self\": \"https://zenodo.org/api/records/23828442/files/tatsuki-washimi/gwexpy-v0.2.7.zip/content\"}, \"size\": 37156102}], \"publication_date\": \"2026-10-31\", \"readback_succeeded\": true, \"reason\": \"Owner-approved publication date correction applied and read back\", \"record_id\": 23828442, \"updated\": \"2026-10-31T07:46:21.007342+00:00\"}"
         }
       ],
-      "pending_reason": "Zenodo previously observed archive/date identity changed",
-      "resume_condition": "Owner must resolve the identity conflict before resuming",
+      "pending_reason": "",
+      "resume_condition": "",
       "observer": "zenodo",
-      "readback_succeeded": false,
+      "readback_succeeded": true,
       "human_decision": {
         "decision": "correct_existing_record_publication_date",
         "approved_by": "Release Owner",
@@ -148,7 +160,8 @@
         "publication_date": "2026-10-31",
         "doi": "10.5281/zenodo.23828442",
         "archive_md5": "75f547e33441daf8a0bceea62262f24b",
-        "api_post_edit_readback": false
+        "api_post_edit_readback": true,
+        "api_readback_at_utc": "2026-12-31T00:35:33Z"
       }
     },
     "conda": {
