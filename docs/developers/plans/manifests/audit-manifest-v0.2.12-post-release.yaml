@@ -1,7 +1,7 @@
 {
   "schema": "gwexpy-post-release-v1",
   "version": "0.2.12",
-  "recorded_at_utc": "2026-12-30T15:14:37Z",
+  "recorded_at_utc": "2026-12-31T14:46:41Z",
   "post_release_status": "pending_review",
   "release": {
     "tag": "v0.2.12",
@@ -161,7 +161,7 @@
       }
     },
     "docs": {
-      "status": "pending_review",
+      "status": "complete",
       "actor": "Release Owner",
       "objective": "Prepare and review EN/JA release/history updates",
       "evidence": [
@@ -170,13 +170,21 @@
           "sha256": "e45d48904fecfbc53d2033e8c3423191d75755344d08e188a80ccbc785280346",
           "observed_at_utc": "2026-12-30T14:37:35Z",
           "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"7cec1863194ba140e95a13e372c6d8170635c045\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/about/changelog.html",
+          "sha256": "919f447b1ef95ba23e6138c97323eddb201ad48f58ead2bad32397847b29aca5",
+          "observed_at_utc": "2026-12-31T14:46:41Z",
+          "observation": "{\"artifact_manifest_readback\": \"success\", \"asset_sha256\": {\"docs_redesign/_static/downloads/development-activity-v0.2.12-weekly.csv\": \"2ac612f4c4b7f608fbf6e1c453adbf6307949bf25cf82cb55bdb7ed0c767f6e3\", \"docs_redesign/_static/images/development-activity-v0.2.12-ja.svg\": \"986759d745b113bc7b655b2cc9d32c7d671f74d6b41ed5e59b3a61593686f810\", \"docs_redesign/_static/images/development-activity-v0.2.12.svg\": \"2f959adef18a5ad8d6e6c74c660ac403749513c85a4ccdd52322c3284ca592d5\"}, \"docs_status\": \"complete\", \"merged_pull_request\": {\"number\": 1270, \"url\": \"https://github.com/tatsuki-washimi/gwexpy/pull/1270\"}, \"page_sha256\": {\"about/changelog.html\": \"f1223da7a8f882929b51017caad1a9712aeff895ba3244d136786bb76fa90940\", \"ja/about/changelog.html\": \"27040003c843fab3008e71f87eb1fc1c76c4ac471f16e058b8f52549bfae16b2\"}, \"pages_workflow_run_attempt\": 1, \"pages_workflow_run_id\": 52795467387, \"pages_workflow_run_url\": \"https://github.com/tatsuki-washimi/gwexpy/actions/runs/52795467387\", \"readback_succeeded\": true, \"reason\": \"Bilingual Pages, release assets and workflow readback verified\", \"source_revision\": \"4d6b989cba0d4ebaaff571ff568fd5a02d8c5682\", \"status\": \"complete\"}"
         }
       ],
-      "pending_reason": "Docs preparation and human review outstanding",
-      "resume_condition": "Record GitHub/PyPI/Zenodo observations, prepare docs, then human review"
+      "pending_reason": "",
+      "resume_condition": "",
+      "observer": "docs",
+      "readback_succeeded": true
     },
     "pages": {
-      "status": "pending_external",
+      "status": "complete",
       "actor": "GitHub Actions",
       "objective": "Verify live EN/JA revision and artifact manifest hash",
       "evidence": [
@@ -185,12 +193,18 @@
           "sha256": "e45d48904fecfbc53d2033e8c3423191d75755344d08e188a80ccbc785280346",
           "observed_at_utc": "2026-12-30T14:37:35Z",
           "observation": "{\"docs_status\": \"pending_review\", \"published_latest_release\": \"0.2.10\", \"reason\": \"Published Docs revision does not include this release yet\", \"source_revision\": \"7cec1863194ba140e95a13e372c6d8170635c045\", \"status\": \"pending_external\"}"
+        },
+        {
+          "url": "https://tatsuki-washimi.github.io/gwexpy/docs/",
+          "sha256": "919f447b1ef95ba23e6138c97323eddb201ad48f58ead2bad32397847b29aca5",
+          "observed_at_utc": "2026-12-31T14:46:41Z",
+          "observation": "{\"artifact_manifest_readback\": \"success\", \"asset_sha256\": {\"docs_redesign/_static/downloads/development-activity-v0.2.12-weekly.csv\": \"2ac612f4c4b7f608fbf6e1c453adbf6307949bf25cf82cb55bdb7ed0c767f6e3\", \"docs_redesign/_static/images/development-activity-v0.2.12-ja.svg\": \"986759d745b113bc7b655b2cc9d32c7d671f74d6b41ed5e59b3a61593686f810\", \"docs_redesign/_static/images/development-activity-v0.2.12.svg\": \"2f959adef18a5ad8d6e6c74c660ac403749513c85a4ccdd52322c3284ca592d5\"}, \"docs_status\": \"complete\", \"merged_pull_request\": {\"number\": 1270, \"url\": \"https://github.com/tatsuki-washimi/gwexpy/pull/1270\"}, \"page_sha256\": {\"about/changelog.html\": \"f1223da7a8f882929b51017caad1a9712aeff895ba3244d136786bb76fa90940\", \"ja/about/changelog.html\": \"27040003c843fab3008e71f87eb1fc1c76c4ac471f16e058b8f52549bfae16b2\"}, \"pages_workflow_run_attempt\": 1, \"pages_workflow_run_id\": 52795467387, \"pages_workflow_run_url\": \"https://github.com/tatsuki-washimi/gwexpy/actions/runs/52795467387\", \"readback_succeeded\": true, \"reason\": \"Bilingual Pages, release assets and workflow readback verified\", \"source_revision\": \"4d6b989cba0d4ebaaff571ff568fd5a02d8c5682\", \"status\": \"complete\"}"
         }
       ],
-      "pending_reason": "Published Docs revision does not include this release yet",
-      "resume_condition": "Re-observe same immutable identity; owner resolves blocked/review decisions",
+      "pending_reason": "",
+      "resume_condition": "",
       "observer": "pages",
-      "readback_succeeded": false
+      "readback_succeeded": true
     },
     "remote_cleanup": {
       "status": "pending_external",
